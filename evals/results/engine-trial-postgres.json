@@ -1,357 +1,345 @@
 {
- "seconds": 7.4,
+ "database": "postgres",
+ "seconds": 7.0,
  "believed_true": [
   {
    "unit": "currencyRound",
    "when": "currency_id == 9101 and std_precision is not null and costing == 'N'",
    "expect": "round(amount, std_precision)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 74,
-   "varied": [
-    "costing",
-    "currency_id",
-    "std_precision"
-   ]
+   "database_runs": 74,
+   "sentence": "When currency is 9,101 and standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places."
   },
   {
    "unit": "currencyRound",
    "when": "currency_id == 9101 and std_precision is not null and costing == 'Y'",
    "expect": "round(amount, cost_precision)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 30,
-   "varied": [
-    "costing",
-    "currency_id",
-    "std_precision"
-   ]
+   "database_runs": 29,
+   "sentence": "When currency is 9,101 and standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places."
   },
   {
    "unit": "currencyRound",
    "when": "currency_id is null",
    "expect": "amount",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 65,
-   "varied": [
-    "currency_id"
-   ]
+   "database_runs": 65,
+   "sentence": "When currency is empty, the rounded amount is amount."
   },
   {
    "unit": "currencyRound",
    "when": "std_precision is null",
    "expect": "amount",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 49,
-   "varied": [
-    "std_precision"
-   ]
+   "database_runs": 35,
+   "sentence": "When standard precision is empty, the rounded amount is amount."
   },
   {
    "unit": "nextBusinessDay",
    "when": "start_date is null",
    "expect": "null",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 30,
-   "varied": [
-    "start_date"
-   ]
+   "database_runs": 30,
+   "sentence": "When start date is empty, the next business day is empty."
   },
   {
    "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 98,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "next_business_day",
-    "pay_date",
-    "term_id"
-   ]
+   "database_runs": 98,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty)."
   },
   {
    "unit": "paymentTermDiscount",
    "when": "pay_date is null",
    "expect": "0",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 32,
-   "varied": [
-    "pay_date"
-   ]
+   "database_runs": 32,
+   "sentence": "When payment date is empty, the discount is 0."
   },
   {
    "unit": "paymentTermDiscount",
    "when": "amount is null or doc_date is null or term_id is null",
    "expect": "0",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 63,
-   "varied": [
-    "amount",
-    "doc_date",
-    "term_id"
-   ]
+   "database_runs": 49,
+   "sentence": "When amount is empty or document date is empty or payment term is empty, the discount is 0."
   },
   {
    "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 79,
-   "varied": [
-    "discount_days",
-    "discount_days2",
-    "doc_date",
-    "grace_days",
-    "next_business_day",
-    "pay_date",
-    "term_id"
-   ]
+   "database_runs": 78,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
   },
   {
    "unit": "invoiceDiscount",
    "when": "pay_date is null",
    "expect": "0",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
-   "applicable": 33,
-   "varied": [
-    "pay_date"
-   ]
+   "applicable": 36,
+   "database_runs": 36,
+   "sentence": "When payment date is empty, the discount is 0."
   },
   {
    "unit": "invoiceDiscount",
    "when": "line_basis == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(grand_total * discount / 100, 2)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
-   "applicable": 162,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "line_basis",
-    "pay_date"
-   ]
+   "applicable": 161,
+   "database_runs": 161,
+   "sentence": "When line basis flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places."
   },
   {
    "unit": "invoiceDiscount",
    "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(total_lines * discount / 100, 2)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
-   "applicable": 47,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "line_basis",
-    "pay_date"
-   ]
+   "applicable": 62,
+   "database_runs": 61,
+   "sentence": "When line basis flag is “Y” and payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places."
   },
   {
    "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'N'",
    "expect": "add_days(doc_date, net_days)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 39,
-   "varied": [
-    "due_fixed",
-    "term_id"
-   ]
+   "database_runs": 39,
+   "sentence": "When payment term is 9,501 and fixed due date flag is “N”, the due date is document date plus net days."
   },
   {
    "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 151,
-   "varied": [
-    "due_fixed",
-    "term_id"
-   ]
+   "database_runs": 150,
+   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
   },
   {
    "unit": "acctBalance",
    "when": "account_type in ('A','E') and account_sign in ('N','D')",
    "expect": "debit - credit",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 92,
-   "varied": [
-    "account_sign",
-    "account_type"
-   ]
+   "database_runs": 92,
+   "sentence": "When account type is “A” or “E” and account sign is “N” or “D”, the balance is debit amount − credit amount."
   },
   {
    "unit": "acctBalance",
    "when": "account_id == 9601 and account_sign == 'C'",
    "expect": "credit - debit",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 22,
-   "varied": [
-    "account_id",
-    "account_sign"
-   ]
+   "database_runs": 21,
+   "sentence": "When account is 9,601 and account sign is “C”, the balance is credit amount − debit amount."
   },
   {
    "unit": "acctBalance",
    "when": "account_id == 9601 and account_sign == 'N' and account_type in ('L','O','R','M')",
    "expect": "credit - debit",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 44,
-   "varied": [
-    "account_id",
-    "account_sign",
-    "account_type"
-   ]
+   "database_runs": 43,
+   "sentence": "When account is 9,601 and account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount."
   },
   {
    "unit": "acctBalance",
    "when": "account_id == 0 or account_id is null",
    "expect": "debit - credit",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 70,
-   "varied": [
-    "account_id"
-   ]
+   "database_runs": 42,
+   "sentence": "When account is 0 or account is empty, the balance is debit amount − credit amount."
   },
   {
    "unit": "paymentTermDueDays",
    "when": "doc_date is null or term_id == 0",
    "expect": "0",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 83,
-   "varied": [
-    "doc_date",
-    "term_id"
-   ]
+   "database_runs": 83,
+   "sentence": "When document date is empty or payment term is 0, the number of days overdue is 0."
   },
   {
    "unit": "paymentTermDueDays",
    "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 101,
-   "varied": [
-    "due_fixed",
-    "pay_date",
-    "term_id"
-   ]
+   "database_runs": 94,
+   "sentence": "When payment term is 9,901 and fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty)."
   },
   {
    "unit": "currencyConvert",
    "when": "amount == 0",
    "expect": "0",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 45,
-   "varied": [
-    "amount"
-   ]
+   "database_runs": 45,
+   "sentence": "When amount is 0, the converted amount is 0."
   },
   {
    "unit": "currencyConvert",
    "when": "from_currency == to_currency",
    "expect": "amount",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 61,
-   "varied": [
-    "from_currency",
-    "to_currency"
-   ]
+   "database_runs": 59,
+   "sentence": "When source currency is target currency, the converted amount is amount."
   },
   {
    "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 70,
-   "varied": [
-    "amount",
-    "conv_date",
-    "from_currency",
-    "precision",
-    "to_currency"
-   ]
+   "database_runs": 69,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places."
   },
   {
    "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
    "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 166,
-   "varied": [
-    "multiplier",
-    "status1",
-    "status2"
-   ]
+   "database_runs": 166,
+   "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier."
   },
   {
    "unit": "paymentAllocated",
    "when": "charge_id > 0 and pay_amount is not null",
    "expect": "pay_amount",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 60,
-   "varied": [
-    "charge_id",
-    "pay_amount"
-   ]
+   "database_runs": 60,
+   "sentence": "When charge is more than 0 and payment amount is not empty, the allocated amount is payment amount."
   },
   {
    "unit": "paymentAllocated",
    "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0)",
    "expect": "round(coalesce(amount1 + amount2, 0), 2)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 136,
-   "varied": [
-    "charge_id",
-    "status"
-   ]
+   "database_runs": 134,
+   "sentence": "When allocation status is “CO” or “CL” and (charge is empty or charge is 0), the allocated amount is (first allocated amount + second allocated amount) (or 0 if that is empty), rounded to 2 places."
   },
   {
    "unit": "paymentAvailable",
    "when": "charge_id > 0 and pay_amount is not null",
    "expect": "0",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 84,
-   "varied": [
-    "charge_id",
-    "pay_amount"
-   ]
+   "database_runs": 84,
+   "sentence": "When charge is more than 0 and payment amount is not empty, the available amount is 0."
   }
  ],
  "changed": [
   {
-   "unit": "currencyRound",
    "change": "when: == to !=",
+   "unit": "currencyRound",
    "when": "currency_id != 9101 and std_precision is not null and costing == 'N'",
    "expect": "round(amount, std_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When currency is not 9,101 and standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places.",
    "changed": {
     "currency_id": "9100"
    },
@@ -359,13 +347,17 @@
    "actual": "64.71695"
   },
   {
-   "unit": "currencyRound",
    "change": "when: == to !=",
+   "unit": "currencyRound",
    "when": "currency_id == 9101 and std_precision is not null and costing != 'N'",
    "expect": "round(amount, std_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 24,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When currency is 9,101 and standard precision is not empty and costing flag is not “N”, the rounded amount is amount, rounded to standard precision places.",
    "changed": {
     "costing": "Y"
    },
@@ -373,13 +365,17 @@
    "actual": "64.7170"
   },
   {
-   "unit": "currencyRound",
    "change": "when: 9101 plus 1",
+   "unit": "currencyRound",
    "when": "currency_id == 9102 and std_precision is not null and costing == 'N'",
    "expect": "round(amount, std_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When currency is 9,102 and standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places.",
    "changed": {
     "currency_id": "9102"
    },
@@ -387,13 +383,17 @@
    "actual": "64.71695"
   },
   {
-   "unit": "currencyRound",
    "change": "when: and to or",
+   "unit": "currencyRound",
    "when": "currency_id == 9101 or std_precision is not null and costing == 'N'",
    "expect": "round(amount, std_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When currency is 9,101 or standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places.",
    "changed": {
     "currency_id": "9100"
    },
@@ -401,13 +401,17 @@
    "actual": "64.71695"
   },
   {
-   "unit": "currencyRound",
    "change": "when: and to or",
+   "unit": "currencyRound",
    "when": "currency_id == 9101 and std_precision is not null or costing == 'N'",
    "expect": "round(amount, std_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When currency is 9,101 and standard precision is not empty or costing flag is “N”, the rounded amount is amount, rounded to standard precision places.",
    "changed": {
     "currency_id": "9100"
    },
@@ -415,13 +419,17 @@
    "actual": "64.71695"
   },
   {
-   "unit": "currencyRound",
    "change": "when: drop 'currency_id == 9101'",
+   "unit": "currencyRound",
    "when": "std_precision is not null and costing == 'N'",
    "expect": "round(amount, std_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 8,
    "applicable": 8,
+   "database_runs": 3,
+   "sentence": "When standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places.",
    "changed": {
     "currency_id": "999999"
    },
@@ -429,13 +437,17 @@
    "actual": "64.71695"
   },
   {
-   "unit": "currencyRound",
    "change": "when: drop 'std_precision is not null'",
+   "unit": "currencyRound",
    "when": "currency_id == 9101 and costing == 'N'",
    "expect": "round(amount, std_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 39,
    "applicable": 11,
+   "database_runs": 3,
+   "sentence": "When currency is 9,101 and costing flag is “N”, the rounded amount is amount, rounded to standard precision places.",
    "changed": {
     "std_precision": null
    },
@@ -443,13 +455,17 @@
    "actual": "64.71695"
   },
   {
-   "unit": "currencyRound",
    "change": "when: drop 'costing == 'N''",
+   "unit": "currencyRound",
    "when": "currency_id == 9101 and std_precision is not null",
    "expect": "round(amount, std_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 24,
    "applicable": 8,
+   "database_runs": 2,
+   "sentence": "When currency is 9,101 and standard precision is not empty, the rounded amount is amount, rounded to standard precision places.",
    "changed": {
     "costing": "Y"
    },
@@ -457,13 +473,17 @@
    "actual": "64.7170"
   },
   {
-   "unit": "currencyRound",
    "change": "when: == to !=",
+   "unit": "currencyRound",
    "when": "currency_id != 9101 and std_precision is not null and costing == 'Y'",
    "expect": "round(amount, cost_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 30,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When currency is not 9,101 and standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places.",
    "changed": {
     "currency_id": "999999",
     "costing": "Y"
@@ -472,25 +492,33 @@
    "actual": "64.71695"
   },
   {
-   "unit": "currencyRound",
    "change": "when: == to !=",
+   "unit": "currencyRound",
    "when": "currency_id == 9101 and std_precision is not null and costing != 'Y'",
    "expect": "round(amount, cost_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When currency is 9,101 and standard precision is not empty and costing flag is not “Y”, the rounded amount is amount, rounded to costing precision places.",
    "changed": {},
    "expected": "64.7170",
    "actual": "64.72"
   },
   {
-   "unit": "currencyRound",
    "change": "when: 9101 plus 1",
+   "unit": "currencyRound",
    "when": "currency_id == 9102 and std_precision is not null and costing == 'Y'",
    "expect": "round(amount, cost_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 33,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When currency is 9,102 and standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places.",
    "changed": {
     "currency_id": "9102",
     "costing": "Y"
@@ -499,37 +527,49 @@
    "actual": "64.71695"
   },
   {
-   "unit": "currencyRound",
    "change": "when: and to or",
+   "unit": "currencyRound",
    "when": "currency_id == 9101 or std_precision is not null and costing == 'Y'",
    "expect": "round(amount, cost_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When currency is 9,101 or standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places.",
    "changed": {},
    "expected": "64.7170",
    "actual": "64.72"
   },
   {
-   "unit": "currencyRound",
    "change": "when: and to or",
+   "unit": "currencyRound",
    "when": "currency_id == 9101 and std_precision is not null or costing == 'Y'",
    "expect": "round(amount, cost_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When currency is 9,101 and standard precision is not empty or costing flag is “Y”, the rounded amount is amount, rounded to costing precision places.",
    "changed": {},
    "expected": "64.7170",
    "actual": "64.72"
   },
   {
-   "unit": "currencyRound",
    "change": "when: drop 'currency_id == 9101'",
+   "unit": "currencyRound",
    "when": "std_precision is not null and costing == 'Y'",
    "expect": "round(amount, cost_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 16,
    "applicable": 8,
+   "database_runs": 2,
+   "sentence": "When standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places.",
    "changed": {
     "currency_id": "999999",
     "costing": "Y"
@@ -538,13 +578,17 @@
    "actual": "64.71695"
   },
   {
-   "unit": "currencyRound",
    "change": "when: drop 'std_precision is not null'",
+   "unit": "currencyRound",
    "when": "currency_id == 9101 and costing == 'Y'",
    "expect": "round(amount, cost_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 53,
    "applicable": 11,
+   "database_runs": 3,
+   "sentence": "When currency is 9,101 and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places.",
    "changed": {
     "costing": "Y",
     "std_precision": null
@@ -553,25 +597,33 @@
    "actual": "64.71695"
   },
   {
-   "unit": "currencyRound",
    "change": "when: drop 'costing == 'Y''",
+   "unit": "currencyRound",
    "when": "currency_id == 9101 and std_precision is not null",
    "expect": "round(amount, cost_precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When currency is 9,101 and standard precision is not empty, the rounded amount is amount, rounded to costing precision places.",
    "changed": {},
    "expected": "64.7170",
    "actual": "64.72"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: == to !=",
+   "unit": "paymentTermDiscount",
    "when": "term_id != 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is not 9,301 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
    "changed": {
     "term_id": "9300"
    },
@@ -579,47 +631,43 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: == to !=",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day != 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "weak",
+   "reason": "Only 5 of 300 inputs matched the rule's condition",
    "tries": 300,
    "applicable": 5,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "next_business_day",
-    "pay_date",
-    "term_id"
-   ]
+   "database_runs": 5,
+   "sentence": "When payment term is 9,301 and next-business-day flag is not “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty)."
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: <= to <",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date < add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 66,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "next_business_day",
-    "pay_date",
-    "term_id"
-   ]
+   "database_runs": 0,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty)."
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: 9301 plus 1",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9302 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,302 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
    "changed": {
     "term_id": "9302"
    },
@@ -627,13 +675,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: and to or",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 or next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 4,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,301 or next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
    "changed": {
     "pay_date": "2026-01-18"
    },
@@ -641,13 +693,17 @@
    "actual": "10.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: and to or",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' or pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” or payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
    "changed": {
     "term_id": "9300"
    },
@@ -655,42 +711,46 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: + to -",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days - grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 97,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "next_business_day",
-    "pay_date",
-    "term_id"
-   ]
+   "database_runs": 8,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days − grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty)."
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "expect: 100 plus 1",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 101, 2), 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 101, rounded to 2 places) (or 0 if that is empty).",
    "changed": {},
    "expected": "19.80",
    "actual": "20.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "expect: 2 plus 1",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 3), 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 19,
    "applicable": 10,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 3 places) (or 0 if that is empty).",
    "changed": {
     "amount": "12.34"
    },
@@ -698,13 +758,17 @@
    "actual": "0.25"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "expect: 0 plus 1",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 1)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 37,
    "applicable": 19,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 1 if that is empty).",
    "changed": {
     "amount": null
    },
@@ -712,13 +776,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "expect: ignore empty",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "(round(amount * discount / 100, 2))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 37,
    "applicable": 19,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is amount × first discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "amount": null
    },
@@ -726,13 +794,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: drop 'term_id == 9301'",
+   "unit": "paymentTermDiscount",
    "when": "next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 131,
    "applicable": 92,
+   "database_runs": 3,
+   "sentence": "When next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
    "changed": {
     "term_id": "999999"
    },
@@ -740,29 +812,30 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: drop 'next_business_day == 'N''",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 104,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "pay_date",
-    "term_id"
-   ]
+   "database_runs": 1,
+   "sentence": "When payment term is 9,301 and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty)."
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: drop 'pay_date <= add_days(doc_date, discount_days + grace_days)'",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N'",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 34,
    "applicable": 12,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N”, the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
    "changed": {
     "doc_date": null
    },
@@ -770,13 +843,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "expect: 0 plus 1",
+   "unit": "paymentTermDiscount",
    "when": "pay_date is null",
    "expect": "1",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 16,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment date is empty, the discount is 1.",
    "changed": {
     "pay_date": null
    },
@@ -784,13 +861,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "expect: 0 plus 1",
+   "unit": "paymentTermDiscount",
    "when": "amount is null or doc_date is null or term_id is null",
    "expect": "1",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 7,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When amount is empty or document date is empty or payment term is empty, the discount is 1.",
    "changed": {
     "amount": null
    },
@@ -798,13 +879,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: == to !=",
+   "unit": "paymentTermDiscount",
    "when": "term_id != 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 107,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is not 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": "2026-01-20",
     "term_id": "9300"
@@ -813,13 +898,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: == to !=",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day != 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 295,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,301 and next-business-day flag is not “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": "2026-01-18",
     "next_business_day": "Y"
@@ -828,13 +917,17 @@
    "actual": "20.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: > to >=",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date >= add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is on or after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": "2026-01-17"
    },
@@ -842,31 +935,30 @@
    "actual": "20.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: <= to <",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date < add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 53,
-   "varied": [
-    "discount_days",
-    "discount_days2",
-    "doc_date",
-    "grace_days",
-    "next_business_day",
-    "pay_date",
-    "term_id"
-   ]
+   "database_runs": 0,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: 9301 plus 1",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9302 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 107,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,302 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": "2026-01-20",
     "term_id": "9302"
@@ -875,49 +967,65 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: and to or",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 or next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 or next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {},
    "expected": "10.00",
    "actual": "20.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: and to or",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' or pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” or payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {},
    "expected": "10.00",
    "actual": "20.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: and to or",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) or pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) or payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {},
    "expected": "10.00",
    "actual": "20.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: + to -",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days - grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 268,
    "applicable": 71,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days − grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": "2026-01-13",
     "grace_days": "5"
@@ -926,31 +1034,30 @@
    "actual": "20.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: + to -",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 - grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 73,
-   "varied": [
-    "discount_days",
-    "discount_days2",
-    "doc_date",
-    "grace_days",
-    "next_business_day",
-    "pay_date",
-    "term_id"
-   ]
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days − grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "expect: 0 plus 1",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 1) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 60,
    "applicable": 19,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 1 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "amount": null,
     "pay_date": "2026-01-18"
@@ -959,13 +1066,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "expect: 100 plus 1",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 101, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 6,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 101, rounded to 2 places.",
    "changed": {
     "pay_date": "2026-01-18"
    },
@@ -973,13 +1084,17 @@
    "actual": "10.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "expect: 2 plus 1",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 3)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 33,
    "applicable": 10,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 3 places.",
    "changed": {
     "amount": "12.34",
     "pay_date": "2026-01-18"
@@ -988,13 +1103,17 @@
    "actual": "0.12"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "expect: ignore empty",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round((amount) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 60,
    "applicable": 19,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is amount × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "amount": null,
     "pay_date": "2026-01-18"
@@ -1003,13 +1122,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: drop 'term_id == 9301'",
+   "unit": "paymentTermDiscount",
    "when": "next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 228,
    "applicable": 80,
+   "database_runs": 3,
+   "sentence": "When next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": "2026-01-18",
     "term_id": "999999"
@@ -1018,13 +1141,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: drop 'next_business_day == 'N''",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 295,
    "applicable": 80,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": "2026-01-18",
     "next_business_day": "Y"
@@ -1033,25 +1160,33 @@
    "actual": "20.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: drop 'pay_date > add_days(doc_date, discount_days + grace_days)'",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {},
    "expected": "10.00",
    "actual": "20.00"
   },
   {
-   "unit": "paymentTermDiscount",
    "change": "when: drop 'pay_date <= add_days(doc_date, discount_days2 + grace_days)'",
+   "unit": "paymentTermDiscount",
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 76,
    "applicable": 13,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": "2026-02-20"
    },
@@ -1059,13 +1194,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "expect: 0 plus 1",
+   "unit": "invoiceDiscount",
    "when": "pay_date is null",
    "expect": "1",
+   "target": "result",
    "status": "broken",
-   "tries": 16,
+   "reason": "",
+   "tries": 18,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment date is empty, the discount is 1.",
    "changed": {
     "pay_date": null
    },
@@ -1073,13 +1212,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: == to !=",
+   "unit": "invoiceDiscount",
    "when": "line_basis != 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(grand_total * discount / 100, 2)",
+   "target": "result",
    "status": "broken",
-   "tries": 33,
+   "reason": "",
+   "tries": 41,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When line basis flag is not “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "line_basis": "Y"
    },
@@ -1087,29 +1230,30 @@
    "actual": "18.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: <= to <",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'N' and pay_date < add_days(doc_date, discount_days + grace_days)",
    "expect": "round(grand_total * discount / 100, 2)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 118,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "line_basis",
-    "pay_date"
-   ]
+   "database_runs": 0,
+   "sentence": "When line basis flag is “N” and payment date is before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places."
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: and to or",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'N' or pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(grand_total * discount / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 4,
+   "database_runs": 3,
+   "sentence": "When line basis flag is “N” or payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": "2027-01-02"
    },
@@ -1117,57 +1261,64 @@
    "actual": "0.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: + to -",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'N' and pay_date <= add_days(doc_date, discount_days - grace_days)",
    "expect": "round(grand_total * discount / 100, 2)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
-   "applicable": 152,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "line_basis",
-    "pay_date"
-   ]
+   "applicable": 155,
+   "database_runs": 17,
+   "sentence": "When line basis flag is “N” and payment date is on or before document date plus (discount days − grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places."
   },
   {
-   "unit": "invoiceDiscount",
    "change": "expect: 100 plus 1",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(grand_total * discount / 101, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When line basis flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 101, rounded to 2 places.",
    "changed": {},
    "expected": "19.80",
    "actual": "20.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "expect: 2 plus 1",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(grand_total * discount / 100, 3)",
-   "status": "held",
-   "tries": 300,
-   "applicable": 162,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "line_basis",
-    "pay_date"
-   ]
+   "target": "result",
+   "status": "broken",
+   "reason": "",
+   "tries": 13,
+   "applicable": 10,
+   "database_runs": 2,
+   "sentence": "When line basis flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 3 places.",
+   "changed": {
+    "grand_total": "12.34"
+   },
+   "expected": "0.247",
+   "actual": "0.25"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: drop 'line_basis == 'N''",
+   "unit": "invoiceDiscount",
    "when": "pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(grand_total * discount / 100, 2)",
+   "target": "result",
    "status": "broken",
-   "tries": 33,
-   "applicable": 25,
+   "reason": "",
+   "tries": 41,
+   "applicable": 31,
+   "database_runs": 2,
+   "sentence": "When payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "line_basis": "Y"
    },
@@ -1175,13 +1326,17 @@
    "actual": "18.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: drop 'pay_date <= add_days(doc_date, discount_days + grace_days)'",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'N'",
    "expect": "round(grand_total * discount / 100, 2)",
+   "target": "result",
    "status": "broken",
-   "tries": 10,
-   "applicable": 9,
+   "reason": "",
+   "tries": 12,
+   "applicable": 11,
+   "database_runs": 3,
+   "sentence": "When line basis flag is “N”, the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "doc_date": "2026-10-26"
    },
@@ -1189,69 +1344,75 @@
    "actual": "0.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: == to !=",
+   "unit": "invoiceDiscount",
    "when": "line_basis != 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(total_lines * discount / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When line basis flag is not “Y” and payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {},
    "expected": "18.00",
    "actual": "20.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: <= to <",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'Y' and pay_date < add_days(doc_date, discount_days + grace_days)",
    "expect": "round(total_lines * discount / 100, 2)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
-   "applicable": 36,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "line_basis",
-    "pay_date"
-   ]
+   "applicable": 47,
+   "database_runs": 0,
+   "sentence": "When line basis flag is “Y” and payment date is before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places."
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: and to or",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'Y' or pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(total_lines * discount / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When line basis flag is “Y” or payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {},
    "expected": "18.00",
    "actual": "20.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: + to -",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days - grace_days)",
    "expect": "round(total_lines * discount / 100, 2)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
-   "applicable": 45,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "line_basis",
-    "pay_date"
-   ]
+   "applicable": 61,
+   "database_runs": 18,
+   "sentence": "When line basis flag is “Y” and payment date is on or before document date plus (discount days − grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places."
   },
   {
-   "unit": "invoiceDiscount",
    "change": "expect: 100 plus 1",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(total_lines * discount / 101, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When line basis flag is “Y” and payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 101, rounded to 2 places.",
    "changed": {
     "line_basis": "Y"
    },
@@ -1259,41 +1420,52 @@
    "actual": "18.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "expect: 2 plus 1",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(total_lines * discount / 100, 3)",
-   "status": "held",
-   "tries": 300,
-   "applicable": 47,
-   "varied": [
-    "discount_days",
-    "doc_date",
-    "grace_days",
-    "line_basis",
-    "pay_date"
-   ]
+   "target": "result",
+   "status": "broken",
+   "reason": "",
+   "tries": 37,
+   "applicable": 8,
+   "database_runs": 2,
+   "sentence": "When line basis flag is “Y” and payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 3 places.",
+   "changed": {
+    "total_lines": "12.34",
+    "line_basis": "Y"
+   },
+   "expected": "0.247",
+   "actual": "0.25"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: drop 'line_basis == 'Y''",
+   "unit": "invoiceDiscount",
    "when": "pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "round(total_lines * discount / 100, 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {},
    "expected": "18.00",
    "actual": "20.00"
   },
   {
-   "unit": "invoiceDiscount",
    "change": "when: drop 'pay_date <= add_days(doc_date, discount_days + grace_days)'",
+   "unit": "invoiceDiscount",
    "when": "line_basis == 'Y'",
    "expect": "round(total_lines * discount / 100, 2)",
+   "target": "result",
    "status": "broken",
-   "tries": 18,
-   "applicable": 9,
+   "reason": "",
+   "tries": 22,
+   "applicable": 11,
+   "database_runs": 3,
+   "sentence": "When line basis flag is “Y”, the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "line_basis": "Y",
     "doc_date": "2026-10-26"
@@ -1302,13 +1474,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: == to !=",
+   "unit": "paymentTermDueDate",
    "when": "term_id != 9501 and due_fixed == 'N'",
    "expect": "add_days(doc_date, net_days)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 29,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is not 9,501 and fixed due date flag is “N”, the due date is document date plus net days.",
    "changed": {
     "due_fixed": "N",
     "term_id": "9500"
@@ -1317,25 +1493,33 @@
    "actual": "2026-01-10"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: == to !=",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed != 'N'",
    "expect": "add_days(doc_date, net_days)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,501 and fixed due date flag is not “N”, the due date is document date plus net days.",
    "changed": {},
    "expected": "2026-02-09",
    "actual": "2026-02-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: 9501 plus 1",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9502 and due_fixed == 'N'",
    "expect": "add_days(doc_date, net_days)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 29,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,502 and fixed due date flag is “N”, the due date is document date plus net days.",
    "changed": {
     "due_fixed": "N",
     "term_id": "9502"
@@ -1344,25 +1528,33 @@
    "actual": "2026-01-10"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: and to or",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 or due_fixed == 'N'",
    "expect": "add_days(doc_date, net_days)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 or fixed due date flag is “N”, the due date is document date plus net days.",
    "changed": {},
    "expected": "2026-02-09",
    "actual": "2026-02-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: drop 'term_id == 9501'",
+   "unit": "paymentTermDueDate",
    "when": "due_fixed == 'N'",
    "expect": "add_days(doc_date, net_days)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 46,
    "applicable": 23,
+   "database_runs": 3,
+   "sentence": "When fixed due date flag is “N”, the due date is document date plus net days.",
    "changed": {
     "due_fixed": "N",
     "term_id": "999999"
@@ -1371,25 +1563,33 @@
    "actual": "2026-01-10"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: drop 'due_fixed == 'N''",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501",
    "expect": "add_days(doc_date, net_days)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501, the due date is document date plus net days.",
    "changed": {},
    "expected": "2026-02-09",
    "actual": "2026-02-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: == to !=",
+   "unit": "paymentTermDueDate",
    "when": "term_id != 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is not 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "term_id": "9500"
    },
@@ -1397,13 +1597,17 @@
    "actual": "2026-01-10"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: == to !=",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed != 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 42,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 and fixed due date flag is not “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "due_fixed": "N"
    },
@@ -1411,13 +1615,17 @@
    "actual": "2026-02-09"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: 9501 plus 1",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9502 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,502 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "term_id": "9502"
    },
@@ -1425,13 +1633,17 @@
    "actual": "2026-01-10"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: and to or",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 or due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 or fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "term_id": "9500"
    },
@@ -1439,25 +1651,33 @@
    "actual": "2026-01-10"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "expect: > to >=",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 >= cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is at least cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {},
    "expected": "2026-03-15",
    "actual": "2026-02-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "expect: 1 plus 1",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 2 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 2 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "cutoff": "8"
    },
@@ -1465,13 +1685,17 @@
    "actual": "2026-03-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "expect: 1 plus 1",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 2), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 2) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "cutoff": "8"
    },
@@ -1479,13 +1703,17 @@
    "actual": "2026-03-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "expect: 1 plus 1",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 2), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 2 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "cutoff": "8"
    },
@@ -1493,37 +1721,49 @@
    "actual": "2026-03-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "expect: 1 plus 1",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 2), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 2) days) plus month offset months.",
    "changed": {},
    "expected": "2026-02-14",
    "actual": "2026-02-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "expect: - to +",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) + 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) + 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {},
    "expected": "2026-03-15",
    "actual": "2026-02-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "expect: - to +",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day + 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month + 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "cutoff": "8"
    },
@@ -1531,25 +1771,33 @@
    "actual": "2026-03-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "expect: - to +",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day + 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month + 1) days) plus month offset months.",
    "changed": {},
    "expected": "2026-02-17",
    "actual": "2026-02-15"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: drop 'term_id == 9501'",
+   "unit": "paymentTermDueDate",
    "when": "due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 68,
    "applicable": 65,
+   "database_runs": 3,
+   "sentence": "When fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "term_id": "999999"
    },
@@ -1557,13 +1805,17 @@
    "actual": "2026-01-10"
   },
   {
-   "unit": "paymentTermDueDate",
    "change": "when: drop 'due_fixed == 'Y''",
+   "unit": "paymentTermDueDate",
    "when": "term_id == 9501",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 42,
    "applicable": 28,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,501, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "due_fixed": "N"
    },
@@ -1571,13 +1823,17 @@
    "actual": "2026-02-09"
   },
   {
-   "unit": "acctBalance",
    "change": "when: and to or",
+   "unit": "acctBalance",
    "when": "account_type in ('A','E') or account_sign in ('N','D')",
    "expect": "debit - credit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 11,
    "applicable": 11,
+   "database_runs": 3,
+   "sentence": "When account type is “A” or “E” or account sign is “N” or “D”, the balance is debit amount − credit amount.",
    "changed": {
     "account_type": "L"
    },
@@ -1585,25 +1841,33 @@
    "actual": "-60"
   },
   {
-   "unit": "acctBalance",
    "change": "expect: - to +",
+   "unit": "acctBalance",
    "when": "account_type in ('A','E') and account_sign in ('N','D')",
    "expect": "debit + credit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When account type is “A” or “E” and account sign is “N” or “D”, the balance is debit amount + credit amount.",
    "changed": {},
    "expected": "140",
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: drop 'account_type in ('A','E')'",
+   "unit": "acctBalance",
    "when": "account_sign in ('N','D')",
    "expect": "debit - credit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 11,
    "applicable": 11,
+   "database_runs": 2,
+   "sentence": "When account sign is “N” or “D”, the balance is debit amount − credit amount.",
    "changed": {
     "account_type": "L"
    },
@@ -1611,13 +1875,17 @@
    "actual": "-60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: drop 'account_sign in ('N','D')'",
+   "unit": "acctBalance",
    "when": "account_type in ('A','E')",
    "expect": "debit - credit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 16,
    "applicable": 12,
+   "database_runs": 3,
+   "sentence": "When account type is “A” or “E”, the balance is debit amount − credit amount.",
    "changed": {
     "account_sign": "C"
    },
@@ -1625,13 +1893,17 @@
    "actual": "-60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: == to !=",
+   "unit": "acctBalance",
    "when": "account_id != 9601 and account_sign == 'C'",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 60,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When account is not 9,601 and account sign is “C”, the balance is credit amount − debit amount.",
    "changed": {
     "account_sign": "C",
     "account_id": "9600"
@@ -1640,25 +1912,33 @@
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: == to !=",
+   "unit": "acctBalance",
    "when": "account_id == 9601 and account_sign != 'C'",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When account is 9,601 and account sign is not “C”, the balance is credit amount − debit amount.",
    "changed": {},
    "expected": "-60",
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: 9601 plus 1",
+   "unit": "acctBalance",
    "when": "account_id == 9602 and account_sign == 'C'",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 60,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When account is 9,602 and account sign is “C”, the balance is credit amount − debit amount.",
    "changed": {
     "account_sign": "C",
     "account_id": "9602"
@@ -1667,25 +1947,33 @@
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: and to or",
+   "unit": "acctBalance",
    "when": "account_id == 9601 or account_sign == 'C'",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When account is 9,601 or account sign is “C”, the balance is credit amount − debit amount.",
    "changed": {},
    "expected": "-60",
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "expect: - to +",
+   "unit": "acctBalance",
    "when": "account_id == 9601 and account_sign == 'C'",
    "expect": "credit + debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When account is 9,601 and account sign is “C”, the balance is credit amount + debit amount.",
    "changed": {
     "account_sign": "C"
    },
@@ -1693,13 +1981,17 @@
    "actual": "-60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: drop 'account_id == 9601'",
+   "unit": "acctBalance",
    "when": "account_sign == 'C'",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 32,
    "applicable": 15,
+   "database_runs": 3,
+   "sentence": "When account sign is “C”, the balance is credit amount − debit amount.",
    "changed": {
     "account_sign": "C",
     "account_id": "0"
@@ -1708,25 +2000,33 @@
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: drop 'account_sign == 'C''",
+   "unit": "acctBalance",
    "when": "account_id == 9601",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When account is 9,601, the balance is credit amount − debit amount.",
    "changed": {},
    "expected": "-60",
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: == to !=",
+   "unit": "acctBalance",
    "when": "account_id != 9601 and account_sign == 'N' and account_type in ('L','O','R','M')",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 32,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When account is not 9,601 and account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount.",
    "changed": {
     "account_type": "L",
     "account_id": "9600"
@@ -1735,13 +2035,17 @@
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: == to !=",
+   "unit": "acctBalance",
    "when": "account_id == 9601 and account_sign != 'N' and account_type in ('L','O','R','M')",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 56,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When account is 9,601 and account sign is not “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount.",
    "changed": {
     "account_type": "R",
     "account_sign": "D"
@@ -1750,13 +2054,17 @@
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: 9601 plus 1",
+   "unit": "acctBalance",
    "when": "account_id == 9602 and account_sign == 'N' and account_type in ('L','O','R','M')",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 32,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When account is 9,602 and account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount.",
    "changed": {
     "account_type": "L",
     "account_id": "9602"
@@ -1765,37 +2073,49 @@
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: and to or",
+   "unit": "acctBalance",
    "when": "account_id == 9601 or account_sign == 'N' and account_type in ('L','O','R','M')",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When account is 9,601 or account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount.",
    "changed": {},
    "expected": "-60",
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: and to or",
+   "unit": "acctBalance",
    "when": "account_id == 9601 and account_sign == 'N' or account_type in ('L','O','R','M')",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When account is 9,601 and account sign is “N” or account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount.",
    "changed": {},
    "expected": "-60",
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "expect: - to +",
+   "unit": "acctBalance",
    "when": "account_id == 9601 and account_sign == 'N' and account_type in ('L','O','R','M')",
    "expect": "credit + debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 31,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When account is 9,601 and account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount + debit amount.",
    "changed": {
     "account_type": "L"
    },
@@ -1803,13 +2123,17 @@
    "actual": "-60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: drop 'account_id == 9601'",
+   "unit": "acctBalance",
    "when": "account_sign == 'N' and account_type in ('L','O','R','M')",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 34,
    "applicable": 6,
+   "database_runs": 3,
+   "sentence": "When account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount.",
    "changed": {
     "account_type": "M",
     "account_id": "0"
@@ -1818,13 +2142,17 @@
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: drop 'account_sign == 'N''",
+   "unit": "acctBalance",
    "when": "account_id == 9601 and account_type in ('L','O','R','M')",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 56,
    "applicable": 5,
+   "database_runs": 2,
+   "sentence": "When account is 9,601 and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount.",
    "changed": {
     "account_type": "R",
     "account_sign": "D"
@@ -1833,25 +2161,33 @@
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: drop 'account_type in ('L','O','R','M')'",
+   "unit": "acctBalance",
    "when": "account_id == 9601 and account_sign == 'N'",
    "expect": "credit - debit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When account is 9,601 and account sign is “N”, the balance is credit amount − debit amount.",
    "changed": {},
    "expected": "-60",
    "actual": "60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: == to !=",
+   "unit": "acctBalance",
    "when": "account_id != 0 or account_id is null",
    "expect": "debit - credit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 41,
    "applicable": 31,
+   "database_runs": 22,
+   "sentence": "When account is not 0 or account is empty, the balance is debit amount − credit amount.",
    "changed": {
     "account_type": "L"
    },
@@ -1859,25 +2195,30 @@
    "actual": "-60"
   },
   {
-   "unit": "acctBalance",
    "change": "when: 0 plus 1",
+   "unit": "acctBalance",
    "when": "account_id == 1 or account_id is null",
    "expect": "debit - credit",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 70,
-   "varied": [
-    "account_id"
-   ]
+   "database_runs": 34,
+   "sentence": "When account is 1 or account is empty, the balance is debit amount − credit amount."
   },
   {
-   "unit": "acctBalance",
    "change": "expect: - to +",
+   "unit": "acctBalance",
    "when": "account_id == 0 or account_id is null",
    "expect": "debit + credit",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When account is 0 or account is empty, the balance is debit amount + credit amount.",
    "changed": {
     "account_id": "0"
    },
@@ -1885,38 +2226,46 @@
    "actual": "60"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "when: == to !=",
+   "unit": "paymentTermDueDays",
    "when": "doc_date is null or term_id != 0",
    "expect": "0",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When document date is empty or payment term is not 0, the number of days overdue is 0.",
    "changed": {},
    "expected": "0",
    "actual": "20"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "when: 0 plus 1",
+   "unit": "paymentTermDueDays",
    "when": "doc_date is null or term_id == 1",
    "expect": "0",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 83,
-   "varied": [
-    "doc_date",
-    "term_id"
-   ]
+   "database_runs": 59,
+   "sentence": "When document date is empty or payment term is 1, the number of days overdue is 0."
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "expect: 0 plus 1",
+   "unit": "paymentTermDueDays",
    "when": "doc_date is null or term_id == 0",
    "expect": "1",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When document date is empty or payment term is 0, the number of days overdue is 1.",
    "changed": {
     "term_id": "0"
    },
@@ -1924,13 +2273,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "when: == to !=",
+   "unit": "paymentTermDueDays",
    "when": "term_id != 9901 and due_fixed == 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is not 9,901 and fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
    "changed": {
     "term_id": "9900"
    },
@@ -1938,13 +2291,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "when: == to !=",
+   "unit": "paymentTermDueDays",
    "when": "term_id == 9901 and due_fixed != 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 31,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,901 and fixed due date flag is not “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
    "changed": {
     "due_fixed": "Y"
    },
@@ -1952,13 +2309,17 @@
    "actual": "-14"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "when: 9901 plus 1",
+   "unit": "paymentTermDueDays",
    "when": "term_id == 9902 and due_fixed == 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,902 and fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
    "changed": {
     "term_id": "9902"
    },
@@ -1966,13 +2327,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "when: and to or",
+   "unit": "paymentTermDueDays",
    "when": "term_id == 9901 or due_fixed == 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,901 or fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
    "changed": {
     "term_id": "9900"
    },
@@ -1980,13 +2345,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "when: and to or",
+   "unit": "paymentTermDueDays",
    "when": "term_id == 9901 and due_fixed == 'N' or pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,901 and fixed due date flag is “N” or payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
    "changed": {
     "term_id": "9900"
    },
@@ -1994,13 +2363,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "expect: 0 plus 1",
+   "unit": "paymentTermDueDays",
    "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 1)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 16,
    "applicable": 6,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,901 and fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 1 if that is empty).",
    "changed": {
     "doc_date": null
    },
@@ -2008,25 +2381,33 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "expect: - to +",
+   "unit": "paymentTermDueDays",
    "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) + net_days, 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,901 and fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) + net days) (or 0 if that is empty).",
    "changed": {},
    "expected": "80",
    "actual": "20"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "expect: ignore empty",
+   "unit": "paymentTermDueDays",
    "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
    "expect": "(days_between(doc_date, pay_date) - net_days)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 16,
    "applicable": 6,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,901 and fixed due date flag is “N” and payment date is not empty, the number of days overdue is (the number of days from document date to payment date) − net days.",
    "changed": {
     "doc_date": null
    },
@@ -2034,13 +2415,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "when: drop 'term_id == 9901'",
+   "unit": "paymentTermDueDays",
    "when": "due_fixed == 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 35,
    "applicable": 33,
+   "database_runs": 2,
+   "sentence": "When fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
    "changed": {
     "term_id": "0"
    },
@@ -2048,13 +2433,17 @@
    "actual": "0"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "when: drop 'due_fixed == 'N''",
+   "unit": "paymentTermDueDays",
    "when": "term_id == 9901 and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 31,
    "applicable": 10,
+   "database_runs": 2,
+   "sentence": "When payment term is 9,901 and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
    "changed": {
     "due_fixed": "Y"
    },
@@ -2062,13 +2451,17 @@
    "actual": "-14"
   },
   {
-   "unit": "paymentTermDueDays",
    "change": "when: drop 'pay_date is not null'",
+   "unit": "paymentTermDueDays",
    "when": "term_id == 9901 and due_fixed == 'N'",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 28,
    "applicable": 10,
+   "database_runs": 3,
+   "sentence": "When payment term is 9,901 and fixed due date flag is “N”, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
    "changed": {
     "pay_date": null
    },
@@ -2076,25 +2469,33 @@
    "actual": "319"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: == to !=",
+   "unit": "currencyConvert",
    "when": "amount != 0",
    "expect": "0",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When amount is not 0, the converted amount is 0.",
    "changed": {},
    "expected": "0",
    "actual": "64.72"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: 0 plus 1",
+   "unit": "currencyConvert",
    "when": "amount == 1",
    "expect": "0",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When amount is 1, the converted amount is 0.",
    "changed": {
     "amount": "1"
    },
@@ -2102,13 +2503,17 @@
    "actual": "0.65"
   },
   {
-   "unit": "currencyConvert",
    "change": "expect: 0 plus 1",
+   "unit": "currencyConvert",
    "when": "amount == 0",
    "expect": "1",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When amount is 0, the converted amount is 1.",
    "changed": {
     "amount": "0"
    },
@@ -2116,25 +2521,33 @@
    "actual": "0"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: == to !=",
+   "unit": "currencyConvert",
    "when": "from_currency != to_currency",
    "expect": "amount",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When source currency is not target currency, the converted amount is amount.",
    "changed": {},
    "expected": "100",
    "actual": "64.72"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: == to !=",
+   "unit": "currencyConvert",
    "when": "from_currency != 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When source currency is not 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "from_currency": "91100"
    },
@@ -2142,13 +2555,17 @@
    "actual": null
   },
   {
-   "unit": "currencyConvert",
    "change": "when: == to !=",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency != 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When source currency is 91,101 and target currency is not 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "to_currency": "91101"
    },
@@ -2156,45 +2573,43 @@
    "actual": "100"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: >= to >",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date > date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 57,
-   "varied": [
-    "amount",
-    "conv_date",
-    "from_currency",
-    "precision",
-    "to_currency"
-   ]
+   "database_runs": 0,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places."
   },
   {
-   "unit": "currencyConvert",
    "change": "when: <= to <",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date < date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 58,
-   "varied": [
-    "amount",
-    "conv_date",
-    "from_currency",
-    "precision",
-    "to_currency"
-   ]
+   "database_runs": 0,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places."
   },
   {
-   "unit": "currencyConvert",
    "change": "when: != to ==",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount == 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 222,
    "applicable": 9,
+   "database_runs": 4,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "amount": "0",
     "rate": null
@@ -2203,13 +2618,17 @@
    "actual": "0"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: 91101 plus 1",
+   "unit": "currencyConvert",
    "when": "from_currency == 91102 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When source currency is 91,102 and target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "from_currency": "91102"
    },
@@ -2217,13 +2636,17 @@
    "actual": "100"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: 91102 plus 1",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91103 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When source currency is 91,101 and target currency is 91,103 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "to_currency": "91103"
    },
@@ -2231,29 +2654,30 @@
    "actual": null
   },
   {
-   "unit": "currencyConvert",
    "change": "when: 0 plus 1",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 1",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 79,
-   "varied": [
-    "amount",
-    "conv_date",
-    "from_currency",
-    "precision",
-    "to_currency"
-   ]
+   "database_runs": 20,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 1, the converted amount is amount × stored rate, rounded to target currency precision places."
   },
   {
-   "unit": "currencyConvert",
    "change": "when: and to or",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 or to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When source currency is 91,101 or target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "to_currency": "91101"
    },
@@ -2261,13 +2685,17 @@
    "actual": "100"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: and to or",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 or conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 or conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "from_currency": "91100"
    },
@@ -2275,13 +2703,17 @@
    "actual": null
   },
   {
-   "unit": "currencyConvert",
    "change": "when: and to or",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' or conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 or conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "from_currency": "91100"
    },
@@ -2289,13 +2721,17 @@
    "actual": null
   },
   {
-   "unit": "currencyConvert",
    "change": "when: and to or",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' or precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 or target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "from_currency": "91100"
    },
@@ -2303,13 +2739,17 @@
    "actual": null
   },
   {
-   "unit": "currencyConvert",
    "change": "when: and to or",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null or amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty or amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "from_currency": "91100"
    },
@@ -2317,13 +2757,17 @@
    "actual": null
   },
   {
-   "unit": "currencyConvert",
    "change": "when: drop 'from_currency == 91101'",
+   "unit": "currencyConvert",
    "when": "to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 56,
    "applicable": 22,
+   "database_runs": 2,
+   "sentence": "When target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "from_currency": "91102"
    },
@@ -2331,13 +2775,17 @@
    "actual": "100"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: drop 'to_currency == 91102'",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 93,
    "applicable": 22,
+   "database_runs": 2,
+   "sentence": "When source currency is 91,101 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "to_currency": "91101"
    },
@@ -2345,13 +2793,17 @@
    "actual": "100"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: drop 'conv_date >= date'2026-01-01''",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 115,
    "applicable": 14,
+   "database_runs": 3,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "conv_date": "2025-12-31"
    },
@@ -2359,13 +2811,17 @@
    "actual": null
   },
   {
-   "unit": "currencyConvert",
    "change": "when: drop 'conv_date <= date'2026-12-31''",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and precision is not null and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 129,
    "applicable": 18,
+   "database_runs": 3,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 and target currency precision is not empty and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "conv_date": "2027-01-01"
    },
@@ -2373,13 +2829,17 @@
    "actual": null
   },
   {
-   "unit": "currencyConvert",
    "change": "when: drop 'precision is not null'",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and amount != 0",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 253,
    "applicable": 66,
+   "database_runs": 3,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and amount is not 0, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
     "precision": null
    },
@@ -2387,28 +2847,30 @@
    "actual": "64.716900"
   },
   {
-   "unit": "currencyConvert",
    "change": "when: drop 'amount != 0'",
+   "unit": "currencyConvert",
    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null",
    "expect": "round(amount * rate, precision)",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 64,
-   "varied": [
-    "conv_date",
-    "from_currency",
-    "precision",
-    "to_currency"
-   ]
+   "database_runs": 5,
+   "sentence": "When source currency is 91,101 and target currency is 91,102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty, the converted amount is amount × stored rate, rounded to target currency precision places."
   },
   {
-   "unit": "invoicePaid",
    "change": "when: and to or",
+   "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') or status2 in ('CO','CL') and multiplier is not null",
    "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 16,
    "applicable": 16,
+   "database_runs": 3,
+   "sentence": "When first allocation status is “CO” or “CL” or second allocation status is “CO” or “CL” and payables multiplier is not empty, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
     "status1": "DR"
    },
@@ -2416,13 +2878,17 @@
    "actual": "50.00"
   },
   {
-   "unit": "invoicePaid",
    "change": "when: and to or",
+   "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') and status2 in ('CO','CL') or multiplier is not null",
    "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 16,
    "applicable": 16,
+   "database_runs": 2,
+   "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” or payables multiplier is not empty, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
     "status1": "DR"
    },
@@ -2430,13 +2896,17 @@
    "actual": "50.00"
   },
   {
-   "unit": "invoicePaid",
    "change": "expect: 0 plus 1",
+   "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
    "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 1), 2) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 5,
    "applicable": 5,
+   "database_runs": 2,
+   "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 1 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
     "amount1": null
    },
@@ -2444,13 +2914,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "invoicePaid",
    "change": "expect: 2 plus 1",
+   "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
    "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 3) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 3,
    "applicable": 3,
+   "database_runs": 2,
+   "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 3 places) × payables multiplier.",
    "changed": {
     "amount1": "0.005"
    },
@@ -2458,49 +2932,65 @@
    "actual": "56.01"
   },
   {
-   "unit": "invoicePaid",
    "change": "expect: + to -",
+   "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
    "expect": "round(coalesce(amount1 - discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty, the amount paid is ((first allocated amount − first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {},
    "expected": "146.00",
    "actual": "156.00"
   },
   {
-   "unit": "invoicePaid",
    "change": "expect: + to -",
+   "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
    "expect": "round(coalesce(amount1 + discount1 - write_off1 + amount2, 0), 2) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty, the amount paid is ((first allocated amount + first discount amount − first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {},
    "expected": "154.00",
    "actual": "156.00"
   },
   {
-   "unit": "invoicePaid",
    "change": "expect: + to -",
+   "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
    "expect": "round(coalesce(amount1 + discount1 + write_off1 - amount2, 0), 2) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty, the amount paid is ((first allocated amount + first discount amount + first write-off amount − second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {},
    "expected": "56.00",
    "actual": "156.00"
   },
   {
-   "unit": "invoicePaid",
    "change": "expect: ignore empty",
+   "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
    "expect": "round((amount1 + discount1 + write_off1 + amount2), 2) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 5,
    "applicable": 5,
+   "database_runs": 2,
+   "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty, the amount paid is (first allocated amount + first discount amount + first write-off amount + second allocated amount, rounded to 2 places) × payables multiplier.",
    "changed": {
     "amount1": null
    },
@@ -2508,13 +2998,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "invoicePaid",
    "change": "when: drop 'status1 in ('CO','CL')'",
+   "unit": "invoicePaid",
    "when": "status2 in ('CO','CL') and multiplier is not null",
    "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 16,
    "applicable": 16,
+   "database_runs": 2,
+   "sentence": "When second allocation status is “CO” or “CL” and payables multiplier is not empty, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
     "status1": "DR"
    },
@@ -2522,13 +3016,17 @@
    "actual": "50.00"
   },
   {
-   "unit": "invoicePaid",
    "change": "when: drop 'status2 in ('CO','CL')'",
+   "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') and multiplier is not null",
    "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 24,
    "applicable": 21,
+   "database_runs": 3,
+   "sentence": "When first allocation status is “CO” or “CL” and payables multiplier is not empty, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
     "status2": "DR"
    },
@@ -2536,13 +3034,17 @@
    "actual": "106.00"
   },
   {
-   "unit": "invoicePaid",
    "change": "when: drop 'multiplier is not null'",
+   "unit": "invoicePaid",
    "when": "status1 in ('CO','CL') and status2 in ('CO','CL')",
    "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 27,
    "applicable": 23,
+   "database_runs": 3,
+   "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL”, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
     "multiplier": null
    },
@@ -2550,13 +3052,17 @@
    "actual": "156.00"
   },
   {
-   "unit": "paymentAllocated",
    "change": "when: > to >=",
+   "unit": "paymentAllocated",
    "when": "charge_id >= 0 and pay_amount is not null",
    "expect": "pay_amount",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When charge is at least 0 and payment amount is not empty, the allocated amount is payment amount.",
    "changed": {
     "charge_id": "0"
    },
@@ -2564,50 +3070,62 @@
    "actual": "250.00"
   },
   {
-   "unit": "paymentAllocated",
    "change": "when: 0 plus 1",
+   "unit": "paymentAllocated",
    "when": "charge_id > 1 and pay_amount is not null",
    "expect": "pay_amount",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 43,
-   "varied": [
-    "charge_id",
-    "pay_amount"
-   ]
+   "database_runs": 23,
+   "sentence": "When charge is more than 1 and payment amount is not empty, the allocated amount is payment amount."
   },
   {
-   "unit": "paymentAllocated",
    "change": "when: and to or",
+   "unit": "paymentAllocated",
    "when": "charge_id > 0 or pay_amount is not null",
    "expect": "pay_amount",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When charge is more than 0 or payment amount is not empty, the allocated amount is payment amount.",
    "changed": {},
    "expected": "500",
    "actual": "250.00"
   },
   {
-   "unit": "paymentAllocated",
    "change": "when: drop 'charge_id > 0'",
+   "unit": "paymentAllocated",
    "when": "pay_amount is not null",
    "expect": "pay_amount",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment amount is not empty, the allocated amount is payment amount.",
    "changed": {},
    "expected": "500",
    "actual": "250.00"
   },
   {
-   "unit": "paymentAllocated",
    "change": "when: drop 'pay_amount is not null'",
+   "unit": "paymentAllocated",
    "when": "charge_id > 0",
    "expect": "pay_amount",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 20,
    "applicable": 5,
+   "database_runs": 3,
+   "sentence": "When charge is more than 0, the allocated amount is payment amount.",
    "changed": {
     "pay_amount": null,
     "charge_id": "1"
@@ -2616,13 +3134,17 @@
    "actual": "250.00"
   },
   {
-   "unit": "paymentAllocated",
    "change": "when: == to !=",
+   "unit": "paymentAllocated",
    "when": "status in ('CO','CL') and (charge_id is null or charge_id != 0)",
    "expect": "round(coalesce(amount1 + amount2, 0), 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 3,
+   "database_runs": 3,
+   "sentence": "When allocation status is “CO” or “CL” and (charge is empty or charge is not 0), the allocated amount is (first allocated amount + second allocated amount) (or 0 if that is empty), rounded to 2 places.",
    "changed": {
     "charge_id": "1"
    },
@@ -2630,13 +3152,17 @@
    "actual": "500"
   },
   {
-   "unit": "paymentAllocated",
    "change": "when: 0 plus 1",
+   "unit": "paymentAllocated",
    "when": "status in ('CO','CL') and (charge_id is null or charge_id == 1)",
    "expect": "round(coalesce(amount1 + amount2, 0), 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 2,
+   "database_runs": 2,
+   "sentence": "When allocation status is “CO” or “CL” and (charge is empty or charge is 1), the allocated amount is (first allocated amount + second allocated amount) (or 0 if that is empty), rounded to 2 places.",
    "changed": {
     "charge_id": "1"
    },
@@ -2644,13 +3170,17 @@
    "actual": "500"
   },
   {
-   "unit": "paymentAllocated",
    "change": "when: and to or",
+   "unit": "paymentAllocated",
    "when": "status in ('CO','CL') or (charge_id is null or charge_id == 0)",
    "expect": "round(coalesce(amount1 + amount2, 0), 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 4,
+   "database_runs": 2,
+   "sentence": "When allocation status is “CO” or “CL” or charge is empty or charge is 0, the allocated amount is (first allocated amount + second allocated amount) (or 0 if that is empty), rounded to 2 places.",
    "changed": {
     "charge_id": "1"
    },
@@ -2658,13 +3188,17 @@
    "actual": "500"
   },
   {
-   "unit": "paymentAllocated",
    "change": "expect: 0 plus 1",
+   "unit": "paymentAllocated",
    "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0)",
    "expect": "round(coalesce(amount1 + amount2, 1), 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 38,
    "applicable": 19,
+   "database_runs": 2,
+   "sentence": "When allocation status is “CO” or “CL” and (charge is empty or charge is 0), the allocated amount is (first allocated amount + second allocated amount) (or 1 if that is empty), rounded to 2 places.",
    "changed": {
     "amount1": null
    },
@@ -2672,13 +3206,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentAllocated",
    "change": "expect: 2 plus 1",
+   "unit": "paymentAllocated",
    "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0)",
    "expect": "round(coalesce(amount1 + amount2, 0), 3)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 30,
    "applicable": 15,
+   "database_runs": 2,
+   "sentence": "When allocation status is “CO” or “CL” and (charge is empty or charge is 0), the allocated amount is (first allocated amount + second allocated amount) (or 0 if that is empty), rounded to 3 places.",
    "changed": {
     "amount1": "0.005"
    },
@@ -2686,25 +3224,33 @@
    "actual": "50.01"
   },
   {
-   "unit": "paymentAllocated",
    "change": "expect: + to -",
+   "unit": "paymentAllocated",
    "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0)",
    "expect": "round(coalesce(amount1 - amount2, 0), 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When allocation status is “CO” or “CL” and (charge is empty or charge is 0), the allocated amount is (first allocated amount − second allocated amount) (or 0 if that is empty), rounded to 2 places.",
    "changed": {},
    "expected": "150.00",
    "actual": "250.00"
   },
   {
-   "unit": "paymentAllocated",
    "change": "expect: ignore empty",
+   "unit": "paymentAllocated",
    "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0)",
    "expect": "round((amount1 + amount2), 2)",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 38,
    "applicable": 19,
+   "database_runs": 2,
+   "sentence": "When allocation status is “CO” or “CL” and (charge is empty or charge is 0), the allocated amount is first allocated amount + second allocated amount, rounded to 2 places.",
    "changed": {
     "amount1": null
    },
@@ -2712,13 +3258,17 @@
    "actual": "0.00"
   },
   {
-   "unit": "paymentAvailable",
    "change": "when: > to >=",
+   "unit": "paymentAvailable",
    "when": "charge_id >= 0 and pay_amount is not null",
    "expect": "0",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 2,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When charge is at least 0 and payment amount is not empty, the available amount is 0.",
    "changed": {
     "charge_id": "0"
    },
@@ -2726,38 +3276,46 @@
    "actual": "300.00"
   },
   {
-   "unit": "paymentAvailable",
    "change": "when: 0 plus 1",
+   "unit": "paymentAvailable",
    "when": "charge_id > 1 and pay_amount is not null",
    "expect": "0",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 64,
-   "varied": [
-    "charge_id",
-    "pay_amount"
-   ]
+   "database_runs": 20,
+   "sentence": "When charge is more than 1 and payment amount is not empty, the available amount is 0."
   },
   {
-   "unit": "paymentAvailable",
    "change": "when: and to or",
+   "unit": "paymentAvailable",
    "when": "charge_id > 0 or pay_amount is not null",
    "expect": "0",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 3,
+   "sentence": "When charge is more than 0 or payment amount is not empty, the available amount is 0.",
    "changed": {},
    "expected": "0",
    "actual": "300.00"
   },
   {
-   "unit": "paymentAvailable",
    "change": "expect: 0 plus 1",
+   "unit": "paymentAvailable",
    "when": "charge_id > 0 and pay_amount is not null",
    "expect": "1",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 4,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When charge is more than 0 and payment amount is not empty, the available amount is 1.",
    "changed": {
     "charge_id": "1"
    },
@@ -2765,28 +3323,33 @@
    "actual": "0"
   },
   {
-   "unit": "paymentAvailable",
    "change": "when: drop 'charge_id > 0'",
+   "unit": "paymentAvailable",
    "when": "pay_amount is not null",
    "expect": "0",
+   "target": "result",
    "status": "broken",
+   "reason": "",
    "tries": 1,
    "applicable": 1,
+   "database_runs": 2,
+   "sentence": "When payment amount is not empty, the available amount is 0.",
    "changed": {},
    "expected": "0",
    "actual": "300.00"
   },
   {
-   "unit": "paymentAvailable",
    "change": "when: drop 'pay_amount is not null'",
+   "unit": "paymentAvailable",
    "when": "charge_id > 0",
    "expect": "0",
+   "target": "result",
    "status": "held",
+   "reason": "",
    "tries": 300,
    "applicable": 90,
-   "varied": [
-    "charge_id"
-   ]
+   "database_runs": 6,
+   "sentence": "When charge is more than 0, the available amount is 0."
   }
  ]
 }

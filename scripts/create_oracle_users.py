@@ -32,8 +32,7 @@ def main() -> None:
         ensure_user(cursor, "PRAMAN_OWNER", env["ORACLE_OWNER_PASSWORD"], OWNER_RIGHTS)
         ensure_user(cursor, "PRAMAN_RUN", env["ORACLE_PASSWORD"], "CREATE SESSION")
         cursor.execute(
-            "SELECT property_value FROM database_properties "
-            "WHERE property_name = 'DEFAULT_PERMANENT_TABLESPACE'"
+            "SELECT property_value FROM database_properties WHERE property_name = 'DEFAULT_PERMANENT_TABLESPACE'"
         )
         tablespace = cursor.fetchone()[0]
         cursor.execute(f"ALTER USER PRAMAN_OWNER QUOTA 200M ON {tablespace}")

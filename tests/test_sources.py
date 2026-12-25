@@ -1,12 +1,13 @@
 """Cleaning of source files, and the catalogue that is built on them."""
 
-import re
 from datetime import date
 
 import pytest
 
-from scripts import build_sandbox, catalog
-from scripts.sources import CACHE, COMMITTING, blank_comments, clean, oracle_files, statements
+from core import harness as catalog
+from core.sources import CACHE, blank_comments, clean, oracle_files, statements
+from oracle.preflight import commits
+from scripts import build_sandbox
 
 needs_source = pytest.mark.skipif(not CACHE.exists(), reason="run scripts/fetch_adempiere.py first")
 
@@ -44,7 +45,7 @@ def test_today_is_resolved():
 
 
 def test_there_are_15_units_with_harnesses():
-    assert [u["name"] for u in catalog.units()["units"]] == list(catalog.harnesses())
+    assert list(catalog.units()) == list(catalog.harnesses())
     assert len(catalog.harnesses()) == 15
 
 
@@ -54,51 +55,44 @@ def test_all_64_files_are_found():
 
 
 @needs_source
+def test_every_harness_file_is_valid():
+    good, bad = catalog.load_harnesses()
+    assert bad == {} and len(good) == 15
+
+
+@needs_source
 @pytest.mark.parametrize("name", list(catalog.harnesses()))
-def test_harness_is_consistent(name):
+def test_harness_rows(name):
+    """Every place points to a base row. Rows that depend on today are always set again before a run."""
     harness = catalog.harnesses()[name]
-    used = {v[1:] for v in harness["call"]["args"].values() if isinstance(v, str) and v.startswith("$")}
-    tables = catalog.model()
-    for key, variable in harness["variables"].items():
-        assert "set" in variable or "arg" in variable, key
-        assert ("arg" in variable) == (key in used), f"{key}: arg and call.args disagree"
-        if "arg" in variable:
-            assert harness["call"]["args"][variable["arg"]] == f"${key}"
-        assert variable["base"] is not None or variable.get("nullable"), key
-    places = [v["set"] for v in harness["variables"].values() if "set" in v]
-    places += [o["from"] for o in harness["observe"].values() if "@" in o["from"]]
-    for spot in places:
-        table, column, row = re.fullmatch(r"(\w+)\.(\w+)@(\d+)", spot).groups()
-        assert table in harness["tables"]
-        assert column in {c.name for c in tables[table]}
-        assert int(row) in catalog.base_rows()[table], f"{spot}: no such row"
-    assert set(harness["smoke"]) == set(harness["observe"])
+    places = {v.set for v in harness.variables.values() if v.set}
+    for spot in places | {o.from_ for o in harness.observe.values() if "@" in o.from_}:
+        table, _, _, key = catalog.place(spot)
+        assert table in harness.tables
+        assert key in catalog.base_rows()[table], f"{spot}: no such row"
+    for table, rows in harness.rows.items():
+        for row in rows:
+            for column, value in row.items():
+                if str(value).startswith("today"):
+                    assert f"{table}.{column}@{row[catalog.key_column(table)]}" in places
 
 
 @needs_source
 def test_harness_arguments_match_the_source():
     """A misspelt argument would only show up on Oracle."""
-    for unit in catalog.units()["units"]:
+    for name, unit in catalog.units().items():
         code = blank_comments(catalog.object_sql(unit["path"]))
         header = code.split("(", 1)[1].split(")", 1)[0]
         in_code = {part.split()[0].upper() for part in header.split(",")}
-        call = catalog.harnesses()[unit["name"]]["call"]
-        assert in_code == set(call["args"]) | set(call.get("out", {})), unit["name"]
+        call = catalog.harnesses()[name].call
+        assert in_code == set(call.args) | set(call.out), name
 
 
 @needs_source
 def test_reset_mode_matches_the_code():
     """Code that commits, itself or through a call, must use restore mode (PRD 12.3)."""
-    spec = catalog.units()
-    items = {u["name"]: u for u in spec["units"]} | spec["helpers"]
-
-    def commits(name: str) -> bool:
-        item = items[name]
-        own = bool(COMMITTING.search(blank_comments(catalog.object_sql(item["path"]), strings=True)))
-        return own or any(commits(other) for other in item.get("needs", []) + item.get("helpers", []))
-
     for name, harness in catalog.harnesses().items():
-        assert (harness["reset"] == "restore") == commits(name), name
+        assert (harness.reset == "restore") == commits(name), name
 
 
 @needs_source

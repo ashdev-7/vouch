@@ -9,8 +9,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts.sources import ROOT
-from spikes.run_golden import source_of
+from core.harness import source_text, units
+from core.sources import ROOT
 
 RULES = [
     (
@@ -40,7 +40,7 @@ pre{font:12px/1.45 Consolas,monospace;background:#f5f5f3;padding:1rem;white-spac
 def main() -> None:
     parts = []
     for letter, unit, first, sentence in RULES:
-        lines = source_of(unit).splitlines()
+        lines = source_text(units()[unit]["path"]).splitlines()
         shown = "\n".join(f"{i:3}  {t}" for i, t in enumerate(lines, 1) if i >= first and t.strip() != "/")
         parts.append(
             f"<section><h1>Rule {letter} &middot; {unit}</h1><p class=rule>{html.escape(sentence)}</p>"
@@ -49,9 +49,7 @@ def main() -> None:
         )
     parts.append("<p>Code: ADempiere, GPL v2, github.com/adempiere/adempiere</p>")
     target = ROOT / ".cache" / "session-1-sheet.html"
-    page = f"<!doctype html><meta charset=utf-8><title>Three rules</title><style>{STYLE}</style>" + "".join(
-        parts
-    )
+    page = f"<!doctype html><meta charset=utf-8><title>Three rules</title><style>{STYLE}</style>" + "".join(parts)
     target.write_text(page, encoding="utf-8")
     print(target)
 

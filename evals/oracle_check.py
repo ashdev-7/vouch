@@ -15,12 +15,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts import catalog
-from scripts.sources import ROOT
 from spikes.attack import base_case
 from spikes.rule_language import evaluate, parse
 from spikes.run_golden import connect
 from spikes.runners import tidy
+
+from core import harness as catalog
+from core.sources import ROOT
 
 MUST_FAIL = {
     "create a table": "CREATE TABLE PRAMAN_RUN.X1 (a NUMBER)",

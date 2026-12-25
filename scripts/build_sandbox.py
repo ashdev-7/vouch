@@ -13,8 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts import catalog
-from scripts.sources import ROOT, statements
+from core import harness as catalog
+from core.sources import ROOT, statements
 
 OWNER, RUNNER = "PRAMAN_OWNER", "PRAMAN_RUN"
 
@@ -62,8 +62,7 @@ def insert_row(table: str, row: dict) -> tuple[str, dict]:
 
 def objects() -> list[tuple[str, str]]:
     """(name, CREATE statement) for shims, helpers, units and views, in an order that compiles."""
-    spec = catalog.units()
-    units = {u["name"]: u for u in spec["units"]}
+    spec, units = catalog.catalogue(), catalog.units()
     shims = {}
     for sql in statements((catalog.CATALOG / "shims.sql").read_text(encoding="utf-8")):
         create = sql[sql.index("CREATE") :]
@@ -88,8 +87,7 @@ def objects() -> list[tuple[str, str]]:
 
 
 def grants() -> list[str]:
-    spec = catalog.units()
-    result = [f"GRANT EXECUTE ON {u['name']} TO {RUNNER}" for u in spec["units"]]
+    result = [f"GRANT EXECUTE ON {name} TO {RUNNER}" for name in catalog.units()]
     for table in catalog.needed_tables():
         result.append(f"GRANT SELECT, INSERT, UPDATE, DELETE ON {table} TO {RUNNER}")
         result.append(f"GRANT SELECT ON PB_{table} TO {RUNNER}")

@@ -1,0 +1,46 @@
+"""Run the app without Oracle and without an AI key, to work on the pages.
+
+Uses ADempiere's PostgreSQL functions and a hand-written AI answer. Every page says so.
+Usage: python scripts/dev_server.py   (needs DATABASE_URL and TRIAL_POSTGRES_URL)
+"""
+
+import os
+import sys
+from pathlib import Path
+
+import uvicorn
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from app.config import Settings
+from app.main import create_app
+from evals.postgres_trial import TrialAccess
+from scripts.migrate import migrate
+from tests.conftest import SAVED, FakeAi
+
+
+class Repeating(FakeAi):
+    """Gives the same answers for ever. Only invoiceDiscount gets rules that make sense."""
+
+    def create(self, **request):
+        kind = "repair" if "<failing_cases>" in request["messages"][0]["content"] else "extract"
+        self.answers = [SAVED[kind]]
+        return super().create(**request)
+
+
+def main() -> None:
+    url = os.environ["DATABASE_URL"]
+    migrate(url)
+    settings = Settings(
+        "dev",
+        "dev-only-not-secret",
+        url,
+        engineer_password="engineer-local",  # noqa: S106
+        approver_password="approver-local",  # noqa: S106
+    )
+    app = create_app(settings, TrialAccess(os.environ["TRIAL_POSTGRES_URL"]), Repeating())
+    uvicorn.run(app, host="127.0.0.1", port=8000, access_log=False)
+
+
+if __name__ == "__main__":
+    main()

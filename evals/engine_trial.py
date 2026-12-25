@@ -1,22 +1,21 @@
-"""SPIKE: how good is the attack engine? Rules believed true, plus automatic wrong versions of them.
+"""How good is the attack engine? Rules believed true, plus automatic wrong versions of them.
 
-This is a trial of the engine on PostgreSQL, not the eval in PRD section 22. The rules below were
+This is a trial of the engine by its author, not the eval in PRD section 22. The rules below were
 written by reading the code, and a wrong version can happen to mean the same thing as the original.
 
-Usage: python spikes/mutation_trial.py   (needs SPIKE_POSTGRES_URL)
+Usage: python evals/engine_trial.py postgres | oracle
 """
 
-import json
 import re
 import sys
 import time
+from collections import Counter
 from pathlib import Path
+from statistics import median
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts import catalog
-from spikes.attack import Judge
-from spikes.run_golden import connect, source_of, two_moves
+from evals.tester import connect, save, two_moves
 
 ON_TIME = "pay_date <= add_days(doc_date, discount_days + grace_days)"
 LATE = "pay_date > add_days(doc_date, discount_days + grace_days)"
@@ -58,9 +57,7 @@ def mutants(when: str, expect: str) -> list[tuple[str, str, str]]:
     for part, text in (("when", when), ("expect", expect)):
 
         def put(label: str, new: str, part=part) -> None:
-            found.append(
-                (f"{part}: {label}", new, expect) if part == "when" else (f"{part}: {label}", when, new)
-            )
+            found.append((f"{part}: {label}", new, expect) if part == "when" else (f"{part}: {label}", when, new))
 
         for m in re.finditer(r"<=|>=|==|!=|<|>", text):
             put(f"{m.group()} to {swaps[m.group()]}", text[: m.start()] + swaps[m.group()] + text[m.end() :])
@@ -82,56 +79,26 @@ def mutants(when: str, expect: str) -> list[tuple[str, str, str]]:
     return found
 
 
-def main() -> None:
-    runner, judges, start = connect("postgres"), {}, time.perf_counter()
+def main(kind: str) -> None:
+    tester, start = connect(kind), time.perf_counter()
     originals, wrong = [], []
     for unit, when, expect in TRUE_RULES:
-        judge = judges.setdefault(unit, Judge(runner, catalog.harnesses()[unit], source_of(unit)))
-        base = {"unit": unit, "when": when, "expect": expect}
-        originals.append(base | judge.test({"when": when, "expect": expect, "target": "result"}))
+        base = {"unit": unit, "when": when, "expect": expect, "target": "result"}
+        originals.append(tester.report(base))
         for label, new_when, new_expect in mutants(when, expect):
-            verdict = judge.test({"when": new_when, "expect": new_expect, "target": "result"})
-            wrong.append({"unit": unit, "change": label, "when": new_when, "expect": new_expect} | verdict)
+            wrong.append({"change": label} | tester.report(base | {"when": new_when, "expect": new_expect}))
     seconds = round(time.perf_counter() - start, 1)
-    print(f"{len(originals)} rules believed true:")
-    for r in originals:
-        if r["status"] != "held":
-            print(
-                "  ",
-                r["status"],
-                r["unit"],
-                r["when"],
-                "=>",
-                r["expect"],
-                {k: r.get(k) for k in ("applicable", "changed", "expected", "actual", "reason")},
-            )
-    count = {
-        s: sum(w["status"] == s for w in wrong) for s in ("broken", "held", "weak", "cannot_test", "unstable")
-    }
-    print(
-        f"{len(wrong)} changed rules: {count}, {sum(j.runs for j in judges.values())} database runs, {seconds} s"
-    )
-    tries = sorted(w["tries"] for w in wrong if w["status"] == "broken")
-    print(f"inputs to break: median {tries[len(tries) // 2]}, most {tries[-1]}")
-    for w in wrong:
-        if w["status"] != "broken":
-            print(
-                "  ",
-                w["status"],
-                w["unit"],
-                "|",
-                w["change"],
-                "|",
-                w["when"],
-                "=>",
-                w["expect"],
-                w["applicable"],
-                w.get("reason", ""),
-            )
-    summary = {"seconds": seconds, "believed_true": originals, "changed": wrong}
-    target = Path(__file__).parent / "results" / "mutation-trial.json"
-    target.write_text(json.dumps(summary, indent=1, default=str) + "\n", encoding="utf-8", newline="\n")
+    kept = sum(r["status"] == "held" for r in originals)
+    count = Counter(r["status"] for r in wrong)
+    print(f"{kept} of {len(originals)} rules believed true held")
+    print(f"{len(wrong)} changed rules: {dict(count)}, {tester.runs} database runs, {seconds} s")
+    tries = [r["tries"] for r in wrong if r["status"] == "broken"]
+    print(f"inputs to break: median {median(tries)}, most {max(tries)}")
+    for r in [r for r in originals if r["status"] != "held"] + [r for r in wrong if r["status"] != "broken"]:
+        print("  ", r["status"], r["unit"], "|", r.get("change", "ORIGINAL"), "|", r["when"], "=>", r["expect"])
+    summary = {"database": kind, "seconds": seconds, "believed_true": originals, "changed": wrong}
+    save(f"engine-trial-{kind}", summary)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1])

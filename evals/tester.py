@@ -1,0 +1,98 @@
+"""Test rules outside the web app, on Oracle or on the PostgreSQL trial database."""
+
+import json
+import os
+import sys
+from datetime import date
+
+from core.harness import Harness, base_case, harnesses, source_text, units
+from core.judge import Outcome, Verdict, attack, differences, parse_rule
+from core.language import CannotTest
+from core.render import sentence
+from core.sources import ROOT
+from evals.postgres_trial import PostgresSandbox
+from oracle.pool import OraclePool
+from oracle.preflight import preflight, valid_in
+from oracle.sandbox import Sandbox
+
+FIXED = "add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset"
+
+
+def two_moves(condition: str) -> str:
+    """The code moves by the offset first and by one more month after that. At month ends the order matters."""
+    return f"if({condition}, add_months({FIXED}), 1), {FIXED}))"
+
+
+class Tester:
+    def __init__(self, open_sandbox, is_valid, name: str):
+        self.open, self.is_valid, self.name = open_sandbox, is_valid, name
+        self.sandboxes: dict[str, tuple] = {}
+        self.cache: dict[tuple, Outcome] = {}
+        self.runs = 0
+
+    def sandbox(self, unit: str) -> tuple[Sandbox, date]:
+        if unit not in self.sandboxes:
+            opened = self.open(harnesses()[unit])
+            self.sandboxes[unit] = opened, opened.today()
+        return self.sandboxes[unit]
+
+    def preflight(self, harness: Harness) -> str | None:
+        if harness.call.procedure and self.name == "postgres":
+            return "skipped: ADempiere has no PostgreSQL version"
+        return preflight(harness, self.open, self.is_valid)
+
+    def test(self, rule: dict, targeted: bool = True, seed: int = 1) -> Verdict:
+        unit = rule["unit"]
+        harness = harnesses()[unit]
+        sandbox, today = self.sandbox(unit)
+
+        def run(env: dict, fresh: bool) -> Outcome:
+            key = (unit, *env.values())
+            if fresh or key not in self.cache:
+                self.runs += 1
+                outcome = sandbox.run(env, today)
+                self.cache.setdefault(key, outcome)
+                return outcome
+            return self.cache[key]
+
+        try:
+            parsed = parse_rule(rule, harness)
+        except CannotTest as error:
+            return Verdict("cannot_test", reason=str(error))
+        source = source_text(units()[unit]["path"])
+        return attack(parsed, harness, source, today, run, seed, targeted=targeted)
+
+    def report(self, rule: dict, targeted: bool = True) -> dict:
+        """The rule and its verdict as plain values, for a results file."""
+        runs = self.runs
+        verdict = self.test(rule, targeted)
+        found = {"status": verdict.status, "reason": verdict.reason, "tries": verdict.tries}
+        found |= {"applicable": verdict.applicable, "database_runs": self.runs - runs}
+        if verdict.status != "cannot_test":
+            harness = harnesses()[rule["unit"]]
+            found["sentence"] = sentence(parse_rule(rule, harness), harness)
+        for check in verdict.checks:
+            if check.minimal:
+                base = base_case(harness, self.sandbox(rule["unit"])[1])
+                found["changed"] = differences(check.env, base)
+                found["expected"] = check.expected
+                found["actual"] = check.outcome.values.get(rule["target"], check.outcome.detail)
+        return rule | found
+
+
+def connect(kind: str) -> Tester:
+    sys.stdout.reconfigure(encoding="utf-8")  # the Windows console cannot print × otherwise
+    if kind == "oracle":
+        pool = OraclePool("PRAMAN_RUN", os.environ["ORACLE_PASSWORD"], os.environ["ORACLE_DSN"])
+        return Tester(lambda harness: Sandbox(pool, harness), valid_in(pool), kind)
+    url = os.environ["TRIAL_POSTGRES_URL"]
+    builder = PostgresSandbox(url)
+    builder.build(builder.today())
+    builder.close()
+    return Tester(lambda harness: PostgresSandbox(url, harness), lambda _: True, kind)
+
+
+def save(name: str, data) -> None:
+    target = ROOT / "evals" / "results" / f"{name}.json"
+    text = json.dumps(data, indent=1, default=str, ensure_ascii=False)
+    target.write_text(text + "\n", encoding="utf-8", newline="\n")

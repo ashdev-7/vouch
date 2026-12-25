@@ -1,7 +1,4 @@
-"""SPIKE: the rule language of PRD section 9: grammar, limits, evaluator.
-
-core/language.py will be written from what this teaches us, after session 1.
-"""
+"""The rule language (PRD 9): grammar, limits and evaluator. Nothing here ever calls eval()."""
 
 from calendar import monthrange
 from datetime import date, timedelta
@@ -120,8 +117,7 @@ def compare(left, op: str, right) -> bool:
     if left is None or right is None:
         return False
     kinds = [
-        ("text" if isinstance(v, str) else "date" if isinstance(v, date) else type_name(v))
-        for v in (left, right)
+        ("text" if isinstance(v, str) else "date" if isinstance(v, date) else type_name(v)) for v in (left, right)
     ]
     if kinds[0] != kinds[1]:
         raise CannotTest(f"cannot compare {kinds[0]} with {kinds[1]}")
@@ -251,6 +247,3 @@ def _function(name: str, nodes: list, env: dict):
         case "day_of_month":
             return Decimal(day(args[0]).day)
     raise CannotTest(f"unknown function {name}")
-
-
-__all__ = ["CannotTest", "evaluate", "parse", "variables"]

@@ -7,8 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from core.sources import ROOT, load, oracle_files
 from scripts.fetch_adempiere import COMMIT, REPO
-from scripts.sources import ROOT, load, oracle_files
 
 CLEANING = {
     "Windows line endings": "Converted to `\\n` before numbering lines",
