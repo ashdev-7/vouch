@@ -119,7 +119,10 @@ def add_months(start: date, months: int) -> date:
 def compare(left, op: str, right) -> bool:
     if left is None or right is None:
         return False
-    kinds = [("text" if isinstance(v, str) else "date" if isinstance(v, date) else type_name(v)) for v in (left, right)]
+    kinds = [
+        ("text" if isinstance(v, str) else "date" if isinstance(v, date) else type_name(v))
+        for v in (left, right)
+    ]
     if kinds[0] != kinds[1]:
         raise CannotTest(f"cannot compare {kinds[0]} with {kinds[1]}")
     return {
@@ -201,6 +204,14 @@ def _arithmetic(kids, env):
     return total
 
 
+def as_text(value) -> str:
+    """How Oracle turns a value into text: 0.5 becomes '.5'."""
+    if value is None or isinstance(value, str):
+        return value or ""
+    text = f"{number(value).normalize():f}"
+    return text.replace("0.", ".", 1) if text.lstrip("-").startswith("0.") else text
+
+
 def _function(name: str, nodes: list, env: dict):
     if name == "if":
         return _evaluate(nodes[1] if _evaluate(nodes[0], env) is True else nodes[2], env)
@@ -208,9 +219,7 @@ def _function(name: str, nodes: list, env: dict):
         return next((v for v in (_evaluate(n, env) for n in nodes) if v is not None), None)
     args = [_evaluate(n, env) for n in nodes]
     if name == "concat":
-        if any(a is not None and not isinstance(a, str | Decimal | int) or isinstance(a, bool) for a in args):
-            raise CannotTest("concat takes text and numbers")
-        return "".join("" if a is None else a if isinstance(a, str) else f"{Decimal(a).normalize():f}" for a in args) or None
+        return "".join(as_text(a) for a in args) or None
     if any(a is None for a in args):
         return None
     match name:

@@ -85,7 +85,9 @@ def main(kind: str) -> int:
         outcome = runner.run(harnesses[unit], base_case(harnesses[unit], runner.today()) | change)
         got = outcome.values.get("result")
         want = date.fromisoformat(expected) if expected.count("-") == 2 else Decimal(expected)
-        report["inputs"].append({"unit": unit, "change": change, "expected": expected, "got": got, "pass": got == want})
+        report["inputs"].append(
+            {"unit": unit, "change": change, "expected": expected, "got": got, "pass": got == want}
+        )
         print(f"{'PASS' if got == want else 'DIFFERS'}  {unit} {change} -> {got}")
     report["rules"] = []
     judges = {}
@@ -96,7 +98,11 @@ def main(kind: str) -> int:
         verdict = judge.test({"when": when, "target": "result", "expect": expect})
         extra = {"database_runs": judge.runs - runs, "seconds": round(time.perf_counter() - start, 2)}
         passed = verdict["status"] == wanted
-        report["rules"].append({"unit": unit, "when": when, "expect": expect, "must_be": wanted, "pass": passed} | verdict | extra)
+        report["rules"].append(
+            {"unit": unit, "when": when, "expect": expect, "must_be": wanted, "pass": passed}
+            | verdict
+            | extra
+        )
         print(f"{'PASS' if passed else 'DIFFERS'}  {unit}: {when}\n      {verdict} {extra}")
     target = Path(__file__).parent / "results" / f"golden-{kind}.json"
     target.parent.mkdir(exist_ok=True)

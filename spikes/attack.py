@@ -60,7 +60,9 @@ def boundaries(trees: list, harness: dict, env: dict, today: date) -> Iterator[d
                         yield env | {name: value}
 
 
-def generate(harness: dict, trees: list, source: str, today: date, seed: int, limit: int = LIMIT) -> list[dict]:
+def generate(
+    harness: dict, trees: list, source: str, today: date, seed: int, limit: int = LIMIT
+) -> list[dict]:
     """At most `limit` different inputs, simplest first. The same seed gives the same list."""
     base = base_case(harness, today)
     kinds = {"number": Decimal, "date": date, "text": str}
@@ -88,9 +90,7 @@ def generate(harness: dict, trees: list, source: str, today: date, seed: int, li
                 add(env)
     rng = random.Random(seed)
     pairs = [
-        base | {a: x, b: y}
-        for a, b in combinations(choices, 2)
-        for x, y in product(choices[a], choices[b])
+        base | {a: x, b: y} for a, b in combinations(choices, 2) for x, y in product(choices[a], choices[b])
     ]
     rng.shuffle(pairs)
     for env in pairs:

@@ -58,7 +58,9 @@ def mutants(when: str, expect: str) -> list[tuple[str, str, str]]:
     for part, text in (("when", when), ("expect", expect)):
 
         def put(label: str, new: str, part=part) -> None:
-            found.append((f"{part}: {label}", new, expect) if part == "when" else (f"{part}: {label}", when, new))
+            found.append(
+                (f"{part}: {label}", new, expect) if part == "when" else (f"{part}: {label}", when, new)
+            )
 
         for m in re.finditer(r"<=|>=|==|!=|<|>", text):
             put(f"{m.group()} to {swaps[m.group()]}", text[: m.start()] + swaps[m.group()] + text[m.end() :])
@@ -69,7 +71,11 @@ def mutants(when: str, expect: str) -> list[tuple[str, str, str]]:
                 put(f"{a.strip()} to {b.strip()}", text[: m.start()] + b + text[m.end() :])
         for m in re.finditer(r"coalesce\((.+), 0\)", text):
             put("ignore empty", text[: m.start()] + "(" + m.group(1) + ")" + text[m.end() :])
-    if " and " in when and " or " not in when and "(" not in re.sub(r"in \(.*?\)|add_days\(.*?\)|day_of_month\(.*?\)", "", when):
+    if (
+        " and " in when
+        and " or " not in when
+        and "(" not in re.sub(r"in \(.*?\)|add_days\(.*?\)|day_of_month\(.*?\)", "", when)
+    ):
         parts = when.split(" and ")
         for i in range(len(parts)):
             found.append((f"when: drop '{parts[i]}'", " and ".join(parts[:i] + parts[i + 1 :]), expect))
@@ -90,14 +96,38 @@ def main() -> None:
     print(f"{len(originals)} rules believed true:")
     for r in originals:
         if r["status"] != "held":
-            print("  ", r["status"], r["unit"], r["when"], "=>", r["expect"], {k: r.get(k) for k in ("applicable", "changed", "expected", "actual", "reason")})
-    count = {s: sum(w["status"] == s for w in wrong) for s in ("broken", "held", "weak", "cannot_test", "unstable")}
-    print(f"{len(wrong)} changed rules: {count}, {sum(j.runs for j in judges.values())} database runs, {seconds} s")
+            print(
+                "  ",
+                r["status"],
+                r["unit"],
+                r["when"],
+                "=>",
+                r["expect"],
+                {k: r.get(k) for k in ("applicable", "changed", "expected", "actual", "reason")},
+            )
+    count = {
+        s: sum(w["status"] == s for w in wrong) for s in ("broken", "held", "weak", "cannot_test", "unstable")
+    }
+    print(
+        f"{len(wrong)} changed rules: {count}, {sum(j.runs for j in judges.values())} database runs, {seconds} s"
+    )
     tries = sorted(w["tries"] for w in wrong if w["status"] == "broken")
     print(f"inputs to break: median {tries[len(tries) // 2]}, most {tries[-1]}")
     for w in wrong:
         if w["status"] != "broken":
-            print("  ", w["status"], w["unit"], "|", w["change"], "|", w["when"], "=>", w["expect"], w["applicable"], w.get("reason", ""))
+            print(
+                "  ",
+                w["status"],
+                w["unit"],
+                "|",
+                w["change"],
+                "|",
+                w["when"],
+                "=>",
+                w["expect"],
+                w["applicable"],
+                w.get("reason", ""),
+            )
     summary = {"seconds": seconds, "believed_true": originals, "changed": wrong}
     target = Path(__file__).parent / "results" / "mutation-trial.json"
     target.write_text(json.dumps(summary, indent=1, default=str) + "\n", encoding="utf-8", newline="\n")

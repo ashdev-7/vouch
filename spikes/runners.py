@@ -129,7 +129,9 @@ class PostgresRunner:
             for name, variable in harness["variables"].items():
                 if "set" in variable:
                     table, column, key_name, key = place(variable["set"])
-                    self.db.execute(f"UPDATE {table} SET {column} = %s WHERE {key_name} = %s", [values[name], key])
+                    self.db.execute(
+                        f"UPDATE {table} SET {column} = %s WHERE {key_name} = %s", [values[name], key]
+                    )
             marks, args = [], []
             for value in harness["call"]["args"].values():
                 kind = "number"
@@ -145,7 +147,9 @@ class PostgresRunner:
                     seen[target] = tidy(result)
                 else:
                     table, column, key_name, key = place(spec["from"])
-                    row = self.db.execute(f"SELECT {column} FROM {table} WHERE {key_name} = %s", [key]).fetchone()
+                    row = self.db.execute(
+                        f"SELECT {column} FROM {table} WHERE {key_name} = %s", [key]
+                    ).fetchone()
                     seen[target] = tidy(row[0])
             return Outcome("ok", seen)
         except self.errors.QueryCanceled:
@@ -190,7 +194,9 @@ class OracleRunner:
         digest = hashlib.sha256()
         for table in tables:
             names = [c.name for c in catalog.model()[table] if c.type not in ("CLOB", "BLOB")]
-            self.cursor.execute(f"SELECT {', '.join(names)} FROM {table} ORDER BY {catalog.key_column(table)}")
+            self.cursor.execute(
+                f"SELECT {', '.join(names)} FROM {table} ORDER BY {catalog.key_column(table)}"
+            )
             for row in self.cursor:
                 digest.update(repr((table, [str(v) for v in row])).encode())
         return digest.hexdigest()

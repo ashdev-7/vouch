@@ -1,0 +1,40 @@
+{"id": "L01", "expr": "1 + 2 * 3", "expected": {"type": "number", "value": "7"}, "oracle_sql": "1 + 2 * 3"}
+{"id": "L02", "expr": "10 - 4 - 3", "expected": {"type": "number", "value": "3"}, "oracle_sql": "10 - 4 - 3"}
+{"id": "L03", "expr": "8 / 2 / 2", "expected": {"type": "number", "value": "2"}, "oracle_sql": "8 / 2 / 2"}
+{"id": "L04", "expr": "-5 + 2", "expected": {"type": "number", "value": "-3"}, "oracle_sql": "-5 + 2"}
+{"id": "L05", "expr": "0.1 + 0.2", "expected": {"type": "number", "value": "0.3"}, "oracle_sql": "0.1 + 0.2"}
+{"id": "L06", "expr": "1 / 3", "expected": {"type": "number", "value": "0.3333333333333333333333333333333333333333"}, "oracle_sql": "1 / 3"}
+{"id": "L07", "expr": "1 + null", "expected": {"type": "null", "value": null}, "oracle_sql": "1 + TO_NUMBER(NULL)"}
+{"id": "L08", "expr": "round(2.5)", "expected": {"type": "number", "value": "3"}, "oracle_sql": "ROUND(2.5)"}
+{"id": "L09", "expr": "round(-2.5)", "expected": {"type": "number", "value": "-3"}, "oracle_sql": "ROUND(-2.5)"}
+{"id": "L10", "expr": "round(2.345, 2)", "expected": {"type": "number", "value": "2.35"}, "oracle_sql": "ROUND(2.345, 2)"}
+{"id": "L11", "expr": "round(-1.005, 2)", "expected": {"type": "number", "value": "-1.01"}, "oracle_sql": "ROUND(-1.005, 2)"}
+{"id": "L12", "expr": "round(1250, -2)", "expected": {"type": "number", "value": "1300"}, "oracle_sql": "ROUND(1250, -2)"}
+{"id": "L13", "expr": "round(null, 2)", "expected": {"type": "null", "value": null}, "oracle_sql": "ROUND(TO_NUMBER(NULL), 2)"}
+{"id": "L14", "expr": "abs(-3.2)", "expected": {"type": "number", "value": "3.2"}, "oracle_sql": "ABS(-3.2)"}
+{"id": "L15", "expr": "floor(-1.5)", "expected": {"type": "number", "value": "-2"}, "oracle_sql": "FLOOR(-1.5)"}
+{"id": "L16", "expr": "floor(1.9)", "expected": {"type": "number", "value": "1"}, "oracle_sql": "FLOOR(1.9)"}
+{"id": "L17", "expr": "min(3, 1, 2)", "expected": {"type": "number", "value": "1"}, "oracle_sql": "LEAST(3, 1, 2)"}
+{"id": "L18", "expr": "max(3, null)", "expected": {"type": "null", "value": null}, "oracle_sql": "GREATEST(3, TO_NUMBER(NULL))"}
+{"id": "L19", "expr": "max(date'2026-01-01', date'2026-02-01')", "expected": {"type": "date", "value": "2026-02-01"}, "oracle_sql": "GREATEST(DATE '2026-01-01', DATE '2026-02-01')"}
+{"id": "L20", "expr": "coalesce(null, 5)", "expected": {"type": "number", "value": "5"}, "oracle_sql": "COALESCE(TO_NUMBER(NULL), 5)"}
+{"id": "L21", "expr": "coalesce('', 'x')", "expected": {"type": "text", "value": "x"}, "oracle_sql": "COALESCE('', 'x')"}
+{"id": "L22", "expr": "'' is null", "expected": {"type": "boolean", "value": true}, "oracle_sql": "CASE WHEN '' IS NULL THEN 1 ELSE 0 END"}
+{"id": "L23", "expr": "null == null", "expected": {"type": "boolean", "value": false}, "oracle_sql": "CASE WHEN NULL = NULL THEN 1 ELSE 0 END"}
+{"id": "L24", "expr": "null != 1", "expected": {"type": "boolean", "value": false}, "oracle_sql": "CASE WHEN TO_NUMBER(NULL) <> 1 THEN 1 ELSE 0 END"}
+{"id": "L25", "expr": "null == 1 or 2 > 1", "expected": {"type": "boolean", "value": true}, "oracle_sql": "CASE WHEN TO_NUMBER(NULL) = 1 OR 2 > 1 THEN 1 ELSE 0 END"}
+{"id": "L26", "expr": "null == 1 and 2 > 1", "expected": {"type": "boolean", "value": false}, "oracle_sql": "CASE WHEN TO_NUMBER(NULL) = 1 AND 2 > 1 THEN 1 ELSE 0 END"}
+{"id": "L27", "expr": "'A' in ('A', 'E')", "expected": {"type": "boolean", "value": true}, "oracle_sql": "CASE WHEN 'A' IN ('A', 'E') THEN 1 ELSE 0 END"}
+{"id": "L28", "expr": "null in ('A', 'E')", "expected": {"type": "boolean", "value": false}, "oracle_sql": "CASE WHEN NULL IN ('A', 'E') THEN 1 ELSE 0 END"}
+{"id": "L29", "expr": "add_days(date'2026-02-28', 1)", "expected": {"type": "date", "value": "2026-03-01"}, "oracle_sql": "DATE '2026-02-28' + 1"}
+{"id": "L30", "expr": "add_days(date'2028-02-28', 1)", "expected": {"type": "date", "value": "2028-02-29"}, "oracle_sql": "DATE '2028-02-28' + 1"}
+{"id": "L31", "expr": "add_months(date'2026-01-31', 1)", "expected": {"type": "date", "value": "2026-02-28"}, "oracle_sql": "ADD_MONTHS(DATE '2026-01-31', 1)"}
+{"id": "L32", "expr": "add_months(date'2026-02-28', 1)", "expected": {"type": "date", "value": "2026-03-31"}, "oracle_sql": "ADD_MONTHS(DATE '2026-02-28', 1)"}
+{"id": "L33", "expr": "add_months(date'2028-02-28', 1)", "expected": {"type": "date", "value": "2028-03-28"}, "oracle_sql": "ADD_MONTHS(DATE '2028-02-28', 1)"}
+{"id": "L34", "expr": "add_months(date'2026-01-15', -2)", "expected": {"type": "date", "value": "2025-11-15"}, "oracle_sql": "ADD_MONTHS(DATE '2026-01-15', -2)"}
+{"id": "L35", "expr": "days_between(date'2026-01-10', date'2026-03-01')", "expected": {"type": "number", "value": "50"}, "oracle_sql": "DATE '2026-03-01' - DATE '2026-01-10'"}
+{"id": "L36", "expr": "first_of_month(date'2026-02-17')", "expected": {"type": "date", "value": "2026-02-01"}, "oracle_sql": "TRUNC(DATE '2026-02-17', 'MM')"}
+{"id": "L37", "expr": "last_of_month(date'2028-02-17')", "expected": {"type": "date", "value": "2028-02-29"}, "oracle_sql": "LAST_DAY(DATE '2028-02-17')"}
+{"id": "L38", "expr": "day_of_month(date'2026-02-17')", "expected": {"type": "number", "value": "17"}, "oracle_sql": "EXTRACT(DAY FROM DATE '2026-02-17')"}
+{"id": "L39", "expr": "concat('INV-', 5001, null)", "expected": {"type": "text", "value": "INV-5001"}, "oracle_sql": "'INV-' || 5001 || NULL"}
+{"id": "L40", "expr": "concat('A', 0.5)", "expected": {"type": "text", "value": "A.5"}, "oracle_sql": "'A' || 0.5"}
