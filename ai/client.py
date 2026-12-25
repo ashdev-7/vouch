@@ -1,0 +1,164 @@
+"""Every model call goes through ask(): budget, call, log row, checks (PRD 10.2 and 19)."""
+
+import time
+from decimal import Decimal
+from pathlib import Path
+
+import anthropic
+from pydantic import BaseModel, ValidationError
+
+from app.config import PRICES, Settings
+from app.db import Database, audit
+
+MAX_TOKENS = 16_000
+TIMEOUT_SECONDS = 180
+PROMPTS = Path(__file__).parent / "prompts"
+MILLION = Decimal(1_000_000)
+
+
+class AiError(Exception):
+    """The message is shown to the user. `kind` is a status of the ai_call table."""
+
+    MESSAGES = {
+        "over_budget": "AI budget used up",
+        "invalid_output": "The AI answer could not be used",
+        "refused": "The AI declined to answer",
+        "error": "The AI service did not respond. Try this unit again",
+        "timeout": "The AI service did not respond. Try this unit again",
+    }
+
+    def __init__(self, kind: str, detail: str = ""):
+        super().__init__(self.MESSAGES[kind])
+        self.kind, self.detail = kind, detail
+
+
+class AiClient:
+    def __init__(self, db: Database, settings: Settings, api=None):
+        self.db, self.settings = db, settings
+        # The SDK waits longer after each failure, adds randomness and respects Retry-After.
+        self.api = api or anthropic.Anthropic(
+            api_key=settings.llm_key or "missing", max_retries=2, timeout=TIMEOUT_SECONDS
+        )
+
+    def ask(
+        self,
+        purpose: str,
+        model: str,
+        prompt: str,
+        user: str,
+        schema: type[BaseModel],
+        run_id=None,
+        rule_id=None,
+    ) -> BaseModel:
+        """A checked answer. If the shape is wrong, it is asked once more with the error."""
+        messages = [{"role": "user", "content": user}]
+        for final in (False, True):
+            try:
+                return self._once(purpose, model, prompt, messages, schema, run_id, rule_id)
+            except AiError as error:
+                if final or error.kind != "invalid_output":
+                    raise
+                note = f"Your last answer could not be used: {error.detail}\nAnswer again in the required form."
+                messages = [{"role": "user", "content": f"{user}\n\n{note}"}]
+        raise AssertionError("unreachable")
+
+    def _once(self, purpose, model, prompt, messages, schema, run_id, rule_id) -> BaseModel:
+        system = (PROMPTS / f"{prompt}.txt").read_text(encoding="utf-8")
+        row = {"run_id": run_id, "rule_id": rule_id, "purpose": purpose, "model": model, "prompt": prompt}
+        estimate = worst_cost(model, len(system) + len(messages[0]["content"]))
+        if limit := self.over_budget(estimate, run_id):
+            self._log(row, "over_budget", 0, error=f"{limit} limit")
+            audit(self.db, "praman", "budget stop", run_id, limit=limit, purpose=purpose)
+            raise AiError("over_budget", limit)
+        start = time.perf_counter()
+        try:
+            reply = self.api.messages.create(
+                model=model,
+                max_tokens=MAX_TOKENS,
+                system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+                messages=messages,
+                output_config={
+                    "effort": "medium",
+                    "format": {"type": "json_schema", "schema": anthropic.transform_schema(schema)},
+                },
+            )
+        except anthropic.APITimeoutError as error:
+            self._log(row, "timeout", start, error=type(error).__name__)
+            raise AiError("timeout") from error
+        except anthropic.APIError as error:
+            self._log(row, "error", start, error=f"{type(error).__name__} {getattr(error, 'status_code', '')}")
+            raise AiError("error") from error
+        status, answer, detail = read(reply, schema)
+        self._log(row, status, start, reply.usage, detail)
+        if status != "ok":
+            raise AiError(status, detail)
+        return answer
+
+    def over_budget(self, estimate: Decimal, run_id) -> str | None:
+        """The name of the limit that this call could pass, or None."""
+        spent = self.db.one(
+            "SELECT coalesce(sum(cost_usd), 0) AS project, "
+            "coalesce(sum(cost_usd) FILTER (WHERE created_at > now() - interval '1 day'), 0) AS day, "
+            "coalesce(sum(cost_usd) FILTER (WHERE run_id = %s), 0) AS run FROM ai_call",
+            [run_id],
+        )
+        limits = {
+            "project": self.settings.budget_project,
+            "day": self.settings.budget_day,
+            "run": self.settings.budget_run,
+        }
+        return next((name for name, limit in limits.items() if spent[name] + estimate > limit), None)
+
+    def _log(self, row: dict, status: str, start: float, usage=None, error: str = "") -> None:
+        tokens = counts(usage)
+        self.db.run(
+            "INSERT INTO ai_call (run_id, rule_id, purpose, model, prompt_version, input_tokens, "
+            "cached_tokens, output_tokens, cost_usd, latency_ms, status, error) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            [
+                *row.values(),
+                tokens["input"] + tokens["written"],
+                tokens["cached"],
+                tokens["output"],
+                cost(row["model"], tokens),
+                round((time.perf_counter() - start) * 1000) if start else 0,
+                status,
+                error[:300] or None,
+            ],
+        )
+
+
+def read(reply, schema: type[BaseModel]) -> tuple[str, BaseModel | None, str]:
+    """(status, answer, detail). Usage is logged even when the answer is unusable, because it was paid for."""
+    if reply.stop_reason == "refusal":
+        return "refused", None, "refusal"
+    if reply.stop_reason != "end_turn":
+        return "invalid_output", None, f"stopped early: {reply.stop_reason}"
+    text = "".join(block.text for block in reply.content if block.type == "text")
+    try:
+        return "ok", schema.model_validate_json(text), ""
+    except ValidationError as error:
+        first = error.errors()[0]
+        return "invalid_output", None, f"{'.'.join(map(str, first['loc']))}: {first['msg']}"
+
+
+def counts(usage) -> dict[str, int]:
+    if usage is None:
+        return {"input": 0, "output": 0, "cached": 0, "written": 0}
+    return {
+        "input": usage.input_tokens,
+        "output": usage.output_tokens,
+        "cached": usage.cache_read_input_tokens or 0,
+        "written": usage.cache_creation_input_tokens or 0,
+    }
+
+
+def cost(model: str, tokens: dict[str, int]) -> Decimal:
+    given, made, cached, written = PRICES[model]
+    total = tokens["input"] * given + tokens["output"] * made
+    return (total + tokens["cached"] * cached + tokens["written"] * written) / MILLION
+
+
+def worst_cost(model: str, characters: int) -> Decimal:
+    """The most one call can cost: about 2.5 characters a token, nothing cached, the longest answer."""
+    return cost(model, {"input": 0, "written": characters * 2 // 5, "cached": 0, "output": MAX_TOKENS})

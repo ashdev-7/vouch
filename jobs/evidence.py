@@ -1,0 +1,114 @@
+"""Store and reuse what the old program did, and what that says about each rule."""
+
+import json
+from collections.abc import Callable
+from datetime import date
+
+from psycopg.types.json import Jsonb
+
+from app.db import Database
+from core.confidence import confidence
+from core.harness import Harness
+from core.judge import Outcome, Verdict
+from core.values import cache_key, from_json, pack, to_json, unpack
+
+
+class Evidence:
+    """Runs inputs for one unit on one day. Rules share results through the attempt table (PRD 11.2)."""
+
+    def __init__(self, db: Database, sandbox, unit: dict, harness: Harness, today: date, check_stop: Callable):
+        self.db, self.sandbox, self.unit, self.harness = db, sandbox, unit, harness
+        self.today, self.check_stop = today, check_stop
+        rows = db.all(
+            "SELECT * FROM attempt WHERE unit_id = %s AND input->'today'->>'value' = %s",
+            [unit["id"], today.isoformat()],
+        )
+        self.known = {row["cache_key"]: outcome_of(row) for row in rows}
+
+    def run(self, env: dict, fresh: bool = False) -> Outcome:
+        self.check_stop()
+        key = cache_key(self.unit["content_hash"], self.harness.digest, env, self.today)
+        if not fresh and key in self.known:
+            return self.known[key]
+        outcome = self.sandbox.run(env, self.today)
+        if fresh or outcome.kind == "timeout":
+            return outcome  # a timeout may be bad luck, so it is never reused
+        row = self.db.one(
+            "INSERT INTO attempt (unit_id, cache_key, input, outcome, result, duration_ms) "
+            "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (cache_key) "
+            "DO UPDATE SET cache_key = excluded.cache_key RETURNING id",
+            [
+                self.unit["id"], key, Jsonb(pack(env | {"today": self.today})), outcome.kind,
+                Jsonb({"values": pack(outcome.values), "error": outcome.error, "detail": outcome.detail}),
+                outcome.duration_ms,
+            ],
+        )  # fmt: skip
+        outcome.attempt_id = row["id"]
+        self.known[key] = outcome
+        return outcome
+
+
+def outcome_of(row: dict) -> Outcome:
+    result = row["result"]
+    return Outcome(
+        row["outcome"],
+        unpack(result["values"]),
+        result["error"],
+        result["detail"],
+        row["id"],
+        row["duration_ms"],
+    )
+
+
+def input_of(row: dict) -> tuple[dict, date]:
+    """(input, the date it ran on)."""
+    env = unpack(row["input"])
+    return env, env.pop("today")
+
+
+def save_verdict(db: Database, rule: dict, verdict: Verdict) -> None:
+    """The rule's status, confidence and evidence, in one transaction."""
+    level, why = confidence(verdict, repairs=rule["version"] - 1)
+    if verdict.timeouts:
+        why = [*why, f"{verdict.timeouts} inputs ran out of time and were left out"]
+    if verdict.status in ("unstable", "cannot_test") and verdict.reason not in why:
+        why = [verdict.reason, *why]
+    with db.tx() as tx:
+        with tx.cursor() as cursor:
+            cursor.executemany(
+                "INSERT INTO rule_attempt (rule_id, attempt_id, verdict, expected, minimal) "
+                "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (rule_id, attempt_id) "
+                "DO UPDATE SET minimal = rule_attempt.minimal OR excluded.minimal",
+                [
+                    [rule["id"], c.outcome.attempt_id, "match" if c.match else "mismatch",
+                     Jsonb(to_json(c.expected)), c.minimal]
+                    for c in verdict.checks if c.outcome.attempt_id
+                ],
+            )  # fmt: skip
+        tx.execute(
+            "UPDATE rule SET status = %s, confidence = %s, confidence_why = %s, tries = %s, applicable = %s "
+            "WHERE id = %s AND status IN ('draft', 'testable')",
+            [verdict.status, level, json.dumps(why), verdict.tries, verdict.applicable, rule["id"]],
+        )
+
+
+def failing_cases(db: Database, rule: dict) -> list[dict]:
+    """[{input, today, expected, actual, outcome, minimal}] with the simplest case first."""
+    rows = db.all(
+        "SELECT a.*, ra.expected, ra.minimal FROM rule_attempt ra JOIN attempt a ON a.id = ra.attempt_id "
+        "WHERE ra.rule_id = %s AND ra.verdict = 'mismatch' ORDER BY ra.minimal DESC, a.id",
+        [rule["id"]],
+    )
+    cases = []
+    for row in rows:
+        env, today = input_of(row)
+        cases.append(
+            {
+                "input": env,
+                "today": today,
+                "expected": from_json(row["expected"]),
+                "outcome": outcome_of(row),
+                "minimal": row["minimal"],
+            }
+        )
+    return cases

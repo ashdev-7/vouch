@@ -1,0 +1,90 @@
+"""Settings from the environment. The app refuses to start in public mode with a missing or weak secret."""
+
+import os
+from dataclasses import dataclass
+from decimal import Decimal
+
+SESSION_HOURS = 8
+RUNS_PER_DAY = 5
+REQUESTS_PER_MINUTE = 60
+
+# US dollars per million tokens: input, output, cached input, cache write.
+# Checked on 25 December 2026 at https://platform.claude.com/docs/en/about-claude/pricing
+PRICES = {
+    "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50"), Decimal("0.01"), Decimal("0.125")),
+    "claude-sonnet-5-6": (Decimal("2.00"), Decimal("10.00"), Decimal("0.10"), Decimal("2.50")),
+}
+WEAK = {"", "changeme", "change-me", "secret", "password", "praman", "dev-only-not-secret"}
+
+
+@dataclass(frozen=True)
+class Settings:
+    env: str
+    secret_key: str
+    database_url: str
+    oracle_dsn: str = ""
+    oracle_user: str = ""
+    oracle_password: str = ""
+    llm_key: str = ""
+    budget_project: Decimal = Decimal(10)
+    budget_day: Decimal = Decimal(3)
+    budget_run: Decimal = Decimal("0.50")
+    github_token: str = ""
+    github_repo: str = ""
+    engineer_password: str = ""
+    approver_password: str = ""
+
+    @property
+    def public(self) -> bool:
+        return self.env == "public"
+
+
+def load(environ=os.environ) -> Settings:
+    settings = Settings(
+        env=environ.get("APP_ENV", "dev"),
+        secret_key=environ.get("SECRET_KEY", ""),
+        database_url=environ.get("DATABASE_URL", ""),
+        oracle_dsn=environ.get("ORACLE_DSN", ""),
+        oracle_user=environ.get("ORACLE_USER", ""),
+        oracle_password=environ.get("ORACLE_PASSWORD", ""),
+        llm_key=environ.get("PRAMAN_LLM_KEY", ""),
+        budget_project=Decimal(environ.get("AI_BUDGET_PROJECT_USD") or 10),
+        budget_day=Decimal(environ.get("AI_BUDGET_DAY_USD") or 3),
+        budget_run=Decimal(environ.get("AI_BUDGET_RUN_USD") or "0.50"),
+        github_token=environ.get("GITHUB_TOKEN", ""),
+        github_repo=environ.get("GITHUB_RULEBOOK_REPO", ""),
+        engineer_password=environ.get("DEMO_ENGINEER_PASSWORD", ""),
+        approver_password=environ.get("DEMO_APPROVER_PASSWORD", ""),
+    )
+    if problems := check(settings):
+        raise SystemExit("Praman cannot start: " + "; ".join(problems))
+    return settings
+
+
+def check(settings: Settings) -> list[str]:
+    """What is wrong, naming the setting but never showing its value."""
+    problems = []
+    if settings.env not in ("dev", "public"):
+        problems.append("APP_ENV must be dev or public")
+    if not settings.database_url:
+        problems.append("DATABASE_URL is missing")
+    if not settings.public:
+        return problems if settings.secret_key else [*problems, "SECRET_KEY is missing"]
+    if len(settings.secret_key) < 32 or settings.secret_key.lower() in WEAK:
+        problems.append("SECRET_KEY must have at least 32 characters")
+    for name, value in (
+        ("DEMO_ENGINEER_PASSWORD", settings.engineer_password),
+        ("DEMO_APPROVER_PASSWORD", settings.approver_password),
+    ):
+        if len(value) < 10 or value.lower() in WEAK:
+            problems.append(f"{name} must have at least 10 characters")
+    if settings.engineer_password and settings.engineer_password == settings.approver_password:
+        problems.append("the two demo passwords must differ")
+    for name, value in (
+        ("PRAMAN_LLM_KEY", settings.llm_key),
+        ("GITHUB_TOKEN", settings.github_token),
+        ("GITHUB_RULEBOOK_REPO", settings.github_repo),
+    ):
+        if not value:
+            problems.append(f"{name} is missing")
+    return problems

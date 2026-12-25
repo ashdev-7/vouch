@@ -1,0 +1,114 @@
+"""The job table as a queue (PRD 14). Two workers can never hold the same job."""
+
+import uuid
+
+from psycopg import Connection
+from psycopg.types.json import Jsonb
+
+from app.db import Database, audit
+
+MAX_TRIES = 3
+STALE = "60 seconds"
+
+
+def start_run(tx: Connection, user: dict, unit_ids: list[int], config: dict, budget, key: str) -> uuid.UUID:
+    """One run and one job per unit. The same key always gives the same run."""
+    row = tx.execute(
+        "INSERT INTO run (id, started_by, status, config, budget_usd, idempotency_key) "
+        "VALUES (%s, %s, 'queued', %s, %s, %s) ON CONFLICT (idempotency_key) DO NOTHING RETURNING id",
+        [uuid.uuid4(), user["id"], Jsonb(config), budget, key],
+    ).fetchone()
+    if row is None:
+        return tx.execute("SELECT id FROM run WHERE idempotency_key = %s", [key]).fetchone()["id"]
+    for unit_id in unit_ids:
+        tx.execute(
+            "INSERT INTO job (run_id, unit_id, step, status) VALUES (%s, %s, 'extract', 'queued')",
+            [row["id"], unit_id],
+        )
+    audit(tx, user["username"], "run started", row["id"], units=config["units"])
+    return row["id"]
+
+
+def claim(db: Database) -> dict | None:
+    """The oldest waiting job, now marked as running."""
+    with db.tx() as tx:
+        job = tx.execute(
+            "UPDATE job SET status = 'running', attempts = attempts + 1, heartbeat_at = now() "
+            "WHERE id = (SELECT id FROM job WHERE status = 'queued' ORDER BY id "
+            "LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *"
+        ).fetchone()
+        if job:
+            tx.execute("UPDATE run SET status = 'running' WHERE id = %s AND status = 'queued'", [job["run_id"]])
+        return job
+
+
+def heartbeat(db: Database, job_ids: list[int]) -> set[int]:
+    """Tell others that we are alive. Returns the jobs whose run was cancelled."""
+    rows = db.all(
+        "UPDATE job SET heartbeat_at = now() FROM run WHERE job.id = ANY(%s) AND run.id = job.run_id "
+        "RETURNING job.id, run.status AS run_status",
+        [job_ids],
+    )
+    return {row["id"] for row in rows if row["run_status"] == "cancelled"}
+
+
+def recover(db: Database) -> None:
+    """After a crash: jobs without a heartbeat go back to the queue at the same step."""
+    lost = f"status = 'running' AND heartbeat_at < now() - interval '{STALE}'"
+    db.run(f"UPDATE job SET status = 'queued' WHERE {lost} AND attempts < {MAX_TRIES}")  # noqa: S608
+    rows = db.all(
+        f"UPDATE job SET status = 'failed', error = 'Stopped {MAX_TRIES} times without finishing' "  # noqa: S608
+        f"WHERE {lost} RETURNING run_id"
+    )
+    for row in rows:
+        finish_run(db, row["run_id"])
+
+
+def next_step(db: Database, job_id: int, step: str) -> None:
+    db.run("UPDATE job SET step = %s WHERE id = %s", [step, job_id])
+
+
+def give_back(db: Database, job_id: int) -> None:
+    """A planned stop is not a failure, so it does not use up a try."""
+    db.run(
+        "UPDATE job SET status = 'queued', attempts = greatest(attempts - 1, 0) WHERE id = %s AND status = 'running'",
+        [job_id],
+    )
+
+
+def finish_job(db: Database, job: dict, error: str | None = None) -> None:
+    status = "failed" if error else "done"
+    step = job["step"] if error else "done"
+    db.run("UPDATE job SET status = %s, step = %s, error = %s WHERE id = %s", [status, step, error, job["id"]])
+    finish_run(db, job["run_id"])
+
+
+def finish_run(db: Database, run_id) -> None:
+    """Ready when every job has ended and at least one is done. Failed if none is."""
+    with db.tx() as tx:
+        run = tx.execute("SELECT status FROM run WHERE id = %s FOR UPDATE", [run_id]).fetchone()
+        states = [r["status"] for r in tx.execute("SELECT status FROM job WHERE run_id = %s", [run_id])]
+        if run["status"] not in ("queued", "running") or {"queued", "running"} & set(states):
+            return
+        ready = "done" in states
+        tx.execute(
+            "UPDATE run SET status = %s, error = %s, finished_at = now() WHERE id = %s",
+            ["ready" if ready else "failed", None if ready else "Every unit failed", run_id],
+        )
+
+
+def cancel_run(db: Database, run_id, actor: str) -> bool:
+    """New work stops at once. A unit that is running stops after its current input."""
+    with db.tx() as tx:
+        changed = tx.execute(
+            "UPDATE run SET status = 'cancelled', finished_at = now() "
+            "WHERE id = %s AND status IN ('queued', 'running')",
+            [run_id],
+        ).rowcount
+        if changed:
+            tx.execute(
+                "UPDATE job SET status = 'failed', error = 'Cancelled' WHERE run_id = %s AND status = 'queued'",
+                [run_id],
+            )
+            audit(tx, actor, "run cancelled", run_id)
+        return bool(changed)
