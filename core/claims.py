@@ -37,10 +37,14 @@ class Card(BaseModel):
     parameters: str = ""
     edges: list[str] = Field([], alias="edgeCases")
     confidence: str = "not given"
+    defect: str = Field("", alias="suspectedDefect")
+    question: str = Field("", alias="smeQuestion")
 
     def wording(self) -> str:
         parts = [("", self.plain), ("Given ", self.given), ("When ", self.when), ("Then ", self.then)]
         parts += [("And ", self.also), ("Parameters: ", self.parameters), ("Edge cases: ", "; ".join(self.edges))]
+        # The defect note can say what the program really does. Without it we would call the rule wrong unfairly.
+        parts += [("Suspected defect: ", self.defect), ("Open question: ", self.question)]
         return tidy("\n".join(label + text.strip() for label, text in parts if text.strip()), 4000)
 
 

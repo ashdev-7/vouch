@@ -43,6 +43,14 @@ def test_every_rule_in_the_file_is_read_or_explained():
     assert "Credit_Check.sql is not in the catalogue" in found.skipped[0]
 
 
+def test_a_real_file_from_the_plugin():
+    found = read_claims((Path(__file__).parent.parent / "evals" / "plugin_rules.json").read_bytes())
+    assert (found.tool, len(found.claims), found.skipped) == (PLUGIN, 19, [])
+    due = next(c for c in found.claims if c.unit == "paymentTermDueDate")
+    assert "Suspected defect: Line 37 counts days from 0" in due.wording
+    assert "Open question: Is an invoice dated the day after the cutoff" in due.wording
+
+
 @pytest.mark.parametrize("data", [b"", b"{}", b"[]", b'{"rules": []}', b'{"rules": 3}', b"\xff\xfe", b"[" * 100_000])
 def test_bad_files_get_a_clear_message(data):
     with pytest.raises(BadFile):

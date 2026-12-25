@@ -1,0 +1,1045 @@
+{
+  "system": "erp",
+  "mode": "modules",
+  "rounds": 1,
+  "confirmedRules": [
+    {
+      "name": "Document number issuance",
+      "category": "Policy",
+      "priority": "P1",
+      "source": "AD_Sequence_Doc.sql:27-53",
+      "plainEnglish": "Each business document gets the next number from its client's active, automatic document sequence, wrapped in the configured prefix and suffix, with system-level clients drawing from a separate system counter.",
+      "given": "Active auto sequence 'DocumentNo_X' for client 1000000 with next number 500, system next 100, increment 1, prefix 'INV-', no suffix",
+      "when": "A document number is requested for client 1000000",
+      "then": "'INV-500' is returned and the client's next number becomes 501",
+      "parameters": "System client boundary: client ID < 1000000; system counter disabled value: CurrentNextSys = -1; step = IncrementNo; sequence must have IsActive='Y', IsTableID='N', IsAutoSequence='Y'; error code -20100",
+      "edgeCases": [
+        "Client ID < 1000000 with CurrentNextSys other than -1: the system counter is used and advanced instead",
+        "Client ID < 1000000 with CurrentNextSys = -1: the standard counter is used",
+        "No matching sequence: error -20100 'Document Sequence not found'",
+        "The current value is issued first, then the counter is incremented; the row is locked while this happens"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "Should issuing a number for one client advance the same-named sequence of every other client, or only the requesting client's sequence?",
+      "suspectedDefect": "The row is selected and locked by name AND client (line 34), but both UPDATEs filter by name only (lines 41 and 47), so same-named sequences of all clients are advanced, causing number gaps for other clients."
+    },
+    {
+      "name": "Account balance sign by account type",
+      "category": "Calculation",
+      "priority": "P1",
+      "source": "Acct_Balance.sql:36-62",
+      "plainEnglish": "An account's balance is debit minus credit for debit-natured accounts and credit minus debit for credit-natured accounts, with 'Natural' accounts taking their nature from the account type.",
+      "given": "A revenue account (type other than A or E) with sign 'N' (Natural), debits 10.00 and credits 20.00",
+      "when": "The account balance is calculated",
+      "then": "The balance is 10.00 (credit minus debit)",
+      "parameters": "Natural sign code 'N'; account types 'A' and 'E' are debit-natured, all others credit-natured; explicit sign 'C' = credit, otherwise debit",
+      "edgeCases": [
+        "Explicit sign 'D' or 'C' overrides the account type",
+        "No account ID, or ID not greater than 0: debit minus credit",
+        "Account not found or any lookup error: silently falls back to debit minus credit"
+      ],
+      "confidence": "High"
+    },
+    {
+      "name": "Currency amount conversion",
+      "category": "Calculation",
+      "priority": "P1",
+      "source": "C_Currency_Convert.sql:33-49",
+      "plainEnglish": "An amount is converted by multiplying it by the applicable exchange rate and rounding to the target currency's standard precision.",
+      "given": "Amount 100.00, a different target currency with standard precision 2, and an applicable rate of 0.647169",
+      "when": "The amount is converted",
+      "then": "The result is 64.72",
+      "parameters": "Formula: ROUND(amount x rate, target currency StdPrecision)",
+      "edgeCases": [
+        "Zero amount, or same source and target currency: returned unchanged and unrounded",
+        "Missing amount or currency: no result (NULL)",
+        "No rate available: no result (NULL), not an error"
+      ],
+      "confidence": "High"
+    },
+    {
+      "name": "Fixed euro conversion for monetary-union currencies",
+      "category": "Calculation",
+      "priority": "P1",
+      "source": "C_Currency_Rate.sql:96-133",
+      "plainEnglish": "Once a currency has joined the euro, conversions between it and the euro or another joined currency use the legally fixed euro rate, and conversions to outside currencies go through the euro.",
+      "given": "DEM is a union member with fixed rate 1.95583 per euro and the conversion date is on or after its entry date",
+      "when": "A rate from EUR to DEM is requested",
+      "then": "The rate is 1.95583, and the DEM to EUR rate is 1 / 1.95583",
+      "parameters": "EMURate (national units per euro), EMUEntryDate, IsEMUMember, IsEuro. Member to member = target EMURate / source EMURate. Member to outside = market rate(euro to target) / source EMURate. Outside to member = market rate(source to euro) x target EMURate (final adjustment at lines 157-165)",
+      "edgeCases": [
+        "Before the entry date the currency is treated as an ordinary floating currency",
+        "No euro currency defined when triangulation is needed: no rate",
+        "Fixed rates ignore any rates entered in the conversion rate table"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "Can a currency carry an EMU entry date while not flagged as an EMU member, and if so should it be excluded from fixed member-to-member conversion?",
+      "suspectedDefect": "The member-to-member check at line 107 tests the source currency's membership twice and never the target's. It only works because non-member targets normally have no entry date."
+    },
+    {
+      "name": "Market exchange rate selection",
+      "category": "Policy",
+      "priority": "P0",
+      "source": "C_Currency_Rate.sql:48-155",
+      "plainEnglish": "The exchange rate used is the one valid on the conversion date for the requested rate type, preferring the client's own rate over the system rate, then the organization's rate over the general one, then the most recently effective.",
+      "given": "On 2024-03-15 a system-wide rate of 1.08 and a client-specific rate of 1.10 are both valid for the same currency pair and rate type",
+      "when": "The client requests the rate for 2024-03-15",
+      "then": "1.10 is used",
+      "parameters": "Default date = today; default rate type = the one flagged IsDefault='Y' (client's own before system), else type 0; validity: ValidFrom <= date <= ValidTo; system/all-organizations ID = 0; field MultiplyRate",
+      "edgeCases": [
+        "Same currency: rate is 1",
+        "Rate type NULL or 0: the default type is used",
+        "Client match outranks organization match",
+        "Unknown currency, no valid rate, or any database error: no rate (NULL) and no error raised",
+        "No inverse-rate lookup is attempted if only the opposite direction exists"
+      ],
+      "confidence": "High"
+    },
+    {
+      "name": "Currency rounding precision",
+      "category": "Policy",
+      "priority": "P1",
+      "source": "C_Currency_Round.SQL:28-47",
+      "plainEnglish": "Amounts are rounded to the currency's standard number of decimals, or to its costing precision when the amount is a cost.",
+      "given": "A currency with standard precision 2 and costing precision 4, and an amount of 12.34567",
+      "when": "The amount is rounded",
+      "then": "The result is 12.35 normally, or 12.3457 when flagged as costing",
+      "parameters": "StdPrecision and CostingPrecision per currency; costing flag 'Y'; Oracle ROUND (halves round away from zero)",
+      "edgeCases": [
+        "Missing amount or currency: amount returned unchanged",
+        "Currency not found: amount returned unrounded",
+        "Any costing flag other than 'Y', including NULL, means standard precision"
+      ],
+      "confidence": "High"
+    },
+    {
+      "name": "Invoice payment discount basis and source",
+      "category": "Calculation",
+      "priority": "P1",
+      "source": "C_Invoice_Discount.sql:40-67",
+      "plainEnglish": "The payment discount on an invoice comes from the specified installment when the payment schedule is valid, and otherwise from the payment terms applied to either the line total or the grand total, as the client has configured.",
+      "given": "Client discounts on line amounts, invoice lines total 1,000.00, grand total 1,190.00, terms give 2% within 10 days, and no schedule is used",
+      "when": "The discount is calculated for payment 5 days after the invoice date",
+      "then": "The discount is 20.00 (2% of 1,000.00, not of 1,190.00)",
+      "parameters": "Client setting IsDiscountLineAmt: 'Y' = TotalLines, otherwise GrandTotal; IsPayScheduleValid='Y' and schedule ID > 0 selects the installment's DiscountAmt",
+      "edgeCases": [
+        "Discount base of zero: discount is 0",
+        "Installment not matching the date condition: discount is 0",
+        "Invoice not found or any error: NULL",
+        "The installment discount is a stored amount, not recalculated from a percentage"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "For scheduled installments, should the discount be granted when payment is made on or before the discount date? The code grants it only on or after that date. And when no payment date is given, should today be used for payment-term discounts too?",
+      "suspectedDefect": "Line 61 tests DiscountDate <= pay date, so installment discounts are granted from the discount date onward and refused to early payers, the reverse of the payment-term rule. Also, line 67 passes the raw p_PayDate rather than the defaulted v_PayDate, so a missing pay date yields 0 discount instead of using today."
+    },
+    {
+      "name": "Two-tier early payment discount",
+      "category": "Calculation",
+      "priority": "P1",
+      "source": "C_PaymentTerm_Discount.sql:37-64",
+      "plainEnglish": "Paying within the first discount period earns the first discount percentage, paying within the second period earns the second percentage, and paying later earns nothing.",
+      "given": "Terms of 2% within 10 days and 1% within 20 days, no grace days, no business-day shift, amount 1,000.00, invoice date 2024-03-01",
+      "when": "Payment is made on 2024-03-15",
+      "then": "The discount is 10.00 (first deadline 2024-03-11 missed, second deadline 2024-03-21 met)",
+      "parameters": "Deadline n = document date + discount days n + GraceDays; discount = amount x percent / 100, rounded to 2 decimals; IsNextBusinessDay='Y' moves both deadlines to the next business day",
+      "edgeCases": [
+        "Payment on the deadline day itself qualifies",
+        "Grace days extend both deadlines",
+        "Business-day shift skips Saturdays, Sundays and the client's active non-business days",
+        "Missing amount, term or document date, or unknown term: 0",
+        "Missing payment date: 0"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "Should discounts be rounded to the invoice currency's precision (for example 0 decimals for JPY) instead of always to 2 decimals?",
+      "suspectedDefect": "The Currency_ID argument is ignored and rounding is fixed at 2 decimals ('fixed rounding', line 64); the invoice discount caller always passes currency 0."
+    },
+    {
+      "name": "Invoice open amount",
+      "category": "Calculation",
+      "priority": "P0",
+      "source": "C_Invoice_Open.sql:60-113",
+      "plainEnglish": "The amount still owed on an invoice is its sign-corrected total minus all allocated payments, discounts and write-offs converted to the invoice currency, with residues under one cent treated as settled.",
+      "given": "A customer invoice of 1,000.00 with a completed same-currency allocation of 950.00 payment, 20.00 discount and 5.00 write-off",
+      "when": "The open amount is calculated without an installment",
+      "then": "The open amount is 25.00",
+      "parameters": "Open = GrandTotal (from C_Invoice_v, sign-corrected for credit memos) - sum of convert((Amount + DiscountAmt + WriteOffAmt) x MultiplierAP); conversion at the allocation date with the default rate type; tolerance +/-0.00999; rounding 2 decimals",
+      "edgeCases": [
+        "Balances between -0.00999 and 0.00999 become 0",
+        "Over-allocation gives an open amount of the opposite sign",
+        "Unknown invoice returns 0, because the aggregate query finds no error",
+        "Installments follow a separate waterfall rule"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "If an allocation cannot be converted because no exchange rate exists, should the invoice show as 0.00 open, or should an error be raised? Also, is the fixed 2-decimal rounding right for all currencies?",
+      "suspectedDefect": "A missing exchange rate makes the conversion NULL, which turns the whole paid total NULL, and COALESCE at line 112 reports 0.00 open, so an unpaid invoice can look settled."
+    },
+    {
+      "name": "Installment payment waterfall",
+      "category": "Calculation",
+      "priority": "P0",
+      "source": "C_Invoice_Open.sql:83-100",
+      "plainEnglish": "For invoices split into installments, payments are applied to the earliest due installment first and any excess carries forward to the next.",
+      "given": "An invoice with two valid 500.00 installments and 600.00 allocated in total",
+      "when": "The open amount of each installment is requested",
+      "then": "The first installment shows 0.00 open and the second shows 400.00 open",
+      "parameters": "Valid installments only (IsValid='Y'), ordered by DueDate; installment open = DueAmt x credit memo multiplier - remaining paid amount, minimum 0 when payments exceed the due amount",
+      "edgeCases": [
+        "Payments are pooled per invoice, not tied to a particular installment",
+        "Requested installment not valid or not on the invoice: the full invoice total is returned with no payments deducted",
+        "Installments with equal due dates have no defined order"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "Can credit memos have installment schedules, and if so should amounts already allocated reduce the earliest installments first, as for normal invoices?",
+      "suspectedDefect": "The carry-forward (lines 94-97) and overpayment check (line 89) use the unsigned DueAmt. For credit memos, assuming the paid total is negative (the C_Invoice_v definition is not in the source set), the carry-forward is always reset to 0, so later installments appear fully open."
+    },
+    {
+      "name": "Invoice paid amount",
+      "category": "Calculation",
+      "priority": "P1",
+      "source": "C_Invoice_Paid.sql:47-58",
+      "plainEnglish": "The amount settled on an invoice is the sum of allocated payments, discounts and write-offs converted to the requested currency, rounded to cents and sign-adjusted for payables.",
+      "given": "Completed same-currency allocations on a vendor invoice of -90.00 payment and -10.00 discount, with payables multiplier -1",
+      "when": "The paid amount is calculated",
+      "then": "The paid amount is 100.00",
+      "parameters": "ROUND(sum of convert(Amount + DiscountAmt + WriteOffAmt), 2) x MultiplierAP; default multiplier 1; conversion at the allocation date with the default rate type",
+      "edgeCases": [
+        "No allocations: 0",
+        "Installments are ignored",
+        "The multiplier is applied after rounding",
+        "No sub-cent tolerance here, unlike the open amount rule"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "When an allocation has no exchange rate, should the invoice be reported as having nothing paid, or should the calculation fail visibly?",
+      "suspectedDefect": "One allocation without a rate makes the total NULL, which becomes 0 paid at line 58. In the same situation the open amount function reports 0 open, so the two contradict each other."
+    },
+    {
+      "name": "Only completed or closed allocations count",
+      "category": "Lifecycle",
+      "priority": "P1",
+      "source": "C_Invoice_Open.sql:43-50",
+      "plainEnglish": "A payment allocation affects invoice and payment balances only while its allocation document is Completed or Closed.",
+      "given": "An invoice of 1,000.00 with a 400.00 allocation in Completed status and a 600.00 allocation in another status such as draft",
+      "when": "The open amount is calculated",
+      "then": "Only the 400.00 counts and 600.00 remains open",
+      "parameters": "Counting statuses: DocStatus 'CO' (Completed) and 'CL' (Closed). The same filter is in C_Invoice_Paid.sql, C_Payment_Allocated.sql and C_Payment_Available.sql",
+      "edgeCases": [
+        "An allocation that leaves CO/CL stops counting immediately, because balances are computed on demand",
+        "The invoice's or payment's own document status is not checked"
+      ],
+      "confidence": "High"
+    },
+    {
+      "name": "Invoice due date from payment terms",
+      "category": "Calculation",
+      "priority": "P0",
+      "source": "C_PaymentTerm_DueDate.sql:31-50",
+      "plainEnglish": "An invoice is due either a set number of days after its date or on a fixed day of a later month, moving one month further if the invoice is dated after the monthly cutoff.",
+      "given": "Fixed terms: due on day 15, month offset 1, cutoff 15",
+      "when": "An invoice is dated 2024-03-10",
+      "then": "It is due 2024-04-15; an invoice dated 2024-03-17 is due 2024-05-15",
+      "parameters": "IsDueFixed, FixMonthDay, FixMonthOffset, FixMonthCutoff, NetDays. Net terms: invoice date + NetDays",
+      "edgeCases": [
+        "Unknown payment term: due on the document date",
+        "Grace days and the next-business-day setting are not applied to due dates",
+        "The document's time of day is ignored",
+        "Fixed day beyond the length of the invoice month spills into the next month"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "Is an invoice dated the day after the cutoff (for example the 16th with cutoff 15) due in the normal month or a month later? And for terms due on the 29th to 31st, should short months use the last day of the month?",
+      "suspectedDefect": "Line 37 counts days from 0 but line 40 compares with a day of month, so the day after the cutoff is still treated as before it. Also, day 31 for an invoice dated 2025-02-10 with offset 1 (cutoff not passed) gives 2025-04-03 rather than 2025-03-31. Both differ from paymentTermDueDays."
+    },
+    {
+      "name": "Days overdue or until due",
+      "category": "Calculation",
+      "priority": "P1",
+      "source": "C_PaymentTerm_DueDays.sql:44-108",
+      "plainEnglish": "Days overdue is the payment date (or today) minus the due date, positive when late and negative when not yet due, with month-end adjustment for fixed-day terms.",
+      "given": "Net 30 terms and an invoice dated 2024-03-01, so due 2024-03-31",
+      "when": "The days due are calculated for payment on 2024-04-10",
+      "then": "The result is 10 (days late)",
+      "parameters": "Same payment term fields as the due date rule. Fixed terms: roll one extra month if document date > cutoff day; if FixMonthDay exceeds the month length, or FixMonthDay >= 30 and the month is longer, use the last day of the month",
+      "edgeCases": [
+        "Payment term 0, missing document date or unknown term: 0 (due immediately)",
+        "Missing payment date: today",
+        "Fixed day 30 in a 31-day month becomes the 31st",
+        "Cutoff beyond the month's length becomes the month's last day",
+        "Grace days are not considered"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "Which due date calculation is authoritative for fixed terms, this one or paymentTermDueDate? Should 'day 30' really mean the last day of a 31-day month?",
+      "suspectedDefect": "Results disagree with paymentTermDueDate: with cutoff 15, offset 1 and day 15, an invoice dated 2024-03-16 is due 2024-05-15 here but 2024-04-15 there. Line 78 also compares an untruncated document date, so an invoice with a time of day on the cutoff date rolls a month. The first calculation (lines 58-64) is overwritten and has no effect."
+    },
+    {
+      "name": "Payment available and allocated amounts",
+      "category": "Calculation",
+      "priority": "P0",
+      "source": "C_Payment_Available.sql:41-60",
+      "plainEnglish": "The part of a payment still free to apply is the payment amount minus everything already allocated from it, converted to the payment currency, with residues under one cent treated as zero.",
+      "given": "A receipt of 500.00 with completed same-currency allocations of 300.00 and 150.00",
+      "when": "The available amount is calculated",
+      "then": "50.00 is available, and the allocated amount is 450.00",
+      "parameters": "Available = PayAmt (from C_Payment_v, sign-corrected) - sum of convert(Amount); tolerance +/-0.00999; rounding 2 decimals; conversion at the allocation date with the default rate type. The allocated total is computed the same way in C_Payment_Allocated.sql:48-55, without the tolerance",
+      "edgeCases": [
+        "Discounts and write-offs do not consume the payment, unlike invoice settlement",
+        "Allocation lines count even without an invoice",
+        "No allocations: the full payment is available",
+        "Unknown payment: no-data condition, not handled in the function"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "If an allocation has no exchange rate, should the payment show nothing available, or should an error be raised?",
+      "suspectedDefect": "A missing exchange rate makes the balance NULL, reported as 0 available (line 59), while paymentAllocated reports 0 allocated for the same payment."
+    },
+    {
+      "name": "Charge payments are fully consumed",
+      "category": "Policy",
+      "priority": "P1",
+      "source": "C_Payment_Available.sql:32-39",
+      "plainEnglish": "A payment booked directly to a charge, such as a bank fee, counts as fully allocated and can never be applied to invoices.",
+      "given": "A payment of 75.00 with a charge assigned",
+      "when": "Its available and allocated amounts are requested",
+      "then": "Available is 0 and allocated is 75.00, regardless of allocation records",
+      "parameters": "Charge payment = C_Charge_ID > 0. The matching allocated side is at C_Payment_Allocated.sql:39-46",
+      "edgeCases": [
+        "Existing allocations on a charge payment are ignored",
+        "The allocated amount is returned in the payment's own currency, without converting to the requested currency"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "For outgoing charge payments, should the allocated amount carry the same sign as the sign-corrected payment view used elsewhere?",
+      "suspectedDefect": "paymentAllocated returns the raw amount from C_Payment, while other payment logic reads the AP/AR-corrected C_Payment_v, so outgoing charge payments may not match when compared with the view amount."
+    },
+    {
+      "name": "Roll a date forward to the next business day",
+      "category": "Calculation",
+      "priority": "P0",
+      "source": "nextBusinessDay.sql:40-53",
+      "plainEnglish": "A date that falls on a Saturday, Sunday or listed company holiday moves forward to the first day that is none of these; a date that is already a business day is returned unchanged.",
+      "given": "Client 11 has an active non-business day on Friday 2026-12-25 and none on the following days",
+      "when": "The next business day is requested for 2026-12-25 14:30",
+      "then": "The result is Monday 2026-12-28 with no time part (Friday is a holiday, then the weekend is skipped). A request for Tuesday 2026-12-29 returns 2026-12-29 itself.",
+      "parameters": "Saturday offset = +2 days; Sunday offset = +1 day; holiday offset = +1 day per listed date. Weekend is hardcoded as Saturday and Sunday, identified from the reference Saturday 2000-01-01 so it works whichever day the database locale starts its week on (lines 31-32).",
+      "edgeCases": [
+        "The time of day is dropped from the input and the result (lines 29, 43)",
+        "Consecutive holidays are skipped one after another, and the weekend check is repeated after any holiday move, so holiday/weekend chains resolve fully",
+        "Several holiday rows for the same date cause only one day of movement",
+        "Movement is only ever forward, even across a month or year end",
+        "A null input date returns null",
+        "Known caller: C_PaymentTerm_Discount.sql:48-51 uses it to extend both early-payment discount deadlines when the payment term has IsNextBusinessDay = 'Y'"
+      ],
+      "confidence": "High",
+      "suspectedDefect": "Despite its name, the function returns the same day when the input is already a business day; a rewrite that always advances at least one day would change discount deadlines. The Saturday/Sunday weekend is also fixed, which is wrong for clients in countries with a different weekend."
+    },
+    {
+      "name": "Which holidays count for a client",
+      "category": "Policy",
+      "priority": "P1",
+      "source": "nextBusinessDay.sql:35-38",
+      "plainEnglish": "Only active non-business days recorded for the requesting client count as holidays; other clients' holidays and deactivated entries are ignored.",
+      "given": "Wednesday 2026-07-15 is an active non-business day for client 11, is inactive for client 12, and is not listed for client 13",
+      "when": "The next business day is requested for 2026-07-15 for each client",
+      "then": "Client 11 gets Thursday 2026-07-16; clients 12 and 13 get 2026-07-15",
+      "parameters": "Table C_NonBusinessDay; AD_Client_ID = requested client; IsActive = 'Y'; Date1 on or after the date being tested",
+      "edgeCases": [
+        "A client with no holiday rows gets weekend skipping only",
+        "A null client matches no holidays, so only weekends are skipped",
+        "Holidays held under a shared or system client are not picked up",
+        "The filter uses no calendar, organization, country or region, so every active holiday of the client applies to all its business"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "Should a holiday apply to the whole client, or should it be limited by calendar, organization or country, and should holidays defined at system level apply to every client?",
+      "suspectedDefect": "A client operating in several countries would have every country's holidays applied to all of its payment terms."
+    },
+    {
+      "name": "Issued record IDs are committed immediately and never handed back",
+      "category": "Policy",
+      "priority": "P1",
+      "source": "nextIDFunc.sql:7-12",
+      "plainEnglish": "Asking for the next ID from a number sequence uses that number up permanently, even if the business transaction that asked for it is later cancelled.",
+      "given": "The next number that sequence 100 will issue is 1000000",
+      "when": "A transaction requests an ID, receives 1000000, and is then rolled back",
+      "then": "The sequence advance stays committed, so 1000000 is not reissued by the rollback and a gap remains in the numbering",
+      "parameters": "p_ad_sequence_id = sequence to draw from; p_system = flag passed unchanged to Nextid. The increment and starting values are set in Nextid, whose source is not in legacy/erp.",
+      "edgeCases": [
+        "The function runs as an autonomous transaction, so its commit does not commit the caller's pending work",
+        "No check is made here for an unknown sequence or a null result; any such handling would be in Nextid",
+        "p_system appears to choose between system and client number ranges, but this file does not show that"
+      ],
+      "confidence": "Medium",
+      "smeQuestion": "Are gaps in these ID sequences acceptable for every use, including any legally numbered documents, and what does Nextid do with the p_system flag and with an unknown sequence?"
+    }
+  ],
+  "foldedRules": [],
+  "rejectedRules": [],
+  "unverifiedRules": [],
+  "rerunModules": [],
+  "coveredModules": [
+    {
+      "name": ".",
+      "files": [
+        "AD_Sequence_Doc.sql",
+        "Acct_Balance.sql",
+        "C_Currency_Convert.sql",
+        "C_Currency_Rate.sql",
+        "C_Currency_Round.SQL",
+        "C_Invoice_Discount.sql",
+        "C_Invoice_Open.sql",
+        "C_Invoice_Paid.sql",
+        "C_PaymentTerm_Discount.sql",
+        "C_PaymentTerm_DueDate.sql",
+        "C_PaymentTerm_DueDays.sql",
+        "C_Payment_Allocated.sql",
+        "C_Payment_Available.sql"
+      ],
+      "loc": 990
+    },
+    {
+      "name": ".#2",
+      "files": [
+        "nextBusinessDay.sql",
+        "nextIDFunc.sql"
+      ],
+      "loc": 69
+    }
+  ],
+  "dataObjects": [
+    {
+      "name": "C_Invoice",
+      "source": "legacy/erp/C_Invoice_Discount.sql:37",
+      "consumedBy": [
+        "Invoice payment discount basis and source"
+      ],
+      "fields": [
+        {
+          "name": "C_Invoice_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Lookup key, line 39. No DDL exists in legacy/erp; throughout this catalog, 'inferred' types come from PL/SQL variables, parameters or usage. Rule lists name direct readers/writers only, not rules reached through nested function calls."
+        },
+        {
+          "name": "AD_Client_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Join to AD_ClientInfo, line 38"
+        },
+        {
+          "name": "GrandTotal",
+          "type": "NUMBER (inferred)",
+          "note": "Discount base when IsDiscountLineAmt is not 'Y', line 44"
+        },
+        {
+          "name": "TotalLines",
+          "type": "NUMBER (inferred)",
+          "note": "Discount base when IsDiscountLineAmt = 'Y', line 42"
+        },
+        {
+          "name": "C_PaymentTerm_ID",
+          "type": "NUMBER(10) (inferred)",
+          "note": "Read into variable declared line 27"
+        },
+        {
+          "name": "DateInvoiced",
+          "type": "DATE (inferred)",
+          "note": "Document date passed to paymentTermDiscount, lines 34, 67"
+        },
+        {
+          "name": "IsPayScheduleValid",
+          "type": "CHAR(1) (inferred)",
+          "note": "'Y' plus a schedule ID switches to the schedule's discount, line 56"
+        }
+      ]
+    },
+    {
+      "name": "C_Invoice_v",
+      "source": "legacy/erp/C_Invoice_Open.sql:64",
+      "consumedBy": [
+        "Invoice open amount",
+        "Installment payment waterfall"
+      ],
+      "fields": [
+        {
+          "name": "C_Invoice_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Lookup key, line 65"
+        },
+        {
+          "name": "C_Currency_ID",
+          "type": "NUMBER(10) (inferred)",
+          "note": "Invoice currency, variable line 35"
+        },
+        {
+          "name": "GrandTotal",
+          "type": "NUMBER (inferred)",
+          "note": "Summed, line 62. A comment says the view corrects for credit memo / split payment; view definition is not in legacy/erp"
+        },
+        {
+          "name": "MultiplierAP",
+          "type": "NUMBER (inferred)",
+          "note": "Sign applied to allocations, line 78. A comment in C_Invoice_Paid.sql:24 gives values -1, 1"
+        },
+        {
+          "name": "Multiplier",
+          "type": "NUMBER (inferred)",
+          "note": "Read as v_MultiplierCM; applied to installment DueAmt, line 88"
+        }
+      ]
+    },
+    {
+      "name": "C_InvoicePaySchedule",
+      "source": "legacy/erp/C_Invoice_Open.sql:54",
+      "consumedBy": [
+        "Installment payment waterfall",
+        "Invoice open amount",
+        "Invoice payment discount basis and source"
+      ],
+      "fields": [
+        {
+          "name": "C_InvoicePaySchedule_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Installment key"
+        },
+        {
+          "name": "C_Invoice_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Parent invoice, line 55"
+        },
+        {
+          "name": "DueAmt",
+          "type": "NUMBER (inferred)",
+          "note": "Installment amount, lines 88-94"
+        },
+        {
+          "name": "DueDate",
+          "type": "DATE (inferred)",
+          "note": "Waterfall order, line 57"
+        },
+        {
+          "name": "IsValid",
+          "type": "CHAR(1) (inferred)",
+          "note": "Only 'Y' rows are used, line 56"
+        },
+        {
+          "name": "DiscountAmt",
+          "type": "NUMBER (inferred)",
+          "note": "legacy/erp/C_Invoice_Discount.sql:57"
+        },
+        {
+          "name": "DiscountDate",
+          "type": "DATE (inferred)",
+          "note": "Discount returned when DiscountDate <= pay date, legacy/erp/C_Invoice_Discount.sql:61; the reverse of the paymentTermDiscount test (discount date >= pay date), so confirm intent with an SME"
+        }
+      ]
+    },
+    {
+      "name": "C_AllocationHdr",
+      "source": "legacy/erp/C_Invoice_Open.sql:48",
+      "consumedBy": [
+        "Only completed or closed allocations count",
+        "Invoice open amount",
+        "Installment payment waterfall",
+        "Invoice paid amount",
+        "Payment available and allocated amounts"
+      ],
+      "fields": [
+        {
+          "name": "C_AllocationHdr_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Join key to C_AllocationLine"
+        },
+        {
+          "name": "AD_Client_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Passed to currencyConvert"
+        },
+        {
+          "name": "AD_Org_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Passed to currencyConvert"
+        },
+        {
+          "name": "C_Currency_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Allocation currency"
+        },
+        {
+          "name": "DateTrx",
+          "type": "DATE (inferred)",
+          "note": "Conversion date"
+        },
+        {
+          "name": "DocStatus",
+          "type": "character (inferred; length unknown)",
+          "note": "Filter IN ('CO','CL'), C_Invoice_Open.sql:50, C_Invoice_Paid.sql:45, C_Payment_Allocated.sql:36, C_Payment_Available.sql:29"
+        }
+      ]
+    },
+    {
+      "name": "C_AllocationLine",
+      "source": "legacy/erp/C_Invoice_Open.sql:47",
+      "consumedBy": [
+        "Only completed or closed allocations count",
+        "Invoice open amount",
+        "Installment payment waterfall",
+        "Invoice paid amount",
+        "Payment available and allocated amounts"
+      ],
+      "fields": [
+        {
+          "name": "C_AllocationHdr_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Parent header"
+        },
+        {
+          "name": "C_Invoice_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Invoice-side lookup, line 49"
+        },
+        {
+          "name": "C_Payment_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Payment-side lookup, legacy/erp/C_Payment_Allocated.sql:35"
+        },
+        {
+          "name": "Amount",
+          "type": "NUMBER (inferred)",
+          "note": "The only amount used on the payment side"
+        },
+        {
+          "name": "DiscountAmt",
+          "type": "NUMBER (inferred)",
+          "note": "Added to Amount on the invoice side, line 75; no NULL handling"
+        },
+        {
+          "name": "WriteOffAmt",
+          "type": "NUMBER (inferred)",
+          "note": "Added to Amount on the invoice side, line 75; no NULL handling"
+        }
+      ]
+    },
+    {
+      "name": "C_Payment",
+      "source": "legacy/erp/C_Payment_Allocated.sql:42",
+      "consumedBy": [
+        "Charge payments are fully consumed",
+        "Payment available and allocated amounts"
+      ],
+      "fields": [
+        {
+          "name": "C_Payment_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Lookup key, line 43"
+        },
+        {
+          "name": "PayAmt",
+          "type": "NUMBER (inferred)",
+          "note": "Returned as fully allocated for charge payments, lines 40-45"
+        },
+        {
+          "name": "C_Charge_ID",
+          "type": "NUMBER (inferred)",
+          "note": "> 0 marks a charge payment, line 43"
+        },
+        {
+          "name": "IsReceipt",
+          "type": "C_Payment.IsReceipt%TYPE (base type not in source)",
+          "note": "Type anchor only, legacy/erp/C_Payment_Available.sql:22; the value is read from C_Payment_v"
+        }
+      ]
+    },
+    {
+      "name": "C_Payment_v",
+      "source": "legacy/erp/C_Payment_Available.sql:44",
+      "consumedBy": [
+        "Payment available and allocated amounts"
+      ],
+      "fields": [
+        {
+          "name": "C_Payment_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Lookup key, line 45"
+        },
+        {
+          "name": "C_Currency_ID",
+          "type": "NUMBER(10) (inferred)",
+          "note": "Payment currency, variable line 20"
+        },
+        {
+          "name": "PayAmt",
+          "type": "NUMBER (inferred)",
+          "note": "Starting available amount. A comment says the view corrects for AP/AR; view definition is not in legacy/erp"
+        },
+        {
+          "name": "IsReceipt",
+          "type": "C_Payment.IsReceipt%TYPE",
+          "note": "Selected but used only in a commented-out debug line (46)"
+        }
+      ]
+    },
+    {
+      "name": "C_PaymentTerm",
+      "source": "legacy/erp/C_PaymentTerm_Discount.sql:30",
+      "consumedBy": [
+        "Two-tier early payment discount",
+        "Invoice due date from payment terms",
+        "Days overdue or until due"
+      ],
+      "fields": [
+        {
+          "name": "C_PaymentTerm_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Lookup key. Cursors use SELECT *, so the table may have further columns"
+        },
+        {
+          "name": "AD_Client_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Passed to nextBusinessDay, line 49"
+        },
+        {
+          "name": "DiscountDays",
+          "type": "NUMBER (inferred)",
+          "note": "Tier 1 window, line 44"
+        },
+        {
+          "name": "Discount",
+          "type": "NUMBER (inferred)",
+          "note": "Tier 1 percent, line 56"
+        },
+        {
+          "name": "DiscountDays2",
+          "type": "NUMBER (inferred)",
+          "note": "Tier 2 window, line 45"
+        },
+        {
+          "name": "Discount2",
+          "type": "NUMBER (inferred)",
+          "note": "Tier 2 percent, line 60"
+        },
+        {
+          "name": "GraceDays",
+          "type": "NUMBER (inferred)",
+          "note": "Extends both discount windows; not used by the due-date or due-days functions"
+        },
+        {
+          "name": "IsNextBusinessDay",
+          "type": "CHAR(1) (inferred)",
+          "note": "'Y' rolls discount dates forward, line 48; not used by the due-date or due-days functions"
+        },
+        {
+          "name": "IsDueFixed",
+          "type": "CHAR(1) (inferred)",
+          "note": "'Y' selects fixed-day-of-month logic, legacy/erp/C_PaymentTerm_DueDate.sql:34"
+        },
+        {
+          "name": "FixMonthDay",
+          "type": "NUMBER (inferred)",
+          "note": "legacy/erp/C_PaymentTerm_DueDate.sql:38"
+        },
+        {
+          "name": "FixMonthOffset",
+          "type": "NUMBER (inferred)",
+          "note": "%TYPE anchor at legacy/erp/C_PaymentTerm_DueDays.sql:31"
+        },
+        {
+          "name": "FixMonthCutoff",
+          "type": "NUMBER (inferred)",
+          "note": "legacy/erp/C_PaymentTerm_DueDate.sql:40"
+        },
+        {
+          "name": "NetDays",
+          "type": "NUMBER (inferred)",
+          "note": "Used when the due date is not fixed, legacy/erp/C_PaymentTerm_DueDate.sql:45"
+        }
+      ]
+    },
+    {
+      "name": "C_Currency",
+      "source": "legacy/erp/C_Currency_Rate.sql:79",
+      "consumedBy": [
+        "Fixed euro conversion for monetary-union currencies",
+        "Market exchange rate selection",
+        "Currency rounding precision"
+      ],
+      "fields": [
+        {
+          "name": "C_Currency_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Lookup key"
+        },
+        {
+          "name": "IsEuro",
+          "type": "CHAR(1) (inferred)",
+          "note": "Also locates the euro row for triangulation, line 122"
+        },
+        {
+          "name": "IsEMUMember",
+          "type": "CHAR(1) (inferred)",
+          "note": "EMU-to-EMU test at line 107 checks the From currency twice and never checks the To currency"
+        },
+        {
+          "name": "EMUEntryDate",
+          "type": "DATE (inferred)",
+          "note": "Fixed rate applies from this date"
+        },
+        {
+          "name": "EMURate",
+          "type": "NUMBER (inferred)",
+          "note": "Units per euro (inferred from lines 98, 103)"
+        },
+        {
+          "name": "StdPrecision",
+          "type": "NUMBER (inferred)",
+          "note": "legacy/erp/C_Currency_Round.SQL:34, 47"
+        },
+        {
+          "name": "CostingPrecision",
+          "type": "NUMBER (inferred)",
+          "note": "Used when p_Costing = 'Y', legacy/erp/C_Currency_Round.SQL:34, 44"
+        }
+      ]
+    },
+    {
+      "name": "C_Conversion_Rate",
+      "source": "legacy/erp/C_Currency_Rate.sql:139",
+      "consumedBy": [
+        "Market exchange rate selection"
+      ],
+      "fields": [
+        {
+          "name": "C_Currency_ID",
+          "type": "NUMBER (inferred)",
+          "note": "From currency"
+        },
+        {
+          "name": "C_Currency_ID_To",
+          "type": "NUMBER (inferred)",
+          "note": "To currency"
+        },
+        {
+          "name": "C_ConversionType_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Line 141"
+        },
+        {
+          "name": "MultiplyRate",
+          "type": "NUMBER (inferred)",
+          "note": "Rate returned, first row only, lines 147-148"
+        },
+        {
+          "name": "ValidFrom",
+          "type": "DATE (inferred)",
+          "note": "Range start; latest preferred, lines 142, 144"
+        },
+        {
+          "name": "ValidTo",
+          "type": "DATE (inferred)",
+          "note": "Range end, line 142"
+        },
+        {
+          "name": "AD_Client_ID",
+          "type": "NUMBER (inferred)",
+          "note": "0 or the client; higher ID preferred"
+        },
+        {
+          "name": "AD_Org_ID",
+          "type": "NUMBER (inferred)",
+          "note": "0 or the org; higher ID preferred"
+        }
+      ]
+    },
+    {
+      "name": "C_ConversionType",
+      "source": "legacy/erp/C_Currency_Rate.sql:63",
+      "consumedBy": [
+        "Market exchange rate selection"
+      ],
+      "fields": [
+        {
+          "name": "C_ConversionType_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Default used when the caller passes NULL or 0, line 57"
+        },
+        {
+          "name": "IsDefault",
+          "type": "CHAR(1) (inferred)",
+          "note": "Filter = 'Y', line 64"
+        },
+        {
+          "name": "AD_Client_ID",
+          "type": "NUMBER (inferred)",
+          "note": "0 or the client; higher ID preferred, lines 65-66"
+        }
+      ]
+    },
+    {
+      "name": "AD_ClientInfo",
+      "source": "legacy/erp/C_Invoice_Discount.sql:37",
+      "consumedBy": [
+        "Invoice payment discount basis and source"
+      ],
+      "fields": [
+        {
+          "name": "AD_Client_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Join to C_Invoice, line 38"
+        },
+        {
+          "name": "IsDiscountLineAmt",
+          "type": "CHAR(1) (inferred)",
+          "note": "'Y' bases discount on TotalLines, otherwise GrandTotal, line 41"
+        }
+      ]
+    },
+    {
+      "name": "C_ElementValue",
+      "source": "legacy/erp/Acct_Balance.sql:41",
+      "consumedBy": [
+        "Account balance sign by account type"
+      ],
+      "fields": [
+        {
+          "name": "C_ElementValue_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Account key, line 42"
+        },
+        {
+          "name": "AccountType",
+          "type": "C_ElementValue.AccountType%TYPE (character, inferred)",
+          "note": "'A' and 'E' are naturally debit, all others credit, lines 46-49"
+        },
+        {
+          "name": "AccountSign",
+          "type": "C_ElementValue.AccountSign%TYPE (character, inferred)",
+          "note": "'N' natural, 'D' debit, 'C' credit, lines 45-54"
+        }
+      ]
+    },
+    {
+      "name": "C_NonBusinessDay",
+      "source": "legacy/erp/nextBusinessDay.sql:36",
+      "consumedBy": [
+        "Which holidays count for a client",
+        "Roll a date forward to the next business day"
+      ],
+      "fields": [
+        {
+          "name": "Date1",
+          "type": "DATE (inferred)",
+          "note": "Holiday date"
+        },
+        {
+          "name": "AD_Client_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Exact client match, line 37; client 0 rows are not included"
+        },
+        {
+          "name": "IsActive",
+          "type": "CHAR(1) (inferred)",
+          "note": "Filter = 'Y', line 37"
+        }
+      ]
+    },
+    {
+      "name": "AD_Sequence",
+      "source": "legacy/erp/AD_Sequence_Doc.sql:29",
+      "consumedBy": [
+        "Document number issuance"
+      ],
+      "fields": [
+        {
+          "name": "Name",
+          "type": "VARCHAR2 (inferred)",
+          "note": "Sequence name. The UPDATEs filter on Name only (lines 41, 47), while the SELECT also filters on client and flags"
+        },
+        {
+          "name": "AD_Client_ID",
+          "type": "NUMBER (inferred)",
+          "note": "Line 34"
+        },
+        {
+          "name": "CurrentNext",
+          "type": "NUMBER (inferred)",
+          "note": "Standard counter; read and incremented, line 45"
+        },
+        {
+          "name": "CurrentNextSys",
+          "type": "NUMBER (inferred)",
+          "note": "System counter, used when not -1 and client ID < 1000000, lines 37-39"
+        },
+        {
+          "name": "IncrementNo",
+          "type": "NUMBER (inferred)",
+          "note": "Lines 39, 45"
+        },
+        {
+          "name": "Prefix",
+          "type": "VARCHAR2(30) (inferred)",
+          "note": "Variable line 24"
+        },
+        {
+          "name": "Suffix",
+          "type": "VARCHAR2(30) (inferred)",
+          "note": "Variable line 25"
+        },
+        {
+          "name": "IsActive",
+          "type": "CHAR(1) (inferred)",
+          "note": "Filter = 'Y', line 31"
+        },
+        {
+          "name": "IsTableID",
+          "type": "CHAR(1) (inferred)",
+          "note": "Filter = 'N', line 32"
+        },
+        {
+          "name": "IsAutoSequence",
+          "type": "CHAR(1) (inferred)",
+          "note": "Filter = 'Y', line 33"
+        },
+        {
+          "name": "Updated",
+          "type": "DATE (inferred)",
+          "note": "Set to SysDate, lines 40, 46"
+        }
+      ]
+    },
+    {
+      "name": "nextidfunc / Nextid call interface (not a table)",
+      "source": "legacy/erp/nextIDFunc.sql:1",
+      "consumedBy": [
+        "Issued record IDs are committed immediately and never handed back"
+      ],
+      "fields": [
+        {
+          "name": "p_ad_sequence_id",
+          "type": "NUMBER",
+          "note": "IN, line 2. Name suggests an AD_Sequence key, but the Nextid procedure is not in legacy/erp, so the table it touches cannot be confirmed"
+        },
+        {
+          "name": "p_system",
+          "type": "CHAR",
+          "note": "IN, line 3; passed through to Nextid, meaning not visible here"
+        },
+        {
+          "name": "tmpvar (return value)",
+          "type": "NUMBER",
+          "note": "Third argument of Nextid, returned after COMMIT in an autonomous transaction, lines 7-12"
+        }
+      ]
+    }
+  ],
+  "injectionFlags": [],
+  "stats": {
+    "confirmed": 19,
+    "rejected": 0,
+    "unverified": 0,
+    "p0": 6,
+    "needsSme": 13,
+    "depth": "standard",
+    "agents": 35,
+    "maxAgents": 55,
+    "estimate": "Standard 16 to 58 agents (about 0.3M to 0.9M tokens); Thorough 21 to 201 agents (about 0.3M to 3.2M tokens)",
+    "consolidated": 0,
+    "modules": 2,
+    "batches": 2,
+    "skippedModules": [],
+    "failedModules": [],
+    "droppedModules": [],
+    "skippedPhases": []
+  }
+}

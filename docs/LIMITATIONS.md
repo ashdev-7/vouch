@@ -41,4 +41,4 @@
 
 - An AI turns the wording into a check. If a check breaks, either the rule or the translation is wrong. A person must compare them.
 - Only files of the catalogue can be tested, and triggers are not covered.
-- The import was tested with a file written by hand in the plugin's format. A real file has not been tried yet.
+- A real file from the plugin loads (`evals/plugin_rules.json`). Its rules have not been turned into checks or run yet.

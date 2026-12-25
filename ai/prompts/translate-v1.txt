@@ -24,6 +24,8 @@ How to translate:
 - Do not add conditions, limits or special cases that the rule does not state.
 - Take limits literally. "After", "more than" and "exceeds" leave the limit out. "At least", "from" and "up to"
   include it. If the wording is unclear about a limit, put the statement in untranslated and say what is unclear.
+- "Suspected defect" is the other tool's note on what the program really does. Where it contradicts the rest of the
+  rule, follow the note. "Open question" is not a statement: never make a check from it.
 - Use the numbers in the rule. Do not bring in others.
 - A rule may use the program's own names. VARIABLES shows which argument or column each of our names stands for.
 - Statements about how the code is written, not about its result, go in untranslated.

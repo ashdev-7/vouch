@@ -42,3 +42,4 @@ One line each, newest last.
 | 26 Dec | An imported rule never gets high confidence, and approving it needs a tick | A person must compare the original wording with our check, because the translation itself can be wrong |
 | 26 Dec | A number in our check that the original wording does not mention lowers confidence to low | It is the simplest sign of an invented condition, and it needs no AI |
 | 26 Dec | Rules in the file that we cannot test are listed with the reason | "No silent drops" also holds for other tools' rules |
+| 26 Dec | The plugin's defect note and open question are part of the original wording | The first real file showed that a rule's correct behaviour can be in its defect note. Dropping it would be unfair to the plugin |
