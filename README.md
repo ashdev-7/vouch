@@ -6,8 +6,9 @@ Companies that replace old software let AI read the old code and write down its 
 are wrong, and reading them does not show it. **Vouch tests each rule against the original program**, shows one
 input where they disagree, and lets a person approve or reject it. Approved rules go into a GitHub pull request.
 
-> **Status, 25 December 2026:** built and tested with stand-ins. It has not yet run on Oracle or with a real AI
-> answer. See [docs/STATUS.md](docs/STATUS.md).
+> **Status, 26 December 2026:** the test engine passes its checks on a real Oracle database in CI, and the AI steps have
+> run with real answers on the developer's computer. There is no public site, no eval score and no result with a user
+> yet. See [docs/STATUS.md](docs/STATUS.md).
 
 ## Try it
 
