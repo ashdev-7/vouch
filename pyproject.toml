@@ -1,0 +1,45 @@
+[project]
+name = "praman"
+version = "0.1.0"
+description = "Tests AI-written business rules against the original program"
+requires-python = ">=3.12"
+dependencies = [
+  "anthropic",
+  "argon2-cffi",
+  "fastapi",
+  "httpx",
+  "itsdangerous",
+  "jinja2",
+  "lark",
+  "oracledb",
+  "psycopg[binary,pool]",
+  "pydantic",
+  "python-multipart",
+  "pyyaml",
+  "uvicorn",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101", "S311"]
+
+[tool.ruff.lint.per-file-ignores]
+"spikes/*" = ["S"]
+"tests/*" = ["S"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "oracle: needs an Oracle sandbox (ORACLE_DSN)",
+  "postgres: needs an empty PostgreSQL database (DATABASE_URL)",
+  "source: needs the downloaded ADempiere files",
+]
