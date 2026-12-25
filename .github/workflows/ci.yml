@@ -31,7 +31,7 @@ jobs:
         with:
           path: .cache/adempiere
           key: adempiere-${{ hashFiles('scripts/fetch_adempiere.py') }}
-      - run: uv run --no-sync python scripts/fetch_adempiere.py
+      - run: uv run --no-sync python scripts/fetch_adempiere.py --postgres
         env: {GITHUB_TOKEN: "${{ github.token }}"}
       - run: uv run --no-sync pytest -q
 
@@ -59,18 +59,24 @@ jobs:
         with:
           path: .cache/adempiere
           key: adempiere-${{ hashFiles('scripts/fetch_adempiere.py') }}
-      - run: uv run --no-sync python scripts/fetch_adempiere.py
+      - run: uv run --no-sync python scripts/fetch_adempiere.py --postgres
         env: {GITHUB_TOKEN: "${{ github.token }}"}
       - run: uv run --no-sync python scripts/create_oracle_users.py
       - run: uv run --no-sync python scripts/build_sandbox.py
       - name: Preflight, golden inputs and golden rules
-        run: uv run --no-sync python spikes/run_golden.py oracle
+        run: uv run --no-sync python evals/golden.py oracle
       - name: Language cases, 50 resets, rights
         if: ${{ !cancelled() }}
-        run: uv run --no-sync python spikes/oracle_check.py
+        run: uv run --no-sync python evals/oracle_check.py
+      - name: Oracle tests
+        if: ${{ !cancelled() }}
+        run: uv run --no-sync pytest -q tests/test_oracle.py
+      - name: Engine trial
+        if: ${{ !cancelled() }}
+        run: uv run --no-sync python evals/engine_trial.py oracle
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
-        with: {name: oracle-results, path: spikes/results/}
+        with: {name: oracle-results, path: evals/results/}
 
   docker:
     runs-on: ubuntu-latest

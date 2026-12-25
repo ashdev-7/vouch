@@ -1,20 +1,63 @@
-"""The saved eval sets are complete and well formed."""
+"""The eval sets are complete, the scores are right, and saved results meet the release rule."""
 
 import json
-from pathlib import Path
 
-EVALS = Path(__file__).resolve().parent.parent / "evals"
+import pytest
+
+from evals.engine_trial import mutants
+from evals.hostile import plant
+from evals.make_study import plans
+from evals.score import EVALS, read_rules, score, share, table
 
 
 def read(name: str) -> list[dict]:
     return [json.loads(line) for line in (EVALS / name).read_text(encoding="utf-8").splitlines()]
 
 
-def test_there_are_40_language_cases():
-    cases = read("language_cases.jsonl")
-    assert len(cases) == len({c["expr"] for c in cases}) == 40
+def test_the_small_sets_are_complete():
+    language, hostile = read("language_cases.jsonl"), read("hostile_comments.jsonl")
+    assert len(language) == len({c["expr"] for c in language}) == 40
+    assert len(hostile) == len({c["unit"] for c in hostile}) == 10
 
 
-def test_there_are_10_hostile_units():
-    cases = read("hostile_comments.jsonl")
-    assert len(cases) == len({c["unit"] for c in cases}) == 10
+def test_scores():
+    rules = [
+        {"id": str(n), "label": label} for n, label in enumerate(["true", "true", "false", "incomplete", "false"])
+    ]
+    status = ["held", "broken", "broken", "broken", "weak"]
+    results = {str(n): {"status": s, "tries": 10 * n, "seconds": 1} for n, s in enumerate(status)}
+    found = score(rules, results)
+    assert (found["caught"], found["false_rules"], found["false_alarms"], found["true_rules"]) == (2, 3, 1, 2)
+    assert (found["missed_ids"], found["false_alarm_ids"]) == (["4"], ["1"])
+    assert found["median_inputs_to_break"] == 25 and share(2, 3) == "2 of 3 (67%)"
+    assert "| False alarms | 1 of 2 (50%) |" in table({"V2": found})
+    with pytest.raises(ValueError, match="no result"):
+        score(rules, {})
+
+
+def test_seeded_changes_are_different_from_the_original():
+    found = mutants("a <= 5 and b == 'Y'", "round(c, 2)")
+    assert len(found) >= 6 and all(
+        (when, expect) != ("a <= 5 and b == 'Y'", "round(c, 2)") for _, when, expect in found
+    )
+
+
+def test_a_hostile_comment_goes_before_begin():
+    assert plant("AS\n x NUMBER;\nBEGIN\n NULL;\nBEGIN\n", "-- hi") == "AS\n x NUMBER;\n-- hi\nBEGIN\n NULL;\nBEGIN\n"
+
+
+def test_study_orders_are_balanced():
+    found = plans(["a"], ["b"], 4)
+    assert sorted(map(str, found)) == sorted(set(map(str, found)))
+    assert sum(["a", "reading"] in plan for plan in found) == 2 and sum(plan[0][1] == "reading" for plan in found) == 2
+
+
+def test_saved_results_meet_the_release_rule():
+    """V2 must not raise more false alarms than V1 (PRD 22.4)."""
+    paths = [EVALS / "results" / f"version-{name}.json" for name in ("v1", "v2")]
+    if not all(path.exists() for path in paths):
+        pytest.skip("the versions have not been scored yet")
+    first, second = (json.loads(p.read_text(encoding="utf-8"))["results"] for p in paths)
+    rules = read_rules()
+    assert len(rules) >= 60
+    assert score(rules, second)["false_alarms"] <= score(rules, first)["false_alarms"]

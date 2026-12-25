@@ -292,3 +292,26 @@ def test_replay_mode_shows_results_but_starts_nothing(empty_database):
         page = site.browser("engineer").get("/").text
         assert "Replay mode" in page and "No unit can be tested" in page
         assert site.browser("engineer").post("/runs", units="acctBalance", key="k" * 20).status_code == 409
+
+
+def test_a_recorded_run_can_be_reviewed_elsewhere(finished, trial):
+    """Save a run, load it into an empty database without a test database, and open it."""
+    import json
+
+    from jobs.replay import export_run, load_run
+    from tests.conftest import new_database
+
+    site, address = finished
+    data = json.loads(json.dumps(export_run(site.db, address.split("/")[-1], "a test"), default=str))
+    assert "source_text" not in json.dumps(data)
+    for url in new_database():
+        migrate(url)
+        other = Site(url, NoOracle("1 January 2026"))
+        with TestClient(other.app):
+            ids = other.app.state.unit_ids
+            assert load_run(other.db, data, ids, 1) and not load_run(other.db, data, ids, 1)
+            assert rules(other).keys() == rules(site).keys()
+            held = rules(other)["No discount without a payment date"]
+            page = other.browser("approver").get(f"{address}/review?rule={held['id']}").text
+            assert "No break found in" in page and "results recorded on 1 January 2026" in page
+            assert decide(other.browser("approver"), held).status_code == 303

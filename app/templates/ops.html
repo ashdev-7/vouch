@@ -8,8 +8,8 @@
 <dl class="figures">
   <div><dt>AI cost, all time</dt><dd>{{ spent.total|money }}</dd><dd class="quiet">limit ${{ settings.budget_project }}</dd></div>
   <div><dt>AI cost, last 24 hours</dt><dd>{{ spent.day|money }}</dd><dd class="quiet">limit ${{ settings.budget_day }}</dd></div>
-  <div><dt>Database runs</dt><dd>{{ database.attempts }}</dd><dd class="quiet">{{ database.last_minute }} in the last minute</dd></div>
-  <div><dt>Results reused</dt><dd>{{ database.reused ~ "%" if database.reused is not none else "–" }}</dd><dd class="quiet">{{ database.uses }} uses</dd></div>
+  <div><dt>Database runs, all time</dt><dd>{{ database.total }}</dd><dd class="quiet">{{ database.last_minute }} in the last minute</dd></div>
+  <div><dt>Results reused</dt><dd>{{ database.reused ~ "%" if database.reused is not none else "–" }}</dd><dd class="quiet">{{ database.uses }} uses of {{ database.attempts }} results by rules</dd></div>
   <div><dt>Average database run</dt><dd>{{ database.average_ms ~ " ms" if database.average_ms is not none else "–" }}</dd></div>
 </dl>
 <h2>AI calls</h2>

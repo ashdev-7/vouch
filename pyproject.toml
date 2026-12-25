@@ -23,7 +23,7 @@ dependencies = [
 dev = ["pytest", "ruff"]
 
 [tool.ruff]
-line-length = 118
+line-length = 119
 target-version = "py312"
 extend-exclude = [".cache", ".claude", "*.md"]
 

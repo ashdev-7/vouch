@@ -51,7 +51,7 @@ class Verdict:
     tries: int = 0
     applicable: int = 0
     checks: list[Check] = field(default_factory=list)
-    varied: bool = False  # every variable in `when` took more than one value
+    varied: bool = False  # every variable in `when` took more than one value among the inputs tried
     timeouts: int = 0  # inputs that ran out of time, so they say nothing about the rule
 
 
@@ -109,12 +109,10 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
         return Check(env, outcome, expected, agrees(expected, outcome, rule.target, harness))
 
     try:
-        applied = []
         for tried, env in enumerate(inputs, 1):
             result = check(env)
             if result is None:
                 continue
-            applied.append(env)
             verdict.applicable += 1
             verdict.checks.append(result)
             if result.match:
@@ -133,7 +131,7 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
             return verdict
     except CannotTest as error:
         return Verdict("cannot_test", reason=str(error))
-    verdict.varied = all(len({env[n] for env in applied}) > 1 for n in variables(rule.when) - {"today"})
+    verdict.varied = all(len({env[n] for env in inputs}) > 1 for n in variables(rule.when) - {"today"})
     if verdict.applicable < ENOUGH:
         verdict.status = "weak"
         verdict.reason = f"Only {verdict.applicable} of {len(inputs)} inputs matched the rule's condition"

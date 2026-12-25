@@ -1,0 +1,98 @@
+"""Against a real Oracle sandbox. Runs in CI after scripts/build_sandbox.py (PRD 24)."""
+
+import os
+from datetime import date
+
+import oracledb
+import pytest
+
+from core.harness import base_case, harnesses
+from core.judge import SandboxFault
+from oracle.access import OracleAccess
+from oracle.preflight import preflight
+from oracle.sandbox import ResetMismatch, sort_error
+
+needs_oracle = pytest.mark.skipif(not os.environ.get("ORACLE_DSN"), reason="needs ORACLE_DSN")
+
+
+class Info:
+    def __init__(self, code, full_code=""):
+        self.code, self.full_code = code, full_code or f"ORA-{code:05}"
+
+    def __str__(self):
+        return self.full_code
+
+
+@pytest.mark.parametrize(
+    ("code", "full", "kind"),
+    [(20100, "", "app_error"), (1403, "", "app_error"), (6502, "", "app_error"), (942, "", "env_error"),
+     (4068, "", "env_error"), (6550, "", "env_error"), (99999, "", "env_error"), (0, "DPY-4024", "timeout"),
+     (0, "DPY-4011", "env_error"), (1013, "", "timeout")],
+)  # fmt: skip
+def test_error_sorting(code, full, kind):
+    assert sort_error(oracledb.DatabaseError(Info(code, full))).kind == kind
+
+
+@pytest.fixture(scope="module")
+def access():
+    return OracleAccess("PRAMAN_RUN", os.environ["ORACLE_PASSWORD"], os.environ["ORACLE_DSN"])
+
+
+@pytest.fixture
+def open_sandbox(access):
+    opened = []
+
+    def opener(name):
+        opened.append(access.open(harnesses()[name]))
+        return opened[-1]
+
+    yield opener
+    for sandbox in opened:
+        sandbox.close()
+
+
+@needs_oracle
+@pytest.mark.parametrize("name", list(harnesses()))
+def test_preflight(access, name):
+    assert preflight(harnesses()[name], access.open, access.is_valid) is None
+
+
+@needs_oracle
+@pytest.mark.parametrize("name", ["invoiceDiscount", "nextidfunc"])
+def test_both_reset_modes_leave_no_trace(open_sandbox, name):
+    sandbox = open_sandbox(name)
+    today = sandbox.today()
+    first = sandbox.run(base_case(harnesses()[name], today), today)
+    assert sandbox.checksum() == sandbox.base
+    assert first.same_as(sandbox.run(base_case(harnesses()[name], today), today))
+
+
+@needs_oracle
+def test_a_changed_table_stops_the_unit(open_sandbox):
+    sandbox = open_sandbox("acctBalance")
+    with sandbox.connection.cursor() as cursor:
+        cursor.execute("UPDATE C_ELEMENTVALUE SET NAME = 'changed'")
+    with pytest.raises(ResetMismatch):
+        sandbox.verify()
+
+
+@needs_oracle
+def test_a_slow_call_times_out_and_the_next_one_works(open_sandbox):
+    """Another session holds a row lock, so the set-up has to wait until the time limit."""
+    blocker, sandbox = open_sandbox("acctBalance"), open_sandbox("acctBalance")
+    with blocker.connection.cursor() as cursor:
+        cursor.execute("UPDATE C_ELEMENTVALUE SET ACCOUNTSIGN = 'N'")
+    today = sandbox.today()
+    env = base_case(harnesses()["acctBalance"], today)
+    assert sandbox.run(env, today).kind == "timeout"
+    blocker.connection.rollback()
+    assert sandbox.run(env, today).kind == "ok"
+
+
+@needs_oracle
+def test_a_missing_row_is_our_fault(open_sandbox):
+    sandbox = open_sandbox("acctBalance")
+    with sandbox.connection.cursor() as cursor:
+        cursor.execute("DELETE FROM C_ELEMENTVALUE")
+    with pytest.raises(SandboxFault):
+        sandbox.run(base_case(harnesses()["acctBalance"], date(2026, 1, 1)), sandbox.today())

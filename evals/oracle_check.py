@@ -1,27 +1,28 @@
-"""SPIKE: everything the go/no-go needs from Oracle that run_golden.py does not cover.
+"""Everything the go/no-go needs from Oracle that golden.py does not cover.
 
 1. The 40 language cases give the same answer in Oracle (PRD 22.5).
 2. 50 runs of nextidfunc, which commits, leave the tables unchanged (PRD 12.4).
 3. The runner user cannot do what it should not be able to do (PRD 12.2).
 
-Usage: python spikes/oracle_check.py   (needs ORACLE_DSN and ORACLE_PASSWORD)
+Usage: python evals/oracle_check.py   (needs ORACLE_DSN and ORACLE_PASSWORD)
 """
 
 import json
 import sys
-from datetime import date, datetime
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from spikes.attack import base_case
-from spikes.rule_language import evaluate, parse
-from spikes.run_golden import connect
-from spikes.runners import tidy
+import oracledb
 
-from core import harness as catalog
+from core.harness import base_case, harnesses
+from core.language import evaluate, parse
 from core.sources import ROOT
+from core.values import tidy
+from evals.tester import connect, save
+from oracle.sandbox import ResetMismatch
 
 MUST_FAIL = {
     "create a table": "CREATE TABLE PRAMAN_RUN.X1 (a NUMBER)",
@@ -30,11 +31,6 @@ MUST_FAIL = {
     "create a job": "BEGIN DBMS_SCHEDULER.CREATE_JOB('X1', 'PLSQL_BLOCK', 'BEGIN NULL; END;'); END;",
     "open a network connection": "SELECT UTL_HTTP.REQUEST('http://example.com') FROM dual",
 }
-
-
-def typed(value: dict):
-    kind, raw = value["type"], value["value"]
-    return {"number": Decimal, "date": date.fromisoformat}[kind](raw) if kind in ("number", "date") else raw
 
 
 def same(a, b) -> bool:
@@ -66,40 +62,41 @@ def language(cursor) -> list[dict]:
     return report
 
 
-def resets(runner, times: int = 50) -> int:
-    """How many of the runs left every listed table as it was."""
-    harness = catalog.harnesses()["nextidfunc"]
-    before = runner.checksum(harness["tables"])
-    good = 0
+def resets(tester, times: int = 50) -> int:
+    """How many of the runs left every listed table as it was. run() itself checks after each attempt."""
+    sandbox, today = tester.sandbox("nextidfunc")
+    env, good = base_case(harnesses()["nextidfunc"], today), 0
     for _ in range(times):
-        outcome = runner.run(harness, base_case(harness, runner.today()))
-        good += outcome.kind == "ok" and runner.checksum(harness["tables"]) == before
+        try:
+            good += sandbox.run(env, today).kind == "ok" and sandbox.checksum() == sandbox.base
+        except ResetMismatch as error:
+            print("reset failed:", error)
     return good
 
 
-def refused(runner) -> dict[str, str]:
+def refused(cursor) -> dict[str, str]:
     report = {}
     for label, sql in MUST_FAIL.items():
         try:
-            runner.cursor.execute(sql)
+            cursor.execute(sql)
             report[label] = "ALLOWED"
-        except runner.lib.Error as error:
+        except oracledb.Error as error:
             report[label] = f"refused: {str(error).splitlines()[0][:80]}"
     return report
 
 
 def main() -> int:
-    runner = connect("oracle")
-    report = {"run_at": datetime.now().isoformat(timespec="seconds"), "language": language(runner.cursor)}
-    report["resets_that_matched"], report["resets_tried"] = resets(runner), 50
-    report["rights"] = refused(runner)
+    tester = connect("oracle")
+    with tester.sandbox("nextidfunc")[0].connection.cursor() as cursor:
+        report = {"run_at": datetime.now().isoformat(timespec="seconds"), "language": language(cursor)}
+        report["rights"] = refused(cursor)
+    report["resets_that_matched"], report["resets_tried"] = resets(tester), 50
     wrong = [c for c in report["language"] if not c["match"]]
     allowed = [k for k, v in report["rights"].items() if v == "ALLOWED"]
-    print(f"language: {40 - len(wrong)} of 40 match", *wrong, sep="\n  ")
+    print(f"language: {len(report['language']) - len(wrong)} of {len(report['language'])} match", *wrong, sep="\n  ")
     print(f"resets: {report['resets_that_matched']} of 50 matched")
     print("rights:", report["rights"])
-    target = Path(__file__).parent / "results" / "oracle-check.json"
-    target.write_text(json.dumps(report, indent=1, default=str) + "\n", encoding="utf-8", newline="\n")
+    save("oracle-check", report)
     return int(bool(wrong) or bool(allowed) or report["resets_that_matched"] != 50)
 
 

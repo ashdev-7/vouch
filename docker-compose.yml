@@ -1,5 +1,5 @@
-# Full:  docker compose up                    PostgreSQL, Oracle and the app (COMPOSE_PROFILES in .env)
-# Quick: docker compose --profile quick up    no Oracle, replays saved attempts
+# Quick: docker compose --profile quick up --build   no Oracle, no keys, no .env. Shows a recorded run.
+# Full:  docker compose --profile full up --build    PostgreSQL, Oracle and the app. Needs .env.
 services:
   postgres:
     image: postgres:16-alpine
@@ -15,28 +15,52 @@ services:
       interval: 5s
       retries: 20
 
+  quick:
+    build: .
+    profiles: [quick]
+    environment:
+      APP_ENV: dev
+      SECRET_KEY: local-only-not-a-secret
+      DATABASE_URL: postgresql://praman:praman_local_only@postgres:5432/praman
+      DEMO_ENGINEER_PASSWORD: engineer-local
+      DEMO_APPROVER_PASSWORD: approver-local
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
   oracle:
     image: gvenzl/oracle-free:23-slim-faststart
     profiles: [full]
     environment:
-      ORACLE_PASSWORD: ${ORACLE_ADMIN_PASSWORD:?set it in .env}
+      ORACLE_PASSWORD: ${ORACLE_ADMIN_PASSWORD:-}
     ports: ["127.0.0.1:1521:1521"]
     healthcheck:
       test: ["CMD", "healthcheck.sh"]
       interval: 10s
       retries: 60
 
+  sandbox:  # creates the two users and rebuilds the test tables, then stops
+    build: .
+    profiles: [full]
+    env_file: &env [{path: .env, required: false}]
+    environment: &oracle {ORACLE_DSN: "oracle:1521/FREEPDB1"}
+    command: ["sh", "-c", "python scripts/create_oracle_users.py && python scripts/build_sandbox.py"]
+    depends_on:
+      oracle: {condition: service_healthy}
+
   app:
     build: .
     profiles: [full]
-    env_file: .env
+    env_file: *env
     environment:
+      <<: *oracle
       DATABASE_URL: postgresql://praman:praman_local_only@postgres:5432/praman
-      ORACLE_DSN: oracle:1521/FREEPDB1
+      ORACLE_ADMIN_PASSWORD: ""
+      ORACLE_OWNER_PASSWORD: ""
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       postgres: {condition: service_healthy}
-      oracle: {condition: service_healthy}
+      sandbox: {condition: service_completed_successfully}
 
 volumes:
   postgres:

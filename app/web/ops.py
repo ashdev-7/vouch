@@ -29,6 +29,7 @@ DATABASE = (
 def show_ops(request: Request, run: uuid.UUID | None = None, user: dict = Depends(current_user)):
     db, only = request.app.state.db, {"run": run}
     database = db.one(DATABASE, only)
+    database["total"] = db.one("SELECT count(*) AS n FROM attempt")["n"]
     database["reused"] = round(100 * (1 - database["attempts"] / database["uses"])) if database["uses"] else None
     return page(
         request,

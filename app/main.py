@@ -21,6 +21,7 @@ from app.db import Database
 from app.web import login, ops, review, runs, study
 from app.web.pages import page
 from github.api import GitHub
+from jobs.replay import recorded_on
 from jobs.units import sync_units
 from jobs.worker import Worker
 from oracle.access import NoOracle, OracleAccess
@@ -46,7 +47,7 @@ def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bo
         sandboxes = (
             OracleAccess(settings.oracle_user, settings.oracle_password, settings.oracle_dsn)
             if has_oracle
-            else NoOracle()
+            else NoOracle(recorded_on())
         )
 
     @asynccontextmanager
@@ -91,9 +92,7 @@ async def around_request(request: Request, call_next) -> Response:
         who = str(request.state.session.get("user") or (request.client and request.client.host))
         polling = request.url.path.endswith("/progress")
         if not polling and not state.limit.allow(who):
-            return _finish(
-                await show_error(request, Problem(429, "Too many requests. Wait a minute")), request, start
-            )
+            return _finish(await show_error(request, Problem(429, "Too many requests. Wait a minute")), request, start)
     try:
         response = await call_next(request)
     except Exception as error:

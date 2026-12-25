@@ -5,6 +5,7 @@ made with it is labelled. The product never uses it.
 """
 
 import re
+import time
 from datetime import date
 
 import psycopg
@@ -86,7 +87,7 @@ class PostgresSandbox:
 
     def run(self, env: dict, _today: date) -> Outcome:
         """Set the variables, call the unit, read the results, roll back."""
-        harness = self.harness
+        harness, start = self.harness, time.perf_counter()
         cast = {"number": "numeric", "date": "timestamptz", "text": "varchar"}
         if harness.unit == "nextidfunc":
             cast["number"] = "integer"
@@ -112,7 +113,7 @@ class PostgresSandbox:
                     table, column, key_name, key = place(spec.from_)
                     sql = f"SELECT {column.name} FROM {table} WHERE {key_name} = %s"
                     seen[target] = tidy(self.db.execute(sql, [key]).fetchone()[0])
-            return Outcome("ok", seen)
+            return Outcome("ok", seen, duration_ms=round((time.perf_counter() - start) * 1000))
         except errors.QueryCanceled:
             return Outcome("timeout")
         except (errors.SyntaxErrorOrAccessRuleViolation, errors.OperationalError) as error:

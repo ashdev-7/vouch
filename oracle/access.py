@@ -21,7 +21,9 @@ class OracleAccess:
 class NoOracle:
     """Replay mode: saved results can be read and reviewed, but nothing new can be tested."""
 
-    warning = "Replay mode: there is no test database here, so only recorded results are shown"
+    def __init__(self, recorded_on: str = ""):
+        results = f"results recorded on {recorded_on}" if recorded_on else "there are no recorded results yet"
+        self.warning = f"Replay mode: {results}. Nothing new can be tested here"
 
     def is_awake(self) -> bool:
         return False
