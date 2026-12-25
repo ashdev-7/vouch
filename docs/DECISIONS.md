@@ -1,6 +1,6 @@
 # Decisions
 
-One line each, newest last. **Open** means the developer still has to choose.
+One line each, newest last.
 
 | Date | Decision | Why |
 |---|---|---|
@@ -19,4 +19,5 @@ One line each, newest last. **Open** means the developer still has to choose.
 | 25 Dec | Five empty columns added to `C_BPARTNER` | `C_PAYMENT_V` reads them, but the model file at this commit does not have them |
 | 25 Dec | Base case of `paymentTermDiscount` has its first discount date on a Saturday | The engine trial missed a wrong rule because the base case was too far from the edge |
 | 25 Dec | SQL stays compatible with Oracle 19c | The free cloud database may be 19c, while Docker is 23 |
-| 25 Dec | **Open:** tolerance of `invoiceDiscount` is 0.005, as in the PRD example | It hides "rounds to 3 places". With 0 and a 12.34 test value, the trial caught both wrong rules and still raised no false alarm |
+| 25 Dec | `invoiceDiscount` has tolerance 0 and a 12.34 test value. PRD section 8 changed to match | 0.005 hid "rounds to 3 places". The developer agreed |
+| 25 Dec | The developer lifted the rule in the first line: product code starts before session 1 | Time. The metric stays a proposal until session 1, and the notes will say that building had begun |

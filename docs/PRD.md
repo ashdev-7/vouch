@@ -287,7 +287,7 @@ praman/
   docs/                PRD, STATUS, DECISIONS, RUNBOOK, LIMITATIONS, discovery/, CASE_STUDY
   spikes/              throwaway experiments
   .github/workflows/ci.yml
-  Dockerfile  docker-compose.yml  render.yaml  .env.example  README.md  CLAUDE.md
+  Dockerfile  docker-compose.yml  render.yaml  .env.example  README.md
 ```
 
 `core/` never imports from `app/`, `ai/` or `github/`. It can be tested without a network.
@@ -408,8 +408,8 @@ rows:                      # base rows, created once when the sandbox is built
                GRANDTOTAL: 1000, TOTALLINES: 900, DATEINVOICED: today-3, ISPAYSCHEDULEVALID: N}]
 
 variables:
-  grand_total:    {type: number, base: 1000, values: [0, 1, 99.99], set: C_INVOICE.GRANDTOTAL@100}
-  total_lines:    {type: number, base: 900,  values: [0, 900],      set: C_INVOICE.TOTALLINES@100}
+  grand_total:    {type: number, base: 1000, values: [0, 1, 12.34, 99.99], set: C_INVOICE.GRANDTOTAL@100}
+  total_lines:    {type: number, base: 900,  values: [0, 12.34, 900],      set: C_INVOICE.TOTALLINES@100}
   line_basis:     {type: text,   base: N,    values: [Y, N],        set: AD_CLIENTINFO.ISDISCOUNTLINEAMT@11}
   doc_date:       {type: date,   base: today-3, values: [today-60, today-10, today], set: C_INVOICE.DATEINVOICED@100}
   pay_date:       {type: date,   base: today, nullable: true, values: [today-1, today+7, today+40], arg: P_PAYDATE}
@@ -424,7 +424,7 @@ call:
   args: {P_C_INVOICE_ID: 100, P_PAYDATE: $pay_date, P_C_INVOICEPAYSCHEDULE_ID: 0}
 
 observe:
-  result: {type: number, from: return, tolerance: 0.005}
+  result: {type: number, from: return, tolerance: 0}
 
 smoke: {result: 20.00}
 notes: Payment schedules are not varied in version 1.
@@ -1132,7 +1132,7 @@ Run the language, judge and scoring tests on saved attempts, so CI needs no AI k
 
 ## 23. User sessions and impact
 
-**No product code before session 1.** Until then, only setup and work in `spikes/`. If no real user agrees by Saturday 14:00, ask a mentor to play the customer, and write "simulated customer engagement" everywhere.
+**Changed on 25 December 2026 by the developer:** product code may start before session 1, to save time. The metric in 1.5 is a proposal until session 1 confirms or changes it, and the discovery notes must say that building had already begun. If no real user agrees by Saturday 14:00, ask a mentor to play the customer, and write "simulated customer engagement" everywhere.
 
 | Session | When | Purpose | Output |
 |---|---|---|---|
