@@ -6,7 +6,7 @@ from contextlib import contextmanager
 import oracledb
 
 CALL_TIMEOUT_MS = 5000
-SCHEMA = "PRAMAN_OWNER"
+SCHEMA = "VOUCH_OWNER"
 
 
 class OraclePool:

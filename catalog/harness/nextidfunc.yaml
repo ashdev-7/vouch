@@ -4,7 +4,7 @@ reset: restore
 tables: [AD_SEQUENCE]
 rows:
   AD_SEQUENCE:
-    - {AD_SEQUENCE_ID: 9801, AD_CLIENT_ID: 9800, NAME: PRAMAN_ID, ISACTIVE: Y, ISTABLEID: Y, ISAUTOSEQUENCE: Y, INCREMENTNO: 1, CURRENTNEXT: 1000000, CURRENTNEXTSYS: 50000}
+    - {AD_SEQUENCE_ID: 9801, AD_CLIENT_ID: 9800, NAME: VOUCH_ID, ISACTIVE: Y, ISTABLEID: Y, ISAUTOSEQUENCE: Y, INCREMENTNO: 1, CURRENTNEXT: 1000000, CURRENTNEXTSYS: 50000}
 variables:
   sequence_id: {label: sequence, type: number, base: 9801, nullable: true, values: [999999], arg: P_AD_SEQUENCE_ID}
   system_flag: {label: system flag, type: text, base: N, nullable: true, values: [Y, N], arg: P_SYSTEM}

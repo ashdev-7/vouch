@@ -1,4 +1,4 @@
-# Praman: product requirements document
+# Vouch: product requirements document
 
 **Version 1.0 · 25 December 2026 · Submission: Tuesday 29 December 2026**
 
@@ -20,7 +20,7 @@ Companies replacing old software use AI to read the old code and write down its 
 
 ### 1.2 Product
 
-Praman tests each AI-written rule against the **original program**. It generates inputs, runs the old code, and looks for one input where the rule and the code disagree. It then shows the evidence to a person, who approves or rejects the rule. Approved rules and their tests go into a GitHub pull request.
+Vouch tests each AI-written rule against the **original program**. It generates inputs, runs the old code, and looks for one input where the rule and the code disagree. It then shows the evidence to a person, who approves or rejects the rule. Approved rules and their tests go into a GitHub pull request.
 
 ### 1.3 Three real examples
 
@@ -42,12 +42,12 @@ A fourth was found by reading, not running: `AD_Sequence_Doc` looks up one clien
 
 ### 1.5 Main metric
 
-**False rules approved.** Count how many wrong rules a person approves by reading alone, then with Praman. Also record the time taken. This metric must be agreed with the user in session 1 (section 23).
+**False rules approved.** Count how many wrong rules a person approves by reading alone, then with Vouch. Also record the time taken. This metric must be agreed with the user in session 1 (section 23).
 
 ### 1.6 What it does not claim
 
 - "Held" means no break was found in a stated number of tries. It never means proven.
-- Praman reports what the old code does. It does not say whether that behaviour is right.
+- Vouch reports what the old code does. It does not say whether that behaviour is right.
 - We are not the first to test AI output by running code. Related work: AgentModernize (arXiv 2605.17535), LegacyCodeBench, and arXiv 2607.28271.
 
 ---
@@ -142,7 +142,7 @@ Other languages. Uploading your own code through the public site. Dynamic SQL. N
 
 ```mermaid
 flowchart LR
-  E[Engineer] -->|chosen units| P((Praman))
+  E[Engineer] -->|chosen units| P((Vouch))
   P -->|run results| E
   A[Approver] -->|decision and reason| P
   P -->|rules, disputes first| A
@@ -154,7 +154,7 @@ flowchart LR
   O -->|results and table changes| P
 ```
 
-### 4.2 Inside Praman (data flow, level 1)
+### 4.2 Inside Vouch (data flow, level 1)
 
 ```mermaid
 flowchart TD
@@ -246,7 +246,7 @@ flowchart LR
 ## 6. Repository layout
 
 ```text
-praman/
+vouch/
   app/
     main.py            create the app, routes, startup checks
     config.py          settings from environment, fail fast if missing
@@ -392,7 +392,7 @@ Store the result. Show failures on the runs page.
 
 ## 8. Harness files
 
-A harness tells Praman how to run one unit: which rows exist, which values may change and what to look at. It is written once per unit and reviewed by a person. Rules may use **only** the names it declares.
+A harness tells Vouch how to run one unit: which rows exist, which values may change and what to look at. It is written once per unit and reviewed by a person. Rules may use **only** the names it declares.
 
 ```yaml
 unit: invoiceDiscount
@@ -703,8 +703,8 @@ Choose the fallback only if the cloud database is not working by Sunday 12:00.
 
 ### 12.2 Users
 
-- `PRAMAN_OWNER` owns the sandbox objects. It has only `CREATE SESSION`, `CREATE TABLE`, `CREATE VIEW`, `CREATE PROCEDURE`, `CREATE SEQUENCE` and a 200 MB quota. The build script uses it.
-- `PRAMAN_RUN` is used by the app. It has `CREATE SESSION`, `EXECUTE` on the catalogued units, and read and write only on the listed sandbox tables.
+- `VOUCH_OWNER` owns the sandbox objects. It has only `CREATE SESSION`, `CREATE TABLE`, `CREATE VIEW`, `CREATE PROCEDURE`, `CREATE SEQUENCE` and a 200 MB quota. The build script uses it.
+- `VOUCH_RUN` is used by the app. It has `CREATE SESSION`, `EXECUTE` on the catalogued units, and read and write only on the listed sandbox tables.
 - Neither has network access, job creation, database links, directory access or `ANY` privileges.
 - If separate owners cause name problems, use synonyms. If coverage needs more rights, collect it only in local and CI runs.
 
@@ -882,7 +882,7 @@ CREATE TABLE study_answer (
   id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   participant  text NOT NULL,
   rule_ref     text NOT NULL,
-  arm          text NOT NULL CHECK (arm IN ('reading','praman')),
+  arm          text NOT NULL CHECK (arm IN ('reading','vouch')),
   answer       text NOT NULL CHECK (answer IN ('approve','reject')),
   seconds      int NOT NULL CHECK (seconds >= 0),
   created_at   timestamptz NOT NULL DEFAULT now(),
@@ -914,12 +914,12 @@ Results are stored as JSON with explicit types: `{"type": "number", "value": "20
 
 **Reading:** `fetch_adempiere.py` downloads files at the pinned commit through the GitHub API, with the token if present.
 
-**Writing:** a fine-grained token limited to **one** repository, `praman-rulebook`, with permission for contents and pull requests only. It lives in the host's secret store. Never use the developer's main token.
+**Writing:** a fine-grained token limited to **one** repository, `vouch-rulebook`, with permission for contents and pull requests only. It lives in the host's secret store. Never use the developer's main token.
 
 **Publish steps**
 
 1. Only an explicit click by a logged-in user starts it. Read the approved rules again from the database at that moment.
-2. The branch name is `praman/run-<first 8 characters of the run id>`. If a pull request already exists for it, return that link.
+2. The branch name is `vouch/run-<first 8 characters of the run id>`. If a pull request already exists for it, return that link.
 3. Write these files in one commit:
    - `rules/<unit>/<slug>.md`: sentence, exact check, source file and lines, evidence, approver role, date. Use Markdown with YAML front matter.
    - `tests/<unit>/<slug>.json`: inputs and expected values, up to 20 cases, including every boundary case
@@ -1088,7 +1088,7 @@ Aim for about half true and half false. Record: `id, unit, when, target, expect,
 ### 22.2 Labelling
 
 - A label is `true`, `false` or `incomplete`. `incomplete` means that a condition is missing, and it counts as false.
-- The labeller reads the code and checks doubtful cases with a hand-written query. **They must not see Praman's verdict first.** Commit the labels before running the scored versions.
+- The labeller reads the code and checks doubtful cases with a hand-written query. **They must not see Vouch's verdict first.** Commit the labels before running the scored versions.
 - A second person labels 30 of them. Report how often they agree, and settle differences in writing.
 
 ### 22.3 Versions compared
@@ -1110,7 +1110,7 @@ Aim for about half true and half false. Record: `id, unit, when, target, expect,
 
 Report counts as well as percentages, such as "24 of 30". Explain **every** miss and false alarm in `evals/FAILURES.md`. **Release rule:** a version does not ship if its false alarms go up.
 
-If B0 does as well as V2, say so plainly. Praman's case then rests on repeatability, evidence and sign-off.
+If B0 does as well as V2, say so plainly. Vouch's case then rests on repeatability, evidence and sign-off.
 
 ### 22.5 Smaller sets
 
@@ -1141,8 +1141,8 @@ Run the language, judge and scoring tests on saved attempts, so CI needs no AI k
 **Impact study**
 
 - Two sets of 10 rules, A and B, matched by unit and by the number of false rules. Use natural errors first and seeded ones only if needed. Say which.
-- Each person judges one set by reading alone, with the sentence and the code. They judge the other set with Praman's evidence.
-- Half start with reading and half with Praman. Swap which set goes with which method.
+- Each person judges one set by reading alone, with the sentence and the code. They judge the other set with Vouch's evidence.
+- Half start with reading and half with Vouch. Swap which set goes with which method.
 - Aim for 3 people. Report every person's numbers, not only an average.
 - Measure false rules approved, true rules rejected, and seconds per rule. The study page records these.
 - With so few people, say "in our 3-person test" and never claim a general result.
@@ -1207,7 +1207,7 @@ DATABASE_URL=
 ORACLE_DSN=
 ORACLE_USER=
 ORACLE_PASSWORD=
-PRAMAN_LLM_KEY=
+VOUCH_LLM_KEY=
 AI_BUDGET_PROJECT_USD=10
 AI_BUDGET_DAY_USD=3
 AI_BUDGET_RUN_USD=0.50
@@ -1247,7 +1247,7 @@ Deploy from `main` only when CI passes.
 | Runbook and limitations | `docs/RUNBOOK.md`, `docs/LIMITATIONS.md` |
 | Message from the user, or a note that a mentor played the customer | `docs/discovery/` |
 
-**Video, 2 minutes:** the problem (20 seconds), a rule that looks right (20), Praman breaking it live (40), approval and the pull request (20), measured results and limits (20).
+**Video, 2 minutes:** the problem (20 seconds), a rule that looks right (20), Vouch breaking it live (40), approval and the pull request (20), measured results and limits (20).
 
 Call the project "FDE-style". Never use "Forward Deployed Engineer" as a job title.
 

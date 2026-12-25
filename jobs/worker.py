@@ -17,7 +17,7 @@ from jobs.units import check_units
 from oracle.preflight import preflight
 from oracle.sandbox import DayChanged, ResetMismatch
 
-log = logging.getLogger("praman.worker")
+log = logging.getLogger("vouch.worker")
 STEPS = ("extract", "attack", "repair", "gaps")
 UNITS_AT_ONCE, HEARTBEAT_SECONDS, WAKE_SECONDS = 2, 10, 300
 
@@ -142,13 +142,13 @@ class Worker:
             error = str(problem)
         except ResetMismatch as problem:
             error = "Stopped: the test data could not be restored"
-            audit(self.db, "praman", "reset mismatch", job["run_id"], unit=unit["name"])
+            audit(self.db, "vouch", "reset mismatch", job["run_id"], unit=unit["name"])
             log.error("reset mismatch: %s", problem)
         except SandboxFault as problem:
             error = "Stopped: the test database reported a problem"
             log.error("sandbox fault: %s", problem)
         except Exception:
-            error = "Stopped by an error in Praman"
+            error = "Stopped by an error in Vouch"
             log.exception("job failed")
         if error:
             self._leave_nothing_open(job, error)

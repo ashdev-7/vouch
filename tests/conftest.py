@@ -17,7 +17,7 @@ SAVED = json.loads((Path(__file__).parent / "data" / "ai-invoiceDiscount.json").
 def new_database():
     if not URL:
         pytest.skip("needs DATABASE_URL")
-    name = f"praman_test_{uuid.uuid4().hex[:8]}"
+    name = f"vouch_test_{uuid.uuid4().hex[:8]}"
     with psycopg.connect(URL, autocommit=True) as admin:
         admin.execute(f"CREATE DATABASE {name}")
         yield make_conninfo(URL, dbname=name)

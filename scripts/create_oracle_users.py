@@ -29,14 +29,14 @@ def main() -> None:
         ) as connection,
         connection.cursor() as cursor,
     ):
-        ensure_user(cursor, "PRAMAN_OWNER", env["ORACLE_OWNER_PASSWORD"], OWNER_RIGHTS)
-        ensure_user(cursor, "PRAMAN_RUN", env["ORACLE_PASSWORD"], "CREATE SESSION")
+        ensure_user(cursor, "VOUCH_OWNER", env["ORACLE_OWNER_PASSWORD"], OWNER_RIGHTS)
+        ensure_user(cursor, "VOUCH_RUN", env["ORACLE_PASSWORD"], "CREATE SESSION")
         cursor.execute(
             "SELECT property_value FROM database_properties WHERE property_name = 'DEFAULT_PERMANENT_TABLESPACE'"
         )
         tablespace = cursor.fetchone()[0]
-        cursor.execute(f"ALTER USER PRAMAN_OWNER QUOTA 200M ON {tablespace}")
-    print("PRAMAN_OWNER and PRAMAN_RUN are ready")
+        cursor.execute(f"ALTER USER VOUCH_OWNER QUOTA 200M ON {tablespace}")
+    print("VOUCH_OWNER and VOUCH_RUN are ready")
 
 
 if __name__ == "__main__":

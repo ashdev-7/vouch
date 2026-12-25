@@ -21,7 +21,7 @@
 - Only the values a harness may change are tested. A rule that is wrong elsewhere will hold.
 - `not (x == 1)` is true when `x` is empty, because only `true` counts as true. In Oracle it would be unknown.
 - There is no day-of-week function, so weekend rules cannot be tested.
-- Praman reports what the old code does. It does not say whether that is right.
+- Vouch reports what the old code does. It does not say whether that is right.
 
 ## What a review cannot see
 

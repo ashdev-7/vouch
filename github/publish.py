@@ -30,13 +30,13 @@ def publish(db: Database, github: GitHub, run_id, user: dict) -> str:
         if not rules:
             raise NothingApproved("No rule is approved yet, so there is nothing to publish")
         audit(db, user["username"], "publish started", run_id, rules=len(rules))
-        branch = f"praman/run-{str(run_id)[:8]}"
+        branch = f"vouch/run-{str(run_id)[:8]}"
         url = github.find_pull(branch)
         if url is None:
             files = build_files(tx, run, rules)
             count = f"{len(rules)} approved rule{'s' if len(rules) > 1 else ''}"
             main = github.commit_files(branch, files, f"Add {count} from run {str(run_id)[:8]}")
-            url = github.open_pull(branch, main, f"Praman: {count}", files["README.md"])
+            url = github.open_pull(branch, main, f"Vouch: {count}", files["README.md"])
         tx.execute("UPDATE run SET pr_url = %s, status = 'published' WHERE id = %s", [url, run_id])
         audit(tx, user["username"], "publish finished", run_id, url=url, rules=len(rules))
         return url

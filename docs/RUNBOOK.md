@@ -11,7 +11,7 @@
 Then open http://localhost:8000. For the quick and pages-only ways the logins are `engineer` / `engineer-local` and
 `approver` / `approver-local`. The full way uses the passwords in `.env`.
 
-On Windows keep the Python environment out of OneDrive: `UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/praman`.
+On Windows keep the Python environment out of OneDrive: `UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vouch`.
 
 ## Set up the cloud database
 
@@ -19,15 +19,15 @@ On Windows keep the Python environment out of OneDrive: `UV_PROJECT_ENVIRONMENT=
 2. Set `ORACLE_DSN` to the TLS connection string, and `ORACLE_ADMIN_USER=ADMIN`.
 3. Run `python scripts/create_oracle_users.py`, then `python scripts/build_sandbox.py`.
 4. Run `python evals/golden.py oracle` and `python evals/oracle_check.py`.
-5. Give the site only `ORACLE_DSN`, `ORACLE_USER=PRAMAN_RUN` and `ORACLE_PASSWORD`. Never the other passwords.
+5. Give the site only `ORACLE_DSN`, `ORACLE_USER=VOUCH_RUN` and `ORACLE_PASSWORD`. Never the other passwords.
 
-`build_sandbox.py` drops and rebuilds everything in `PRAMAN_OWNER`. It refuses to run as any other user.
+`build_sandbox.py` drops and rebuilds everything in `VOUCH_OWNER`. It refuses to run as any other user.
 
 ## Set up publishing
 
-1. Create the repository `praman-rulebook` with a README, because an empty repository has no branch to start from.
+1. Create the repository `vouch-rulebook` with a README, because an empty repository has no branch to start from.
 2. Create a fine-grained token for that repository only, with read and write for contents and pull requests.
-3. Set `GITHUB_TOKEN` and `GITHUB_RULEBOOK_REPO=<you>/praman-rulebook`.
+3. Set `GITHUB_TOKEN` and `GITHUB_RULEBOOK_REPO=<you>/vouch-rulebook`.
 
 ## Record a run for replay
 
@@ -39,7 +39,7 @@ Every error page shows a reference. Search the logs for it as `request_id`.
 
 | Message | Do this |
 |---|---|
-| `Praman cannot start: ...` | Set the named variables. Values are never printed |
+| `Vouch cannot start: ...` | Set the named variables. Values are never printed |
 | Not usable: does not compile | Run `build_sandbox.py`. It lists object, line and Oracle error |
 | Not usable: the normal case gave ... | Old code hides errors. Call the function by hand and look for a missing row or object |
 | The test database is waking up | Start the cloud database in the Oracle console. A run waits 5 minutes for it |

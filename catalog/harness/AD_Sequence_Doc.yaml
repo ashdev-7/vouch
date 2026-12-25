@@ -4,8 +4,8 @@ reset: rollback
 tables: [AD_SEQUENCE]
 rows:
   AD_SEQUENCE:
-    - {AD_SEQUENCE_ID: 9001, AD_CLIENT_ID: 11, NAME: PRAMAN_DOC, ISACTIVE: Y, ISTABLEID: N, ISAUTOSEQUENCE: Y, INCREMENTNO: 1, CURRENTNEXT: 700, CURRENTNEXTSYS: 5001, PREFIX: INV-}
-    - {AD_SEQUENCE_ID: 9002, AD_CLIENT_ID: 12, NAME: PRAMAN_DOC, ISACTIVE: Y, ISTABLEID: N, ISAUTOSEQUENCE: Y, INCREMENTNO: 1, CURRENTNEXT: 300, CURRENTNEXTSYS: 8001, PREFIX: OTH-}
+    - {AD_SEQUENCE_ID: 9001, AD_CLIENT_ID: 11, NAME: VOUCH_DOC, ISACTIVE: Y, ISTABLEID: N, ISAUTOSEQUENCE: Y, INCREMENTNO: 1, CURRENTNEXT: 700, CURRENTNEXTSYS: 5001, PREFIX: INV-}
+    - {AD_SEQUENCE_ID: 9002, AD_CLIENT_ID: 12, NAME: VOUCH_DOC, ISACTIVE: Y, ISTABLEID: N, ISAUTOSEQUENCE: Y, INCREMENTNO: 1, CURRENTNEXT: 300, CURRENTNEXTSYS: 8001, PREFIX: OTH-}
 variables:
   client_id:       {label: client, type: number, base: 11, values: [0, 999999, 1000000, 1000001], arg: P_AD_CLIENT_ID, set: AD_SEQUENCE.AD_CLIENT_ID@9001}
   next_no:         {label: next number, type: number, base: 700, values: [0, 1], set: AD_SEQUENCE.CURRENTNEXT@9001}
@@ -20,7 +20,7 @@ variables:
   other_increment: {label: other client's increment, type: number, base: 1, values: [5], set: AD_SEQUENCE.INCREMENTNO@9002}
 call:
   procedure: AD_Sequence_Doc
-  args: {P_SEQUENCENAME: PRAMAN_DOC, P_AD_CLIENT_ID: $client_id}
+  args: {P_SEQUENCENAME: VOUCH_DOC, P_AD_CLIENT_ID: $client_id}
   out: {O_DOCUMENTNO: text}
 observe:
   document_no:        {label: the document number, type: text, from: out.O_DOCUMENTNO}

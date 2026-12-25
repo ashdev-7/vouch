@@ -83,7 +83,7 @@ class Tester:
 def connect(kind: str) -> Tester:
     sys.stdout.reconfigure(encoding="utf-8")  # the Windows console cannot print × otherwise
     if kind == "oracle":
-        pool = OraclePool("PRAMAN_RUN", os.environ["ORACLE_PASSWORD"], os.environ["ORACLE_DSN"])
+        pool = OraclePool("VOUCH_RUN", os.environ["ORACLE_PASSWORD"], os.environ["ORACLE_DSN"])
         return Tester(lambda harness: Sandbox(pool, harness), valid_in(pool), kind)
     url = os.environ["TRIAL_POSTGRES_URL"]
     builder = PostgresSandbox(url)

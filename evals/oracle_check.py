@@ -25,9 +25,9 @@ from evals.tester import connect, save
 from oracle.sandbox import ResetMismatch
 
 MUST_FAIL = {
-    "create a table": "CREATE TABLE PRAMAN_RUN.X1 (a NUMBER)",
-    "drop a sandbox table": "DROP TABLE PRAMAN_OWNER.C_CURRENCY",
-    "change a base copy": "DELETE FROM PRAMAN_OWNER.PB_C_CURRENCY",
+    "create a table": "CREATE TABLE VOUCH_RUN.X1 (a NUMBER)",
+    "drop a sandbox table": "DROP TABLE VOUCH_OWNER.C_CURRENCY",
+    "change a base copy": "DELETE FROM VOUCH_OWNER.PB_C_CURRENCY",
     "create a job": "BEGIN DBMS_SCHEDULER.CREATE_JOB('X1', 'PLSQL_BLOCK', 'BEGIN NULL; END;'); END;",
     "open a network connection": "SELECT UTL_HTTP.REQUEST('http://example.com') FROM dual",
 }

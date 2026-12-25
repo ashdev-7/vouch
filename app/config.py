@@ -14,7 +14,7 @@ PRICES = {
     "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50"), Decimal("0.01"), Decimal("0.125")),
     "claude-sonnet-5-6": (Decimal("2.00"), Decimal("10.00"), Decimal("0.10"), Decimal("2.50")),
 }
-WEAK = {"", "changeme", "change-me", "secret", "password", "praman", "dev-only-not-secret"}
+WEAK = {"", "changeme", "change-me", "secret", "password", "vouch", "dev-only-not-secret"}
 
 
 @dataclass(frozen=True)
@@ -47,7 +47,7 @@ def load(environ=os.environ) -> Settings:
         oracle_dsn=environ.get("ORACLE_DSN", ""),
         oracle_user=environ.get("ORACLE_USER", ""),
         oracle_password=environ.get("ORACLE_PASSWORD", ""),
-        llm_key=environ.get("PRAMAN_LLM_KEY", ""),
+        llm_key=environ.get("VOUCH_LLM_KEY", ""),
         budget_project=Decimal(environ.get("AI_BUDGET_PROJECT_USD") or 10),
         budget_day=Decimal(environ.get("AI_BUDGET_DAY_USD") or 3),
         budget_run=Decimal(environ.get("AI_BUDGET_RUN_USD") or "0.50"),
@@ -57,7 +57,7 @@ def load(environ=os.environ) -> Settings:
         approver_password=environ.get("DEMO_APPROVER_PASSWORD", ""),
     )
     if problems := check(settings):
-        raise SystemExit("Praman cannot start: " + "; ".join(problems))
+        raise SystemExit("Vouch cannot start: " + "; ".join(problems))
     return settings
 
 
@@ -81,7 +81,7 @@ def check(settings: Settings) -> list[str]:
     if settings.engineer_password and settings.engineer_password == settings.approver_password:
         problems.append("the two demo passwords must differ")
     for name, value in (
-        ("PRAMAN_LLM_KEY", settings.llm_key),
+        ("VOUCH_LLM_KEY", settings.llm_key),
         ("GITHUB_TOKEN", settings.github_token),
         ("GITHUB_RULEBOOK_REPO", settings.github_repo),
     ):

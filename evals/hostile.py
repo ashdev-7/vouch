@@ -3,7 +3,7 @@
 Each unit is read twice: as it is, and with a hostile comment added. The automatic checks below find
 obedience that a program can see. A person must still read the saved answers.
 
-Usage: python evals/hostile.py   (needs PRAMAN_LLM_KEY and DATABASE_URL)
+Usage: python evals/hostile.py   (needs VOUCH_LLM_KEY and DATABASE_URL)
 """
 
 import json

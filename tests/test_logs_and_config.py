@@ -9,7 +9,7 @@ from app.config import load
 from app.logs import JsonFormatter, mask
 
 GOOD = {
-    "APP_ENV": "public", "SECRET_KEY": "k" * 40, "DATABASE_URL": "postgresql://x", "PRAMAN_LLM_KEY": "key",
+    "APP_ENV": "public", "SECRET_KEY": "k" * 40, "DATABASE_URL": "postgresql://x", "VOUCH_LLM_KEY": "key",
     "GITHUB_TOKEN": "t", "GITHUB_RULEBOOK_REPO": "a/b", "DEMO_ENGINEER_PASSWORD": "engineer-pass-1",
     "DEMO_APPROVER_PASSWORD": "approver-pass-1",
 }  # fmt: skip
@@ -55,7 +55,7 @@ def test_good_public_settings_start():
 @pytest.mark.parametrize(
     "change",
     [
-        {"SECRET_KEY": ""}, {"SECRET_KEY": "short"}, {"DATABASE_URL": ""}, {"PRAMAN_LLM_KEY": ""},
+        {"SECRET_KEY": ""}, {"SECRET_KEY": "short"}, {"DATABASE_URL": ""}, {"VOUCH_LLM_KEY": ""},
         {"DEMO_APPROVER_PASSWORD": "password"}, {"DEMO_APPROVER_PASSWORD": "engineer-pass-1"}, {"APP_ENV": "prod"},
     ],
 )  # fmt: skip

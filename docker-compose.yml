@@ -5,13 +5,13 @@ services:
     image: postgres:16-alpine
     profiles: [full, quick]
     environment:
-      POSTGRES_USER: praman
-      POSTGRES_PASSWORD: praman_local_only
-      POSTGRES_DB: praman
+      POSTGRES_USER: vouch
+      POSTGRES_PASSWORD: vouch_local_only
+      POSTGRES_DB: vouch
     ports: ["127.0.0.1:5432:5432"]
     volumes: ["postgres:/var/lib/postgresql/data"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U praman"]
+      test: ["CMD-SHELL", "pg_isready -U vouch"]
       interval: 5s
       retries: 20
 
@@ -21,7 +21,7 @@ services:
     environment:
       APP_ENV: dev
       SECRET_KEY: local-only-not-a-secret
-      DATABASE_URL: postgresql://praman:praman_local_only@postgres:5432/praman
+      DATABASE_URL: postgresql://vouch:vouch_local_only@postgres:5432/vouch
       DEMO_ENGINEER_PASSWORD: engineer-local
       DEMO_APPROVER_PASSWORD: approver-local
     ports: ["127.0.0.1:8000:8000"]
@@ -54,7 +54,7 @@ services:
     env_file: *env
     environment:
       <<: *oracle
-      DATABASE_URL: postgresql://praman:praman_local_only@postgres:5432/praman
+      DATABASE_URL: postgresql://vouch:vouch_local_only@postgres:5432/vouch
       ORACLE_ADMIN_PASSWORD: ""
       ORACLE_OWNER_PASSWORD: ""
     ports: ["127.0.0.1:8000:8000"]

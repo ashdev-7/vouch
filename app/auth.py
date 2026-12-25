@@ -13,7 +13,7 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 from app.config import REQUESTS_PER_MINUTE, SESSION_HOURS, Settings
 from app.db import Database, audit
 
-COOKIE = "praman_session"
+COOKIE = "vouch_session"
 MAX_FAILURES, LOCK = 5, "15 minutes"
 hasher = PasswordHasher()
 DUMMY = hasher.hash(secrets.token_hex(8))  # so that an unknown name takes as long as a wrong password
@@ -29,7 +29,7 @@ class Problem(Exception):
 
 class Sessions:
     def __init__(self, settings: Settings):
-        self.signer = URLSafeTimedSerializer(settings.secret_key, salt="praman-session")
+        self.signer = URLSafeTimedSerializer(settings.secret_key, salt="vouch-session")
         self.secure = settings.public
 
     def read(self, request: Request) -> dict:

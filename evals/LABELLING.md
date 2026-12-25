@@ -1,6 +1,6 @@
 # How to label rules
 
-Label by reading the code. **Do not run Praman or look at its verdicts first** (PRD 22.2). Commit
+Label by reading the code. **Do not run Vouch or look at its verdicts first** (PRD 22.2). Commit
 `evals/rules.jsonl` with labels before any version is scored.
 
 | Label | Use it when |

@@ -7,7 +7,7 @@ One line each, newest last.
 | 25 Dec | No `app/`, `core/`, `ai/`, `oracle/`, `jobs/` or `github/` code before session 1 | PRD 23. Setup, catalogue and `spikes/` only |
 | 25 Dec | File contents come from raw.githubusercontent.com, the file list from the GitHub API | The API allows 60 calls an hour without a token. Every file is checked against its git hash |
 | 25 Dec | `scripts/create_oracle_users.py` creates the users in Docker, CI and the cloud | One path instead of three |
-| 25 Dec | `PRAMAN_RUN` sets `CURRENT_SCHEMA` instead of using synonyms | It needs no extra right |
+| 25 Dec | `VOUCH_RUN` sets `CURRENT_SCHEMA` instead of using synonyms | It needs no extra right |
 | 25 Dec | Harness variables and observed values have a `label` | PRD 9.4 needs a description for each name, and the example has none |
 | 25 Dec | Number variables may have a `step` (0.01 for money) | PRD 11.2 needs to know which numbers are money |
 | 25 Dec | Each harness uses its own row keys and client. Two harnesses that disagree about a row stop the build | All units share one set of tables |
@@ -36,3 +36,4 @@ One line each, newest last.
 | 25 Dec | ADempiere's files are fetched while the image is built | The free host sleeps, and fetching at each start would slow every wake-up. The image is not published |
 | 25 Dec | `docker compose --profile full up` instead of plain `up` | One file serves both ways, and the quick way must work without any settings |
 | 25 Dec | Experiments that turned out useful moved from `spikes/` to `evals/` | They now produce the evidence for the reports |
+| 25 Dec | The product is called Vouch. Until tonight it was Praman, and older commits still say so | The developer chose it |

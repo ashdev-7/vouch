@@ -29,7 +29,7 @@ class GitHub:
             timeout=TIMEOUT_SECONDS,
             transport=transport,
             headers={"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
-                     "User-Agent": "praman", "Authorization": f"Bearer {token}"},
+                     "User-Agent": "vouch", "Authorization": f"Bearer {token}"},
         )  # fmt: skip
 
     def call(self, method: str, path: str, body: dict | None = None, params: dict | None = None):

@@ -1,7 +1,7 @@
-# Praman
+# Vouch
 
 Companies that replace old software let AI read the old code and write down its business rules. Some of those rules
-are wrong, and reading them does not show it. **Praman tests each rule against the original program**, shows one
+are wrong, and reading them does not show it. **Vouch tests each rule against the original program**, shows one
 input where they disagree, and lets a person approve or reject it. Approved rules go into a GitHub pull request.
 
 > **Status, 25 December 2026:** built and tested with stand-ins. It has not yet run on Oracle or with a real AI
@@ -29,7 +29,7 @@ flowchart LR
 
 1. The AI reads one PL/SQL function and returns rules in a small language, with the lines that prove them.
 2. Our code checks every rule and turns it into an English sentence. The AI never writes the sentence you approve.
-3. Praman makes up to 300 inputs for each rule, runs the old code and compares.
+3. Vouch makes up to 300 inputs for each rule, runs the old code and compares.
 4. A broken rule is shown with its smallest failing input, and the AI gets two tries to correct it.
 5. A person decides. Broken and untested rules cannot be approved.
 

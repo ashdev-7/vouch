@@ -1,7 +1,7 @@
 # Session 1 kit
 
 **Goal:** understand how this person checks rules today, and agree the metric. Listen more than you talk.
-Do not show or describe Praman until question 8. Building began on 25 December, before this session, so the metric
+Do not show or describe Vouch until question 8. Building began on 25 December, before this session, so the metric
 is still a proposal. If this person wants a different one, change it, and write that down.
 
 **Before:** run `python scripts/session_sheet.py`, open `.cache/session-1-sheet.html` and print it or share your

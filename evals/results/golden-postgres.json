@@ -1,6 +1,6 @@
 {
  "database": "postgres",
- "run_at": "2026-12-25T23:12:24",
+ "run_at": "2026-12-25T23:56:53",
  "preflight": {
   "currencyRound": "passed",
   "nextBusinessDay": "passed",
@@ -93,7 +93,7 @@
    "tries": 1,
    "applicable": 1,
    "database_runs": 3,
-   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus (month offset + (1 if the day of the month of document date is more than cutoff day, otherwise 0)) months.",
+   "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus (month offset + (1 if the day of the month of document date is more than cutoff day, otherwise 0)) months.",
    "changed": {},
    "expected": "2026-03-15",
    "actual": "2026-02-15"
@@ -110,7 +110,7 @@
    "tries": 7,
    "applicable": 3,
    "database_runs": 4,
-   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
+   "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "doc_date": "2026-01-31"
    },
@@ -129,7 +129,7 @@
    "tries": 300,
    "applicable": 151,
    "database_runs": 148,
-   "sentence": "When payment term is 9,501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 months if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
+   "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
   },
   {
    "must_be": "broken",
@@ -176,7 +176,7 @@
    "tries": 300,
    "applicable": 39,
    "database_runs": 39,
-   "sentence": "When payment term is 9,501 and fixed due date flag is “N”, the due date is document date plus net days."
+   "sentence": "When payment term is 9501 and fixed due date flag is “N”, the due date is document date plus net days."
   }
  ]
 }

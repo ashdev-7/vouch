@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core import harness as catalog
 from core.sources import ROOT, statements
 
-OWNER, RUNNER = "PRAMAN_OWNER", "PRAMAN_RUN"
+OWNER, RUNNER = "VOUCH_OWNER", "VOUCH_RUN"
 
 
 def oracle_type(column: catalog.Column) -> str:

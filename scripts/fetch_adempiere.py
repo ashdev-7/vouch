@@ -1,4 +1,4 @@
-"""Download the ADempiere files Praman needs into .cache/, at one pinned commit.
+"""Download the ADempiere files Vouch needs into .cache/, at one pinned commit.
 
 ADempiere is GPL v2, so its files are never committed to this repository.
 Every file is checked against the git blob hash for the pinned commit.

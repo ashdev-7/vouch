@@ -130,7 +130,7 @@ CREATE TABLE study_answer (
   id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   participant  text NOT NULL,
   rule_ref     text NOT NULL,
-  arm          text NOT NULL CHECK (arm IN ('reading','praman')),
+  arm          text NOT NULL CHECK (arm IN ('reading','vouch')),
   answer       text NOT NULL CHECK (answer IN ('approve','reject')),
   seconds      int NOT NULL CHECK (seconds >= 0),
   created_at   timestamptz NOT NULL DEFAULT now(),

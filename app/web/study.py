@@ -1,4 +1,4 @@
-"""The timed study: does Praman's evidence help people reject wrong rules? (PRD 23)
+"""The timed study: does Vouch's evidence help people reject wrong rules? (PRD 23)
 
 evals/study.json holds the items and one plan per participant code:
 {"items": {"<ref>": {unit, sentence, cites, status, evidence}}, "codes": {"<code>": [["<ref>", "reading"], ...]}}
@@ -37,7 +37,7 @@ def plan_for(code: str) -> list:
 
 
 def signer(request: Request) -> URLSafeSerializer:
-    return URLSafeSerializer(request.app.state.settings.secret_key, salt="praman-study")
+    return URLSafeSerializer(request.app.state.settings.secret_key, salt="vouch-study")
 
 
 @router.get("/study/{code}")

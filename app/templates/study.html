@@ -5,7 +5,7 @@
 <p class="quiet">Rule {{ place }} of {{ total }}</p>
 <article>
   <h1 class="sentence">{{ item.sentence }}</h1>
-  {% if arm == "praman" %}
+  {% if arm == "vouch" %}
   <p><span class="tag {{ item.status }}">{{ words[item.status] }}</span></p>
   {% if item.case %}{{ broken(item.case, item.target) }}
   {% else %}<p>No break found in <strong>{{ item.applicable }}</strong> matching inputs, out of {{ item.tries }} tried.</p>{% endif %}

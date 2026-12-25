@@ -1,7 +1,7 @@
 """Score the versions of PRD 22.3 on evals/rules.jsonl and write evals/REPORT.md.
 
 Usage: python evals/run_versions.py v1 v2 --db oracle     no AI key needed
-       python evals/run_versions.py v0                    needs PRAMAN_LLM_KEY and DATABASE_URL
+       python evals/run_versions.py v0                    needs VOUCH_LLM_KEY and DATABASE_URL
        python evals/run_versions.py b0 --file <verdicts>  reads the verdicts that plain Claude Code wrote
        python evals/run_versions.py                       only writes the report again
 """

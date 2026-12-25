@@ -20,12 +20,13 @@ is built ahead of the schedule. **Nothing has run on Oracle or with a real AI an
 **On PostgreSQL, not Oracle:** golden inputs 5 of 5 and golden rules 7 of 7 (`evals/results/golden-postgres.json`).
 In the engine trial, 27 of 27 rules believed true held, and 157 of 176 changed rules were broken
 (`evals/results/engine-trial-postgres.json`). The other 19 were read one by one and still mean something true. The
-author of the engine wrote these rules, so this is not Praman's accuracy.
+author of the engine wrote these rules, so this is not Vouch's accuracy.
 
 ## Saturday, in order
 
 1. Push. Read the `oracle` job in CI and explain every difference before changing a test.
-2. Session 1 with `docs/discovery/session-1-kit.md`. Agree the metric.
+2. Finish session 1. A written reply is in `docs/discovery/session-1.md`. Still open: a real event, the three timed
+   rules and the metric.
 3. First real AI run on the 8 required units. Save it with `scripts/record_run.py`.
 4. **14:00, go or no-go:** units 1 to 6 on Oracle, 50 of 50 resets, one AI rule through the loop.
 5. Render and Oracle Cloud, then a real pull request.

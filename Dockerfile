@@ -12,8 +12,8 @@ COPY scripts/__init__.py scripts/fetch_adempiere.py scripts/
 RUN python scripts/fetch_adempiere.py
 
 COPY . .
-RUN useradd --system --no-create-home praman
-USER praman
+RUN useradd --system --no-create-home vouch
+USER vouch
 
 EXPOSE 8000
 CMD ["sh", "scripts/start.sh"]

@@ -32,7 +32,7 @@ def sync_units(db: Database) -> dict[str, int]:
             [list(ids.values())],
         ).fetchall()
         for row in stale:
-            audit(tx, "praman", "rule stale", rule_id=row["id"])
+            audit(tx, "vouch", "rule stale", rule_id=row["id"])
     return ids
 
 

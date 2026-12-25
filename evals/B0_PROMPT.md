@@ -1,7 +1,7 @@
 # B0: plain Claude Code, one fixed prompt
 
 Run once in an empty folder that holds only: `rules.jsonl` with the labels removed, the unit sources, the harness
-files and the database login of `PRAMAN_RUN`. Praman's code must not be there. Save the transcript, the time and
+files and the database login of `VOUCH_RUN`. Vouch's code must not be there. Save the transcript, the time and
 the usage in `evals/results/b0/`.
 
 > The folder holds business rules that an AI wrote about old Oracle PL/SQL code (`rules.jsonl`), the code itself

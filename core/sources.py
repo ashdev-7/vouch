@@ -1,6 +1,6 @@
 """Clean the downloaded PL/SQL files and describe what is in them.
 
-Line numbers everywhere in Praman refer to the text that clean() returns.
+Line numbers everywhere in Vouch refer to the text that clean() returns.
 """
 
 import re

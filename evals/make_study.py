@@ -36,10 +36,10 @@ def item(rule: dict, tester) -> dict:
 def plans(first: list[str], second: list[str], people: int) -> list[list]:
     """Four orders: which method comes first, and which set it is used on."""
     orders = [
-        [(first, "reading"), (second, "praman")],
-        [(first, "praman"), (second, "reading")],
-        [(second, "reading"), (first, "praman")],
-        [(second, "praman"), (first, "reading")],
+        [(first, "reading"), (second, "vouch")],
+        [(first, "vouch"), (second, "reading")],
+        [(second, "reading"), (first, "vouch")],
+        [(second, "vouch"), (first, "reading")],
     ]
     return [[[ref, arm] for refs, arm in orders[n % 4] for ref in refs] for n in range(people)]
 

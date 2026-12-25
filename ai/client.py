@@ -68,7 +68,7 @@ class AiClient:
         estimate = worst_cost(model, len(system) + len(messages[0]["content"]))
         if limit := self.over_budget(estimate, run_id):
             self._log(row, "over_budget", 0, error=f"{limit} limit")
-            audit(self.db, "praman", "budget stop", run_id, limit=limit, purpose=purpose)
+            audit(self.db, "vouch", "budget stop", run_id, limit=limit, purpose=purpose)
             raise AiError("over_budget", limit)
         start = time.perf_counter()
         try:

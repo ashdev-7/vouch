@@ -15,11 +15,11 @@ jobs:
     services:
       postgres:
         image: postgres:16-alpine
-        env: {POSTGRES_USER: praman, POSTGRES_PASSWORD: ci_only, POSTGRES_DB: praman}
+        env: {POSTGRES_USER: vouch, POSTGRES_PASSWORD: ci_only, POSTGRES_DB: vouch}
         ports: ["5432:5432"]
-        options: --health-cmd "pg_isready -U praman" --health-interval 5s --health-retries 20
+        options: --health-cmd "pg_isready -U vouch" --health-interval 5s --health-retries 20
     env:
-      DATABASE_URL: postgresql://praman:ci_only@localhost:5432/praman
+      DATABASE_URL: postgresql://vouch:ci_only@localhost:5432/vouch
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
@@ -83,7 +83,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t praman .
+      - run: docker build -t vouch .
 
   secrets:
     runs-on: ubuntu-latest

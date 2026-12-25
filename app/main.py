@@ -26,7 +26,7 @@ from jobs.units import sync_units
 from jobs.worker import Worker
 from oracle.access import NoOracle, OracleAccess
 
-log = logging.getLogger("praman.web")
+log = logging.getLogger("vouch.web")
 HEADERS = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
     "connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
@@ -62,7 +62,7 @@ def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bo
         app.state.worker.stop()
         db.close()
 
-    app = FastAPI(title="Praman", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Vouch", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings, app.state.db, app.state.sandboxes = settings, db, sandboxes
     app.state.sessions, app.state.limit = Sessions(settings), RateLimit()
     app.state.github = github or GitHub(settings.github_token, settings.github_repo)

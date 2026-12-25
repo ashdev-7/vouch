@@ -35,7 +35,7 @@ def test_error_sorting(code, full, kind):
 
 @pytest.fixture(scope="module")
 def access():
-    return OracleAccess("PRAMAN_RUN", os.environ["ORACLE_PASSWORD"], os.environ["ORACLE_DSN"])
+    return OracleAccess("VOUCH_RUN", os.environ["ORACLE_PASSWORD"], os.environ["ORACLE_DSN"])
 
 
 @pytest.fixture
