@@ -1,5 +1,7 @@
 # Vouch
 
+[![CI](https://github.com/ashdev-7/vouch/actions/workflows/ci.yml/badge.svg)](https://github.com/ashdev-7/vouch/actions/workflows/ci.yml)
+
 Companies that replace old software let AI read the old code and write down its business rules. Some of those rules
 are wrong, and reading them does not show it. **Vouch tests each rule against the original program**, shows one
 input where they disagree, and lets a person approve or reject it. Approved rules go into a GitHub pull request.

@@ -26,7 +26,7 @@ real. **Missing:** nothing to show.
 | 4 | AI with structured output | **Proven** on the developer's computer | 29 real calls, all with a usable answer (`evals/results/draft.json`). Next: the same in the app |
 | 5 | 50+ labelled cases, a scoring script, 2 versions | **Missing** | The script is built and 40 rules are chosen (`evals/chosen.jsonl`). Labels, 20 more rules and scores are not there |
 | 6 | Approval, low confidence flagged, personal data masked | Built | A real run |
-| 7 | Public URL, login, Docker, CI on every push | Built | CI runs on every push since 26 December. Next: all green, then deploy |
+| 7 | Public URL, login, Docker, CI on every push | Built | CI runs on every push, all green on 26 December ([run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)). Next: deploy |
 | 8 | Every AI call logged, error count | Built | Logged for real calls in the eval (`evals/results/draft.json`), not yet in the live app |
 | 9 | Feedback, the change, and before and after | **Missing** | A user who tries it |
 | 10 | Before and after with the user, plus handover documents | **Missing** | The timed study. README, runbook, diagram and limitations exist |
