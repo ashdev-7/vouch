@@ -55,3 +55,4 @@ and often no tests and nobody left to ask.
 ## Update, 26 December 2026
 
 Asked for a call. They are happy to talk, and first want to know what it is about and which questions to expect.
+Later the same day: they are ready to chat in writing, but not comfortable with a call.

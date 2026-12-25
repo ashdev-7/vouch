@@ -23,3 +23,20 @@ Say honestly that building has already begun. Print the rules with `python scrip
 to question 8 are in `session-1-kit.md`.
 
 **Afterwards:** save `call-2.md`, update `scorecard.md`, and write the problem statement in one sentence.
+
+## Chat version
+
+They prefer to write instead of having a call (26 December). Send one message at a time and wait for the answer.
+Follow up on what they say before moving on. The order matters: if they stop early, the first four are the ones we need.
+
+1. The last time they had to find out what old SQL does: what was it, and what did they do first?
+2. How long did it take, and how often does this come up?
+3. Did a misunderstanding ever get through? What happened?
+4. Where do the findings end up (GitHub, Jira, Excel, a wiki), and who signs them off?
+5. Three rules with their code: approve or reject, why, and roughly how long each took. Do not help.
+6. Say what Vouch does and that building has begun. Is "wrong rules approved, and time per rule" the right measure?
+7. With Claude Code and a test database, would they still want this? Why?
+8. Would they try it themselves for 20 minutes?
+
+Times from question 5 are their own estimates, so write them down as estimates. Save their words the same day, without
+names. A chat may not count as a live session: ask the mentor, and call it a chat in every document.
