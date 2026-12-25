@@ -1,0 +1,42 @@
+# Full:  docker compose up                    PostgreSQL, Oracle and the app (COMPOSE_PROFILES in .env)
+# Quick: docker compose --profile quick up    no Oracle, replays saved attempts
+services:
+  postgres:
+    image: postgres:16-alpine
+    profiles: [full, quick]
+    environment:
+      POSTGRES_USER: praman
+      POSTGRES_PASSWORD: praman_local_only
+      POSTGRES_DB: praman
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U praman"]
+      interval: 5s
+      retries: 20
+
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    profiles: [full]
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_ADMIN_PASSWORD:?set it in .env}
+    ports: ["127.0.0.1:1521:1521"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      retries: 60
+
+  app:
+    build: .
+    profiles: [full]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://praman:praman_local_only@postgres:5432/praman
+      ORACLE_DSN: oracle:1521/FREEPDB1
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      oracle: {condition: service_healthy}
+
+volumes:
+  postgres:

@@ -1,0 +1,88 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_USER: praman, POSTGRES_PASSWORD: ci_only, POSTGRES_DB: praman}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U praman" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://praman:ci_only@localhost:5432/praman
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: {python-version: "3.12"}
+      - run: uv sync --locked --no-install-project
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - uses: actions/cache@v6
+        with:
+          path: .cache/adempiere
+          key: adempiere-${{ hashFiles('scripts/fetch_adempiere.py') }}
+      - run: uv run --no-sync python scripts/fetch_adempiere.py
+        env: {GITHUB_TOKEN: "${{ github.token }}"}
+      - run: uv run --no-sync pytest -q
+
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      oracle:
+        image: gvenzl/oracle-free:23-slim-faststart
+        env: {ORACLE_PASSWORD: ci_only_admin_1}
+        ports: ["1521:1521"]
+        options: --health-cmd healthcheck.sh --health-interval 10s --health-timeout 5s --health-retries 60
+    env:
+      ORACLE_DSN: localhost:1521/FREEPDB1
+      ORACLE_ADMIN_USER: SYSTEM
+      ORACLE_ADMIN_PASSWORD: ci_only_admin_1
+      ORACLE_OWNER_PASSWORD: ci_only_owner_1
+      ORACLE_PASSWORD: ci_only_runner_1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: {python-version: "3.12"}
+      - run: uv sync --locked --no-install-project
+      - uses: actions/cache@v6
+        with:
+          path: .cache/adempiere
+          key: adempiere-${{ hashFiles('scripts/fetch_adempiere.py') }}
+      - run: uv run --no-sync python scripts/fetch_adempiere.py
+        env: {GITHUB_TOKEN: "${{ github.token }}"}
+      - run: uv run --no-sync python scripts/create_oracle_users.py
+      - run: uv run --no-sync python scripts/build_sandbox.py
+      - name: Preflight, golden inputs and golden rules
+        run: uv run --no-sync python spikes/run_golden.py oracle
+      - name: Language cases, 50 resets, rights
+        if: ${{ !cancelled() }}
+        run: uv run --no-sync python spikes/oracle_check.py
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with: {name: oracle-results, path: spikes/results/}
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t praman .
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0}
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --no-banner --redact
