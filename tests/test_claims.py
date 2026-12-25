@@ -115,9 +115,11 @@ def test_imported_rules_from_file_to_pull_request(imported):
     assert held["confidence"] == "medium" and "Compare the two" in held["confidence_why"][0]
 
     run = engineer.get(address).text
-    assert "file rules_result.json" in run and "3 not tested" in run and "Credit_Check.sql" in run
+    for text in ("file rules_result.json", "<strong>1 broke</strong>", "3 not tested", "Credit_Check.sql"):
+        assert text in run
     page = approver.get(f"{address}/review?rule={found['No date, no discount']['id']}").text
-    assert "as if payment were made today" in page and "The original broke" in page
+    assert "as if payment were made today" in page and "What broke the original" in page
+    assert "Only this is different from a normal case" in page and "payment date is empty" in page
     assert "I have compared this with the original wording" in page
 
     assert decide(approver, held).status_code == 422

@@ -48,7 +48,8 @@ A fourth was found by reading, not running: `AD_Sequence_Doc` looks up one clien
 
 - "Held" means no break was found in a stated number of tries. It never means proven.
 - Vouch reports what the old code does. It does not say whether that behaviour is right.
-- We are not the first to test AI output by running code. Related work: AgentModernize (arXiv 2605.17535), LegacyCodeBench, and arXiv 2607.28271.
+- We are not the first here. Anthropic's free `code-modernization` plugin for Claude Code extracts business rules with cited lines, has a second agent check them by reading, and lets a person sign the plan. It runs the old program later, to compare it with the new code. Vouch runs the old program earlier, on the rules themselves, before anything is built from them. It can read the plugin's rules (added 26 December 2026).
+- Other related work: AgentModernize (arXiv 2605.17535), LegacyCodeBench, and arXiv 2607.28271.
 
 ---
 
@@ -59,7 +60,8 @@ A fourth was found by reading, not running: `AD_Sequence_Doc` looks up one clien
 - Oracle PL/SQL functions and procedures that work only inside the database
 - One catalogue of 15 code units from ADempiere
 - Four rule kinds: calculation, condition, status change, lookup
-- AI extraction, attack, repair, gap list, human review, GitHub pull request
+- Rules from our own AI extraction, or from `rules_result.json` of Anthropic's `code-modernization` plugin
+- Attack, repair, gap list, human review, GitHub pull request
 - One organisation, two roles, made-up data
 
 ### 2.2 Out of scope

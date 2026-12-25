@@ -2,7 +2,7 @@
 <div class="scroll"><table>
   <thead><tr><th>Code unit</th><th>Status</th><th>Step</th><th class="number">Rules</th></tr></thead>
   <tbody>
-  {% set steps = {"extract": "AI writes rules", "attack": "Testing rules", "repair": "Correcting broken rules", "gaps": "Looking for gaps", "done": ""} %}
+  {% set steps = {"extract": "AI prepares rules", "attack": "Testing rules", "repair": "Correcting broken rules", "gaps": "Looking for gaps", "done": ""} %}
   {% for job in jobs %}
     <tr><td><strong>{{ job.name }}</strong>{% if job.error %}<p class="reason">{{ job.error }}</p>{% endif %}</td>
       <td><span class="tag {{ job.status }}">{{ words[job.status] }}</span></td>

@@ -5,7 +5,8 @@
 <p><span class="tag {{ run.status }}">{{ words[run.status] }}</span> started by {{ run.username }}
   {% if run.error %}<span class="reason">{{ run.error }}</span>{% endif %}</p>
 {% if run.config.source %}
-<p>Rules from {{ run.config.source.tool }}, file {{ run.config.source.file }}.</p>
+<p>{{ claims }} rules from {{ run.config.source.tool }}, file {{ run.config.source.file }}.
+  {% if not active %}<strong>{{ broke }} broke</strong> when tested against the old program.{% endif %}</p>
 {% if run.config.source.skipped %}<details><summary>{{ run.config.source.skipped|length }} not tested</summary>
   <ul>{% for reason in run.config.source.skipped %}<li>{{ reason }}</li>{% endfor %}</ul></details>{% endif %}
 {% endif %}

@@ -37,3 +37,8 @@ One line each, newest last.
 | 25 Dec | `docker compose --profile full up` instead of plain `up` | One file serves both ways, and the quick way must work without any settings |
 | 25 Dec | Experiments that turned out useful moved from `spikes/` to `evals/` | They now produce the evidence for the reports |
 | 25 Dec | The product is called Vouch. Until tonight it was Praman, and older commits still say so | The developer chose it |
+| 26 Dec | Vouch also tests rules that another AI tool wrote | Anthropic's official plugin already extracts rules well. Testing them against the old program, before anything is built, is the part it leaves out |
+| 26 Dec | The AI that translates such a rule never sees the code | If it did, it could repair a wrong rule without telling anybody, and the test would pass |
+| 26 Dec | An imported rule never gets high confidence, and approving it needs a tick | A person must compare the original wording with our check, because the translation itself can be wrong |
+| 26 Dec | A number in our check that the original wording does not mention lowers confidence to low | It is the simplest sign of an invented condition, and it needs no AI |
+| 26 Dec | Rules in the file that we cannot test are listed with the reason | "No silent drops" also holds for other tools' rules |

@@ -10,6 +10,7 @@ is built ahead of the schedule. **Nothing has run on Oracle or with a real AI an
 | `core/`: language, sentences, inputs, judging, gaps, confidence | `tests/test_language.py`, `test_render.py`, `test_judge.py` | |
 | Oracle sandbox and preflight | Error sorting in `tests/test_oracle.py` | Everything else in that file needs Oracle |
 | AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers | A real call |
+| Import of rules from Anthropic's plugin | `tests/test_claims.py`, with a hand-written file | A real file, a real AI translation |
 | Queue and worker: resume, cancel, no double work | `tests/test_app.py` | |
 | Site: login, runs, review, operations, study | `tests/test_app.py`, and opened in a browser | The study page needs labelled rules |
 | GitHub pull request | `tests/test_app.py` and `test_github.py`, against a fake GitHub | A real pull request |

@@ -27,8 +27,9 @@ flowchart LR
   W --> GH[GitHub API]
 ```
 
-1. The AI reads one PL/SQL function and returns rules in a small language, with the lines that prove them.
-2. Our code checks every rule and turns it into an English sentence. The AI never writes the sentence you approve.
+1. Rules come from our AI, which reads one PL/SQL function, or from Claude Code's `code-modernization` plugin.
+2. Each rule becomes an exact check. For imported rules, the AI that does this never sees the code, so it
+   cannot quietly correct a wrong rule. Our code turns it into an English sentence. The AI never writes the sentence you approve.
 3. Vouch makes up to 300 inputs for each rule, runs the old code and compares.
 4. A broken rule is shown with its smallest failing input, and the AI gets two tries to correct it.
 5. A person decides. Broken and untested rules cannot be approved.

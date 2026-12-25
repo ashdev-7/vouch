@@ -131,6 +131,12 @@ def run_details(request: Request, run_id: uuid.UUID) -> dict:
         [run_id],
     )
     corrected = db.one("SELECT count(*) AS n FROM rule WHERE run_id = %s AND parent_id IS NOT NULL", [run_id])
+    broke = db.one(
+        "SELECT count(DISTINCT r.claim_id) AS n FROM rule r JOIN rule_attempt ra ON ra.rule_id = r.id "
+        "WHERE r.run_id = %s AND r.origin = 'imported' AND ra.verdict = 'mismatch'",
+        [run_id],
+    )
+    claims = db.one("SELECT count(*) AS n FROM claim WHERE run_id = %s", [run_id])
     cost = db.one("SELECT coalesce(sum(cost_usd), 0) AS n FROM ai_call WHERE run_id = %s", [run_id])
     gaps = db.all(
         "SELECT g.*, u.name FROM gap g JOIN code_unit u ON u.id = g.unit_id WHERE g.run_id = %s ORDER BY g.id",
@@ -138,7 +144,8 @@ def run_details(request: Request, run_id: uuid.UUID) -> dict:
     )
     return {
         "run": run, "jobs": jobs, "counts": {c["status"]: c["n"] for c in counts}, "cost": cost["n"],
-        "gaps": gaps, "corrected": corrected["n"], "active": run["status"] in ("queued", "running"),
+        "gaps": gaps, "corrected": corrected["n"], "claims": claims["n"], "broke": broke["n"],
+        "active": run["status"] in ("queued", "running"),
         "asleep": request.app.state.worker.asleep_since is not None,
     }  # fmt: skip
 

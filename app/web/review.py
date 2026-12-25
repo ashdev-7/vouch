@@ -82,6 +82,27 @@ def details(db, rule: dict) -> dict:
     """Everything the page says about one rule."""
     unit = db.one("SELECT * FROM code_unit WHERE id = %s", [rule["unit_id"]])
     harness = harnesses()[unit["name"]]
+    earlier = earlier_versions(db, rule)
+    first = earlier[-1] if earlier else None
+    return {
+        "unit": unit,
+        "cases": shown_cases(db, rule, harness),
+        "first": first,
+        "first_cases": shown_cases(db, first, harness) if first else [],
+        "first_target": label_of(first["target"], harness) if first else "",
+        "target": label_of(rule["target"], harness),
+        "code": numbered(unit["source_text"], rule["cites"]),
+        "earlier": earlier,
+    }
+
+
+def label_of(target: str, harness) -> str:
+    observed = harness.observe.get(target)
+    return observed.label if observed else "the error number"
+
+
+def shown_cases(db, rule: dict, harness) -> list[dict]:
+    """The failing inputs of a rule in words, simplest first."""
     cases = []
     for case in failing_cases(db, rule):
         normal = base_case(harness, case["today"])
@@ -95,14 +116,7 @@ def details(db, rule: dict) -> dict:
                 "today": show(case["today"]),
             }
         )
-    observed = harness.observe.get(rule["target"])
-    return {
-        "unit": unit,
-        "cases": cases,
-        "target": observed.label if observed else "the error number",
-        "code": numbered(unit["source_text"], rule["cites"]),
-        "earlier": earlier_versions(db, rule),
-    }
+    return cases
 
 
 def numbered(source: str, cites: list[dict], around: int = 3) -> list[dict]:

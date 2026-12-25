@@ -12,15 +12,21 @@
   <p><span class="tag {{ rule.status }}">{{ words[rule.status] }}</span> {{ unit.name }}</p>
   {% if rule.status == "cannot_test" and not rule.tries %}
   <p class="quiet">In the AI's own words, not checked:</p><h1 class="sentence">{{ rule.title }}</h1>
-  {% else %}<h1 class="sentence">{{ rule.sentence }}</h1>{% endif %}
+  {% else %}{% if first %}<p class="quiet">Corrected by AI after the original broke:</p>{% endif %}<h1 class="sentence">{{ rule.sentence }}</h1>{% endif %}
 
   {% if claim %}
   <section class="notice"><h2>What {{ claim.tool }} wrote</h2>
     <p><strong>{{ claim.name }}</strong></p><p class="wording">{{ claim.wording }}</p>
     <p class="quiet">Its own confidence: {{ claim.their_confidence }}. It cites lines {{ claim.line_start }} to {{ claim.line_end }}.</p>
-    {% if rule.origin == "ai_repair" %}<p>The sentence above is a correction. The original broke when it was tested.</p>
-    {% elif rule.status == "broken" %}<p>Either this wording is wrong, or the sentence above does not say the same. Compare them.</p>{% endif %}
+    {% if rule.status == "broken" %}<p>Either this wording is wrong, or the sentence above does not say the same. Compare them.</p>{% endif %}
   </section>
+  {% endif %}
+
+  {% if first and first_cases %}
+  <h2>{{ "What broke the original" if claim else "What broke the first version" }}</h2>
+  <p>{{ "Tested as" if claim else "It said" }}: <strong>{{ first.sentence }}</strong></p>
+  {{ broken(first_cases[0], first_target) }}
+  <h2>The corrected rule</h2>
   {% endif %}
 
   {% if cases %}{{ broken(cases[0], target) }}
