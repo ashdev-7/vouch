@@ -1,0 +1,180 @@
+{
+  "database": "postgres",
+  "run_at": "2026-12-25T22:56:10",
+  "preflight": {
+    "currencyRound": "passed",
+    "nextBusinessDay": "passed",
+    "paymentTermDiscount": "passed",
+    "invoiceDiscount": "passed",
+    "paymentTermDueDate": "passed",
+    "acctBalance": "passed",
+    "AD_Sequence_Doc": "skipped: ADempiere has no PostgreSQL version",
+    "nextidfunc": "passed",
+    "paymentTermDueDays": "passed",
+    "currencyRate": "passed",
+    "currencyConvert": "passed",
+    "invoicePaid": "passed",
+    "paymentAllocated": "passed",
+    "invoiceOpen": "passed",
+    "paymentAvailable": "passed"
+  },
+  "inputs": [
+    {
+      "unit": "invoiceDiscount",
+      "change": {},
+      "expected": "20.00",
+      "got": "20.00",
+      "pass": true
+    },
+    {
+      "unit": "invoiceDiscount",
+      "change": {
+        "pay_date": null
+      },
+      "expected": "0.00",
+      "got": "0.00",
+      "pass": true
+    },
+    {
+      "unit": "invoiceDiscount",
+      "change": {
+        "line_basis": "Y"
+      },
+      "expected": "18.00",
+      "got": "18.00",
+      "pass": true
+    },
+    {
+      "unit": "paymentTermDueDate",
+      "change": {},
+      "expected": "2026-02-15",
+      "got": "2026-02-15",
+      "pass": true
+    },
+    {
+      "unit": "acctBalance",
+      "change": {
+        "account_sign": "C"
+      },
+      "expected": "-60",
+      "got": "-60",
+      "pass": true
+    }
+  ],
+  "rules": [
+    {
+      "unit": "invoiceDiscount",
+      "when": "pay_date is null and today <= add_days(doc_date, discount_days + grace_days)",
+      "expect": "round(grand_total * discount / 100, 2)",
+      "must_be": "broken",
+      "pass": true,
+      "status": "broken",
+      "tries": 16,
+      "applicable": 1,
+      "changed": {
+        "pay_date": null
+      },
+      "expected": "20.00",
+      "actual": "0.00",
+      "database_runs": 3,
+      "seconds": 0.01
+    },
+    {
+      "unit": "paymentTermDueDate",
+      "when": "term_id == 9501 and due_fixed == 'Y'",
+      "expect": "add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset + if(day_of_month(doc_date) > cutoff, 1, 0))",
+      "must_be": "broken",
+      "pass": true,
+      "status": "broken",
+      "tries": 1,
+      "applicable": 1,
+      "changed": {},
+      "expected": "2026-03-15",
+      "actual": "2026-02-15",
+      "database_runs": 3,
+      "seconds": 0.01
+    },
+    {
+      "unit": "paymentTermDueDate",
+      "when": "term_id == 9501 and due_fixed == 'Y'",
+      "expect": "add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset)",
+      "must_be": "broken",
+      "pass": true,
+      "status": "broken",
+      "tries": 7,
+      "applicable": 3,
+      "changed": {
+        "doc_date": "2026-01-31"
+      },
+      "expected": "2026-02-15",
+      "actual": "2026-03-15",
+      "database_runs": 4,
+      "seconds": 0.01
+    },
+    {
+      "unit": "paymentTermDueDate",
+      "when": "term_id == 9501 and due_fixed == 'Y'",
+      "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+      "must_be": "held",
+      "pass": true,
+      "status": "held",
+      "tries": 300,
+      "applicable": 151,
+      "varied": [
+        "due_fixed",
+        "term_id"
+      ],
+      "database_runs": 148,
+      "seconds": 0.15
+    },
+    {
+      "unit": "acctBalance",
+      "when": "account_type in ('A','E')",
+      "expect": "debit - credit",
+      "must_be": "broken",
+      "pass": true,
+      "status": "broken",
+      "tries": 16,
+      "applicable": 12,
+      "changed": {
+        "account_sign": "C"
+      },
+      "expected": "60",
+      "actual": "-60",
+      "database_runs": 14,
+      "seconds": 0.01
+    },
+    {
+      "unit": "acctBalance",
+      "when": "account_type in ('A','E') and account_sign in ('N','D')",
+      "expect": "debit - credit",
+      "must_be": "held",
+      "pass": true,
+      "status": "held",
+      "tries": 300,
+      "applicable": 92,
+      "varied": [
+        "account_sign",
+        "account_type"
+      ],
+      "database_runs": 81,
+      "seconds": 0.05
+    },
+    {
+      "unit": "paymentTermDueDate",
+      "when": "term_id == 9501 and due_fixed == 'N'",
+      "expect": "add_days(doc_date, net_days)",
+      "must_be": "held",
+      "pass": true,
+      "status": "held",
+      "tries": 300,
+      "applicable": 39,
+      "varied": [
+        "due_fixed",
+        "term_id"
+      ],
+      "database_runs": 39,
+      "seconds": 0.04
+    }
+  ]
+}

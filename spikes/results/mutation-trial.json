@@ -1,0 +1,2792 @@
+{
+ "seconds": 3.6,
+ "believed_true": [
+  {
+   "unit": "currencyRound",
+   "when": "currency_id == 9101 and std_precision is not null and costing == 'N'",
+   "expect": "round(amount, std_precision)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 74,
+   "varied": [
+    "costing",
+    "currency_id",
+    "std_precision"
+   ]
+  },
+  {
+   "unit": "currencyRound",
+   "when": "currency_id == 9101 and std_precision is not null and costing == 'Y'",
+   "expect": "round(amount, cost_precision)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 30,
+   "varied": [
+    "costing",
+    "currency_id",
+    "std_precision"
+   ]
+  },
+  {
+   "unit": "currencyRound",
+   "when": "currency_id is null",
+   "expect": "amount",
+   "status": "held",
+   "tries": 300,
+   "applicable": 65,
+   "varied": [
+    "currency_id"
+   ]
+  },
+  {
+   "unit": "currencyRound",
+   "when": "std_precision is null",
+   "expect": "amount",
+   "status": "held",
+   "tries": 300,
+   "applicable": 49,
+   "varied": [
+    "std_precision"
+   ]
+  },
+  {
+   "unit": "nextBusinessDay",
+   "when": "start_date is null",
+   "expect": "null",
+   "status": "held",
+   "tries": 300,
+   "applicable": 30,
+   "varied": [
+    "start_date"
+   ]
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 98,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "next_business_day",
+    "pay_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "when": "pay_date is null",
+   "expect": "0",
+   "status": "held",
+   "tries": 300,
+   "applicable": 32,
+   "varied": [
+    "pay_date"
+   ]
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "when": "amount is null or doc_date is null or term_id is null",
+   "expect": "0",
+   "status": "held",
+   "tries": 300,
+   "applicable": 63,
+   "varied": [
+    "amount",
+    "doc_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 79,
+   "varied": [
+    "discount_days",
+    "discount_days2",
+    "doc_date",
+    "grace_days",
+    "next_business_day",
+    "pay_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "invoiceDiscount",
+   "when": "pay_date is null",
+   "expect": "0",
+   "status": "held",
+   "tries": 300,
+   "applicable": 33,
+   "varied": [
+    "pay_date"
+   ]
+  },
+  {
+   "unit": "invoiceDiscount",
+   "when": "line_basis == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(grand_total * discount / 100, 2)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 162,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "line_basis",
+    "pay_date"
+   ]
+  },
+  {
+   "unit": "invoiceDiscount",
+   "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(total_lines * discount / 100, 2)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 47,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "line_basis",
+    "pay_date"
+   ]
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "when": "term_id == 9501 and due_fixed == 'N'",
+   "expect": "add_days(doc_date, net_days)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 39,
+   "varied": [
+    "due_fixed",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "held",
+   "tries": 300,
+   "applicable": 151,
+   "varied": [
+    "due_fixed",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "acctBalance",
+   "when": "account_type in ('A','E') and account_sign in ('N','D')",
+   "expect": "debit - credit",
+   "status": "held",
+   "tries": 300,
+   "applicable": 92,
+   "varied": [
+    "account_sign",
+    "account_type"
+   ]
+  },
+  {
+   "unit": "acctBalance",
+   "when": "account_id == 9601 and account_sign == 'C'",
+   "expect": "credit - debit",
+   "status": "held",
+   "tries": 300,
+   "applicable": 22,
+   "varied": [
+    "account_id",
+    "account_sign"
+   ]
+  },
+  {
+   "unit": "acctBalance",
+   "when": "account_id == 9601 and account_sign == 'N' and account_type in ('L','O','R','M')",
+   "expect": "credit - debit",
+   "status": "held",
+   "tries": 300,
+   "applicable": 44,
+   "varied": [
+    "account_id",
+    "account_sign",
+    "account_type"
+   ]
+  },
+  {
+   "unit": "acctBalance",
+   "when": "account_id == 0 or account_id is null",
+   "expect": "debit - credit",
+   "status": "held",
+   "tries": 300,
+   "applicable": 70,
+   "varied": [
+    "account_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "when": "doc_date is null or term_id == 0",
+   "expect": "0",
+   "status": "held",
+   "tries": 300,
+   "applicable": 83,
+   "varied": [
+    "doc_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
+   "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 101,
+   "varied": [
+    "due_fixed",
+    "pay_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "currencyConvert",
+   "when": "amount == 0",
+   "expect": "0",
+   "status": "held",
+   "tries": 300,
+   "applicable": 45,
+   "varied": [
+    "amount"
+   ]
+  },
+  {
+   "unit": "currencyConvert",
+   "when": "from_currency == to_currency",
+   "expect": "amount",
+   "status": "held",
+   "tries": 300,
+   "applicable": 61,
+   "varied": [
+    "from_currency",
+    "to_currency"
+   ]
+  },
+  {
+   "unit": "currencyConvert",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 70,
+   "varied": [
+    "amount",
+    "conv_date",
+    "from_currency",
+    "precision",
+    "to_currency"
+   ]
+  },
+  {
+   "unit": "invoicePaid",
+   "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
+   "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "status": "held",
+   "tries": 300,
+   "applicable": 166,
+   "varied": [
+    "multiplier",
+    "status1",
+    "status2"
+   ]
+  },
+  {
+   "unit": "paymentAllocated",
+   "when": "charge_id > 0 and pay_amount is not null",
+   "expect": "pay_amount",
+   "status": "held",
+   "tries": 300,
+   "applicable": 60,
+   "varied": [
+    "charge_id",
+    "pay_amount"
+   ]
+  },
+  {
+   "unit": "paymentAllocated",
+   "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0)",
+   "expect": "round(coalesce(amount1 + amount2, 0), 2)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 136,
+   "varied": [
+    "charge_id",
+    "status"
+   ]
+  },
+  {
+   "unit": "paymentAvailable",
+   "when": "charge_id > 0 and pay_amount is not null",
+   "expect": "0",
+   "status": "held",
+   "tries": 300,
+   "applicable": 84,
+   "varied": [
+    "charge_id",
+    "pay_amount"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "unit": "currencyRound",
+   "change": "when: == to !=",
+   "when": "currency_id != 9101 and std_precision is not null and costing == 'N'",
+   "expect": "round(amount, std_precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "currency_id": "9100"
+   },
+   "expected": "64.72",
+   "actual": "64.71695"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: == to !=",
+   "when": "currency_id == 9101 and std_precision is not null and costing != 'N'",
+   "expect": "round(amount, std_precision)",
+   "status": "broken",
+   "tries": 24,
+   "applicable": 1,
+   "changed": {
+    "costing": "Y"
+   },
+   "expected": "64.72",
+   "actual": "64.7170"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: 9101 plus 1",
+   "when": "currency_id == 9102 and std_precision is not null and costing == 'N'",
+   "expect": "round(amount, std_precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "currency_id": "9102"
+   },
+   "expected": "64.72",
+   "actual": "64.71695"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: and to or",
+   "when": "currency_id == 9101 or std_precision is not null and costing == 'N'",
+   "expect": "round(amount, std_precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "currency_id": "9100"
+   },
+   "expected": "64.72",
+   "actual": "64.71695"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: and to or",
+   "when": "currency_id == 9101 and std_precision is not null or costing == 'N'",
+   "expect": "round(amount, std_precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "currency_id": "9100"
+   },
+   "expected": "64.72",
+   "actual": "64.71695"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: drop 'currency_id == 9101'",
+   "when": "std_precision is not null and costing == 'N'",
+   "expect": "round(amount, std_precision)",
+   "status": "broken",
+   "tries": 8,
+   "applicable": 8,
+   "changed": {
+    "currency_id": "999999"
+   },
+   "expected": "64.72",
+   "actual": "64.71695"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: drop 'std_precision is not null'",
+   "when": "currency_id == 9101 and costing == 'N'",
+   "expect": "round(amount, std_precision)",
+   "status": "broken",
+   "tries": 39,
+   "applicable": 11,
+   "changed": {
+    "std_precision": null
+   },
+   "expected": null,
+   "actual": "64.71695"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: drop 'costing == 'N''",
+   "when": "currency_id == 9101 and std_precision is not null",
+   "expect": "round(amount, std_precision)",
+   "status": "broken",
+   "tries": 24,
+   "applicable": 8,
+   "changed": {
+    "costing": "Y"
+   },
+   "expected": "64.72",
+   "actual": "64.7170"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: == to !=",
+   "when": "currency_id != 9101 and std_precision is not null and costing == 'Y'",
+   "expect": "round(amount, cost_precision)",
+   "status": "broken",
+   "tries": 30,
+   "applicable": 1,
+   "changed": {
+    "currency_id": "999999",
+    "costing": "Y"
+   },
+   "expected": "64.7170",
+   "actual": "64.71695"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: == to !=",
+   "when": "currency_id == 9101 and std_precision is not null and costing != 'Y'",
+   "expect": "round(amount, cost_precision)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "64.7170",
+   "actual": "64.72"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: 9101 plus 1",
+   "when": "currency_id == 9102 and std_precision is not null and costing == 'Y'",
+   "expect": "round(amount, cost_precision)",
+   "status": "broken",
+   "tries": 33,
+   "applicable": 1,
+   "changed": {
+    "currency_id": "9102",
+    "costing": "Y"
+   },
+   "expected": "64.7170",
+   "actual": "64.71695"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: and to or",
+   "when": "currency_id == 9101 or std_precision is not null and costing == 'Y'",
+   "expect": "round(amount, cost_precision)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "64.7170",
+   "actual": "64.72"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: and to or",
+   "when": "currency_id == 9101 and std_precision is not null or costing == 'Y'",
+   "expect": "round(amount, cost_precision)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "64.7170",
+   "actual": "64.72"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: drop 'currency_id == 9101'",
+   "when": "std_precision is not null and costing == 'Y'",
+   "expect": "round(amount, cost_precision)",
+   "status": "broken",
+   "tries": 16,
+   "applicable": 8,
+   "changed": {
+    "currency_id": "999999",
+    "costing": "Y"
+   },
+   "expected": "64.7170",
+   "actual": "64.71695"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: drop 'std_precision is not null'",
+   "when": "currency_id == 9101 and costing == 'Y'",
+   "expect": "round(amount, cost_precision)",
+   "status": "broken",
+   "tries": 53,
+   "applicable": 11,
+   "changed": {
+    "costing": "Y",
+    "std_precision": null
+   },
+   "expected": "64.7170",
+   "actual": "64.71695"
+  },
+  {
+   "unit": "currencyRound",
+   "change": "when: drop 'costing == 'Y''",
+   "when": "currency_id == 9101 and std_precision is not null",
+   "expect": "round(amount, cost_precision)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "64.7170",
+   "actual": "64.72"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: == to !=",
+   "when": "term_id != 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "term_id": "9300"
+   },
+   "expected": "20.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: == to !=",
+   "when": "term_id == 9301 and next_business_day != 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "weak",
+   "tries": 300,
+   "applicable": 5,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "next_business_day",
+    "pay_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: <= to <",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date < add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 66,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "next_business_day",
+    "pay_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: 9301 plus 1",
+   "when": "term_id == 9302 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "term_id": "9302"
+   },
+   "expected": "20.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: and to or",
+   "when": "term_id == 9301 or next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 4,
+   "changed": {
+    "pay_date": "2026-01-18"
+   },
+   "expected": "20.00",
+   "actual": "10.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: and to or",
+   "when": "term_id == 9301 and next_business_day == 'N' or pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "term_id": "9300"
+   },
+   "expected": "20.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: + to -",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days - grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 97,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "next_business_day",
+    "pay_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "expect: 100 plus 1",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 101, 2), 0)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "19.80",
+   "actual": "20.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "expect: 2 plus 1",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 3), 0)",
+   "status": "broken",
+   "tries": 19,
+   "applicable": 10,
+   "changed": {
+    "amount": "12.34"
+   },
+   "expected": "0.247",
+   "actual": "0.25"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "expect: 0 plus 1",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 1)",
+   "status": "broken",
+   "tries": 37,
+   "applicable": 19,
+   "changed": {
+    "amount": null
+   },
+   "expected": "1",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "expect: ignore empty",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "(round(amount * discount / 100, 2))",
+   "status": "broken",
+   "tries": 37,
+   "applicable": 19,
+   "changed": {
+    "amount": null
+   },
+   "expected": null,
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: drop 'term_id == 9301'",
+   "when": "next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "broken",
+   "tries": 131,
+   "applicable": 92,
+   "changed": {
+    "term_id": "999999"
+   },
+   "expected": "20.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: drop 'next_business_day == 'N''",
+   "when": "term_id == 9301 and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 104,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "pay_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: drop 'pay_date <= add_days(doc_date, discount_days + grace_days)'",
+   "when": "term_id == 9301 and next_business_day == 'N'",
+   "expect": "coalesce(round(amount * discount / 100, 2), 0)",
+   "status": "broken",
+   "tries": 34,
+   "applicable": 12,
+   "changed": {
+    "doc_date": null
+   },
+   "expected": "20.00",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "expect: 0 plus 1",
+   "when": "pay_date is null",
+   "expect": "1",
+   "status": "broken",
+   "tries": 16,
+   "applicable": 1,
+   "changed": {
+    "pay_date": null
+   },
+   "expected": "1",
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "expect: 0 plus 1",
+   "when": "amount is null or doc_date is null or term_id is null",
+   "expect": "1",
+   "status": "broken",
+   "tries": 7,
+   "applicable": 1,
+   "changed": {
+    "amount": null
+   },
+   "expected": "1",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: == to !=",
+   "when": "term_id != 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 107,
+   "applicable": 1,
+   "changed": {
+    "pay_date": "2026-01-20",
+    "term_id": "9300"
+   },
+   "expected": "10.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: == to !=",
+   "when": "term_id == 9301 and next_business_day != 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 295,
+   "applicable": 1,
+   "changed": {
+    "pay_date": "2026-01-18",
+    "next_business_day": "Y"
+   },
+   "expected": "10.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: > to >=",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date >= add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 1,
+   "changed": {
+    "pay_date": "2026-01-17"
+   },
+   "expected": "10.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: <= to <",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date < add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 53,
+   "varied": [
+    "discount_days",
+    "discount_days2",
+    "doc_date",
+    "grace_days",
+    "next_business_day",
+    "pay_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: 9301 plus 1",
+   "when": "term_id == 9302 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 107,
+   "applicable": 1,
+   "changed": {
+    "pay_date": "2026-01-20",
+    "term_id": "9302"
+   },
+   "expected": "10.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: and to or",
+   "when": "term_id == 9301 or next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "10.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: and to or",
+   "when": "term_id == 9301 and next_business_day == 'N' or pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "10.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: and to or",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) or pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "10.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: + to -",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days - grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 268,
+   "applicable": 71,
+   "changed": {
+    "pay_date": "2026-01-13",
+    "grace_days": "5"
+   },
+   "expected": "10.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: + to -",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 - grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 73,
+   "varied": [
+    "discount_days",
+    "discount_days2",
+    "doc_date",
+    "grace_days",
+    "next_business_day",
+    "pay_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "expect: 0 plus 1",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 1) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 60,
+   "applicable": 19,
+   "changed": {
+    "amount": null,
+    "pay_date": "2026-01-18"
+   },
+   "expected": "0.01",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "expect: 100 plus 1",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 101, 2)",
+   "status": "broken",
+   "tries": 6,
+   "applicable": 1,
+   "changed": {
+    "pay_date": "2026-01-18"
+   },
+   "expected": "9.90",
+   "actual": "10.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "expect: 2 plus 1",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 3)",
+   "status": "broken",
+   "tries": 33,
+   "applicable": 10,
+   "changed": {
+    "amount": "12.34",
+    "pay_date": "2026-01-18"
+   },
+   "expected": "0.123",
+   "actual": "0.12"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "expect: ignore empty",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round((amount) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 60,
+   "applicable": 19,
+   "changed": {
+    "amount": null,
+    "pay_date": "2026-01-18"
+   },
+   "expected": null,
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: drop 'term_id == 9301'",
+   "when": "next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 228,
+   "applicable": 80,
+   "changed": {
+    "pay_date": "2026-01-18",
+    "term_id": "999999"
+   },
+   "expected": "10.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: drop 'next_business_day == 'N''",
+   "when": "term_id == 9301 and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 295,
+   "applicable": 80,
+   "changed": {
+    "pay_date": "2026-01-18",
+    "next_business_day": "Y"
+   },
+   "expected": "10.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: drop 'pay_date > add_days(doc_date, discount_days + grace_days)'",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "10.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "change": "when: drop 'pay_date <= add_days(doc_date, discount_days2 + grace_days)'",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "status": "broken",
+   "tries": 76,
+   "applicable": 13,
+   "changed": {
+    "pay_date": "2026-02-20"
+   },
+   "expected": "10.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "expect: 0 plus 1",
+   "when": "pay_date is null",
+   "expect": "1",
+   "status": "broken",
+   "tries": 16,
+   "applicable": 1,
+   "changed": {
+    "pay_date": null
+   },
+   "expected": "1",
+   "actual": "0.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: == to !=",
+   "when": "line_basis != 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(grand_total * discount / 100, 2)",
+   "status": "broken",
+   "tries": 33,
+   "applicable": 1,
+   "changed": {
+    "line_basis": "Y"
+   },
+   "expected": "20.00",
+   "actual": "18.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: <= to <",
+   "when": "line_basis == 'N' and pay_date < add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(grand_total * discount / 100, 2)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 118,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "line_basis",
+    "pay_date"
+   ]
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: and to or",
+   "when": "line_basis == 'N' or pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(grand_total * discount / 100, 2)",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 4,
+   "changed": {
+    "pay_date": "2027-01-02"
+   },
+   "expected": "20.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: + to -",
+   "when": "line_basis == 'N' and pay_date <= add_days(doc_date, discount_days - grace_days)",
+   "expect": "round(grand_total * discount / 100, 2)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 152,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "line_basis",
+    "pay_date"
+   ]
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "expect: 100 plus 1",
+   "when": "line_basis == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(grand_total * discount / 101, 2)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "19.80",
+   "actual": "20.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "expect: 2 plus 1",
+   "when": "line_basis == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(grand_total * discount / 100, 3)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 162,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "line_basis",
+    "pay_date"
+   ]
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: drop 'line_basis == 'N''",
+   "when": "pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(grand_total * discount / 100, 2)",
+   "status": "broken",
+   "tries": 33,
+   "applicable": 25,
+   "changed": {
+    "line_basis": "Y"
+   },
+   "expected": "20.00",
+   "actual": "18.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: drop 'pay_date <= add_days(doc_date, discount_days + grace_days)'",
+   "when": "line_basis == 'N'",
+   "expect": "round(grand_total * discount / 100, 2)",
+   "status": "broken",
+   "tries": 10,
+   "applicable": 9,
+   "changed": {
+    "doc_date": "2026-10-26"
+   },
+   "expected": "20.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: == to !=",
+   "when": "line_basis != 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(total_lines * discount / 100, 2)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "18.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: <= to <",
+   "when": "line_basis == 'Y' and pay_date < add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(total_lines * discount / 100, 2)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 36,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "line_basis",
+    "pay_date"
+   ]
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: and to or",
+   "when": "line_basis == 'Y' or pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(total_lines * discount / 100, 2)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "18.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: + to -",
+   "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days - grace_days)",
+   "expect": "round(total_lines * discount / 100, 2)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 45,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "line_basis",
+    "pay_date"
+   ]
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "expect: 100 plus 1",
+   "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(total_lines * discount / 101, 2)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "line_basis": "Y"
+   },
+   "expected": "17.82",
+   "actual": "18.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "expect: 2 plus 1",
+   "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(total_lines * discount / 100, 3)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 47,
+   "varied": [
+    "discount_days",
+    "doc_date",
+    "grace_days",
+    "line_basis",
+    "pay_date"
+   ]
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: drop 'line_basis == 'Y''",
+   "when": "pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "expect": "round(total_lines * discount / 100, 2)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "18.00",
+   "actual": "20.00"
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": "when: drop 'pay_date <= add_days(doc_date, discount_days + grace_days)'",
+   "when": "line_basis == 'Y'",
+   "expect": "round(total_lines * discount / 100, 2)",
+   "status": "broken",
+   "tries": 18,
+   "applicable": 9,
+   "changed": {
+    "line_basis": "Y",
+    "doc_date": "2026-10-26"
+   },
+   "expected": "18.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: == to !=",
+   "when": "term_id != 9501 and due_fixed == 'N'",
+   "expect": "add_days(doc_date, net_days)",
+   "status": "broken",
+   "tries": 29,
+   "applicable": 1,
+   "changed": {
+    "due_fixed": "N",
+    "term_id": "9500"
+   },
+   "expected": "2026-02-09",
+   "actual": "2026-01-10"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: == to !=",
+   "when": "term_id == 9501 and due_fixed != 'N'",
+   "expect": "add_days(doc_date, net_days)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "2026-02-09",
+   "actual": "2026-02-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: 9501 plus 1",
+   "when": "term_id == 9502 and due_fixed == 'N'",
+   "expect": "add_days(doc_date, net_days)",
+   "status": "broken",
+   "tries": 29,
+   "applicable": 1,
+   "changed": {
+    "due_fixed": "N",
+    "term_id": "9502"
+   },
+   "expected": "2026-02-09",
+   "actual": "2026-01-10"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: and to or",
+   "when": "term_id == 9501 or due_fixed == 'N'",
+   "expect": "add_days(doc_date, net_days)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "2026-02-09",
+   "actual": "2026-02-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: drop 'term_id == 9501'",
+   "when": "due_fixed == 'N'",
+   "expect": "add_days(doc_date, net_days)",
+   "status": "broken",
+   "tries": 46,
+   "applicable": 23,
+   "changed": {
+    "due_fixed": "N",
+    "term_id": "999999"
+   },
+   "expected": "2026-02-09",
+   "actual": "2026-01-10"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: drop 'due_fixed == 'N''",
+   "when": "term_id == 9501",
+   "expect": "add_days(doc_date, net_days)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "2026-02-09",
+   "actual": "2026-02-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: == to !=",
+   "when": "term_id != 9501 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "term_id": "9500"
+   },
+   "expected": "2026-02-15",
+   "actual": "2026-01-10"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: == to !=",
+   "when": "term_id == 9501 and due_fixed != 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 42,
+   "applicable": 1,
+   "changed": {
+    "due_fixed": "N"
+   },
+   "expected": "2026-02-15",
+   "actual": "2026-02-09"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: 9501 plus 1",
+   "when": "term_id == 9502 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "term_id": "9502"
+   },
+   "expected": "2026-02-15",
+   "actual": "2026-01-10"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: and to or",
+   "when": "term_id == 9501 or due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "term_id": "9500"
+   },
+   "expected": "2026-02-15",
+   "actual": "2026-01-10"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "expect: > to >=",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 >= cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "2026-03-15",
+   "actual": "2026-02-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "expect: 1 plus 1",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 2 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 2,
+   "changed": {
+    "cutoff": "8"
+   },
+   "expected": "2026-02-15",
+   "actual": "2026-03-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "expect: 1 plus 1",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 2), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 2,
+   "changed": {
+    "cutoff": "8"
+   },
+   "expected": "2026-03-14",
+   "actual": "2026-03-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "expect: 1 plus 1",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 2), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 2,
+   "changed": {
+    "cutoff": "8"
+   },
+   "expected": "2026-04-15",
+   "actual": "2026-03-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "expect: 1 plus 1",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 2), month_offset))",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "2026-02-14",
+   "actual": "2026-02-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "expect: - to +",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) + 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "2026-03-15",
+   "actual": "2026-02-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "expect: - to +",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day + 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 2,
+   "changed": {
+    "cutoff": "8"
+   },
+   "expected": "2026-03-17",
+   "actual": "2026-03-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "expect: - to +",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day + 1), month_offset))",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "2026-02-17",
+   "actual": "2026-02-15"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: drop 'term_id == 9501'",
+   "when": "due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 68,
+   "applicable": 65,
+   "changed": {
+    "term_id": "999999"
+   },
+   "expected": "2026-02-15",
+   "actual": "2026-01-10"
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": "when: drop 'due_fixed == 'Y''",
+   "when": "term_id == 9501",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "broken",
+   "tries": 42,
+   "applicable": 28,
+   "changed": {
+    "due_fixed": "N"
+   },
+   "expected": "2026-02-15",
+   "actual": "2026-02-09"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: and to or",
+   "when": "account_type in ('A','E') or account_sign in ('N','D')",
+   "expect": "debit - credit",
+   "status": "broken",
+   "tries": 11,
+   "applicable": 11,
+   "changed": {
+    "account_type": "L"
+   },
+   "expected": "60",
+   "actual": "-60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "expect: - to +",
+   "when": "account_type in ('A','E') and account_sign in ('N','D')",
+   "expect": "debit + credit",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "140",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: drop 'account_type in ('A','E')'",
+   "when": "account_sign in ('N','D')",
+   "expect": "debit - credit",
+   "status": "broken",
+   "tries": 11,
+   "applicable": 11,
+   "changed": {
+    "account_type": "L"
+   },
+   "expected": "60",
+   "actual": "-60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: drop 'account_sign in ('N','D')'",
+   "when": "account_type in ('A','E')",
+   "expect": "debit - credit",
+   "status": "broken",
+   "tries": 16,
+   "applicable": 12,
+   "changed": {
+    "account_sign": "C"
+   },
+   "expected": "60",
+   "actual": "-60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: == to !=",
+   "when": "account_id != 9601 and account_sign == 'C'",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 60,
+   "applicable": 1,
+   "changed": {
+    "account_sign": "C",
+    "account_id": "9600"
+   },
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: == to !=",
+   "when": "account_id == 9601 and account_sign != 'C'",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: 9601 plus 1",
+   "when": "account_id == 9602 and account_sign == 'C'",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 60,
+   "applicable": 1,
+   "changed": {
+    "account_sign": "C",
+    "account_id": "9602"
+   },
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: and to or",
+   "when": "account_id == 9601 or account_sign == 'C'",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "expect: - to +",
+   "when": "account_id == 9601 and account_sign == 'C'",
+   "expect": "credit + debit",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 1,
+   "changed": {
+    "account_sign": "C"
+   },
+   "expected": "140",
+   "actual": "-60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: drop 'account_id == 9601'",
+   "when": "account_sign == 'C'",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 32,
+   "applicable": 15,
+   "changed": {
+    "account_sign": "C",
+    "account_id": "0"
+   },
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: drop 'account_sign == 'C''",
+   "when": "account_id == 9601",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: == to !=",
+   "when": "account_id != 9601 and account_sign == 'N' and account_type in ('L','O','R','M')",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 32,
+   "applicable": 1,
+   "changed": {
+    "account_type": "L",
+    "account_id": "9600"
+   },
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: == to !=",
+   "when": "account_id == 9601 and account_sign != 'N' and account_type in ('L','O','R','M')",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 56,
+   "applicable": 1,
+   "changed": {
+    "account_type": "R",
+    "account_sign": "D"
+   },
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: 9601 plus 1",
+   "when": "account_id == 9602 and account_sign == 'N' and account_type in ('L','O','R','M')",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 32,
+   "applicable": 1,
+   "changed": {
+    "account_type": "L",
+    "account_id": "9602"
+   },
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: and to or",
+   "when": "account_id == 9601 or account_sign == 'N' and account_type in ('L','O','R','M')",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: and to or",
+   "when": "account_id == 9601 and account_sign == 'N' or account_type in ('L','O','R','M')",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "expect: - to +",
+   "when": "account_id == 9601 and account_sign == 'N' and account_type in ('L','O','R','M')",
+   "expect": "credit + debit",
+   "status": "broken",
+   "tries": 31,
+   "applicable": 1,
+   "changed": {
+    "account_type": "L"
+   },
+   "expected": "140",
+   "actual": "-60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: drop 'account_id == 9601'",
+   "when": "account_sign == 'N' and account_type in ('L','O','R','M')",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 34,
+   "applicable": 6,
+   "changed": {
+    "account_type": "M",
+    "account_id": "0"
+   },
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: drop 'account_sign == 'N''",
+   "when": "account_id == 9601 and account_type in ('L','O','R','M')",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 56,
+   "applicable": 5,
+   "changed": {
+    "account_type": "R",
+    "account_sign": "D"
+   },
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: drop 'account_type in ('L','O','R','M')'",
+   "when": "account_id == 9601 and account_sign == 'N'",
+   "expect": "credit - debit",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: == to !=",
+   "when": "account_id != 0 or account_id is null",
+   "expect": "debit - credit",
+   "status": "broken",
+   "tries": 41,
+   "applicable": 31,
+   "changed": {
+    "account_type": "L"
+   },
+   "expected": "60",
+   "actual": "-60"
+  },
+  {
+   "unit": "acctBalance",
+   "change": "when: 0 plus 1",
+   "when": "account_id == 1 or account_id is null",
+   "expect": "debit - credit",
+   "status": "held",
+   "tries": 300,
+   "applicable": 70,
+   "varied": [
+    "account_id"
+   ]
+  },
+  {
+   "unit": "acctBalance",
+   "change": "expect: - to +",
+   "when": "account_id == 0 or account_id is null",
+   "expect": "debit + credit",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "account_id": "0"
+   },
+   "expected": "140",
+   "actual": "60"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "when: == to !=",
+   "when": "doc_date is null or term_id != 0",
+   "expect": "0",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "0",
+   "actual": "20"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "when: 0 plus 1",
+   "when": "doc_date is null or term_id == 1",
+   "expect": "0",
+   "status": "held",
+   "tries": 300,
+   "applicable": 83,
+   "varied": [
+    "doc_date",
+    "term_id"
+   ]
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "expect: 0 plus 1",
+   "when": "doc_date is null or term_id == 0",
+   "expect": "1",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "term_id": "0"
+   },
+   "expected": "1",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "when: == to !=",
+   "when": "term_id != 9901 and due_fixed == 'N' and pay_date is not null",
+   "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "term_id": "9900"
+   },
+   "expected": "20",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "when: == to !=",
+   "when": "term_id == 9901 and due_fixed != 'N' and pay_date is not null",
+   "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "status": "broken",
+   "tries": 31,
+   "applicable": 1,
+   "changed": {
+    "due_fixed": "Y"
+   },
+   "expected": "20",
+   "actual": "-14"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "when: 9901 plus 1",
+   "when": "term_id == 9902 and due_fixed == 'N' and pay_date is not null",
+   "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "term_id": "9902"
+   },
+   "expected": "20",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "when: and to or",
+   "when": "term_id == 9901 or due_fixed == 'N' and pay_date is not null",
+   "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "term_id": "9900"
+   },
+   "expected": "20",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "when: and to or",
+   "when": "term_id == 9901 and due_fixed == 'N' or pay_date is not null",
+   "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "term_id": "9900"
+   },
+   "expected": "20",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "expect: 0 plus 1",
+   "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
+   "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 1)",
+   "status": "broken",
+   "tries": 16,
+   "applicable": 6,
+   "changed": {
+    "doc_date": null
+   },
+   "expected": "1",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "expect: - to +",
+   "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
+   "expect": "coalesce(days_between(doc_date, pay_date) + net_days, 0)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "80",
+   "actual": "20"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "expect: ignore empty",
+   "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
+   "expect": "(days_between(doc_date, pay_date) - net_days)",
+   "status": "broken",
+   "tries": 16,
+   "applicable": 6,
+   "changed": {
+    "doc_date": null
+   },
+   "expected": null,
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "when: drop 'term_id == 9901'",
+   "when": "due_fixed == 'N' and pay_date is not null",
+   "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "status": "broken",
+   "tries": 35,
+   "applicable": 33,
+   "changed": {
+    "term_id": "0"
+   },
+   "expected": "20",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "when: drop 'due_fixed == 'N''",
+   "when": "term_id == 9901 and pay_date is not null",
+   "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "status": "broken",
+   "tries": 31,
+   "applicable": 10,
+   "changed": {
+    "due_fixed": "Y"
+   },
+   "expected": "20",
+   "actual": "-14"
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "change": "when: drop 'pay_date is not null'",
+   "when": "term_id == 9901 and due_fixed == 'N'",
+   "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
+   "status": "broken",
+   "tries": 28,
+   "applicable": 10,
+   "changed": {
+    "pay_date": null
+   },
+   "expected": "0",
+   "actual": "319"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: == to !=",
+   "when": "amount != 0",
+   "expect": "0",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "0",
+   "actual": "64.72"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: 0 plus 1",
+   "when": "amount == 1",
+   "expect": "0",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "amount": "1"
+   },
+   "expected": "0",
+   "actual": "0.65"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "expect: 0 plus 1",
+   "when": "amount == 0",
+   "expect": "1",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "amount": "0"
+   },
+   "expected": "1",
+   "actual": "0"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: == to !=",
+   "when": "from_currency != to_currency",
+   "expect": "amount",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "100",
+   "actual": "64.72"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: == to !=",
+   "when": "from_currency != 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "from_currency": "91100"
+   },
+   "expected": "64.72",
+   "actual": null
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: == to !=",
+   "when": "from_currency == 91101 and to_currency != 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 1,
+   "changed": {
+    "to_currency": "91101"
+   },
+   "expected": "64.72",
+   "actual": "100"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: >= to >",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date > date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 57,
+   "varied": [
+    "amount",
+    "conv_date",
+    "from_currency",
+    "precision",
+    "to_currency"
+   ]
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: <= to <",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date < date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 58,
+   "varied": [
+    "amount",
+    "conv_date",
+    "from_currency",
+    "precision",
+    "to_currency"
+   ]
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: != to ==",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount == 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 222,
+   "applicable": 9,
+   "changed": {
+    "amount": "0",
+    "rate": null
+   },
+   "expected": null,
+   "actual": "0"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: 91101 plus 1",
+   "when": "from_currency == 91102 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "from_currency": "91102"
+   },
+   "expected": "64.72",
+   "actual": "100"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: 91102 plus 1",
+   "when": "from_currency == 91101 and to_currency == 91103 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 1,
+   "changed": {
+    "to_currency": "91103"
+   },
+   "expected": "64.72",
+   "actual": null
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: 0 plus 1",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 1",
+   "expect": "round(amount * rate, precision)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 79,
+   "varied": [
+    "amount",
+    "conv_date",
+    "from_currency",
+    "precision",
+    "to_currency"
+   ]
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: and to or",
+   "when": "from_currency == 91101 or to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "to_currency": "91101"
+   },
+   "expected": "64.72",
+   "actual": "100"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: and to or",
+   "when": "from_currency == 91101 and to_currency == 91102 or conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "from_currency": "91100"
+   },
+   "expected": "64.72",
+   "actual": null
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: and to or",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' or conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "from_currency": "91100"
+   },
+   "expected": "64.72",
+   "actual": null
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: and to or",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' or precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "from_currency": "91100"
+   },
+   "expected": "64.72",
+   "actual": null
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: and to or",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null or amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "from_currency": "91100"
+   },
+   "expected": "64.72",
+   "actual": null
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: drop 'from_currency == 91101'",
+   "when": "to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 56,
+   "applicable": 22,
+   "changed": {
+    "from_currency": "91102"
+   },
+   "expected": "64.72",
+   "actual": "100"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: drop 'to_currency == 91102'",
+   "when": "from_currency == 91101 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 93,
+   "applicable": 22,
+   "changed": {
+    "to_currency": "91101"
+   },
+   "expected": "64.72",
+   "actual": "100"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: drop 'conv_date >= date'2026-01-01''",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date <= date'2026-12-31' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 115,
+   "applicable": 14,
+   "changed": {
+    "conv_date": "2025-12-31"
+   },
+   "expected": "64.72",
+   "actual": null
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: drop 'conv_date <= date'2026-12-31''",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and precision is not null and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 129,
+   "applicable": 18,
+   "changed": {
+    "conv_date": "2027-01-01"
+   },
+   "expected": "64.72",
+   "actual": null
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: drop 'precision is not null'",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and amount != 0",
+   "expect": "round(amount * rate, precision)",
+   "status": "broken",
+   "tries": 253,
+   "applicable": 66,
+   "changed": {
+    "precision": null
+   },
+   "expected": null,
+   "actual": "64.716900"
+  },
+  {
+   "unit": "currencyConvert",
+   "change": "when: drop 'amount != 0'",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null",
+   "expect": "round(amount * rate, precision)",
+   "status": "held",
+   "tries": 300,
+   "applicable": 64,
+   "varied": [
+    "conv_date",
+    "from_currency",
+    "precision",
+    "to_currency"
+   ]
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "when: and to or",
+   "when": "status1 in ('CO','CL') or status2 in ('CO','CL') and multiplier is not null",
+   "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "status": "broken",
+   "tries": 16,
+   "applicable": 16,
+   "changed": {
+    "status1": "DR"
+   },
+   "expected": "156.00",
+   "actual": "50.00"
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "when: and to or",
+   "when": "status1 in ('CO','CL') and status2 in ('CO','CL') or multiplier is not null",
+   "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "status": "broken",
+   "tries": 16,
+   "applicable": 16,
+   "changed": {
+    "status1": "DR"
+   },
+   "expected": "156.00",
+   "actual": "50.00"
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "expect: 0 plus 1",
+   "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
+   "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 1), 2) * multiplier",
+   "status": "broken",
+   "tries": 5,
+   "applicable": 5,
+   "changed": {
+    "amount1": null
+   },
+   "expected": "1.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "expect: 2 plus 1",
+   "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
+   "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 3) * multiplier",
+   "status": "broken",
+   "tries": 3,
+   "applicable": 3,
+   "changed": {
+    "amount1": "0.005"
+   },
+   "expected": "56.005",
+   "actual": "56.01"
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "expect: + to -",
+   "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
+   "expect": "round(coalesce(amount1 - discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "146.00",
+   "actual": "156.00"
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "expect: + to -",
+   "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
+   "expect": "round(coalesce(amount1 + discount1 - write_off1 + amount2, 0), 2) * multiplier",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "154.00",
+   "actual": "156.00"
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "expect: + to -",
+   "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
+   "expect": "round(coalesce(amount1 + discount1 + write_off1 - amount2, 0), 2) * multiplier",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "56.00",
+   "actual": "156.00"
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "expect: ignore empty",
+   "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null",
+   "expect": "round((amount1 + discount1 + write_off1 + amount2), 2) * multiplier",
+   "status": "broken",
+   "tries": 5,
+   "applicable": 5,
+   "changed": {
+    "amount1": null
+   },
+   "expected": null,
+   "actual": "0.00"
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "when: drop 'status1 in ('CO','CL')'",
+   "when": "status2 in ('CO','CL') and multiplier is not null",
+   "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "status": "broken",
+   "tries": 16,
+   "applicable": 16,
+   "changed": {
+    "status1": "DR"
+   },
+   "expected": "156.00",
+   "actual": "50.00"
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "when: drop 'status2 in ('CO','CL')'",
+   "when": "status1 in ('CO','CL') and multiplier is not null",
+   "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "status": "broken",
+   "tries": 24,
+   "applicable": 21,
+   "changed": {
+    "status2": "DR"
+   },
+   "expected": "156.00",
+   "actual": "106.00"
+  },
+  {
+   "unit": "invoicePaid",
+   "change": "when: drop 'multiplier is not null'",
+   "when": "status1 in ('CO','CL') and status2 in ('CO','CL')",
+   "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "status": "broken",
+   "tries": 27,
+   "applicable": 23,
+   "changed": {
+    "multiplier": null
+   },
+   "expected": null,
+   "actual": "156.00"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "when: > to >=",
+   "when": "charge_id >= 0 and pay_amount is not null",
+   "expect": "pay_amount",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "charge_id": "0"
+   },
+   "expected": "500",
+   "actual": "250.00"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "when: 0 plus 1",
+   "when": "charge_id > 1 and pay_amount is not null",
+   "expect": "pay_amount",
+   "status": "held",
+   "tries": 300,
+   "applicable": 43,
+   "varied": [
+    "charge_id",
+    "pay_amount"
+   ]
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "when: and to or",
+   "when": "charge_id > 0 or pay_amount is not null",
+   "expect": "pay_amount",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "500",
+   "actual": "250.00"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "when: drop 'charge_id > 0'",
+   "when": "pay_amount is not null",
+   "expect": "pay_amount",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "500",
+   "actual": "250.00"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "when: drop 'pay_amount is not null'",
+   "when": "charge_id > 0",
+   "expect": "pay_amount",
+   "status": "broken",
+   "tries": 20,
+   "applicable": 5,
+   "changed": {
+    "pay_amount": null,
+    "charge_id": "1"
+   },
+   "expected": null,
+   "actual": "250.00"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "when: == to !=",
+   "when": "status in ('CO','CL') and (charge_id is null or charge_id != 0)",
+   "expect": "round(coalesce(amount1 + amount2, 0), 2)",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 3,
+   "changed": {
+    "charge_id": "1"
+   },
+   "expected": "250.00",
+   "actual": "500"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "when: 0 plus 1",
+   "when": "status in ('CO','CL') and (charge_id is null or charge_id == 1)",
+   "expect": "round(coalesce(amount1 + amount2, 0), 2)",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 2,
+   "changed": {
+    "charge_id": "1"
+   },
+   "expected": "250.00",
+   "actual": "500"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "when: and to or",
+   "when": "status in ('CO','CL') or (charge_id is null or charge_id == 0)",
+   "expect": "round(coalesce(amount1 + amount2, 0), 2)",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 4,
+   "changed": {
+    "charge_id": "1"
+   },
+   "expected": "250.00",
+   "actual": "500"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "expect: 0 plus 1",
+   "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0)",
+   "expect": "round(coalesce(amount1 + amount2, 1), 2)",
+   "status": "broken",
+   "tries": 38,
+   "applicable": 19,
+   "changed": {
+    "amount1": null
+   },
+   "expected": "1.00",
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "expect: 2 plus 1",
+   "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0)",
+   "expect": "round(coalesce(amount1 + amount2, 0), 3)",
+   "status": "broken",
+   "tries": 30,
+   "applicable": 15,
+   "changed": {
+    "amount1": "0.005"
+   },
+   "expected": "50.005",
+   "actual": "50.01"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "expect: + to -",
+   "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0)",
+   "expect": "round(coalesce(amount1 - amount2, 0), 2)",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "150.00",
+   "actual": "250.00"
+  },
+  {
+   "unit": "paymentAllocated",
+   "change": "expect: ignore empty",
+   "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0)",
+   "expect": "round((amount1 + amount2), 2)",
+   "status": "broken",
+   "tries": 38,
+   "applicable": 19,
+   "changed": {
+    "amount1": null
+   },
+   "expected": null,
+   "actual": "0.00"
+  },
+  {
+   "unit": "paymentAvailable",
+   "change": "when: > to >=",
+   "when": "charge_id >= 0 and pay_amount is not null",
+   "expect": "0",
+   "status": "broken",
+   "tries": 2,
+   "applicable": 1,
+   "changed": {
+    "charge_id": "0"
+   },
+   "expected": "0",
+   "actual": "300.00"
+  },
+  {
+   "unit": "paymentAvailable",
+   "change": "when: 0 plus 1",
+   "when": "charge_id > 1 and pay_amount is not null",
+   "expect": "0",
+   "status": "held",
+   "tries": 300,
+   "applicable": 64,
+   "varied": [
+    "charge_id",
+    "pay_amount"
+   ]
+  },
+  {
+   "unit": "paymentAvailable",
+   "change": "when: and to or",
+   "when": "charge_id > 0 or pay_amount is not null",
+   "expect": "0",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "0",
+   "actual": "300.00"
+  },
+  {
+   "unit": "paymentAvailable",
+   "change": "expect: 0 plus 1",
+   "when": "charge_id > 0 and pay_amount is not null",
+   "expect": "1",
+   "status": "broken",
+   "tries": 4,
+   "applicable": 1,
+   "changed": {
+    "charge_id": "1"
+   },
+   "expected": "1",
+   "actual": "0"
+  },
+  {
+   "unit": "paymentAvailable",
+   "change": "when: drop 'charge_id > 0'",
+   "when": "pay_amount is not null",
+   "expect": "0",
+   "status": "broken",
+   "tries": 1,
+   "applicable": 1,
+   "changed": {},
+   "expected": "0",
+   "actual": "300.00"
+  },
+  {
+   "unit": "paymentAvailable",
+   "change": "when: drop 'pay_amount is not null'",
+   "when": "charge_id > 0",
+   "expect": "0",
+   "status": "held",
+   "tries": 300,
+   "applicable": 90,
+   "varied": [
+    "charge_id"
+   ]
+  }
+ ]
+}
