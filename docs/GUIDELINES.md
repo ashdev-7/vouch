@@ -20,9 +20,9 @@ real. **Missing:** nothing to show.
 
 | # | Requirement | Status | What is still needed |
 |---|---|---|---|
-| 1 | Two sessions, problem statement, metric agreed before building | **Missing** | One written reply so far. Building came first, so ask the mentor how to handle that |
+| 1 | Two sessions, problem statement, metric agreed before building | **Partly** | One written reply and one chat. The metric was agreed on 26 December, one day after building began, so ask the mentor how to handle that. Still needed: a second session and the problem statement |
 | 2 | 50+ messy examples, cleaning documented | **Proven** | 64 real files, `DATA_CLEANING.md` |
-| 3 | A system the user already uses, with auth, retries, errors | Built | A real pull request. Confirm that the user works with GitHub |
+| 3 | A system the user already uses, with auth, retries, errors | Built | A real pull request. The database professional names GitHub and Jira as their tools |
 | 4 | AI with structured output | **Proven** on the developer's computer | 29 real calls, all with a usable answer (`evals/results/draft.json`). Next: the same in the app |
 | 5 | 50+ labelled cases, a scoring script, 2 versions | **Missing** | The script is built and 40 rules are chosen (`evals/chosen.jsonl`). Labels, 20 more rules and scores are not there |
 | 6 | Approval, low confidence flagged, personal data masked | Built | A real run |
@@ -35,7 +35,7 @@ real. **Missing:** nothing to show.
 
 | Gate | Status |
 |---|---|
-| 1.1 Problem scores 12 or more of 16 | **10 today**, see `discovery/scorecard.md` |
+| 1.1 Problem scores 12 or more of 16 | **13**, see `discovery/scorecard.md`. Scored after building began |
 | 1.2 Baseline score saved | **Missing** |
 | 2.1 Demo to the user | **Missing** |
 | 2.2 The user tries it live | **Missing** |
@@ -51,7 +51,7 @@ real. **Missing:** nothing to show.
 | Live URL and demo login | Missing |
 | Two-minute video | Missing |
 | One-page case study | Missing. Written after there are results |
-| Discovery notes from every session | One written reply |
+| Discovery notes from every session | One written reply and one chat |
 | Eval report | Missing |
 | Architecture diagram | In the README |
 | Runbook and limitations | Written |
@@ -62,7 +62,7 @@ real. **Missing:** nothing to show.
 What removes a cause for rejection comes first, then what completes one of the 10 requirements, then points.
 New features come last.
 
-1. The call: metric, scorecard, second session date.
+1. The three rules in the chat, then somebody who can try Vouch.
 2. Push and first CI run, then the public site.
 3. Real AI rules, labels, and scores for two versions or more.
 4. The user tries it: before and after, one complaint fixed, metric measured again.

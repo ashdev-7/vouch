@@ -1,6 +1,7 @@
 # Session 1: written reply
 
-**Status: not finished.** This is a written answer to the invitation, not a conversation. The metric is not agreed yet.
+**Status: in progress.** A written reply on 25 December, then a chat on 26 December. The metric is agreed (see the end). There
+has been no live session. The part up to "Still to ask" was written on 25 December.
 
 - Form: written reply, received by 25 December 2026. No live session has taken place.
 - Role, in their words: "a database professional". Exact role: to ask.
@@ -56,3 +57,31 @@ and often no tests and nobody left to ask.
 
 Asked for a call. They are happy to talk, and first want to know what it is about and which questions to expect.
 Later the same day: they are ready to chat in writing, but not comfortable with a call.
+
+## Chat, 26 December 2026
+
+In writing. Building had already begun, on 25 December.
+
+| Asked | What they said |
+|---|---|
+| The last time they had to understand old SQL | "A representative example", not a specific event: an older order or billing procedure, with logic spread over procedures, triggers and tables. They read it, trace tables and dependencies, then run test cases with different inputs and compare |
+| How long | Their estimate: 3 to 6 hours for a moderately complex procedure, a couple of days if the logic is spread out |
+| How often | No number. "Whenever someone is maintaining an older system, fixing bugs or planning a database migration" |
+| A mistake that got through | A typical risk, not an event: a trigger changes the amount and the reader misses it |
+| Where findings go | Generally GitHub or Markdown, SQL scripts for the tests, Jira for decisions |
+| Who signs off | Another developer or a business analyst, for critical logic |
+| Would they still want this with an AI coding tool and a test database | "Potentially, yes." They first want to see it handle complex procedures, side effects and real dependencies |
+| Will they try it | No, they are too busy. They agreed to judge three rules in the chat |
+
+**Metric agreed:** wrong rules approved, and time per rule. "Yes, I think those are two very useful metrics." They would
+also measure: wrong rules detected, correct rules wrongly flagged, time compared with checking by hand, and how often a
+useful counterexample is found.
+
+**What they need to see:**
+
+> The biggest selling point would be independent, reproducible evidence: showing me an actual input where the
+> original procedure behaves differently from what the extracted rule predicts.
+
+**Guardrail they asked for:** say clearly that finding no counterexample does not prove a rule correct.
+
+**Weak points of this evidence:** the answers describe what usually happens, not one real case. The hours are an estimate.

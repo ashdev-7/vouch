@@ -8,7 +8,7 @@
   {% if arm == "vouch" %}
   <p><span class="tag {{ item.status }}">{{ words[item.status] }}</span></p>
   {% if item.case %}{{ broken(item.case, item.target) }}
-  {% else %}<p>No break found in <strong>{{ item.applicable }}</strong> matching inputs, out of {{ item.tries }} tried.</p>{% endif %}
+  {% else %}<p>No break found in <strong>{{ item.applicable }}</strong> matching inputs, out of {{ item.tries }} tried. This does not prove that the rule is right.</p>{% endif %}
   {% endif %}
   <form method="post" action="/study/{{ code }}/answer">
     <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="ticket" value="{{ ticket }}">

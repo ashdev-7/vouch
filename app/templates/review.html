@@ -30,7 +30,7 @@
   {% endif %}
 
   {% if cases %}{{ broken(cases[0], target) }}
-  {% elif rule.tries %}<p>No break found in <strong>{{ rule.applicable }}</strong> matching inputs, out of {{ rule.tries }} tried.</p>
+  {% elif rule.tries %}<p>No break found in <strong>{{ rule.applicable }}</strong> matching inputs, out of {{ rule.tries }} tried. This does not prove that the rule is right.</p>
   {% if rule.status == "weak" %}<p class="quiet">Few inputs match this rule's condition, so passing them says little. Some code has only a few possible cases.</p>{% endif %}
   {% endif %}
   {% if rule.confidence %}<p>Confidence: <strong>{{ rule.confidence }}</strong></p>{% endif %}
