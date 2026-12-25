@@ -1,0 +1,20 @@
+unit: paymentAvailable
+description: Part of a payment that is still free to use
+reset: rollback
+tables: [C_PAYMENT, C_BPARTNER, C_ALLOCATIONLINE, C_ALLOCATIONHDR, C_CURRENCY, C_CONVERSION_RATE, C_CONVERSIONTYPE]
+rows:
+  C_PAYMENT: [{C_PAYMENT_ID: 91500, AD_CLIENT_ID: 91500, AD_ORG_ID: 0, C_CURRENCY_ID: 91500, ISRECEIPT: Y, PAYAMT: 500}]
+  C_ALLOCATIONHDR: [{C_ALLOCATIONHDR_ID: 91501, AD_CLIENT_ID: 91500, AD_ORG_ID: 0, C_CURRENCY_ID: 91500, DATETRX: 2026-01-10, DOCSTATUS: CO}]
+  C_ALLOCATIONLINE: [{C_ALLOCATIONLINE_ID: 91501, AD_CLIENT_ID: 91500, C_ALLOCATIONHDR_ID: 91501, C_PAYMENT_ID: 91500, AMOUNT: 200, DISCOUNTAMT: 0, WRITEOFFAMT: 0}]
+variables:
+  pay_amount: {label: payment amount, type: number, step: 0.01, base: 500, nullable: true, values: [0, 200, 200.005, -500], set: C_PAYMENT.PAYAMT@91500}
+  receipt:    {label: receipt flag, type: text, base: Y, values: [Y, N], set: C_PAYMENT.ISRECEIPT@91500}
+  charge_id:  {label: charge, type: number, base: null, nullable: true, values: [0, 1], set: C_PAYMENT.C_CHARGE_ID@91500}
+  allocated:  {label: allocated amount, type: number, step: 0.01, base: 200, values: [0, -200, 499.995, 500], set: C_ALLOCATIONLINE.AMOUNT@91501}
+  status:     {label: allocation status, type: text, base: CO, values: [CO, CL, DR, VO], set: C_ALLOCATIONHDR.DOCSTATUS@91501}
+call:
+  function: paymentAvailable
+  args: {P_C_PAYMENT_ID: 91500}
+observe:
+  result: {label: the available amount, type: number, from: return, tolerance: 0.0000001}
+smoke: {result: 300}

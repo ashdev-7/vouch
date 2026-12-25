@@ -1,0 +1,34 @@
+# The 15 code units, in build order. The first 8 are required.
+# path:    under .cache/adempiere/
+# needs:   other units it calls
+# helpers: called code that is not a unit itself
+# views:   views it reads
+units:
+  - {name: currencyRound, kind: function, path: oracle/functions/C_Currency_Round.SQL}
+  - {name: nextBusinessDay, kind: function, path: oracle/functions/nextBusinessDay.sql}
+  - {name: paymentTermDiscount, kind: function, path: oracle/functions/C_PaymentTerm_Discount.sql, needs: [nextBusinessDay]}
+  - {name: invoiceDiscount, kind: function, path: oracle/functions/C_Invoice_Discount.sql, needs: [paymentTermDiscount]}
+  - {name: paymentTermDueDate, kind: function, path: oracle/functions/C_PaymentTerm_DueDate.sql}
+  - {name: acctBalance, kind: function, path: oracle/functions/Acct_Balance.sql}
+  - {name: AD_Sequence_Doc, kind: procedure, path: oracle/procedures/AD_Sequence_Doc.sql}
+  - {name: nextidfunc, kind: function, path: oracle/functions/nextIDFunc.sql, helpers: [nextID]}
+  - {name: paymentTermDueDays, kind: function, path: oracle/functions/C_PaymentTerm_DueDays.sql}
+  - {name: currencyRate, kind: function, path: oracle/functions/C_Currency_Rate.sql}
+  - {name: currencyConvert, kind: function, path: oracle/functions/C_Currency_Convert.sql, needs: [currencyRound, currencyRate]}
+  - {name: invoicePaid, kind: function, path: oracle/functions/C_Invoice_Paid.sql, needs: [currencyConvert]}
+  - {name: paymentAllocated, kind: function, path: oracle/functions/C_Payment_Allocated.sql, needs: [currencyConvert]}
+  - {name: invoiceOpen, kind: function, path: oracle/functions/C_Invoice_Open.sql, needs: [currencyConvert], views: [C_INVOICE_V]}
+  - {name: paymentAvailable, kind: function, path: oracle/functions/C_Payment_Available.sql, needs: [currencyConvert], views: [C_PAYMENT_V]}
+
+helpers:
+  nextID: {kind: procedure, path: oracle/procedures/nextID.sql}
+
+views:
+  C_INVOICE_V: {path: oracle/views/C_INVOICE_V.sql, tables: [C_INVOICE, C_DOCTYPE, C_INVOICEPAYSCHEDULE, C_PAYMENTTERM],
+                needs: [paymentTermDueDate], shims: [charAt]}
+  C_PAYMENT_V: {path: oracle/views/C_PAYMENT_V.sql, tables: [C_PAYMENT, C_BPARTNER]}
+
+# C_PAYMENT_V reads five columns that adempiere-model.xml does not define at this commit.
+# They are added empty so that the view compiles. No unit's result depends on them.
+extra_columns:
+  C_BPARTNER: [C_BP_ACCOUNTTYPE_ID, C_BP_SALESGROUP_ID, C_BP_SEGMENT_ID, C_BP_INDUSTRYTYPE_ID, COLLECTINGAGENT_ID]

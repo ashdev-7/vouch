@@ -1,0 +1,26 @@
+unit: invoiceDiscount
+description: Payment discount on an invoice
+reset: rollback
+tables: [AD_CLIENTINFO, C_INVOICE, C_INVOICEPAYSCHEDULE, C_PAYMENTTERM, C_NONBUSINESSDAY]
+rows:
+  AD_CLIENTINFO: [{AD_CLIENT_ID: 11, ISDISCOUNTLINEAMT: N}]
+  C_PAYMENTTERM: [{C_PAYMENTTERM_ID: 106, AD_CLIENT_ID: 11, ISNEXTBUSINESSDAY: N, DISCOUNTDAYS: 10, DISCOUNT: 2, DISCOUNTDAYS2: 0, DISCOUNT2: 0, GRACEDAYS: 0}]
+  C_INVOICE: [{C_INVOICE_ID: 100, AD_CLIENT_ID: 11, C_PAYMENTTERM_ID: 106, GRANDTOTAL: 1000, TOTALLINES: 900, DATEINVOICED: today-3, ISPAYSCHEDULEVALID: N}]
+variables:
+  grand_total:    {label: grand total, type: number, step: 0.01, base: 1000, values: [0, 1, 99.99], set: C_INVOICE.GRANDTOTAL@100}
+  total_lines:    {label: lines total, type: number, step: 0.01, base: 900, values: [0, 900], set: C_INVOICE.TOTALLINES@100}
+  line_basis:     {label: line basis flag, type: text, base: N, values: [Y, N], set: AD_CLIENTINFO.ISDISCOUNTLINEAMT@11}
+  doc_date:       {label: document date, type: date, base: today-3, values: [today-60, today-10, today], set: C_INVOICE.DATEINVOICED@100}
+  pay_date:       {label: payment date, type: date, base: today, nullable: true, values: [today-1, today+7, today+40], arg: P_PAYDATE}
+  discount_days:  {label: discount days, type: number, base: 10, values: [0, 1, 30], set: C_PAYMENTTERM.DISCOUNTDAYS@106}
+  discount:       {label: discount percent, type: number, base: 2, values: [0, 2.5, 100], set: C_PAYMENTTERM.DISCOUNT@106}
+  grace_days:     {label: grace days, type: number, base: 0, values: [0, 5], set: C_PAYMENTTERM.GRACEDAYS@106}
+  discount_days2: {label: second discount days, type: number, base: 0, values: [0, 20], set: C_PAYMENTTERM.DISCOUNTDAYS2@106}
+  discount2:      {label: second discount percent, type: number, base: 0, values: [0, 1], set: C_PAYMENTTERM.DISCOUNT2@106}
+call:
+  function: invoiceDiscount
+  args: {P_C_INVOICE_ID: 100, P_PAYDATE: $pay_date, P_C_INVOICEPAYSCHEDULE_ID: 0}
+observe:
+  result: {label: the discount, type: number, from: return, tolerance: 0.005}
+smoke: {result: 20.00}
+notes: Payment schedules are not varied in version 1.

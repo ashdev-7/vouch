@@ -1,0 +1,26 @@
+unit: invoicePaid
+description: Total paid against an invoice
+reset: rollback
+tables: [C_ALLOCATIONLINE, C_ALLOCATIONHDR, C_CURRENCY, C_CONVERSION_RATE, C_CONVERSIONTYPE]
+rows:
+  C_ALLOCATIONHDR:
+    - {C_ALLOCATIONHDR_ID: 91201, AD_CLIENT_ID: 91200, AD_ORG_ID: 0, C_CURRENCY_ID: 91200, DATETRX: 2026-01-10, DOCSTATUS: CO}
+    - {C_ALLOCATIONHDR_ID: 91202, AD_CLIENT_ID: 91200, AD_ORG_ID: 0, C_CURRENCY_ID: 91200, DATETRX: 2026-01-12, DOCSTATUS: CO}
+  C_ALLOCATIONLINE:
+    - {C_ALLOCATIONLINE_ID: 91201, AD_CLIENT_ID: 91200, C_ALLOCATIONHDR_ID: 91201, C_INVOICE_ID: 91200, AMOUNT: 100, DISCOUNTAMT: 5, WRITEOFFAMT: 1}
+    - {C_ALLOCATIONLINE_ID: 91202, AD_CLIENT_ID: 91200, C_ALLOCATIONHDR_ID: 91202, C_INVOICE_ID: 91200, AMOUNT: 50, DISCOUNTAMT: 0, WRITEOFFAMT: 0}
+variables:
+  amount1:     {label: first allocated amount, type: number, step: 0.01, base: 100, nullable: true, values: [0, 0.005, -100], set: C_ALLOCATIONLINE.AMOUNT@91201}
+  discount1:   {label: first discount amount, type: number, step: 0.01, base: 5, nullable: true, values: [0], set: C_ALLOCATIONLINE.DISCOUNTAMT@91201}
+  write_off1:  {label: first write-off amount, type: number, step: 0.01, base: 1, nullable: true, values: [0], set: C_ALLOCATIONLINE.WRITEOFFAMT@91201}
+  status1:     {label: first allocation status, type: text, base: CO, values: [CO, CL, DR, VO, RE], set: C_ALLOCATIONHDR.DOCSTATUS@91201}
+  amount2:     {label: second allocated amount, type: number, step: 0.01, base: 50, values: [0, 0.01], set: C_ALLOCATIONLINE.AMOUNT@91202}
+  status2:     {label: second allocation status, type: text, base: CO, values: [CO, CL, DR], set: C_ALLOCATIONHDR.DOCSTATUS@91202}
+  multiplier:  {label: payables multiplier, type: number, base: 1, nullable: true, values: [-1, 0], arg: P_MULTIPLIERAP}
+call:
+  function: invoicePaid
+  args: {P_C_INVOICE_ID: 91200, P_C_CURRENCY_ID: 91200, P_MULTIPLIERAP: $multiplier}
+observe:
+  result: {label: the amount paid, type: number, from: return, tolerance: 0.0000001}
+smoke: {result: 156}
+notes: Invoice and payments use the same currency, so conversion is not exercised here.

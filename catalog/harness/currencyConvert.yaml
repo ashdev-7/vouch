@@ -1,0 +1,24 @@
+unit: currencyConvert
+description: Converts an amount into another currency and rounds it
+reset: rollback
+tables: [C_CURRENCY, C_CONVERSION_RATE, C_CONVERSIONTYPE]
+rows:
+  C_CURRENCY:
+    - {C_CURRENCY_ID: 91101, AD_CLIENT_ID: 0, ISO_CODE: XRF, ISEURO: N, ISEMUMEMBER: N, STDPRECISION: 2, COSTINGPRECISION: 4}
+    - {C_CURRENCY_ID: 91102, AD_CLIENT_ID: 0, ISO_CODE: XRG, ISEURO: N, ISEMUMEMBER: N, STDPRECISION: 2, COSTINGPRECISION: 4}
+  C_CONVERSIONTYPE: [{C_CONVERSIONTYPE_ID: 91101, AD_CLIENT_ID: 91100, ISDEFAULT: Y, VALUE: S, NAME: Spot}]
+  C_CONVERSION_RATE:
+    - {C_CONVERSION_RATE_ID: 91101, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91101, C_CURRENCY_ID_TO: 91102, C_CONVERSIONTYPE_ID: 91101, MULTIPLYRATE: 0.647169, VALIDFROM: 2026-01-01, VALIDTO: 2026-12-31}
+variables:
+  amount:        {label: amount, type: number, step: 0.01, base: 100, nullable: true, values: [0, 0.01, 1234.56, -100], arg: P_AMOUNT}
+  from_currency: {label: source currency, type: number, base: 91101, nullable: true, values: [91102, 999999], arg: P_CURFROM_ID}
+  to_currency:   {label: target currency, type: number, base: 91102, nullable: true, values: [91101, 999999], arg: P_CURTO_ID}
+  conv_date:     {label: conversion date, type: date, base: 2026-06-15, values: [2025-12-31, 2026-01-01, 2026-12-31, 2027-01-01], arg: P_CONVDATE}
+  rate:          {label: stored rate, type: number, base: 0.647169, nullable: true, values: [0, 1, 2.5], set: C_CONVERSION_RATE.MULTIPLYRATE@91101}
+  precision:     {label: target currency precision, type: number, base: 2, nullable: true, values: [0, 3], set: C_CURRENCY.STDPRECISION@91102}
+call:
+  function: currencyConvert
+  args: {P_AMOUNT: $amount, P_CURFROM_ID: $from_currency, P_CURTO_ID: $to_currency, P_CONVDATE: $conv_date, P_CONVERSIONTYPE_ID: null, P_CLIENT_ID: 91100, P_ORG_ID: 0}
+observe:
+  result: {label: the converted amount, type: number, from: return, tolerance: 0.0000001}
+smoke: {result: 64.72}

@@ -1,0 +1,19 @@
+unit: acctBalance
+description: Balance of an account from its debit and credit totals
+reset: rollback
+tables: [C_ELEMENTVALUE]
+rows:
+  C_ELEMENTVALUE: [{C_ELEMENTVALUE_ID: 9601, AD_CLIENT_ID: 9600, VALUE: "9601", NAME: Made-up account, ACCOUNTTYPE: A, ACCOUNTSIGN: N}]
+variables:
+  debit:        {label: debit amount, type: number, step: 0.01, base: 100, nullable: true, values: [0, 40, -5], arg: P_AMTDR}
+  credit:       {label: credit amount, type: number, step: 0.01, base: 40, nullable: true, values: [0, 100, 0.01], arg: P_AMTCR}
+  account_type: {label: account type, type: text, base: A, values: [A, E, L, O, R, M], set: C_ELEMENTVALUE.ACCOUNTTYPE@9601}
+  account_sign: {label: account sign, type: text, base: N, nullable: true, values: [N, D, C], set: C_ELEMENTVALUE.ACCOUNTSIGN@9601}
+  account_id:   {label: account, type: number, base: 9601, nullable: true, values: [0, 999999], arg: P_ACCOUNT_ID}
+call:
+  function: acctBalance
+  args: {P_ACCOUNT_ID: $account_id, P_AMTDR: $debit, P_AMTCR: $credit}
+observe:
+  result: {label: the balance, type: number, from: return, tolerance: 0.0000001}
+smoke: {result: 60}
+notes: Account 0 means "no account". Account 999999 does not exist.

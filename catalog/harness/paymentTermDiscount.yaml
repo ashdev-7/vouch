@@ -1,0 +1,27 @@
+unit: paymentTermDiscount
+description: Discount allowed by a payment term
+reset: rollback
+tables: [C_PAYMENTTERM, C_NONBUSINESSDAY]
+rows:
+  C_PAYMENTTERM: [{C_PAYMENTTERM_ID: 9301, AD_CLIENT_ID: 9300, ISNEXTBUSINESSDAY: N, DISCOUNTDAYS: 10, DISCOUNT: 2, DISCOUNTDAYS2: 20, DISCOUNT2: 1, GRACEDAYS: 0}]
+variables:
+  amount:            {label: amount, type: number, step: 0.01, base: 1000, nullable: true, values: [0, 1, 12.34, 99.99, -1000], arg: AMOUNT}
+  doc_date:          {label: document date, type: date, base: 2026-01-07, nullable: true, values: [2026-01-31, 2026-02-28], arg: DOCDATE}
+  pay_date:          {label: payment date, type: date, base: 2026-01-08, nullable: true, values: [2026-01-05, 2026-01-20, 2026-02-20], arg: PAYDATE}
+  discount_days:     {label: first discount days, type: number, base: 10, values: [0, 1, 30], set: C_PAYMENTTERM.DISCOUNTDAYS@9301}
+  discount:          {label: first discount percent, type: number, base: 2, values: [0, 2.5, 100], set: C_PAYMENTTERM.DISCOUNT@9301}
+  discount_days2:    {label: second discount days, type: number, base: 20, values: [0, 5, 45], set: C_PAYMENTTERM.DISCOUNTDAYS2@9301}
+  discount2:         {label: second discount percent, type: number, base: 1, values: [0, 1.5], set: C_PAYMENTTERM.DISCOUNT2@9301}
+  grace_days:        {label: grace days, type: number, base: 0, values: [0, 5], set: C_PAYMENTTERM.GRACEDAYS@9301}
+  next_business_day: {label: next-business-day flag, type: text, base: N, values: [Y, N], set: C_PAYMENTTERM.ISNEXTBUSINESSDAY@9301}
+  term_id:           {label: payment term, type: number, base: 9301, nullable: true, values: [999999], arg: PAYMENTTERM_ID}
+call:
+  function: paymentTermDiscount
+  args: {AMOUNT: $amount, CURRENCY_ID: 0, PAYMENTTERM_ID: $term_id, DOCDATE: $doc_date, PAYDATE: $pay_date}
+observe:
+  result: {label: the discount, type: number, from: return, tolerance: 0}
+smoke: {result: 20.00}
+notes: >
+  The currency argument is never used by the code, so it is fixed. In the base case the first discount
+  date is a Saturday, so that the next-business-day flag makes a difference one step away from normal.
+  Amount 12.34 gives a discount with more than two decimals, so wrong rounding shows.

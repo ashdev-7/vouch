@@ -1,0 +1,34 @@
+unit: AD_Sequence_Doc
+description: Hands out the next document number of a named sequence
+reset: rollback
+tables: [AD_SEQUENCE]
+rows:
+  AD_SEQUENCE:
+    - {AD_SEQUENCE_ID: 9001, AD_CLIENT_ID: 11, NAME: PRAMAN_DOC, ISACTIVE: Y, ISTABLEID: N, ISAUTOSEQUENCE: Y, INCREMENTNO: 1, CURRENTNEXT: 700, CURRENTNEXTSYS: 5001, PREFIX: INV-}
+    - {AD_SEQUENCE_ID: 9002, AD_CLIENT_ID: 12, NAME: PRAMAN_DOC, ISACTIVE: Y, ISTABLEID: N, ISAUTOSEQUENCE: Y, INCREMENTNO: 1, CURRENTNEXT: 300, CURRENTNEXTSYS: 8001, PREFIX: OTH-}
+variables:
+  client_id:       {label: client, type: number, base: 11, values: [0, 999999, 1000000, 1000001], arg: P_AD_CLIENT_ID, set: AD_SEQUENCE.AD_CLIENT_ID@9001}
+  next_no:         {label: next number, type: number, base: 700, values: [0, 1], set: AD_SEQUENCE.CURRENTNEXT@9001}
+  next_sys:        {label: next system number, type: number, base: 5001, values: [-1, 0, 1], set: AD_SEQUENCE.CURRENTNEXTSYS@9001}
+  increment:       {label: increment, type: number, base: 1, values: [0, 10], set: AD_SEQUENCE.INCREMENTNO@9001}
+  prefix:          {label: prefix, type: text, base: INV-, nullable: true, values: [X], set: AD_SEQUENCE.PREFIX@9001}
+  suffix:          {label: suffix, type: text, base: null, nullable: true, values: [/26], set: AD_SEQUENCE.SUFFIX@9001}
+  active:          {label: active flag, type: text, base: Y, values: [Y, N], set: AD_SEQUENCE.ISACTIVE@9001}
+  auto_sequence:   {label: automatic numbering flag, type: text, base: Y, values: [Y, N], set: AD_SEQUENCE.ISAUTOSEQUENCE@9001}
+  other_next_no:   {label: other client's next number, type: number, base: 300, values: [0], set: AD_SEQUENCE.CURRENTNEXT@9002}
+  other_next_sys:  {label: other client's next system number, type: number, base: 8001, values: [-1], set: AD_SEQUENCE.CURRENTNEXTSYS@9002}
+  other_increment: {label: other client's increment, type: number, base: 1, values: [5], set: AD_SEQUENCE.INCREMENTNO@9002}
+call:
+  procedure: AD_Sequence_Doc
+  args: {P_SEQUENCENAME: PRAMAN_DOC, P_AD_CLIENT_ID: $client_id}
+  out: {O_DOCUMENTNO: text}
+observe:
+  document_no:        {label: the document number, type: text, from: out.O_DOCUMENTNO}
+  own_no_after:       {label: this client's next number afterwards, type: number, from: AD_SEQUENCE.CURRENTNEXT@9001}
+  own_sys_after:      {label: this client's next system number afterwards, type: number, from: AD_SEQUENCE.CURRENTNEXTSYS@9001}
+  other_no_after:     {label: the other client's next number afterwards, type: number, from: AD_SEQUENCE.CURRENTNEXT@9002}
+  other_sys_after:    {label: the other client's next system number afterwards, type: number, from: AD_SEQUENCE.CURRENTNEXTSYS@9002}
+smoke: {document_no: INV-5001, own_no_after: 700, own_sys_after: 5002, other_no_after: 300, other_sys_after: 8002}
+notes: >
+  Row 9002 belongs to another client but has the same sequence name. The smoke value 8002 is what the
+  code should do by reading it. There is no PostgreSQL version, so nothing here has been run yet.

@@ -1,0 +1,31 @@
+unit: currencyRate
+description: Exchange rate between two currencies on a date
+reset: rollback
+tables: [C_CURRENCY, C_CONVERSION_RATE, C_CONVERSIONTYPE]
+rows:
+  C_CURRENCY:
+    - {C_CURRENCY_ID: 91001, AD_CLIENT_ID: 0, ISO_CODE: XRB, ISEURO: N, ISEMUMEMBER: N, EMUENTRYDATE: 1999-01-01, EMURATE: 2, STDPRECISION: 2, COSTINGPRECISION: 4}
+    - {C_CURRENCY_ID: 91002, AD_CLIENT_ID: 0, ISO_CODE: XRC, ISEURO: N, ISEMUMEMBER: N, EMUENTRYDATE: 1999-01-01, EMURATE: 5, STDPRECISION: 2, COSTINGPRECISION: 4}
+    - {C_CURRENCY_ID: 91003, AD_CLIENT_ID: 0, ISO_CODE: XRE, ISEURO: Y, ISEMUMEMBER: N, STDPRECISION: 2, COSTINGPRECISION: 4}
+  C_CONVERSIONTYPE: [{C_CONVERSIONTYPE_ID: 91001, AD_CLIENT_ID: 91000, ISDEFAULT: Y, VALUE: S, NAME: Spot}]
+  C_CONVERSION_RATE:
+    - {C_CONVERSION_RATE_ID: 91001, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91001, C_CURRENCY_ID_TO: 91002, C_CONVERSIONTYPE_ID: 91001, MULTIPLYRATE: 1.25, VALIDFROM: 2026-01-01, VALIDTO: 2026-12-31}
+variables:
+  to_currency:     {label: target currency, type: number, base: 91002, nullable: true, values: [91001, 91003, 999999], arg: P_CURTO_ID}
+  conv_date:       {label: conversion date, type: date, base: 2026-06-15, nullable: true, values: [2025-12-31, 2026-01-01, 2026-12-31, 2027-01-01], arg: P_CONVDATE}
+  type_id:         {label: conversion type, type: number, base: 91001, nullable: true, values: [0, 999999], arg: P_CONVERSIONTYPE_ID}
+  rate:            {label: stored rate, type: number, base: 1.25, nullable: true, values: [0, 1, 0.8], set: C_CONVERSION_RATE.MULTIPLYRATE@91001}
+  valid_from:      {label: rate valid from, type: date, base: 2026-01-01, values: [2026-06-15, 2026-06-16], set: C_CONVERSION_RATE.VALIDFROM@91001}
+  valid_to:        {label: rate valid to, type: date, base: 2026-12-31, values: [2026-06-14, 2026-06-15], set: C_CONVERSION_RATE.VALIDTO@91001}
+  from_emu:        {label: source currency euro-area flag, type: text, base: N, values: [Y, N], set: C_CURRENCY.ISEMUMEMBER@91001}
+  from_emu_rate:   {label: source currency fixed euro rate, type: number, base: 2, nullable: true, values: [0, 4], set: C_CURRENCY.EMURATE@91001}
+  from_entry_date: {label: source currency euro entry date, type: date, base: 1999-01-01, nullable: true, values: [2027-01-01], set: C_CURRENCY.EMUENTRYDATE@91001}
+  to_emu:          {label: target currency euro-area flag, type: text, base: N, values: [Y, N], set: C_CURRENCY.ISEMUMEMBER@91002}
+  to_emu_rate:     {label: target currency fixed euro rate, type: number, base: 5, nullable: true, values: [0, 1], set: C_CURRENCY.EMURATE@91002}
+call:
+  function: currencyRate
+  args: {P_CURFROM_ID: 91001, P_CURTO_ID: $to_currency, P_CONVDATE: $conv_date, P_CONVERSIONTYPE_ID: $type_id, P_CLIENT_ID: 91000, P_ORG_ID: 0}
+observe:
+  result: {label: the rate, type: number, from: return, tolerance: 0.0000001}
+smoke: {result: 1.25}
+notes: Currency 91003 is the only euro in the sandbox. Several valid rates at once are not varied.

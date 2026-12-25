@@ -1,0 +1,19 @@
+unit: nextBusinessDay
+description: Moves a date forward past weekends and listed holidays
+reset: rollback
+tables: [C_NONBUSINESSDAY]
+rows:
+  C_NONBUSINESSDAY:
+    - {C_NONBUSINESSDAY_ID: 9201, AD_CLIENT_ID: 9200, ISACTIVE: Y, NAME: Made-up holiday, DATE1: 2026-01-20}
+variables:
+  start_date:     {label: start date, type: date, base: 2026-01-13, nullable: true, values: [2026-01-16, 2026-01-17, 2026-01-18, 2026-01-19, 2026-01-20, 2026-01-23, 2026-01-31], arg: P_DATE}
+  holiday:        {label: holiday date, type: date, base: 2026-01-20, values: [2026-01-13, 2026-01-14, 2026-01-19, 2026-01-23], set: C_NONBUSINESSDAY.DATE1@9201}
+  holiday_active: {label: holiday active flag, type: text, base: Y, values: [Y, N], set: C_NONBUSINESSDAY.ISACTIVE@9201}
+  client_id:      {label: client, type: number, base: 9200, values: [9299], arg: P_AD_CLIENT_ID}
+call:
+  function: nextBusinessDay
+  args: {P_DATE: $start_date, P_AD_CLIENT_ID: $client_id}
+observe:
+  result: {label: the next business day, type: date, from: return}
+smoke: {result: 2026-01-13}
+notes: The rule language has no day-of-week function, so weekend rules land in "could not express".
