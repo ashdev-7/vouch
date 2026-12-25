@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label the rules</title>
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1c2430; background: #f6f7f9 }
+main { max-width: 1400px; margin: auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: minmax(320px, 5fr) 7fr }
+@media (max-width: 900px) { main { grid-template-columns: 1fr } }
+section { background: #fff; border: 1px solid #d5dae1; border-radius: 8px; padding: 16px; min-width: 0 }
+header { padding: 12px 16px; background: #fff; border-bottom: 1px solid #d5dae1; display: flex; gap: 16px; align-items: center; flex-wrap: wrap }
+#rule { font-size: 20px; margin: 8px 0 12px }
+pre { font: 13px/1.45 Consolas, monospace; overflow: auto; max-height: 70vh; margin: 0; white-space: pre }
+pre.small { max-height: 220px; background: #f6f7f9; padding: 8px; white-space: pre-wrap }
+.cited { background: #fff3c4 }
+button { font: inherit; padding: 8px 14px; border: 1px solid #8a94a3; border-radius: 6px; background: #fff; cursor: pointer }
+button[aria-pressed=true] { background: #1d4ed8; border-color: #1d4ed8; color: #fff }
+button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #93b4ff }
+textarea { width: 100%; box-sizing: border-box; font: inherit; min-height: 64px }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 } details { margin-top: 12px } .muted { color: #566070; font-size: 14px }
+</style>
+</head>
+<body>
+<header><strong id="place"></strong><span id="done" class="muted"></span>
+<button id="save">Save labels to a file</button></header>
+<main>
+<section>
+  <p class="muted" id="unit"></p>
+  <p id="rule"></p>
+  <pre class="small" id="check"></pre>
+  <div class="row" id="labels">
+    <button data-label="true">1 True</button><button data-label="false">2 False</button>
+    <button data-label="incomplete">3 Incomplete</button>
+  </div>
+  <p class="muted">True: holds for every allowed input. False: at least one allowed input gives something else.
+    Incomplete: would be true with one more condition.</p>
+  <label for="note">Why? For false or incomplete, name the input that breaks it.</label>
+  <textarea id="note"></textarea>
+  <div class="row"><button id="back">← Back</button><button id="next">Next →</button></div>
+  <details open><summary>What can change in the tests</summary><pre class="small" id="setup"></pre></details>
+</section>
+<section><p class="muted">The old code. Yellow lines are the ones the rule cites.</p><pre id="code"></pre><div id="called"></div></section>
+</main>
+<script>
+const cards = /*CARDS*/[];
+const $ = id => document.getElementById(id);
+const answers = JSON.parse(localStorage.getItem("vouch-labels") || "{}");
+let at = Math.max(0, cards.findIndex(c => !answers[c.id]?.label));
+function keep(change) {
+  const id = cards[at].id;
+  answers[id] = {...answers[id], ...change};
+  localStorage.setItem("vouch-labels", JSON.stringify(answers));
+  status();
+}
+function status() {
+  const label = answers[cards[at].id]?.label;
+  document.querySelectorAll("#labels button").forEach(b => b.setAttribute("aria-pressed", b.dataset.label === label));
+  $("place").textContent = `Rule ${at + 1} of ${cards.length} (${cards[at].id})`;
+  $("done").textContent = `${cards.filter(c => answers[c.id]?.label).length} labelled. Kept in this browser as you go.`;
+}
+function show() {
+  const c = cards[at];
+  $("unit").textContent = `${c.unit}: ${c.about}`;
+  $("rule").textContent = c.sentence; $("check").textContent = c.check;
+  $("setup").innerHTML = c.setup; $("code").innerHTML = c.code; $("note").value = answers[c.id]?.note || "";
+  $("called").innerHTML = c.called.map(f => `<details><summary>It calls ${f.name}</summary><pre>${f.code}</pre></details>`).join("");
+  status();
+  document.querySelector("#code .cited")?.scrollIntoView({block: "center"}); scrollTo(0, 0);
+}
+const go = step => { at = Math.min(cards.length - 1, Math.max(0, at + step)); show(); };
+$("labels").onclick = e => e.target.dataset.label && keep({label: e.target.dataset.label});
+$("note").oninput = e => keep({note: e.target.value});
+$("back").onclick = () => go(-1); $("next").onclick = () => go(1);
+document.onkeydown = e => {
+  if (e.target.tagName === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ("123".includes(e.key)) keep({label: ["true", "false", "incomplete"][e.key - 1]});
+  if (e.key === "ArrowRight") go(1);
+  if (e.key === "ArrowLeft") go(-1);
+};
+$("save").onclick = () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(answers, null, 1)], {type: "application/json"}));
+  link.download = "vouch-labels.json"; link.click();
+};
+show();
+</script>
+</body>
+</html>

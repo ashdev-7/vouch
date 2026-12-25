@@ -61,3 +61,16 @@ def test_saved_results_meet_the_release_rule():
     rules = read_rules()
     assert len(rules) >= 60
     assert score(rules, second)["false_alarms"] <= score(rules, first)["false_alarms"]
+
+
+def test_the_rules_to_label_have_no_verdict_and_can_all_be_tested():
+    from core.harness import harnesses
+    from core.judge import parse_rule
+    from evals.label_page import CHOSEN, DRAFTS, choose, lines
+
+    chosen = lines(CHOSEN)
+    assert chosen == choose(lines(DRAFTS)) and len(chosen) == 40
+    assert len({rule["claim"] for rule in chosen if rule["source"] == "plugin"}) == 19
+    for rule in chosen:
+        assert "status" not in rule and rule["label"] == ""
+        parse_rule(rule, harnesses()[rule["unit"]])

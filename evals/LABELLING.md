@@ -9,6 +9,9 @@ Label by reading the code. **Do not run Vouch or look at its verdicts first** (P
 | `false` | At least one allowed input gives a different result |
 | `incomplete` | It would be true with one more condition. Counts as false |
 
+Run `python evals/label_page.py` and open the page it names. Save the file at the end, then run it again with
+`--save <file>`.
+
 1. Read the unit and the functions it calls. Read the harness: only its variables can change.
 2. For each rule ask: what if a value is empty, zero, negative, exactly on the limit, or at a month end?
 3. If unsure, write a query by hand, run it, and put it in `label_note`.

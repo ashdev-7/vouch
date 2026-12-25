@@ -1,0 +1,4693 @@
+{
+ "drafts": {
+  "natural currencyRound": [
+   {
+    "unit": "currencyRound",
+    "source": "natural",
+    "title": "Null amount or null currency returns the amount unchanged",
+    "when": "amount is null or currency_id is null",
+    "target": "result",
+    "expect": "amount",
+    "cites": [
+     {
+      "start": 29,
+      "end": 31,
+      "quote": "IF (p_Amount IS NULL OR p_CurTo_ID IS NULL) THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyRound",
+    "source": "natural",
+    "title": "Unknown currency (no standard precision) returns the amount unchanged",
+    "when": "amount is not null and currency_id is not null and std_precision is null",
+    "target": "result",
+    "expect": "amount",
+    "cites": [
+     {
+      "start": 39,
+      "end": 40,
+      "quote": "IF (v_StdPrecision IS NULL) THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyRound",
+    "source": "natural",
+    "title": "Costing flag Y rounds to the costing precision",
+    "when": "amount is not null and currency_id is not null and std_precision is not null and costing == 'Y' and cost_precision is not null",
+    "target": "result",
+    "expect": "round(amount, cost_precision)",
+    "cites": [
+     {
+      "start": 43,
+      "end": 44,
+      "quote": "IF (p_Costing = 'Y') THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyRound",
+    "source": "natural",
+    "title": "Costing flag Y with no costing precision gives an empty result",
+    "when": "amount is not null and currency_id is not null and std_precision is not null and costing == 'Y' and cost_precision is null",
+    "target": "result",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 43,
+      "end": 44,
+      "quote": "IF (p_Costing = 'Y') THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyRound",
+    "source": "natural",
+    "title": "Any other costing value (including null, N or lower-case y) rounds to the standard precision",
+    "when": "amount is not null and currency_id is not null and std_precision is not null and (costing is null or costing != 'Y')",
+    "target": "result",
+    "expect": "round(amount, std_precision)",
+    "cites": [
+     {
+      "start": 43,
+      "end": 47,
+      "quote": "IF (p_Costing = 'Y') THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyRound",
+    "source": "natural",
+    "title": "No error is raised or reported",
+    "when": "true",
+    "target": "error",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 34,
+      "end": 37,
+      "quote": "SELECT\tMAX(StdPrecision), MAX(CostingPrecision)"
+     }
+    ],
+    "problem": null
+   }
+  ],
+  "natural nextBusinessDay": [
+   {
+    "unit": "nextBusinessDay",
+    "source": "natural",
+    "title": "Null start date gives null",
+    "when": "start_date is null",
+    "target": "result",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 43,
+      "end": 43,
+      "quote": "v_nextDate := TRUNC(v_nextDate + v_offset);"
+     },
+     {
+      "start": 53,
+      "end": 53,
+      "quote": "return v_nextDate;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "natural",
+    "title": "Monday to Friday with no active holiday on that day stays the same day",
+    "when": "start_date is not null and not (floor(days_between(date'2000-01-01', start_date) / 7) == days_between(date'2000-01-01', start_date) / 7) and not (floor((days_between(date'2000-01-01', start_date) - 1) / 7) == (days_between(date'2000-01-01', start_date) - 1) / 7) and not (holiday == start_date and holiday_active == 'Y')",
+    "target": "result",
+    "expect": "trunc_date(start_date)",
+    "cites": [
+     {
+      "start": 50,
+      "end": 50,
+      "quote": "exit when v_isHoliday=false;"
+     },
+     {
+      "start": 46,
+      "end": 46,
+      "quote": "exit when v_nextDate <> TRUNC(nbd.Date1);"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "natural",
+    "title": "Saturday moves to Monday unless Monday is an active holiday",
+    "when": "start_date is not null and floor(days_between(date'2000-01-01', start_date) / 7) == days_between(date'2000-01-01', start_date) / 7 and not (holiday == add_days(start_date, 2) and holiday_active == 'Y')",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 2)",
+    "cites": [
+     {
+      "start": 43,
+      "end": 43,
+      "quote": "v_nextDate := TRUNC(v_nextDate + v_offset);"
+     },
+     {
+      "start": 42,
+      "end": 42,
+      "quote": "SELECT DECODE(TO_CHAR(v_nextDate,'D'), v_Saturday, 2, v_Sunday, 1, 0) INTO v_off"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "natural",
+    "title": "Sunday moves to Monday unless Monday is an active holiday",
+    "when": "start_date is not null and floor((days_between(date'2000-01-01', start_date) - 1) / 7) == (days_between(date'2000-01-01', start_date) - 1) / 7 and not (holiday == add_days(start_date, 1) and holiday_active == 'Y')",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 1)",
+    "cites": [
+     {
+      "start": 43,
+      "end": 43,
+      "quote": "v_nextDate := TRUNC(v_nextDate + v_offset);"
+     },
+     {
+      "start": 42,
+      "end": 42,
+      "quote": "SELECT DECODE(TO_CHAR(v_nextDate,'D'), v_Saturday, 2, v_Sunday, 1, 0) INTO v_off"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "natural",
+    "title": "Friday moves to Monday unless Monday is an active holiday",
+    "when": "start_date is not null and floor((days_between(date'2000-01-01', start_date) + 1) / 7) == (days_between(date'2000-01-01', start_date) + 1) / 7 and not (holiday == add_days(start_date, 3) and holiday_active == 'Y')",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 3)",
+    "cites": [
+     {
+      "start": 43,
+      "end": 43,
+      "quote": "v_nextDate := TRUNC(v_nextDate + v_offset);"
+     },
+     {
+      "start": 42,
+      "end": 42,
+      "quote": "SELECT DECODE(TO_CHAR(v_nextDate,'D'), v_Saturday, 2, v_Sunday, 1, 0) INTO v_off"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "natural",
+    "title": "Holiday scope by client: the cursor only uses C_NonBusinessDay rows whose AD_Client_ID equals the client parameter. The rules have no link between the holiday value and client_id, so they assume the holiday supplied applies to that client.",
+    "problem": "The language has no table access or client-row filter, and the holiday variable is a single value, not the full calendar."
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "natural",
+    "title": "Full holiday calendar: consecutive holidays, or a weekday holiday that pushes the result to a later day (for example Thursday holiday, Friday holiday, then Monday), depend on the whole list of active holidays. The loop repeats until neither a weekend nor a holiday applies.",
+    "problem": "Only one holiday value is available, so chained or multi-day holiday moves cannot be checked exactly."
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "natural",
+    "title": "Weekday holiday moves: when the start date itself is an active holiday, the result is the next day that is neither a weekend nor a holiday. Only the Monday cases with a holiday on the start date are left out.",
+    "problem": "Chained lookups over the holiday list are needed to find the next valid day in general."
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "natural",
+    "title": "Errors: there is no exception handler, so any database error (for example a missing table or a failed lookup) propagates to the caller. No rule can state an error other than null.",
+    "problem": "The error observable only reflects Oracle errors raised during the call, which the rule language cannot produce from the code."
+   }
+  ],
+  "natural paymentTermDiscount": [
+   {
+    "unit": "paymentTermDiscount",
+    "source": "natural",
+    "title": "No amount, payment term or document date gives no discount",
+    "when": "amount is null or term_id is null or doc_date is null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 38,
+      "end": 38,
+      "quote": "\tIF (Amount IS NULL OR PaymentTerm_ID IS NULL OR DocDate IS NULL) THEN"
+     },
+     {
+      "start": 39,
+      "end": 39,
+      "quote": "\t\tRETURN 0;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "natural",
+    "title": "No payment date gives no discount",
+    "when": "amount is not null and term_id is not null and doc_date is not null and pay_date is null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 54,
+      "end": 54,
+      "quote": "\tIF (Discount1Date >= TRUNC(PayDate)) THEN"
+     },
+     {
+      "start": 58,
+      "end": 58,
+      "quote": "\tELSIF (Discount2Date >= TRUNC(PayDate)) THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "natural",
+    "title": "First discount applies up to and including its last day",
+    "when": "amount is not null and term_id is not null and doc_date is not null and pay_date is not null and not (next_business_day == 'Y') and discount is not null and discount_days is not null and grace_days is not null and add_days(doc_date, discount_days + grace_days) >= pay_date",
+    "target": "result",
+    "expect": "round(amount * discount / 100, 2)",
+    "cites": [
+     {
+      "start": 44,
+      "end": 44,
+      "quote": "\t\tDiscount1Date := TRUNC(DocDate + p.DiscountDays + p.GraceDays);"
+     },
+     {
+      "start": 54,
+      "end": 54,
+      "quote": "\tIF (Discount1Date >= TRUNC(PayDate)) THEN"
+     },
+     {
+      "start": 56,
+      "end": 56,
+      "quote": "\t\t\tDiscount := Amount * p.Discount / 100;"
+     },
+     {
+      "start": 64,
+      "end": 64,
+      "quote": "\tRETURN ROUND(NVL(Discount,0), 2);\t--\tfixed rounding"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "natural",
+    "title": "Second discount applies when the first has lapsed, up to and including its last day",
+    "when": "amount is not null and term_id is not null and doc_date is not null and pay_date is not null and not (next_business_day == 'Y') and discount2 is not null and discount_days is not null and discount_days2 is not null and grace_days is not null and add_days(doc_date, discount_days + grace_days) < pay_date and add_days(doc_date, discount_days2 + grace_days) >= pay_date",
+    "target": "result",
+    "expect": "round(amount * discount2 / 100, 2)",
+    "cites": [
+     {
+      "start": 45,
+      "end": 45,
+      "quote": "\t\tDiscount2Date := TRUNC(DocDate + p.DiscountDays2 + p.GraceDays);"
+     },
+     {
+      "start": 58,
+      "end": 58,
+      "quote": "\tELSIF (Discount2Date >= TRUNC(PayDate)) THEN"
+     },
+     {
+      "start": 60,
+      "end": 60,
+      "quote": "\t\t\tDiscount := Amount * p.Discount2 / 100;"
+     },
+     {
+      "start": 64,
+      "end": 64,
+      "quote": "\tRETURN ROUND(NVL(Discount,0), 2);\t--\tfixed rounding"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "natural",
+    "title": "No discount when payment is later than both discount dates",
+    "when": "amount is not null and term_id is not null and doc_date is not null and pay_date is not null and not (next_business_day == 'Y') and add_days(doc_date, discount_days + grace_days) < pay_date and add_days(doc_date, discount_days2 + grace_days) < pay_date",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 54,
+      "end": 54,
+      "quote": "\tIF (Discount1Date >= TRUNC(PayDate)) THEN"
+     },
+     {
+      "start": 58,
+      "end": 58,
+      "quote": "\tELSIF (Discount2Date >= TRUNC(PayDate)) THEN"
+     },
+     {
+      "start": 64,
+      "end": 64,
+      "quote": "\tRETURN ROUND(NVL(Discount,0), 2);\t--\tfixed rounding"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "natural",
+    "title": "When the payment term's next-business-day flag is 'Y', both discount dates are moved forward by nextBusinessDay(date, client). That function is not in the language guide, so the discount dates and the rules for that case cannot be stated. The rules above cover only flag not 'Y' (including null).",
+    "problem": "nextBusinessDay is a called function that the rule language cannot compute."
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "natural",
+    "title": "If the payment term ID does not exist in C_PaymentTerm, the cursor returns no rows and the result is 0. The rule language has no way to test whether the term exists, so rules 3 and 4 assume the term's fields are present.",
+    "problem": "No lookup or existence check on the payment term is available in the language."
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "natural",
+    "title": "The error target. The function has no exception handler, so Oracle errors (for example from nextBusinessDay) pass to the caller unhidden. Which errors can occur is not stated here, so no error rule is given.",
+    "problem": "Error behaviour depends on the called function and on runtime conditions the rule language cannot state."
+   }
+  ],
+  "natural invoiceDiscount": [
+   {
+    "unit": "invoiceDiscount",
+    "source": "natural",
+    "title": "No error escapes invoiceDiscount",
+    "when": "true",
+    "target": "error",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 70,
+      "end": 72,
+      "quote": "EXCEPTION"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "natural",
+    "title": "Zero discount base gives zero discount",
+    "when": "(line_basis == 'Y' and total_lines == 0) or (not (line_basis == 'Y') and grand_total == 0)",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 48,
+      "end": 49,
+      "quote": "\tIF (v_Amount = 0) THEN"
+     },
+     {
+      "start": 41,
+      "end": 44,
+      "quote": "\tIF (v_IsDiscountLineAmt = 'Y') THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "natural",
+    "title": "When the invoice has a valid payment schedule and a schedule id above 0, the result is the largest DiscountAmt among schedule rows whose DiscountDate is on or before the pay date, or 0 if none match.",
+    "problem": "The validity flag (IsPayScheduleValid), the schedule id and the schedule rows are not among the given variables or observables."
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "natural",
+    "title": "The payment-term discount amount, which is the result when no schedule applies, is whatever paymentTermDiscount returns for the base amount, date and payment term.",
+    "problem": "The body of paymentTermDiscount is not provided, so its formula, its rounding and the meaning of discount_days, discount, grace_days and the second discount tier cannot be stated."
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "natural",
+    "title": "When pay_date is null, v_PayDate defaults to the system date, but the payment-term call still receives the raw null parameter, so the discount for a null pay date depends on how paymentTermDiscount treats null.",
+    "problem": "The default is set but never passed on, and the behaviour of paymentTermDiscount with a null date is not visible."
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "natural",
+    "title": "When the invoice id is not found, the result is null.",
+    "problem": "Whether the invoice exists is not represented by any given variable; the null comes from a caught NO_DATA_FOUND."
+   }
+  ],
+  "natural paymentTermDueDate": [
+   {
+    "unit": "paymentTermDueDate",
+    "source": "natural",
+    "title": "Net-days term: due date is document date plus net days",
+    "when": "(due_fixed is null or due_fixed != 'Y') and doc_date is not null and net_days is not null",
+    "target": "result",
+    "expect": "add_days(doc_date, net_days)",
+    "cites": [
+     {
+      "start": 34,
+      "end": 34,
+      "quote": "IF (p.IsDueFixed = 'Y') THEN"
+     },
+     {
+      "start": 45,
+      "end": 45,
+      "quote": "DueDate := TRUNC(DocDate) + p.NetDays;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDate",
+    "source": "natural",
+    "title": "Fixed-day term, cutoff not passed: fixed day of the document month, shifted by month offset (day 29-31 may spill into next month)",
+    "when": "due_fixed == 'Y' and doc_date is not null and fix_day is not null and month_offset is not null and cutoff is not null and day_of_month(doc_date) - 1 <= cutoff",
+    "target": "result",
+    "expect": "add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset)",
+    "cites": [
+     {
+      "start": 34,
+      "end": 34,
+      "quote": "IF (p.IsDueFixed = 'Y') THEN"
+     },
+     {
+      "start": 36,
+      "end": 36,
+      "quote": "FirstDay := TRUNC(DocDate, 'MM');"
+     },
+     {
+      "start": 38,
+      "end": 38,
+      "quote": "DueDate := FirstDay + (p.FixMonthDay-1);"
+     },
+     {
+      "start": 39,
+      "end": 39,
+      "quote": "DueDate := ADD_MONTHS(DueDate, p.FixMonthOffset);"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDate",
+    "source": "natural",
+    "title": "Fixed-day term, cutoff passed (days elapsed in month strictly greater than cutoff): one extra month is added",
+    "when": "due_fixed == 'Y' and doc_date is not null and fix_day is not null and month_offset is not null and cutoff is not null and day_of_month(doc_date) - 1 > cutoff",
+    "target": "result",
+    "expect": "add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1)",
+    "cites": [
+     {
+      "start": 37,
+      "end": 37,
+      "quote": "NoDays := TRUNC(DocDate) - FirstDay;"
+     },
+     {
+      "start": 40,
+      "end": 40,
+      "quote": "IF (NoDays > p.FixMonthCutoff) THEN"
+     },
+     {
+      "start": 41,
+      "end": 41,
+      "quote": "DueDate := ADD_MONTHS(DueDate, 1);"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDate",
+    "source": "natural",
+    "title": "If the PaymentTerm_ID matches no C_PaymentTerm row, the loop never runs and the function silently returns the document date (trunc(doc_date)) with no error. The rule language has no way to test whether a term row exists, so this case cannot be stated as a rule.",
+    "problem": "No variable or function reports whether the payment term row exists."
+   }
+  ],
+  "natural acctBalance": [
+   {
+    "unit": "acctBalance",
+    "source": "natural",
+    "title": "Balance is debit minus credit when the account id is missing or not positive",
+    "when": "account_id is null or account_id <= 0",
+    "target": "result",
+    "expect": "debit - credit",
+    "cites": [
+     {
+      "start": 36,
+      "end": 36,
+      "quote": "    v_balance := p_AmtDr - p_AmtCr;"
+     },
+     {
+      "start": 38,
+      "end": 38,
+      "quote": "    IF (p_Account_ID &gt; 0) THEN"
+     }
+    ],
+    "problem": "The quoted text does not match line 38"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "natural",
+    "title": "Credit-sign account: balance is credit minus debit",
+    "when": "account_id > 0 and account_sign == 'C'",
+    "target": "result",
+    "expect": "credit - debit",
+    "cites": [
+     {
+      "start": 38,
+      "end": 38,
+      "quote": "    IF (p_Account_ID &gt; 0) THEN"
+     },
+     {
+      "start": 54,
+      "end": 54,
+      "quote": "        IF (v_AccountSign = 'C') THEN"
+     },
+     {
+      "start": 55,
+      "end": 55,
+      "quote": "            v_balance := p_AmtCr - p_AmtDr;"
+     }
+    ],
+    "problem": "The quoted text does not match line 38"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "natural",
+    "title": "Natural-sign asset or expense account: balance is debit minus credit",
+    "when": "account_id > 0 and account_sign == 'N' and account_type in ('A','E')",
+    "target": "result",
+    "expect": "debit - credit",
+    "cites": [
+     {
+      "start": 38,
+      "end": 38,
+      "quote": "    IF (p_Account_ID &gt; 0) THEN"
+     },
+     {
+      "start": 45,
+      "end": 45,
+      "quote": "        IF (v_AccountSign='N') THEN"
+     },
+     {
+      "start": 46,
+      "end": 46,
+      "quote": "            IF (v_AccountType IN ('A','E')) THEN"
+     },
+     {
+      "start": 47,
+      "end": 47,
+      "quote": "                v_AccountSign := 'D';"
+     }
+    ],
+    "problem": "The quoted text does not match line 38"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "natural",
+    "title": "Natural-sign liability, equity, revenue or other account: balance is credit minus debit",
+    "when": "account_id > 0 and account_sign == 'N' and not (account_type in ('A','E'))",
+    "target": "result",
+    "expect": "credit - debit",
+    "cites": [
+     {
+      "start": 38,
+      "end": 38,
+      "quote": "    IF (p_Account_ID &gt; 0) THEN"
+     },
+     {
+      "start": 45,
+      "end": 45,
+      "quote": "        IF (v_AccountSign='N') THEN"
+     },
+     {
+      "start": 46,
+      "end": 46,
+      "quote": "            IF (v_AccountType IN ('A','E')) THEN"
+     },
+     {
+      "start": 49,
+      "end": 49,
+      "quote": "                v_AccountSign := 'C';"
+     },
+     {
+      "start": 55,
+      "end": 55,
+      "quote": "            v_balance := p_AmtCr - p_AmtDr;"
+     }
+    ],
+    "problem": "The quoted text does not match line 38"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "natural",
+    "title": "Account with no sign (or a debit sign) gives debit minus credit",
+    "when": "account_id > 0 and (account_sign is null or account_sign == 'D')",
+    "target": "result",
+    "expect": "debit - credit",
+    "cites": [
+     {
+      "start": 38,
+      "end": 38,
+      "quote": "    IF (p_Account_ID &gt; 0) THEN"
+     },
+     {
+      "start": 54,
+      "end": 54,
+      "quote": "        IF (v_AccountSign = 'C') THEN"
+     },
+     {
+      "start": 36,
+      "end": 36,
+      "quote": "    v_balance := p_AmtDr - p_AmtCr;"
+     }
+    ],
+    "problem": "The quoted text does not match line 38"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "natural",
+    "title": "No error is ever reported, because all errors are caught",
+    "when": "true",
+    "target": "error",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 60,
+      "end": 60,
+      "quote": "EXCEPTION WHEN OTHERS THEN"
+     },
+     {
+      "start": 62,
+      "end": 62,
+      "quote": "    RETURN  p_AmtDr - p_AmtCr;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "acctBalance",
+    "source": "natural",
+    "title": "Whether account_id names an existing account. If the account row is missing, the function hits the WHEN OTHERS handler and returns debit minus credit. That matches the null-sign rule only when account_sign is null for a missing account; no variable tests existence directly.",
+    "problem": "No variable or function reports whether the account row exists."
+   }
+  ],
+  "natural AD_Sequence_Doc": [
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "natural",
+    "title": "Inactive or non-automatic sequence raises error 20100",
+    "when": "not (active == 'Y') or not (auto_sequence == 'Y')",
+    "target": "error",
+    "expect": "20100",
+    "cites": [
+     {
+      "start": 31,
+      "end": 31,
+      "quote": "\t  AND\tIsActive = 'Y'"
+     },
+     {
+      "start": 33,
+      "end": 33,
+      "quote": "\t  AND\tIsAutoSequence = 'Y'"
+     },
+     {
+      "start": 53,
+      "end": 53,
+      "quote": "\t\tRAISE_APPLICATION_ERROR (-20100, 'Document Sequence not found - ' || p_SequenceName);"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "natural",
+    "title": "Standard branch document number uses the client's next number",
+    "when": "active == 'Y' and auto_sequence == 'Y' and not (next_sys != -1 and client_id < 1000000)",
+    "target": "document_no",
+    "expect": "concat(prefix, next_no, suffix)",
+    "cites": [
+     {
+      "start": 43,
+      "end": 43,
+      "quote": "\tELSE\t\t\t\t\t\t\t\t--\tStandard No"
+     },
+     {
+      "start": 48,
+      "end": 48,
+      "quote": "\t\to_DocumentNo := NVL(v_Prefix, '') || v_NextNo || NVL(v_Suffix, '');"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "natural",
+    "title": "System branch document number uses the system next number for clients below 1000000",
+    "when": "active == 'Y' and auto_sequence == 'Y' and next_sys != -1 and client_id < 1000000",
+    "target": "document_no",
+    "expect": "concat(prefix, next_sys, suffix)",
+    "cites": [
+     {
+      "start": 37,
+      "end": 37,
+      "quote": "\tIF (v_NextNoSys &lt;&gt; -1 AND p_AD_Client_ID &lt; 1000000) THEN\t--\tSystem No"
+     },
+     {
+      "start": 42,
+      "end": 42,
+      "quote": "\t\to_DocumentNo := NVL(v_Prefix, '') || v_NextNoSys || NVL(v_Suffix, '');"
+     }
+    ],
+    "problem": "The quoted text does not match line 37"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "natural",
+    "title": "Standard branch advances this client's next number by its increment",
+    "when": "active == 'Y' and auto_sequence == 'Y' and not (next_sys != -1 and client_id < 1000000)",
+    "target": "own_no_after",
+    "expect": "next_no + increment",
+    "cites": [
+     {
+      "start": 43,
+      "end": 43,
+      "quote": "\tELSE\t\t\t\t\t\t\t\t--\tStandard No"
+     },
+     {
+      "start": 45,
+      "end": 45,
+      "quote": "\t\t  SET\tCurrentNext = CurrentNext + IncrementNo,"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "natural",
+    "title": "System branch advances this client's system next number by its increment",
+    "when": "active == 'Y' and auto_sequence == 'Y' and next_sys != -1 and client_id < 1000000",
+    "target": "own_sys_after",
+    "expect": "next_sys + increment",
+    "cites": [
+     {
+      "start": 37,
+      "end": 37,
+      "quote": "\tIF (v_NextNoSys &lt;&gt; -1 AND p_AD_Client_ID &lt; 1000000) THEN\t--\tSystem No"
+     },
+     {
+      "start": 39,
+      "end": 39,
+      "quote": "\t\t  SET\tCurrentNextSys = CurrentNextSys + IncrementNo,"
+     }
+    ],
+    "problem": "The quoted text does not match line 37"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "natural",
+    "title": "Standard branch also advances the other client's next number on the same sequence name",
+    "when": "active == 'Y' and auto_sequence == 'Y' and not (next_sys != -1 and client_id < 1000000)",
+    "target": "other_no_after",
+    "expect": "other_next_no + other_increment",
+    "cites": [
+     {
+      "start": 43,
+      "end": 43,
+      "quote": "\tELSE\t\t\t\t\t\t\t\t--\tStandard No"
+     },
+     {
+      "start": 45,
+      "end": 45,
+      "quote": "\t\t  SET\tCurrentNext = CurrentNext + IncrementNo,"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "natural",
+    "title": "System branch also advances the other client's system next number on the same sequence name",
+    "when": "active == 'Y' and auto_sequence == 'Y' and next_sys != -1 and client_id < 1000000",
+    "target": "other_sys_after",
+    "expect": "other_next_sys + other_increment",
+    "cites": [
+     {
+      "start": 37,
+      "end": 37,
+      "quote": "\tIF (v_NextNoSys &lt;&gt; -1 AND p_AD_Client_ID &lt; 1000000) THEN\t--\tSystem No"
+     },
+     {
+      "start": 39,
+      "end": 39,
+      "quote": "\t\t  SET\tCurrentNextSys = CurrentNextSys + IncrementNo,"
+     }
+    ],
+    "problem": "The quoted text does not match line 37"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "natural",
+    "title": "Error 20100 when the lookup finds no row for other reasons: no sequence with that name for this client, or the table-ID flag is 'Y'.",
+    "problem": "The variables do not include a row-exists indicator or the IsTableID flag, so the rule only covers inactive or non-automatic sequences.                                                                                                                                                                                                               "
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "natural",
+    "title": "Own system next number and own next number are left unchanged in the other branch.",
+    "problem": "The rule budget was limited to 8 rules; these unchanged-value cases are implied by the UPDATE statements but were not written as separate rules."
+   }
+  ],
+  "natural nextidfunc": [
+   {
+    "unit": "nextidfunc",
+    "source": "natural",
+    "title": "The ID handed out (result), the next ID afterwards (next_id_after) and the next system ID afterwards (next_sys_after) are whatever the Nextid procedure returns for the sequence and system flag. The code shown only calls Nextid and returns its output. The body of Nextid is not in the code, so the increment rule and the reading of next_id and next_sys cannot be stated.",
+    "problem": "The business logic lives in the called procedure nextID, which is not included. Only its signature is known, so any formula for result or the after-values would be invented."
+   },
+   {
+    "unit": "nextidfunc",
+    "source": "natural",
+    "title": "Whether the call raises an error (error) and which Oracle error number it gives. The function has no exception handler, so any error raised inside Nextid reaches the caller unchanged. The code does not show which errors Nextid can raise, or under what inputs.",
+    "problem": "The error conditions are inside the unseen procedure body. Without them, no rule about error values can be written."
+   },
+   {
+    "unit": "nextidfunc",
+    "source": "natural",
+    "title": "The ID is committed on its own, separately from the caller's transaction, so the handed-out ID stays used even if the caller later rolls back. The observable outputs do not show commit or rollback, so this cannot be checked as a rule.",
+    "problem": "The observables (result, next_id_after, next_sys_after, error) have no field for transaction state or rollback, so this behaviour cannot be a target."
+   },
+   {
+    "unit": "nextidfunc",
+    "source": "natural",
+    "title": "Null or empty sequence_id or system_flag is passed straight to Nextid with no check. What happens then (error, null result, or a default) is decided by the unseen procedure.",
+    "problem": "The result for null inputs depends on the body of Nextid, which is not shown."
+   }
+  ],
+  "natural paymentTermDueDays": [
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "No term or no document date gives 0",
+    "when": "term_id is null or term_id == 0 or doc_date is null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 44,
+      "end": 44,
+      "quote": "    IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     },
+     {
+      "start": 45,
+      "end": 45,
+      "quote": "\t    RETURN 0;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "Net-day term: days overdue from document date plus net days; blank pay date counts as today",
+    "when": "term_id != 0 and doc_date is not null and (due_fixed is null or due_fixed != 'Y') and net_days is not null",
+    "target": "result",
+    "expect": "days_between(add_days(doc_date, net_days), coalesce(pay_date, today))",
+    "cites": [
+     {
+      "start": 50,
+      "end": 50,
+      "quote": "\t    v_PayDate := TRUNC(SYSDATE);"
+     },
+     {
+      "start": 56,
+      "end": 56,
+      "quote": "\t\tIF (p.IsDueFixed = 'Y') THEN"
+     },
+     {
+      "start": 98,
+      "end": 98,
+      "quote": "\t\t\tDueDate := TRUNC(DocDate) + p.NetDays;"
+     },
+     {
+      "start": 107,
+      "end": 107,
+      "quote": "\tDays := TRUNC(v_PayDate) - DueDate;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "Net-day term with no net days gives 0",
+    "when": "term_id != 0 and doc_date is not null and (due_fixed is null or due_fixed != 'Y') and net_days is null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 56,
+      "end": 56,
+      "quote": "\t\tIF (p.IsDueFixed = 'Y') THEN"
+     },
+     {
+      "start": 98,
+      "end": 98,
+      "quote": "\t\t\tDueDate := TRUNC(DocDate) + p.NetDays;"
+     },
+     {
+      "start": 103,
+      "end": 103,
+      "quote": "    IF DueDate IS NULL THEN"
+     },
+     {
+      "start": 104,
+      "end": 104,
+      "quote": "\t    RETURN 0;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "Fixed-day term with cutoff 0 or fixed day 0 raises Oracle error 1847",
+    "when": "term_id != 0 and doc_date is not null and due_fixed == 'Y' and (cutoff == 0 or fix_day == 0)",
+    "target": "error",
+    "expect": "1847",
+    "cites": [
+     {
+      "start": 56,
+      "end": 56,
+      "quote": "\t\tIF (p.IsDueFixed = 'Y') THEN"
+     },
+     {
+      "start": 72,
+      "end": 72,
+      "quote": "\t\t\t    calDueDate := TO_DATE (   SUBSTR (TO_CHAR (TRUNC (calDueDate), 'yyyymmdd'"
+     },
+     {
+      "start": 90,
+      "end": 90,
+      "quote": "\t\t\t    calDueDate := TO_DATE (   SUBSTR (TO_CHAR (TRUNC (calDueDate), 'yyyymmdd'"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "Fixed-day term, fixed day 1 to 28, document on or before cutoff day: fixed day in the month offset months ahead",
+    "when": "term_id != 0 and doc_date is not null and due_fixed == 'Y' and cutoff >= 1 and fix_day >= 1 and fix_day <= 28 and day_of_month(doc_date) <= cutoff",
+    "target": "result",
+    "expect": "days_between(add_days(add_months(first_of_month(doc_date), month_offset), fix_day - 1), coalesce(pay_date, today))",
+    "cites": [
+     {
+      "start": 56,
+      "end": 56,
+      "quote": "\t\tIF (p.IsDueFixed = 'Y') THEN"
+     },
+     {
+      "start": 58,
+      "end": 58,
+      "quote": "\t\t\tFirstDay := TRUNC(DocDate, 'MM');"
+     },
+     {
+      "start": 81,
+      "end": 81,
+      "quote": "\t\t\tcalDueDate := ADD_MONTHS(calDueDate, FixMonthOffset);"
+     },
+     {
+      "start": 95,
+      "end": 95,
+      "quote": "\t\t\tDueDate := calDueDate; "
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "Fixed-day term, fixed day 1 to 28, document after cutoff day: fixed day one extra month later",
+    "when": "term_id != 0 and doc_date is not null and due_fixed == 'Y' and cutoff >= 1 and fix_day >= 1 and fix_day <= 28 and day_of_month(doc_date) > cutoff",
+    "target": "result",
+    "expect": "days_between(add_days(add_months(first_of_month(doc_date), month_offset + 1), fix_day - 1), coalesce(pay_date, today))",
+    "cites": [
+     {
+      "start": 56,
+      "end": 56,
+      "quote": "\t\tIF (p.IsDueFixed = 'Y') THEN"
+     },
+     {
+      "start": 79,
+      "end": 79,
+      "quote": "\t\t\t    FixMonthOffset := FixMonthOffset + 1;"
+     },
+     {
+      "start": 81,
+      "end": 81,
+      "quote": "\t\t\tcalDueDate := ADD_MONTHS(calDueDate, FixMonthOffset);"
+     },
+     {
+      "start": 95,
+      "end": 95,
+      "quote": "\t\t\tDueDate := calDueDate; "
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "Fixed-day term, fixed day 30 or later, document on or before cutoff day: last day of the month offset months ahead",
+    "when": "term_id != 0 and doc_date is not null and due_fixed == 'Y' and cutoff >= 1 and fix_day >= 30 and day_of_month(doc_date) <= cutoff",
+    "target": "result",
+    "expect": "days_between(last_of_month(add_months(first_of_month(doc_date), month_offset)), coalesce(pay_date, today))",
+    "cites": [
+     {
+      "start": 56,
+      "end": 56,
+      "quote": "\t\tIF (p.IsDueFixed = 'Y') THEN"
+     },
+     {
+      "start": 81,
+      "end": 81,
+      "quote": "\t\t\tcalDueDate := ADD_MONTHS(calDueDate, FixMonthOffset);"
+     },
+     {
+      "start": 82,
+      "end": 82,
+      "quote": "\t\t\tMaxDay := TO_NUMBER (TO_CHAR (LAST_DAY (calDueDate), 'dd'));"
+     },
+     {
+      "start": 95,
+      "end": 95,
+      "quote": "\t\t\tDueDate := calDueDate; "
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "Fixed-day term, fixed day 30 or later, document after cutoff day: last day of the month one extra month later",
+    "when": "term_id != 0 and doc_date is not null and due_fixed == 'Y' and cutoff >= 1 and fix_day >= 30 and day_of_month(doc_date) > cutoff",
+    "target": "result",
+    "expect": "days_between(last_of_month(add_months(first_of_month(doc_date), month_offset + 1)), coalesce(pay_date, today))",
+    "cites": [
+     {
+      "start": 56,
+      "end": 56,
+      "quote": "\t\tIF (p.IsDueFixed = 'Y') THEN"
+     },
+     {
+      "start": 79,
+      "end": 79,
+      "quote": "\t\t\t    FixMonthOffset := FixMonthOffset + 1;"
+     },
+     {
+      "start": 82,
+      "end": 82,
+      "quote": "\t\t\tMaxDay := TO_NUMBER (TO_CHAR (LAST_DAY (calDueDate), 'dd'));"
+     },
+     {
+      "start": 95,
+      "end": 95,
+      "quote": "\t\t\tDueDate := calDueDate; "
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "Payment term not found in C_PaymentTerm: the function returns 0 (not 'due immediately' as the header comment says). The term table is not among the variables.",
+    "problem": "The rule language has no term lookup, and the code's result for a missing term contradicts its comment; the code is trusted."
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "Fixed-day term with fixed day 29: the due day is 29 in most months but 28 in a non-leap February (clamped to month end).",
+    "problem": "Expressing the clamp needs the target month end inside a min() or if(), which goes beyond the 8-level nesting limit."
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "natural",
+    "title": "Fixed-day term with a null or negative cutoff or fixed day: the code tries to build a date from text and fails. Which Oracle error results is not stated here, so no error rule is given for these cases.",
+    "problem": "Only the cutoff 0 and fixed day 0 cases are certain (ORA-01847). Negative or null values give other conversion errors that were not verified."
+   }
+  ],
+  "natural currencyRate": [
+   {
+    "unit": "currencyRate",
+    "source": "natural",
+    "title": "Stored rate used as is when no euro-fixed adjustment applies (window edges inclusive)",
+    "when": "rate is not null and coalesce(to_emu,'N') != 'Y' and not (coalesce(from_emu,'N') == 'Y' and from_entry_date is not null and coalesce(conv_date,today) >= from_entry_date) and coalesce(conv_date,today) >= valid_from and coalesce(conv_date,today) <= valid_to",
+    "target": "result",
+    "expect": "rate",
+    "cites": [
+     {
+      "start": 142,
+      "end": 142,
+      "quote": "\t\t\t  AND\tv_ConvDate BETWEEN ValidFrom AND ValidTo"
+     },
+     {
+      "start": 167,
+      "end": 167,
+      "quote": "\tRETURN v_Rate;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyRate",
+    "source": "natural",
+    "title": "Source currency in euro-area: stored rate divided by its fixed euro rate",
+    "when": "coalesce(from_emu,'N') == 'Y' and from_entry_date is not null and coalesce(conv_date,today) >= from_entry_date and coalesce(to_emu,'N') != 'Y' and rate is not null and from_emu_rate is not null and from_emu_rate != 0 and coalesce(conv_date,today) >= valid_from and coalesce(conv_date,today) <= valid_to",
+    "target": "result",
+    "expect": "rate / from_emu_rate",
+    "cites": [
+     {
+      "start": 158,
+      "end": 160,
+      "quote": "\tIF (cf_isEMUMember = 'Y' AND v_ConvDate >= cf_EMUEntryDate) THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyRate",
+    "source": "natural",
+    "title": "No stored rate found gives no rate (null)",
+    "when": "coalesce(to_emu,'N') != 'Y' and rate is null",
+    "target": "result",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 152,
+      "end": 154,
+      "quote": "\tIF (v_Rate IS NULL) THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyRate",
+    "source": "natural",
+    "title": "Errors are hidden: the function never raises an Oracle error",
+    "when": "true",
+    "target": "error",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 169,
+      "end": 171,
+      "quote": "EXCEPTION WHEN OTHERS THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyRate",
+    "source": "natural",
+    "title": "Same currency on both sides returns 1",
+    "problem": "The from-currency ID is not among the variables, so the same-currency check cannot be tested."
+   },
+   {
+    "unit": "currencyRate",
+    "source": "natural",
+    "title": "Target currency in euro-area: stored rate multiplied by its fixed euro rate, from the to-side entry date",
+    "problem": "The to-currency entry date and euro flag are not variables. Also, line 107 tests cf_IsEMUMember twice instead of the target flag, which looks like a bug and cannot be stated reliably."
+   },
+   {
+    "unit": "currencyRate",
+    "source": "natural",
+    "title": "Fixed euro-rate paths (euro to euro-area, euro-area to euro, euro-area to euro-area) return without any stored-rate lookup",
+    "problem": "These depend on the IsEuro flags and the to-currency entry date, which are not variables. Rules 3 and 1 may be wrong when the target is the euro itself."
+   },
+   {
+    "unit": "currencyRate",
+    "source": "natural",
+    "title": "Null or zero conversion type uses the client's default conversion type",
+    "problem": "The default type lookup and its client/default ordering are not visible as variables."
+   },
+   {
+    "unit": "currencyRate",
+    "source": "natural",
+    "title": "When several stored rates match, the client-specific, org-specific, latest valid-from row is chosen",
+    "problem": "Row selection order is not visible in the variables; only one already-selected rate is given."
+   }
+  ],
+  "natural currencyConvert": [
+   {
+    "unit": "currencyConvert",
+    "source": "natural",
+    "title": "Zero amount or same currency returns the amount unchanged",
+    "when": "amount == 0 or (from_currency is not null and from_currency == to_currency)",
+    "target": "result",
+    "expect": "amount",
+    "cites": [
+     {
+      "start": 34,
+      "end": 36,
+      "quote": "IF (p_Amount = 0 OR p_CurFrom_ID = p_CurTo_ID) THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "natural",
+    "title": "Missing amount or currency gives no result",
+    "when": "not (amount == 0 or (from_currency is not null and from_currency == to_currency)) and (amount is null or from_currency is null or to_currency is null)",
+    "target": "result",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 38,
+      "end": 40,
+      "quote": "IF (p_Amount IS NULL OR p_CurFrom_ID IS NULL OR p_CurTo_ID IS NULL) THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "natural",
+    "title": "No stored rate gives no result",
+    "when": "amount is not null and amount != 0 and from_currency is not null and to_currency is not null and from_currency != to_currency and rate is null",
+    "target": "result",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 44,
+      "end": 46,
+      "quote": "IF (v_Rate IS NULL) THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "natural",
+    "title": "Converted amount is rounded to the target precision",
+    "when": "amount is not null and amount != 0 and from_currency is not null and to_currency is not null and from_currency != to_currency and rate is not null and precision is not null",
+    "target": "result",
+    "expect": "round(amount * rate, precision)",
+    "cites": [
+     {
+      "start": 34,
+      "end": 36,
+      "quote": "IF (p_Amount = 0 OR p_CurFrom_ID = p_CurTo_ID) THEN"
+     },
+     {
+      "start": 49,
+      "end": 49,
+      "quote": "RETURN currencyRound(p_Amount * v_Rate, p_CurTo_ID, null);"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "natural",
+    "title": "Which exchange rate is used for a given conversion date, conversion type, client and organisation.",
+    "problem": "The rate comes from currencyRate, whose body is not shown. This unit only receives the stored rate as a value."
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "natural",
+    "title": "Whether an error is raised during conversion, and its error number.",
+    "problem": "There is no exception handler, so any error from the called functions passes straight through. The body of those functions is not shown, so the error observable cannot be predicted."
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "natural",
+    "title": "The exact rounding method and precision used by the target-currency rounding.",
+    "problem": "Rounding is done in currencyRound, whose body is not shown. The rounding rule above assumes it rounds to the precision variable, half away from zero, as the header comment says."
+   }
+  ],
+  "natural invoicePaid": [
+   {
+    "unit": "invoicePaid",
+    "source": "natural",
+    "title": "No completed or closed allocation means nothing is paid",
+    "when": "not (status1 in ('CO','CL')) and not (status2 in ('CO','CL'))",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 45,
+      "end": 45,
+      "quote": "          AND   a.DocStatus IN('CO', 'CL');"
+     },
+     {
+      "start": 58,
+      "end": 58,
+      "quote": "\tRETURN\tROUND(NVL(v_PaymentAmt,0), 2) * v_MultiplierAP;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "natural",
+    "title": "One completed allocation: amount plus discount plus write-off, rounded to cents, times the multiplier (null multiplier counts as 1)",
+    "when": "status1 in ('CO','CL') and not (status2 in ('CO','CL')) and amount1 is not null and discount1 is not null and write_off1 is not null",
+    "target": "result",
+    "expect": "round(amount1 + discount1 + write_off1, 2) * coalesce(multiplier, 1)",
+    "cites": [
+     {
+      "start": 45,
+      "end": 45,
+      "quote": "          AND   a.DocStatus IN('CO', 'CL');"
+     },
+     {
+      "start": 48,
+      "end": 48,
+      "quote": "\tIF (p_MultiplierAP IS NOT NULL) THEN"
+     },
+     {
+      "start": 54,
+      "end": 54,
+      "quote": "\t\t\t+ currencyConvert(a.Amount + a.DisCountAmt + a.WriteOffAmt,"
+     },
+     {
+      "start": 58,
+      "end": 58,
+      "quote": "\tRETURN\tROUND(NVL(v_PaymentAmt,0), 2) * v_MultiplierAP;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "natural",
+    "title": "A null amount, discount or write-off in a completed allocation makes the whole paid total zero",
+    "when": "status1 in ('CO','CL') and (amount1 is null or discount1 is null or write_off1 is null)",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 45,
+      "end": 45,
+      "quote": "          AND   a.DocStatus IN('CO', 'CL');"
+     },
+     {
+      "start": 54,
+      "end": 54,
+      "quote": "\t\t\t+ currencyConvert(a.Amount + a.DisCountAmt + a.WriteOffAmt,"
+     },
+     {
+      "start": 58,
+      "end": 58,
+      "quote": "\tRETURN\tROUND(NVL(v_PaymentAmt,0), 2) * v_MultiplierAP;"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "natural",
+    "title": "Currency conversion of each allocation into the invoice currency (currencyConvert on the allocation currency and date). The variables carry no currency or date, so rule 2 only holds when the allocation is already in the invoice currency.",
+    "problem": "No currency, date or conversion-type variables are provided; currencyConvert is not in the language guide."
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "natural",
+    "title": "Totals when both allocations are completed. The second allocation's discount and write-off are not among the variables, so the two-allocation total cannot be stated.",
+    "problem": "discount2 and write_off2 are missing from VARIABLES."
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "natural",
+    "title": "Result when only the second allocation is completed. Its discount and write-off are not provided, so the amount cannot be stated in full.",
+    "problem": "discount2 and write_off2 are missing from VARIABLES."
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "natural",
+    "title": "Rule 3 assumes currencyConvert returns null for a null amount, so that the null propagates into the running total. If it returns 0 or raises an error, the outcome differs.",
+    "problem": "The body of currencyConvert is not visible, so its null handling cannot be confirmed."
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "natural",
+    "title": "Errors raised inside the loop are not caught here, so the error observable is the error raised by currencyConvert or the lookup. No rule can state which error number applies.",
+    "problem": "The error target depends on the unseen currencyConvert function and on database errors, which are not in the language."
+   }
+  ],
+  "natural paymentAllocated": [
+   {
+    "unit": "paymentAllocated",
+    "source": "natural",
+    "title": "Charge payment: allocated amount equals the payment amount",
+    "when": "charge_id is not null and charge_id > 0 and pay_amount is not null",
+    "target": "result",
+    "expect": "pay_amount",
+    "cites": [
+     {
+      "start": 40,
+      "end": 40,
+      "quote": "    SELECT MAX(PayAmt) "
+     },
+     {
+      "start": 43,
+      "end": 43,
+      "quote": "    WHERE C_Payment_ID=p_C_Payment_ID AND C_Charge_ID > 0;"
+     },
+     {
+      "start": 44,
+      "end": 45,
+      "quote": "    IF (v_PayAmt IS NOT NULL) THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentAllocated",
+    "source": "natural",
+    "title": "Allocated amount for a non-charge payment (or a charge payment with no payment amount): the sum over allocation lines of the payment, only for allocation headers with DocStatus 'CO' or 'CL', each line converted to the payment currency, then rounded to 2 decimals (null treated as 0).",
+    "problem": "The sum runs over an unknown number of allocation lines and needs currency conversion. The available variables (amount1, amount2, status) do not represent the full set of lines, so the sum cannot be stated exactly."
+   },
+   {
+    "unit": "paymentAllocated",
+    "source": "natural",
+    "title": "discount1 has no effect on the allocated amount.",
+    "problem": "The code never reads a discount amount. It is a default or unused value, so no rule can be written from it."
+   },
+   {
+    "unit": "paymentAllocated",
+    "source": "natural",
+    "title": "Errors raised inside the function (for example from currencyConvert or the queries) are not caught, so they propagate to the caller. No rule can state when an error number is returned.",
+    "problem": "The function has no exception handler, and the conditions that cause an Oracle error are not visible in the variables, so the error target cannot be specified."
+   }
+  ],
+  "natural invoiceOpen": [
+   {
+    "unit": "invoiceOpen",
+    "source": "natural",
+    "title": "Open amount with no payment schedule",
+    "when": "(schedule_id is null or schedule_id <= 0) and grand_total is not null",
+    "target": "result",
+    "expect": "if(abs(grand_total - coalesce(paid_amount, 0)) <= 0.00999, 0, round(grand_total - coalesce(paid_amount, 0), 2))",
+    "cites": [
+     {
+      "start": 101,
+      "end": 102,
+      "quote": "    ELSE"
+     },
+     {
+      "start": 107,
+      "end": 109,
+      "quote": "\tIF (v_TotalOpenAmt BETWEEN -0.00999 AND 0.00999) THEN"
+     },
+     {
+      "start": 112,
+      "end": 112,
+      "quote": "\tv_TotalOpenAmt := ROUND(COALESCE(v_TotalOpenAmt,0), 2);"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "natural",
+    "title": "Open amount is zero when the invoice total is missing and there is no schedule",
+    "when": "(schedule_id is null or schedule_id <= 0) and grand_total is null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 62,
+      "end": 62,
+      "quote": "\tSELECT\tMAX(C_Currency_ID), SUM(GrandTotal), MAX(MultiplierAP), MAX(Multiplier)"
+     },
+     {
+      "start": 101,
+      "end": 102,
+      "quote": "    ELSE"
+     },
+     {
+      "start": 112,
+      "end": 112,
+      "quote": "\tv_TotalOpenAmt := ROUND(COALESCE(v_TotalOpenAmt,0), 2);"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "natural",
+    "title": "Open amount ignores payments when the schedule is not valid or not found",
+    "when": "schedule_id is not null and schedule_id > 0 and (schedule_valid is null or schedule_valid != 'Y') and grand_total is not null",
+    "target": "result",
+    "expect": "if(abs(grand_total) <= 0.00999, 0, round(grand_total, 2))",
+    "cites": [
+     {
+      "start": 56,
+      "end": 56,
+      "quote": "          AND   IsValid='Y'"
+     },
+     {
+      "start": 62,
+      "end": 62,
+      "quote": "\tSELECT\tMAX(C_Currency_ID), SUM(GrandTotal), MAX(MultiplierAP), MAX(Multiplier)"
+     },
+     {
+      "start": 107,
+      "end": 109,
+      "quote": "\tIF (v_TotalOpenAmt BETWEEN -0.00999 AND 0.00999) THEN"
+     },
+     {
+      "start": 112,
+      "end": 112,
+      "quote": "\tv_TotalOpenAmt := ROUND(COALESCE(v_TotalOpenAmt,0), 2);"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "natural",
+    "title": "Open amount for a valid, matched payment schedule (the instalment's due amount less payments left after earlier valid instalments, floored at zero).",
+    "problem": "Needs the DueDate order of all valid instalments and which instalment schedule_id is. The variables give only due1 and due2 with no schedule ids or positions, so the target's position and the remaining amount cannot be determined."
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "natural",
+    "title": "Credit memo sign: schedule dues are multiplied by MultiplierCM, and allocations by MultiplierAP.",
+    "problem": "No multiplier variable exists. doc_type is never used by the code, so the sign cannot be derived from it."
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "natural",
+    "title": "Only allocations whose document status is completed or closed (CO, CL) reduce the open amount.",
+    "problem": "paid_amount is already a sum over allocations and status is a single text value, so the status filter cannot be tested per allocation."
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "natural",
+    "title": "Allocations are converted to invoice currency before being added up.",
+    "problem": "The currency conversion is not visible in the variables. paid_amount is assumed to be already converted, and no currency or conversion inputs exist."
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "natural",
+    "title": "A failed invoice lookup is hidden: the function returns null and writes a message to output, and no error number is raised.",
+    "problem": "Error handling is not visible in the variables. The observable error is never set by this handler, and no lookup-failure input exists."
+   }
+  ],
+  "natural paymentAvailable": [
+   {
+    "unit": "paymentAvailable",
+    "source": "natural",
+    "title": "Charge payment is fully used",
+    "when": "charge_id > 0 and pay_amount is not null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 33,
+      "end": 39,
+      "quote": "    SELECT MAX(PayAmt) "
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "natural",
+    "title": "Non-charge payment fully allocated within rounding tolerance gives zero",
+    "when": "(charge_id is null or charge_id <= 0) and pay_amount is not null and abs(pay_amount - coalesce(allocated, 0)) <= 0.00999",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 51,
+      "end": 57,
+      "quote": "\t    v_AvailableAmt := v_AvailableAmt - v_Amt;"
+     },
+     {
+      "start": 55,
+      "end": 57,
+      "quote": "\tIF (v_AvailableAmt BETWEEN -0.00999 AND 0.00999) THEN"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "natural",
+    "title": "Non-charge payment available amount is pay amount minus allocations, rounded to the penny",
+    "when": "(charge_id is null or charge_id <= 0) and pay_amount is not null and abs(pay_amount - coalesce(allocated, 0)) > 0.00999",
+    "target": "result",
+    "expect": "round(pay_amount - coalesce(allocated, 0), 2)",
+    "cites": [
+     {
+      "start": 51,
+      "end": 59,
+      "quote": "\t    v_AvailableAmt := v_AvailableAmt - v_Amt;"
+     },
+     {
+      "start": 59,
+      "end": 59,
+      "quote": "\tv_AvailableAmt := ROUND(NVL(v_AvailableAmt,0), 2);"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "natural",
+    "title": "Missing payment amount gives zero available",
+    "when": "pay_amount is null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 42,
+      "end": 45,
+      "quote": "\tSELECT\tC_Currency_ID, PayAmt, IsReceipt"
+     },
+     {
+      "start": 59,
+      "end": 59,
+      "quote": "\tv_AvailableAmt := ROUND(NVL(v_AvailableAmt,0), 2);"
+     }
+    ],
+    "problem": null
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "natural",
+    "title": "Error reporting: the payment lookup at lines 42-45 has no handler, so a missing payment raises NO_DATA_FOUND (ORA-01403) and currencyConvert errors propagate. The rule language cannot tell whether the payment row exists or whether conversion fails, so the error target cannot be stated.",
+    "problem": "Error depends on database state that is not among the given variables."
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "natural",
+    "title": "The receipt flag (IsReceipt, line 22 and line 42) is read but never used in the calculation. Sign correction is assumed to happen in the C_Payment_v view.",
+    "problem": "receipt does not change the result in this code, so there is no condition to state."
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "natural",
+    "title": "Only allocation lines whose header status is CO or CL count toward allocated. The variable allocated is a total, so the per-line status filter cannot be applied in a rule.",
+    "problem": "The status filter is applied per allocation line inside the cursor, and only the aggregated allocated value is observable."
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "natural",
+    "title": "The charge check uses MAX(PayAmt) over charge payments. If the charge payment's PayAmt is null, the charge check does not return 0 and the normal calculation runs. The result is still 0 in that case, because pay_amount is null (covered by the null rule).",
+    "problem": "Covered by the null-amount rule, so no separate rule is needed."
+   }
+  ],
+  "plugin AD_Sequence_Doc": [
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "plugin",
+    "title": "Document number from standard counter",
+    "when": "active == 'Y' and auto_sequence == 'Y' and (client_id >= 1000000 or next_sys == -1)",
+    "target": "document_no",
+    "expect": "concat(prefix, next_no, suffix)",
+    "cites": [
+     {
+      "start": 27,
+      "end": 53,
+      "quote": "SELECT CurrentNext, CurrentNextSys, Prefix, Suffix"
+     }
+    ],
+    "problem": null,
+    "claim": "Document number issuance"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "plugin",
+    "title": "Document number from system counter",
+    "when": "active == 'Y' and auto_sequence == 'Y' and client_id < 1000000 and next_sys != -1",
+    "target": "document_no",
+    "expect": "concat(prefix, next_sys, suffix)",
+    "cites": [
+     {
+      "start": 27,
+      "end": 53,
+      "quote": "SELECT CurrentNext, CurrentNextSys, Prefix, Suffix"
+     }
+    ],
+    "problem": null,
+    "claim": "Document number issuance"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "plugin",
+    "title": "Own standard counter advances",
+    "when": "active == 'Y' and auto_sequence == 'Y' and (client_id >= 1000000 or next_sys == -1)",
+    "target": "own_no_after",
+    "expect": "next_no + increment",
+    "cites": [
+     {
+      "start": 27,
+      "end": 53,
+      "quote": "SELECT CurrentNext, CurrentNextSys, Prefix, Suffix"
+     }
+    ],
+    "problem": null,
+    "claim": "Document number issuance"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "plugin",
+    "title": "Own system counter advances",
+    "when": "active == 'Y' and auto_sequence == 'Y' and client_id < 1000000 and next_sys != -1",
+    "target": "own_sys_after",
+    "expect": "next_sys + increment",
+    "cites": [
+     {
+      "start": 27,
+      "end": 53,
+      "quote": "SELECT CurrentNext, CurrentNextSys, Prefix, Suffix"
+     }
+    ],
+    "problem": null,
+    "claim": "Document number issuance"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "plugin",
+    "title": "Standard counter kept when system used",
+    "when": "active == 'Y' and auto_sequence == 'Y' and client_id < 1000000 and next_sys != -1",
+    "target": "own_no_after",
+    "expect": "next_no",
+    "cites": [
+     {
+      "start": 27,
+      "end": 53,
+      "quote": "SELECT CurrentNext, CurrentNextSys, Prefix, Suffix"
+     }
+    ],
+    "problem": null,
+    "claim": "Document number issuance"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "plugin",
+    "title": "Other client's standard counter advances",
+    "when": "active == 'Y' and auto_sequence == 'Y' and (client_id >= 1000000 or next_sys == -1)",
+    "target": "other_no_after",
+    "expect": "other_next_no + other_increment",
+    "cites": [
+     {
+      "start": 27,
+      "end": 53,
+      "quote": "SELECT CurrentNext, CurrentNextSys, Prefix, Suffix"
+     }
+    ],
+    "problem": null,
+    "claim": "Document number issuance"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "plugin",
+    "title": "Other client's system counter advances",
+    "when": "active == 'Y' and auto_sequence == 'Y' and client_id < 1000000 and next_sys != -1",
+    "target": "other_sys_after",
+    "expect": "other_next_sys + other_increment",
+    "cites": [
+     {
+      "start": 27,
+      "end": 53,
+      "quote": "SELECT CurrentNext, CurrentNextSys, Prefix, Suffix"
+     }
+    ],
+    "problem": null,
+    "claim": "Document number issuance"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "plugin",
+    "title": "No matching sequence raises error",
+    "when": "not (active == 'Y' and auto_sequence == 'Y')",
+    "target": "error",
+    "expect": "20100",
+    "cites": [
+     {
+      "start": 27,
+      "end": 53,
+      "quote": "SELECT CurrentNext, CurrentNextSys, Prefix, Suffix"
+     }
+    ],
+    "problem": null,
+    "claim": "Document number issuance"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "plugin",
+    "title": "The row is locked while the current value is issued and the counter is incremented.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 27,
+      "end": 53,
+      "quote": "SELECT CurrentNext, CurrentNextSys, Prefix, Suffix"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Locking is concurrency behaviour that cannot be observed in the result.",
+    "claim": "Document number issuance"
+   },
+   {
+    "unit": "AD_Sequence_Doc",
+    "source": "plugin",
+    "title": "The error carries the message 'Document Sequence not found'.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 27,
+      "end": 53,
+      "quote": "SELECT CurrentNext, CurrentNextSys, Prefix, Suffix"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Only the error number can be observed, not the message text.",
+    "claim": "Document number issuance"
+   }
+  ],
+  "plugin acctBalance": [
+   {
+    "unit": "acctBalance",
+    "source": "plugin",
+    "title": "Natural sign, debit-natured type",
+    "when": "account_id == 9601 and account_sign == 'N' and account_type in ('A','E')",
+    "target": "result",
+    "expect": "debit - credit",
+    "cites": [
+     {
+      "start": 36,
+      "end": 62,
+      "quote": "v_balance := p_AmtDr - p_AmtCr;"
+     }
+    ],
+    "problem": null,
+    "claim": "Account balance sign by account type"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "plugin",
+    "title": "Natural sign, credit-natured type",
+    "when": "account_id == 9601 and account_sign == 'N' and not (account_type in ('A','E'))",
+    "target": "result",
+    "expect": "credit - debit",
+    "cites": [
+     {
+      "start": 36,
+      "end": 62,
+      "quote": "v_balance := p_AmtDr - p_AmtCr;"
+     }
+    ],
+    "problem": null,
+    "claim": "Account balance sign by account type"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "plugin",
+    "title": "Explicit credit sign",
+    "when": "account_id == 9601 and account_sign == 'C'",
+    "target": "result",
+    "expect": "credit - debit",
+    "cites": [
+     {
+      "start": 36,
+      "end": 62,
+      "quote": "v_balance := p_AmtDr - p_AmtCr;"
+     }
+    ],
+    "problem": null,
+    "claim": "Account balance sign by account type"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "plugin",
+    "title": "Other explicit sign means debit",
+    "when": "account_id == 9601 and (account_sign is null or (account_sign != 'N' and account_sign != 'C'))",
+    "target": "result",
+    "expect": "debit - credit",
+    "cites": [
+     {
+      "start": 36,
+      "end": 62,
+      "quote": "v_balance := p_AmtDr - p_AmtCr;"
+     }
+    ],
+    "problem": null,
+    "claim": "Account balance sign by account type"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "plugin",
+    "title": "No or non-positive account ID",
+    "when": "account_id is null or account_id <= 0",
+    "target": "result",
+    "expect": "debit - credit",
+    "cites": [
+     {
+      "start": 36,
+      "end": 62,
+      "quote": "v_balance := p_AmtDr - p_AmtCr;"
+     }
+    ],
+    "problem": null,
+    "claim": "Account balance sign by account type"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "plugin",
+    "title": "Account not found: balance",
+    "when": "account_id > 0 and account_id != 9601",
+    "target": "result",
+    "expect": "debit - credit",
+    "cites": [
+     {
+      "start": 36,
+      "end": 62,
+      "quote": "v_balance := p_AmtDr - p_AmtCr;"
+     }
+    ],
+    "problem": null,
+    "claim": "Account balance sign by account type"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "plugin",
+    "title": "Account not found: no error",
+    "when": "account_id > 0 and account_id != 9601",
+    "target": "error",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 36,
+      "end": 62,
+      "quote": "v_balance := p_AmtDr - p_AmtCr;"
+     }
+    ],
+    "problem": null,
+    "claim": "Account balance sign by account type"
+   },
+   {
+    "unit": "acctBalance",
+    "source": "plugin",
+    "title": "Any lookup error other than account not found silently falls back to debit minus credit.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 36,
+      "end": 62,
+      "quote": "v_balance := p_AmtDr - p_AmtCr;"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No variable can cause or detect other lookup errors.",
+    "claim": "Account balance sign by account type"
+   }
+  ],
+  "plugin currencyConvert": [
+   {
+    "unit": "currencyConvert",
+    "source": "plugin",
+    "title": "Converted amount is rounded product",
+    "when": "amount is not null and amount != 0 and from_currency is not null and to_currency is not null and from_currency != to_currency and rate is not null",
+    "target": "result",
+    "expect": "round(amount * rate, precision)",
+    "cites": [
+     {
+      "start": 33,
+      "end": 49,
+      "quote": "-- Return Amount"
+     }
+    ],
+    "problem": null,
+    "claim": "Currency amount conversion"
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "plugin",
+    "title": "Worked example gives 64.72",
+    "when": "amount == 100 and from_currency != to_currency and precision == 2 and rate == 0.647169",
+    "target": "result",
+    "expect": "64.72",
+    "cites": [
+     {
+      "start": 33,
+      "end": 49,
+      "quote": "-- Return Amount"
+     }
+    ],
+    "problem": null,
+    "claim": "Currency amount conversion"
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "plugin",
+    "title": "Zero amount returned unchanged",
+    "when": "amount == 0 and from_currency is not null and to_currency is not null",
+    "target": "result",
+    "expect": "amount",
+    "cites": [
+     {
+      "start": 33,
+      "end": 49,
+      "quote": "-- Return Amount"
+     }
+    ],
+    "problem": null,
+    "claim": "Currency amount conversion"
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "plugin",
+    "title": "Same currency returned unrounded",
+    "when": "amount is not null and from_currency == to_currency",
+    "target": "result",
+    "expect": "amount",
+    "cites": [
+     {
+      "start": 33,
+      "end": 49,
+      "quote": "-- Return Amount"
+     }
+    ],
+    "problem": null,
+    "claim": "Currency amount conversion"
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "plugin",
+    "title": "Missing amount or currency gives null",
+    "when": "amount is null or from_currency is null or to_currency is null",
+    "target": "result",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 33,
+      "end": 49,
+      "quote": "-- Return Amount"
+     }
+    ],
+    "problem": null,
+    "claim": "Currency amount conversion"
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "plugin",
+    "title": "No rate gives no result",
+    "when": "rate is null and amount is not null and amount != 0 and from_currency is not null and to_currency is not null and from_currency != to_currency",
+    "target": "result",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 33,
+      "end": 49,
+      "quote": "-- Return Amount"
+     }
+    ],
+    "problem": null,
+    "claim": "Currency amount conversion"
+   },
+   {
+    "unit": "currencyConvert",
+    "source": "plugin",
+    "title": "No rate is not an error",
+    "when": "rate is null and amount is not null and amount != 0 and from_currency is not null and to_currency is not null and from_currency != to_currency",
+    "target": "error",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 33,
+      "end": 49,
+      "quote": "-- Return Amount"
+     }
+    ],
+    "problem": null,
+    "claim": "Currency amount conversion"
+   }
+  ],
+  "plugin currencyRate": [
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Joined source to euro uses fixed rate",
+    "when": "from_emu == 'Y' and coalesce(conv_date, today) >= from_entry_date and to_currency == 91003",
+    "target": "result",
+    "expect": "1 / from_emu_rate",
+    "cites": [
+     {
+      "start": 96,
+      "end": 133,
+      "quote": "-- Fixed - From Euro to EMU"
+     }
+    ],
+    "problem": null,
+    "claim": "Fixed euro conversion for monetary-union currencies"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Before entry date the source floats",
+    "when": "from_emu == 'Y' and coalesce(conv_date, today) < from_entry_date and to_emu == 'N' and to_currency == 91002 and (type_id is null or type_id == 0 or type_id == 91001) and valid_from <= coalesce(conv_date, today) and coalesce(conv_date, today) <= valid_to",
+    "target": "result",
+    "expect": "rate",
+    "cites": [
+     {
+      "start": 96,
+      "end": 133,
+      "quote": "-- Fixed - From Euro to EMU"
+     }
+    ],
+    "problem": null,
+    "claim": "Fixed euro conversion for monetary-union currencies"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Conversion from the euro to a joined currency uses the target's fixed rate (EUR to DEM is 1.95583).",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 96,
+      "end": 133,
+      "quote": "-- Fixed - From Euro to EMU"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The source currency is fixed at 91001, which is not the euro (ISEURO = N).",
+    "claim": "Fixed euro conversion for monetary-union currencies"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Member to member rate is target EMURate / source EMURate, ignoring stored rates. The suspected defect says the target's membership is never tested.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 96,
+      "end": 133,
+      "quote": "-- Fixed - From Euro to EMU"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The condition depends on the target currency's euro entry date, which has no name in VARIABLES.",
+    "claim": "Fixed euro conversion for monetary-union currencies"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Member to outside currency is the market rate from euro to target divided by the source EMURate.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 96,
+      "end": 133,
+      "quote": "-- Fixed - From Euro to EMU"
+     }
+    ],
+    "problem": "This part could not be turned into a check: There is no variable for a euro-to-target market rate; the only stored rate is from 91001 to 91002.",
+    "claim": "Fixed euro conversion for monetary-union currencies"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Outside currency to member is the market rate from source to euro times the target EMURate.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 96,
+      "end": 133,
+      "quote": "-- Fixed - From Euro to EMU"
+     }
+    ],
+    "problem": "This part could not be turned into a check: There is no variable for a source-to-euro market rate, and the target's entry date has no name in VARIABLES.",
+    "claim": "Fixed euro conversion for monetary-union currencies"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "If no euro currency is defined when triangulation is needed, there is no rate.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 96,
+      "end": 133,
+      "quote": "-- Fixed - From Euro to EMU"
+     }
+    ],
+    "problem": "This part could not be turned into a check: A euro currency (91003) is always defined by the FIXED values.",
+    "claim": "Fixed euro conversion for monetary-union currencies"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Valid stored rate is used",
+    "when": "from_emu == 'N' and to_emu == 'N' and to_currency == 91002 and type_id == 91001 and valid_from <= coalesce(conv_date, today) and coalesce(conv_date, today) <= valid_to",
+    "target": "result",
+    "expect": "rate",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": null,
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Missing or zero type uses default type",
+    "when": "from_emu == 'N' and to_emu == 'N' and to_currency == 91002 and (type_id is null or type_id == 0) and valid_from <= coalesce(conv_date, today) and coalesce(conv_date, today) <= valid_to",
+    "target": "result",
+    "expect": "rate",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": null,
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Same currency gives rate 1",
+    "when": "to_currency == 91001",
+    "target": "result",
+    "expect": "1",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": null,
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Unknown currency gives no rate",
+    "when": "to_currency != 91001 and to_currency != 91002 and to_currency != 91003",
+    "target": "result",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": null,
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Unknown currency raises no error",
+    "when": "to_currency != 91001 and to_currency != 91002 and to_currency != 91003",
+    "target": "error",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": null,
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "No valid rate gives no rate",
+    "when": "from_emu == 'N' and to_emu == 'N' and (to_currency == 91003 or (to_currency == 91002 and (coalesce(conv_date, today) < valid_from or coalesce(conv_date, today) > valid_to or (type_id != 91001 and type_id != 0))))",
+    "target": "result",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": null,
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "No valid rate raises no error",
+    "when": "from_emu == 'N' and to_emu == 'N' and (to_currency == 91003 or (to_currency == 91002 and (coalesce(conv_date, today) < valid_from or coalesce(conv_date, today) > valid_to or (type_id != 91001 and type_id != 0))))",
+    "target": "error",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": null,
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "The client's own rate is preferred over the system rate (1.10 over 1.08).",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Only one stored rate exists, owned by the system (client 0), and there are no variables for a second rate.",
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "The organization's rate is preferred over the general one, and a client match outranks an organization match.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Only one stored rate exists, for organization 0, and P_ORG_ID is fixed at 0.",
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Among matching rates, the most recently effective one is used.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Only one stored rate exists.",
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "The default type is the client's own flagged default before the system's, else type 0.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Only one conversion type exists (the client's default), and there are no variables to change it.",
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "Any database error gives no rate and raises no error.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": "This part could not be turned into a check: A database error cannot be produced through the variables.",
+    "claim": "Market exchange rate selection"
+   },
+   {
+    "unit": "currencyRate",
+    "source": "plugin",
+    "title": "No inverse-rate lookup is made if only the opposite direction exists.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 48,
+      "end": 155,
+      "quote": "-- No Conversion"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The stored rate and the source currency are fixed, so a rate in only the opposite direction cannot be set up.",
+    "claim": "Market exchange rate selection"
+   }
+  ],
+  "plugin currencyRound": [
+   {
+    "unit": "currencyRound",
+    "source": "plugin",
+    "title": "Standard precision rounding",
+    "when": "amount is not null and currency_id is not null and (costing is null or costing != 'Y')",
+    "target": "result",
+    "expect": "round(amount, std_precision)",
+    "cites": [
+     {
+      "start": 28,
+      "end": 47,
+      "quote": "-- Nothing to convert"
+     }
+    ],
+    "problem": null,
+    "claim": "Currency rounding precision"
+   },
+   {
+    "unit": "currencyRound",
+    "source": "plugin",
+    "title": "Costing precision rounding",
+    "when": "amount is not null and currency_id is not null and costing == 'Y'",
+    "target": "result",
+    "expect": "round(amount, cost_precision)",
+    "cites": [
+     {
+      "start": 28,
+      "end": 47,
+      "quote": "-- Nothing to convert"
+     }
+    ],
+    "problem": null,
+    "claim": "Currency rounding precision"
+   },
+   {
+    "unit": "currencyRound",
+    "source": "plugin",
+    "title": "Missing amount or currency",
+    "when": "amount is null or currency_id is null",
+    "target": "result",
+    "expect": "amount",
+    "cites": [
+     {
+      "start": 28,
+      "end": 47,
+      "quote": "-- Nothing to convert"
+     }
+    ],
+    "problem": null,
+    "claim": "Currency rounding precision"
+   },
+   {
+    "unit": "currencyRound",
+    "source": "plugin",
+    "title": "Currency not found: amount returned unrounded.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 28,
+      "end": 47,
+      "quote": "-- Nothing to convert"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No variable says whether the currency exists, so the condition cannot be written.",
+    "claim": "Currency rounding precision"
+   }
+  ],
+  "plugin invoiceDiscount": [
+   {
+    "unit": "invoiceDiscount",
+    "source": "plugin",
+    "title": "Terms discount on line total",
+    "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days)",
+    "target": "result",
+    "expect": "total_lines * discount / 100",
+    "cites": [
+     {
+      "start": 40,
+      "end": 67,
+      "quote": "-- What Amount is the Discount Base?"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice payment discount basis and source"
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "plugin",
+    "title": "Terms discount on grand total",
+    "when": "(line_basis is null or line_basis != 'Y') and pay_date <= add_days(doc_date, discount_days)",
+    "target": "result",
+    "expect": "grand_total * discount / 100",
+    "cites": [
+     {
+      "start": 40,
+      "end": 67,
+      "quote": "-- What Amount is the Discount Base?"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice payment discount basis and source"
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "plugin",
+    "title": "Example: 2% of lines, not grand total",
+    "when": "line_basis == 'Y' and total_lines == 1000 and grand_total == 1190 and discount == 2 and discount_days == 10 and pay_date == add_days(doc_date, 5)",
+    "target": "result",
+    "expect": "20",
+    "cites": [
+     {
+      "start": 40,
+      "end": 67,
+      "quote": "-- What Amount is the Discount Base?"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice payment discount basis and source"
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "plugin",
+    "title": "Zero discount base gives zero",
+    "when": "(line_basis == 'Y' and total_lines == 0) or ((line_basis is null or line_basis != 'Y') and grand_total == 0)",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 40,
+      "end": 67,
+      "quote": "-- What Amount is the Discount Base?"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice payment discount basis and source"
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "plugin",
+    "title": "Missing pay date gives zero",
+    "when": "pay_date is null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 40,
+      "end": 67,
+      "quote": "-- What Amount is the Discount Base?"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice payment discount basis and source"
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "plugin",
+    "title": "When the payment schedule is valid and the schedule ID is above 0, the discount is the installment's stored DiscountAmt, not recalculated from a percentage.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 40,
+      "end": 67,
+      "quote": "-- What Amount is the Discount Base?"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The fixed values set ISPAYSCHEDULEVALID = N and schedule ID 0, so this case cannot occur. There is also no variable for the installment amount.",
+    "claim": "Invoice payment discount basis and source"
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "plugin",
+    "title": "An installment that does not match the date condition gives a discount of 0.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 40,
+      "end": 67,
+      "quote": "-- What Amount is the Discount Base?"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Installments cannot be used with the fixed values, and there is no variable for the installment's discount date.",
+    "claim": "Invoice payment discount basis and source"
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "plugin",
+    "title": "Installment discounts are granted when the pay date is on or after the discount date and refused to earlier payers.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 40,
+      "end": 67,
+      "quote": "-- What Amount is the Discount Base?"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Installments cannot be used with the fixed values, and there is no variable for the installment's discount date.",
+    "claim": "Invoice payment discount basis and source"
+   },
+   {
+    "unit": "invoiceDiscount",
+    "source": "plugin",
+    "title": "If the invoice is not found or any error occurs, the result is NULL.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 40,
+      "end": 67,
+      "quote": "-- What Amount is the Discount Base?"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The invoice ID is fixed to an existing invoice, and no variable or condition can provoke or describe an internal error.",
+    "claim": "Invoice payment discount basis and source"
+   }
+  ],
+  "plugin paymentTermDiscount": [
+   {
+    "unit": "paymentTermDiscount",
+    "source": "plugin",
+    "title": "First period earns first discount",
+    "when": "amount is not null and doc_date is not null and pay_date is not null and term_id == 9301 and (next_business_day is null or next_business_day != 'Y') and pay_date <= add_days(doc_date, discount_days + grace_days)",
+    "target": "result",
+    "expect": "round(amount * discount / 100, 2)",
+    "cites": [
+     {
+      "start": 37,
+      "end": 64,
+      "quote": "-- No Data - No Discount"
+     }
+    ],
+    "problem": null,
+    "claim": "Two-tier early payment discount"
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "plugin",
+    "title": "Second period earns second discount",
+    "when": "amount is not null and doc_date is not null and pay_date is not null and term_id == 9301 and (next_business_day is null or next_business_day != 'Y') and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+    "target": "result",
+    "expect": "round(amount * discount2 / 100, 2)",
+    "cites": [
+     {
+      "start": 37,
+      "end": 64,
+      "quote": "-- No Data - No Discount"
+     }
+    ],
+    "problem": null,
+    "claim": "Two-tier early payment discount"
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "plugin",
+    "title": "Later payment earns nothing",
+    "when": "amount is not null and doc_date is not null and pay_date is not null and term_id == 9301 and (next_business_day is null or next_business_day != 'Y') and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date > add_days(doc_date, discount_days2 + grace_days)",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 37,
+      "end": 64,
+      "quote": "-- No Data - No Discount"
+     }
+    ],
+    "problem": null,
+    "claim": "Two-tier early payment discount"
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "plugin",
+    "title": "Example: second tier on 2024-03-15",
+    "when": "term_id == 9301 and discount == 2 and discount_days == 10 and discount2 == 1 and discount_days2 == 20 and grace_days == 0 and next_business_day == 'N' and amount == 1000 and doc_date == date'2024-03-01' and pay_date == date'2024-03-15'",
+    "target": "result",
+    "expect": "10",
+    "cites": [
+     {
+      "start": 37,
+      "end": 64,
+      "quote": "-- No Data - No Discount"
+     }
+    ],
+    "problem": null,
+    "claim": "Two-tier early payment discount"
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "plugin",
+    "title": "Missing amount, term or document date",
+    "when": "amount is null or term_id is null or doc_date is null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 37,
+      "end": 64,
+      "quote": "-- No Data - No Discount"
+     }
+    ],
+    "problem": null,
+    "claim": "Two-tier early payment discount"
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "plugin",
+    "title": "Missing payment date",
+    "when": "pay_date is null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 37,
+      "end": 64,
+      "quote": "-- No Data - No Discount"
+     }
+    ],
+    "problem": null,
+    "claim": "Two-tier early payment discount"
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "plugin",
+    "title": "IsNextBusinessDay='Y' moves both deadlines to the next business day, skipping Saturdays, Sundays and the client's active non-business days.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 37,
+      "end": 64,
+      "quote": "-- No Data - No Discount"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No function or variable gives business days or the client's non-business days, so the shifted deadlines cannot be calculated. The tier checks cover only terms where the flag is not 'Y'.",
+    "claim": "Two-tier early payment discount"
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "plugin",
+    "title": "An unknown payment term gives a discount of 0.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 37,
+      "end": 64,
+      "quote": "-- No Data - No Discount"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No variable says whether a payment term ID exists. Only the fixed term 9301 is described, and other IDs cannot be assumed to be unknown.",
+    "claim": "Two-tier early payment discount"
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "plugin",
+    "title": "The Currency_ID argument is ignored and rounding is fixed at 2 decimals whatever the currency.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 37,
+      "end": 64,
+      "quote": "-- No Data - No Discount"
+     }
+    ],
+    "problem": "This part could not be turned into a check: CURRENCY_ID is fixed at 0, so independence from the currency cannot be tested. Rounding to 2 decimals is included in the discount checks.",
+    "claim": "Two-tier early payment discount"
+   },
+   {
+    "unit": "paymentTermDiscount",
+    "source": "plugin",
+    "title": "The invoice discount caller always passes currency 0.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 37,
+      "end": 64,
+      "quote": "-- No Data - No Discount"
+     }
+    ],
+    "problem": "This part could not be turned into a check: This is about the calling code, not about the result of this unit.",
+    "claim": "Two-tier early payment discount"
+   }
+  ],
+  "plugin invoiceOpen": [
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "Open amount is total less allocations",
+    "when": "doc_type == 'ARI' and schedule_id is null and abs(grand_total - (paid_amount + discount_amount)) > 0.00999",
+    "target": "result",
+    "expect": "round(grand_total - (paid_amount + discount_amount), 2)",
+    "cites": [
+     {
+      "start": 60,
+      "end": 113,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice open amount"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "Small residue is settled",
+    "when": "doc_type == 'ARI' and schedule_id is null and abs(grand_total - (paid_amount + discount_amount)) < 0.00999",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 60,
+      "end": 113,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice open amount"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "Over-allocation flips the sign",
+    "when": "doc_type == 'ARI' and schedule_id is null and grand_total > 0 and paid_amount + discount_amount - grand_total > 0.00999",
+    "target": "result",
+    "expect": "round(grand_total - (paid_amount + discount_amount), 2)",
+    "cites": [
+     {
+      "start": 60,
+      "end": 113,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice open amount"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "The total is sign-corrected for credit memos and allocations are multiplied by MultiplierAP (checks cover only customer invoices, 'ARI').",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 60,
+      "end": 113,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The rule does not say which document types get which sign or what value MultiplierAP takes.",
+    "claim": "Invoice open amount"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "Allocations are converted to the invoice currency at the allocation date with the default rate type.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 60,
+      "end": 113,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The currencies are fixed to be the same and there is no variable for an exchange rate or rate type.",
+    "claim": "Invoice open amount"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "A balance of exactly plus or minus 0.00999 and whether it becomes 0.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 60,
+      "end": 113,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The wording ('between', 'under one cent', '+/-0.00999') does not clearly say whether the limit is included.",
+    "claim": "Invoice open amount"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "An unknown invoice returns 0.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 60,
+      "end": 113,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The invoice argument is fixed to an existing invoice.",
+    "claim": "Invoice open amount"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "A missing exchange rate makes the paid total NULL and the open amount 0.00.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 60,
+      "end": 113,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No variable controls the exchange rate, and the currencies are fixed to be the same.",
+    "claim": "Invoice open amount"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "First instalment takes payments first",
+    "when": "doc_type == 'ARI' and schedule_id == 91401",
+    "target": "result",
+    "expect": "max(due1 - (paid_amount + discount_amount), 0)",
+    "cites": [
+     {
+      "start": 83,
+      "end": 100,
+      "quote": "-- Do we have a Payment Schedule ?"
+     }
+    ],
+    "problem": null,
+    "claim": "Installment payment waterfall"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "Excess carries to second instalment",
+    "when": "doc_type == 'ARI' and schedule_id == 91402",
+    "target": "result",
+    "expect": "max(due2 - max(paid_amount + discount_amount - due1, 0), 0)",
+    "cites": [
+     {
+      "start": 83,
+      "end": 100,
+      "quote": "-- Do we have a Payment Schedule ?"
+     }
+    ],
+    "problem": null,
+    "claim": "Installment payment waterfall"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "Instalment not on invoice gives full total",
+    "when": "doc_type == 'ARI' and schedule_id is not null and schedule_id != 91401 and schedule_id != 91402",
+    "target": "result",
+    "expect": "grand_total",
+    "cites": [
+     {
+      "start": 83,
+      "end": 100,
+      "quote": "-- Do we have a Payment Schedule ?"
+     }
+    ],
+    "problem": null,
+    "claim": "Installment payment waterfall"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "Credit memo later instalment fully open",
+    "when": "doc_type == 'ARC' and schedule_id == 91402 and paid_amount + discount_amount < 0",
+    "target": "result",
+    "expect": "0 - due2",
+    "cites": [
+     {
+      "start": 83,
+      "end": 100,
+      "quote": "-- Do we have a Payment Schedule ?"
+     }
+    ],
+    "problem": null,
+    "claim": "Installment payment waterfall"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "A requested instalment that is not valid returns the full invoice total with no payments deducted.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 83,
+      "end": 100,
+      "quote": "-- Do we have a Payment Schedule ?"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Both instalments are fixed as valid, and no variable stands for an instalment's IsValid flag.",
+    "claim": "Installment payment waterfall"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "Instalments with equal due dates have no defined order.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 83,
+      "end": 100,
+      "quote": "-- Do we have a Payment Schedule ?"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The due dates are fixed and differ, and an undefined order has no expected value.",
+    "claim": "Installment payment waterfall"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "The overpayment check and carry-forward use the unsigned DueAmt.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 83,
+      "end": 100,
+      "quote": "-- Do we have a Payment Schedule ?"
+     }
+    ],
+    "problem": "This part could not be turned into a check: This describes how the code is written; its stated effect on credit memos is checked for 'ARC' only.",
+    "claim": "Installment payment waterfall"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "Completed or closed allocation counts",
+    "when": "doc_type == 'ARI' and schedule_id is null and status in ('CO','CL')",
+    "target": "result",
+    "expect": "grand_total - (paid_amount + discount_amount)",
+    "cites": [
+     {
+      "start": 43,
+      "end": 50,
+      "quote": "CURSOR Cur_Alloc IS"
+     }
+    ],
+    "problem": null,
+    "claim": "Only completed or closed allocations count"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "Other status allocation is ignored",
+    "when": "doc_type == 'ARI' and schedule_id is null and (status is null or (status != 'CO' and status != 'CL'))",
+    "target": "result",
+    "expect": "grand_total",
+    "cites": [
+     {
+      "start": 43,
+      "end": 50,
+      "quote": "CURSOR Cur_Alloc IS"
+     }
+    ],
+    "problem": null,
+    "claim": "Only completed or closed allocations count"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "The same status filter applies to payment balances and in C_Invoice_Paid.sql, C_Payment_Allocated.sql and C_Payment_Available.sql.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 43,
+      "end": 50,
+      "quote": "CURSOR Cur_Alloc IS"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Only the invoice open amount can be observed here.",
+    "claim": "Only completed or closed allocations count"
+   },
+   {
+    "unit": "invoiceOpen",
+    "source": "plugin",
+    "title": "The invoice's or payment's own document status is not checked.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 43,
+      "end": 50,
+      "quote": "CURSOR Cur_Alloc IS"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No variable stands for the invoice or payment document status.",
+    "claim": "Only completed or closed allocations count"
+   }
+  ],
+  "plugin invoicePaid": [
+   {
+    "unit": "invoicePaid",
+    "source": "plugin",
+    "title": "Paid amount is rounded sum times multiplier",
+    "when": "amount1 is not null and discount1 is not null and write_off1 is not null and amount2 is not null and multiplier is not null",
+    "target": "result",
+    "expect": "round(amount1 + discount1 + write_off1 + amount2, 2) * multiplier",
+    "cites": [
+     {
+      "start": 47,
+      "end": 58,
+      "quote": "-- Default"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice paid amount"
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "plugin",
+    "title": "Multiplier defaults to 1",
+    "when": "amount1 is not null and discount1 is not null and write_off1 is not null and amount2 is not null and multiplier is null",
+    "target": "result",
+    "expect": "round(amount1 + discount1 + write_off1 + amount2, 2)",
+    "cites": [
+     {
+      "start": 47,
+      "end": 58,
+      "quote": "-- Default"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice paid amount"
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "plugin",
+    "title": "Vendor invoice example gives 100",
+    "when": "status1 == 'CO' and status2 == 'CO' and amount1 == -90 and discount1 == -10 and write_off1 == 0 and amount2 == 0 and multiplier == -1",
+    "target": "result",
+    "expect": "100",
+    "cites": [
+     {
+      "start": 47,
+      "end": 58,
+      "quote": "-- Default"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice paid amount"
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "plugin",
+    "title": "With no allocations, the paid amount is 0.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 47,
+      "end": 58,
+      "quote": "-- Default"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The fixed data always has two allocation lines on the invoice, and no variable can remove them.",
+    "claim": "Invoice paid amount"
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "plugin",
+    "title": "Installments are ignored.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 47,
+      "end": 58,
+      "quote": "-- Default"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No variable or observable stands for installments or payment schedules.",
+    "claim": "Invoice paid amount"
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "plugin",
+    "title": "Amounts are converted to the requested currency at the allocation date with the default rate type.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 47,
+      "end": 58,
+      "quote": "-- Default"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The allocation currency and requested currency are fixed to the same value, and no variable sets conversion rates, dates or rate types.",
+    "claim": "Invoice paid amount"
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "plugin",
+    "title": "Suspected defect: one allocation without a conversion rate makes the total NULL, which becomes 0 paid.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 47,
+      "end": 58,
+      "quote": "-- Default"
+     }
+    ],
+    "problem": "This part could not be turned into a check: A missing rate cannot be set up: the currencies are fixed and the same, and no variable controls rates.",
+    "claim": "Invoice paid amount"
+   },
+   {
+    "unit": "invoicePaid",
+    "source": "plugin",
+    "title": "In the missing-rate situation the open amount function reports 0 open, contradicting this function.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 47,
+      "end": 58,
+      "quote": "-- Default"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The open amount function's result is not observable, and a missing rate cannot be set up.",
+    "claim": "Invoice paid amount"
+   }
+  ],
+  "plugin paymentTermDueDate": [
+   {
+    "unit": "paymentTermDueDate",
+    "source": "plugin",
+    "title": "Net terms due date",
+    "when": "term_id == 9501 and due_fixed == 'N'",
+    "target": "result",
+    "expect": "add_days(trunc_date(doc_date), net_days)",
+    "cites": [
+     {
+      "start": 31,
+      "end": 50,
+      "quote": "FOR p IN Cur_PT LOOP -- for convineance only"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice due date from payment terms"
+   },
+   {
+    "unit": "paymentTermDueDate",
+    "source": "plugin",
+    "title": "Fixed day, up to day after cutoff",
+    "when": "term_id == 9501 and due_fixed == 'Y' and day_of_month(doc_date) <= cutoff + 1 and fix_day <= day_of_month(last_of_month(doc_date)) and fix_day <= day_of_month(last_of_month(add_months(first_of_month(doc_date), month_offset)))",
+    "target": "result",
+    "expect": "add_days(add_months(first_of_month(trunc_date(doc_date)), month_offset), fix_day - 1)",
+    "cites": [
+     {
+      "start": 31,
+      "end": 50,
+      "quote": "FOR p IN Cur_PT LOOP -- for convineance only"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice due date from payment terms"
+   },
+   {
+    "unit": "paymentTermDueDate",
+    "source": "plugin",
+    "title": "Fixed day, later than day after cutoff",
+    "when": "term_id == 9501 and due_fixed == 'Y' and day_of_month(doc_date) > cutoff + 1 and fix_day <= day_of_month(last_of_month(doc_date)) and fix_day <= day_of_month(last_of_month(add_months(first_of_month(doc_date), month_offset + 1)))",
+    "target": "result",
+    "expect": "add_days(add_months(first_of_month(trunc_date(doc_date)), month_offset + 1), fix_day - 1)",
+    "cites": [
+     {
+      "start": 31,
+      "end": 50,
+      "quote": "FOR p IN Cur_PT LOOP -- for convineance only"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice due date from payment terms"
+   },
+   {
+    "unit": "paymentTermDueDate",
+    "source": "plugin",
+    "title": "Fixed day beyond invoice month spills",
+    "when": "term_id == 9501 and due_fixed == 'Y' and fix_day > day_of_month(last_of_month(doc_date))",
+    "target": "result",
+    "expect": "add_months(add_days(first_of_month(trunc_date(doc_date)), fix_day - 1), month_offset + if(day_of_month(doc_date) > cutoff + 1, 1, 0))",
+    "cites": [
+     {
+      "start": 31,
+      "end": 50,
+      "quote": "FOR p IN Cur_PT LOOP -- for convineance only"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice due date from payment terms"
+   },
+   {
+    "unit": "paymentTermDueDate",
+    "source": "plugin",
+    "title": "Unknown term due on document date",
+    "when": "term_id != 9501",
+    "target": "result",
+    "expect": "trunc_date(doc_date)",
+    "cites": [
+     {
+      "start": 31,
+      "end": 50,
+      "quote": "FOR p IN Cur_PT LOOP -- for convineance only"
+     }
+    ],
+    "problem": null,
+    "claim": "Invoice due date from payment terms"
+   },
+   {
+    "unit": "paymentTermDueDate",
+    "source": "plugin",
+    "title": "Fixed day that exists in the invoice month but not in the later target month (short target month).",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 31,
+      "end": 50,
+      "quote": "FOR p IN Cur_PT LOOP -- for convineance only"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The rule does not say what date results; how short months are handled is left as an open question.",
+    "claim": "Invoice due date from payment terms"
+   },
+   {
+    "unit": "paymentTermDueDate",
+    "source": "plugin",
+    "title": "Grace days and the next-business-day setting are not applied to due dates.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 31,
+      "end": 50,
+      "quote": "FOR p IN Cur_PT LOOP -- for convineance only"
+     }
+    ],
+    "problem": "This part could not be turned into a check: There are no variables for grace days or the next-business-day setting, so they cannot be set or tested separately.",
+    "claim": "Invoice due date from payment terms"
+   }
+  ],
+  "plugin paymentTermDueDays": [
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "Net 30 example, 10 days late",
+    "when": "term_id == 9901 and due_fixed == 'N' and net_days == 30 and doc_date == date'2024-03-01' and pay_date == date'2024-04-10'",
+    "target": "result",
+    "expect": "10",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": null,
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "Fixed term, day below 30",
+    "when": "term_id == 9901 and due_fixed == 'Y' and doc_date is not null and fix_day < 30",
+    "target": "result",
+    "expect": "days_between(min(add_days(first_of_month(add_months(doc_date, month_offset + if(day_of_month(doc_date) > min(cutoff, day_of_month(last_of_month(doc_date))), 1, 0))), fix_day - 1), last_of_month(add_months(doc_date, month_offset + if(day_of_month(doc_date) > min(cutoff, day_of_month(last_of_month(doc_date))), 1, 0)))), coalesce(pay_date, today))",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": "more than 8 levels deep",
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "Fixed term, day 30 or more uses month end",
+    "when": "term_id == 9901 and due_fixed == 'Y' and doc_date is not null and fix_day >= 30",
+    "target": "result",
+    "expect": "days_between(last_of_month(add_months(doc_date, month_offset + if(day_of_month(doc_date) > min(cutoff, day_of_month(last_of_month(doc_date))), 1, 0))), coalesce(pay_date, today))",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": "more than 8 levels deep",
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "Example: cutoff 15, invoice March 16",
+    "when": "term_id == 9901 and due_fixed == 'Y' and cutoff == 15 and month_offset == 1 and fix_day == 15 and doc_date == date'2024-03-16'",
+    "target": "result",
+    "expect": "days_between(date'2024-05-15', coalesce(pay_date, today))",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": null,
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "Payment term 0 is due immediately",
+    "when": "term_id == 0",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": null,
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "Missing document date gives 0",
+    "when": "doc_date is null",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": null,
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "Unknown payment term gives 0",
+    "when": "term_id != 9901 and term_id != 0",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": null,
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "For terms without a fixed due date, days overdue is the payment date (or today, if missing) minus the due date.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The rule does not state how the due date is worked out for these terms. Only the Net 30 example could be checked.",
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "Grace days are not considered.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No variable stands for grace days, so their effect cannot be tested.",
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "Results disagree with paymentTermDueDate (2024-05-15 here, 2024-04-15 there).",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": "This part could not be turned into a check: A comparison with another program unit, whose result is not observable. The due date used here is checked as an example.",
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "Line 78 compares an untruncated document date, so an invoice with a time of day on the cutoff date rolls a month.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The rule language cannot express a time of day.",
+    "claim": "Days overdue or until due"
+   },
+   {
+    "unit": "paymentTermDueDays",
+    "source": "plugin",
+    "title": "The first calculation (lines 58-64) is overwritten and has no effect.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 44,
+      "end": 108,
+      "quote": "IF PaymentTerm_ID = 0 OR DocDate IS NULL THEN"
+     }
+    ],
+    "problem": "This part could not be turned into a check: A statement about how the code is written, not about its result.",
+    "claim": "Days overdue or until due"
+   }
+  ],
+  "plugin paymentAvailable": [
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "Receipt available is amount less allocated",
+    "when": "receipt == 'Y'",
+    "target": "result",
+    "expect": "if(abs(pay_amount - coalesce(allocated, 0)) < 0.01, 0, round(pay_amount - coalesce(allocated, 0), 2))",
+    "cites": [
+     {
+      "start": 41,
+      "end": 60,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": null,
+    "claim": "Payment available and allocated amounts"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "For payments that are not receipts, the available amount uses the sign-corrected PayAmt from C_Payment_v.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 41,
+      "end": 60,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The rule does not say which sign the correction gives to a non-receipt payment. The check is therefore limited to receipts, where the example shows the amount unchanged.",
+    "claim": "Payment available and allocated amounts"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "Allocated amounts are converted to the payment currency at the allocation date with the default rate type.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 41,
+      "end": 60,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The fixed values give the payment and the allocation the same currency, and no variable stands for an exchange rate, date or rate type.",
+    "claim": "Payment available and allocated amounts"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "The allocated amount is 450.00 in the example, and the allocated total is computed the same way in paymentAllocated, without the tolerance.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 41,
+      "end": 60,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The only observable results are the available amount and the error; the allocated total cannot be observed.",
+    "claim": "Payment available and allocated amounts"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "Discounts and write-offs do not consume the payment.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 41,
+      "end": 60,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: DISCOUNTAMT and WRITEOFFAMT are fixed at 0, so their effect cannot be tested.",
+    "claim": "Payment available and allocated amounts"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "Allocation lines count even without an invoice.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 41,
+      "end": 60,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No variable stands for the invoice on an allocation line.",
+    "claim": "Payment available and allocated amounts"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "With no allocations, the full payment is available.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 41,
+      "end": 60,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No variable says whether an allocation line exists. A null allocated amount is not the same as having no allocations.",
+    "claim": "Payment available and allocated amounts"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "An unknown payment gives a no-data condition that the function does not handle.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 41,
+      "end": 60,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The payment argument and payment record are fixed, so an unknown payment cannot be set up.",
+    "claim": "Payment available and allocated amounts"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "Suspected defect: a missing exchange rate makes the balance NULL, reported as 0 available, while paymentAllocated reports 0 allocated.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 41,
+      "end": 60,
+      "quote": "-- Get Currency"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The currencies are fixed to be the same and no variable stands for an exchange rate, so a missing rate cannot be set up. The paymentAllocated result is also not observable.",
+    "claim": "Payment available and allocated amounts"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "Charge payment has nothing available",
+    "when": "charge_id > 0",
+    "target": "result",
+    "expect": "0",
+    "cites": [
+     {
+      "start": 32,
+      "end": 39,
+      "quote": "-- Charge - fully allocated"
+     }
+    ],
+    "problem": null,
+    "claim": "Charge payments are fully consumed"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "For a charge payment, the allocated amount is the payment amount (75.00 in the example), in the payment's own currency without conversion to the requested currency.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 32,
+      "end": 39,
+      "quote": "-- Charge - fully allocated"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The only observable results are the available amount and the error; the allocated amount cannot be observed.",
+    "claim": "Charge payments are fully consumed"
+   },
+   {
+    "unit": "paymentAvailable",
+    "source": "plugin",
+    "title": "Suspected defect: paymentAllocated returns the raw amount from C_Payment, so outgoing charge payments may not match the sign-corrected view amount.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 32,
+      "end": 39,
+      "quote": "-- Charge - fully allocated"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The paymentAllocated result is not observable.",
+    "claim": "Charge payments are fully consumed"
+   }
+  ],
+  "plugin nextBusinessDay": [
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Business day is returned unchanged without time",
+    "when": "not (client_id == 9200 and holiday_active == 'Y' and trunc_date(holiday) == trunc_date(start_date)) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) >= 2",
+    "target": "result",
+    "expect": "trunc_date(start_date)",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": null,
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Saturday moves to Monday",
+    "when": "not (client_id == 9200 and holiday_active == 'Y' and trunc_date(holiday) == add_days(trunc_date(start_date), 2)) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) == 0",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 2)",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": null,
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Sunday moves to Monday",
+    "when": "not (client_id == 9200 and holiday_active == 'Y' and trunc_date(holiday) == add_days(trunc_date(start_date), 1)) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) == 1",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 1)",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": null,
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Saturday before a holiday Monday moves to Tuesday",
+    "when": "client_id == 9200 and holiday_active == 'Y' and trunc_date(holiday) == add_days(trunc_date(start_date), 2) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) == 0",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 3)",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": null,
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Sunday before a holiday Monday moves to Tuesday",
+    "when": "client_id == 9200 and holiday_active == 'Y' and trunc_date(holiday) == add_days(trunc_date(start_date), 1) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) == 1",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 2)",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": null,
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Holiday Monday to Thursday moves one day",
+    "when": "client_id == 9200 and holiday_active == 'Y' and trunc_date(holiday) == trunc_date(start_date) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) in (2, 3, 4, 5)",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 1)",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": null,
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Holiday Friday skips the weekend to Monday",
+    "when": "client_id == 9200 and holiday_active == 'Y' and trunc_date(holiday) == trunc_date(start_date) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) == 6",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 3)",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": null,
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Null date gives null",
+    "when": "start_date is null",
+    "target": "result",
+    "expect": "null",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": null,
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Consecutive holidays are skipped one after another, repeating the weekend check after any holiday move.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The fixed data has only one holiday row, so chains of several holidays cannot be set up. Chains of one holiday and a weekend are checked.",
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Several holiday rows for the same date cause only one day of movement.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": "This part could not be turned into a check: Only one holiday row can be set up.",
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "The weekend is identified from the reference date 2000-01-01, so it works whichever day the database locale starts its week on.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": "This part could not be turned into a check: No variable for the database locale; this is also about how the code is written.",
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "C_PaymentTerm_Discount uses the function to extend both early-payment discount deadlines when IsNextBusinessDay = 'Y'.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 40,
+      "end": 53,
+      "quote": "v_isHoliday := true;"
+     }
+    ],
+    "problem": "This part could not be turned into a check: This concerns a calling program, whose results are not observable here.",
+    "claim": "Roll a date forward to the next business day"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Own active holiday counts",
+    "when": "client_id == 9200 and holiday_active == 'Y' and trunc_date(holiday) == trunc_date(start_date) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) in (2, 3, 4, 5)",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 1)",
+    "cites": [
+     {
+      "start": 35,
+      "end": 38,
+      "quote": "cursor nonBusinessDays(pp_Date date) is"
+     }
+    ],
+    "problem": null,
+    "claim": "Which holidays count for a client"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Other or null client: weekday unchanged",
+    "when": "(client_id is null or client_id != 9200) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) >= 2",
+    "target": "result",
+    "expect": "trunc_date(start_date)",
+    "cites": [
+     {
+      "start": 35,
+      "end": 38,
+      "quote": "cursor nonBusinessDays(pp_Date date) is"
+     }
+    ],
+    "problem": null,
+    "claim": "Which holidays count for a client"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Other or null client: Saturday moves two days",
+    "when": "(client_id is null or client_id != 9200) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) == 0",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 2)",
+    "cites": [
+     {
+      "start": 35,
+      "end": 38,
+      "quote": "cursor nonBusinessDays(pp_Date date) is"
+     }
+    ],
+    "problem": null,
+    "claim": "Which holidays count for a client"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Other or null client: Sunday moves one day",
+    "when": "(client_id is null or client_id != 9200) and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) == 1",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 1)",
+    "cites": [
+     {
+      "start": 35,
+      "end": 38,
+      "quote": "cursor nonBusinessDays(pp_Date date) is"
+     }
+    ],
+    "problem": null,
+    "claim": "Which holidays count for a client"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Inactive holiday ignored: weekday unchanged",
+    "when": "(holiday_active is null or holiday_active != 'Y') and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) >= 2",
+    "target": "result",
+    "expect": "trunc_date(start_date)",
+    "cites": [
+     {
+      "start": 35,
+      "end": 38,
+      "quote": "cursor nonBusinessDays(pp_Date date) is"
+     }
+    ],
+    "problem": null,
+    "claim": "Which holidays count for a client"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Inactive holiday ignored: Saturday moves two days",
+    "when": "(holiday_active is null or holiday_active != 'Y') and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) == 0",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 2)",
+    "cites": [
+     {
+      "start": 35,
+      "end": 38,
+      "quote": "cursor nonBusinessDays(pp_Date date) is"
+     }
+    ],
+    "problem": null,
+    "claim": "Which holidays count for a client"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Inactive holiday ignored: Sunday moves one day",
+    "when": "(holiday_active is null or holiday_active != 'Y') and days_between(date'2000-01-01', start_date) - 7 * floor(days_between(date'2000-01-01', start_date) / 7) == 1",
+    "target": "result",
+    "expect": "add_days(trunc_date(start_date), 1)",
+    "cites": [
+     {
+      "start": 35,
+      "end": 38,
+      "quote": "cursor nonBusinessDays(pp_Date date) is"
+     }
+    ],
+    "problem": null,
+    "claim": "Which holidays count for a client"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "Holidays held under a shared or system client are not picked up.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 35,
+      "end": 38,
+      "quote": "cursor nonBusinessDays(pp_Date date) is"
+     }
+    ],
+    "problem": "This part could not be turned into a check: The holiday row's client is fixed at 9200 and no variable marks it as shared or system. Ignoring other clients' holidays is checked.",
+    "claim": "Which holidays count for a client"
+   },
+   {
+    "unit": "nextBusinessDay",
+    "source": "plugin",
+    "title": "No calendar, organization, country or region filter is used, so every active holiday of the client applies to all its business, including all countries' holidays to all payment terms.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 35,
+      "end": 38,
+      "quote": "cursor nonBusinessDays(pp_Date date) is"
+     }
+    ],
+    "problem": "This part could not be turned into a check: There are no variables for calendar, organization, country, region or payment term.",
+    "claim": "Which holidays count for a client"
+   }
+  ],
+  "plugin nextidfunc": [
+   {
+    "unit": "nextidfunc",
+    "source": "plugin",
+    "title": "Requester receives the sequence's next number",
+    "when": "sequence_id == 9801",
+    "target": "result",
+    "expect": "next_id",
+    "cites": [
+     {
+      "start": 7,
+      "end": 12,
+      "quote": "PRAGMA AUTONOMOUS_TRANSACTION;"
+     }
+    ],
+    "problem": null,
+    "claim": "Issued record IDs are committed immediately and never handed back"
+   },
+   {
+    "unit": "nextidfunc",
+    "source": "plugin",
+    "title": "The number is used up permanently: the sequence advance stays committed when the requesting transaction is rolled back, so the number is not reissued and a gap remains.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 7,
+      "end": 12,
+      "quote": "PRAGMA AUTONOMOUS_TRANSACTION;"
+     }
+    ],
+    "problem": "This part could not be turned into a check: A check cannot roll back the caller's transaction or make a later request. The rule also gives no value for the next ID after the advance: it does not state the step, and says the increment is set in Nextid.",
+    "claim": "Issued record IDs are committed immediately and never handed back"
+   },
+   {
+    "unit": "nextidfunc",
+    "source": "plugin",
+    "title": "The function runs as an autonomous transaction, so its commit does not commit the caller's pending work.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 7,
+      "end": 12,
+      "quote": "PRAGMA AUTONOMOUS_TRANSACTION;"
+     }
+    ],
+    "problem": "This part could not be turned into a check: This is about transaction behaviour and how the code is written. No observable shows the caller's pending work.",
+    "claim": "Issued record IDs are committed immediately and never handed back"
+   },
+   {
+    "unit": "nextidfunc",
+    "source": "plugin",
+    "title": "p_system is passed unchanged to Nextid.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 7,
+      "end": 12,
+      "quote": "PRAGMA AUTONOMOUS_TRANSACTION;"
+     }
+    ],
+    "problem": "This part could not be turned into a check: This is about how the code is written, not about an observable result.",
+    "claim": "Issued record IDs are committed immediately and never handed back"
+   },
+   {
+    "unit": "nextidfunc",
+    "source": "plugin",
+    "title": "The increment and starting values are set in Nextid.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 7,
+      "end": 12,
+      "quote": "PRAGMA AUTONOMOUS_TRANSACTION;"
+     }
+    ],
+    "problem": "This part could not be turned into a check: This says where values are set and gives no values that could be tested.",
+    "claim": "Issued record IDs are committed immediately and never handed back"
+   },
+   {
+    "unit": "nextidfunc",
+    "source": "plugin",
+    "title": "No check is made here for an unknown sequence or a null result; any such handling would be in Nextid.",
+    "when": "",
+    "target": "",
+    "expect": "",
+    "cites": [
+     {
+      "start": 7,
+      "end": 12,
+      "quote": "PRAGMA AUTONOMOUS_TRANSACTION;"
+     }
+    ],
+    "problem": "This part could not be turned into a check: This is about how the code is written. The rule states no expected result or error for these cases.",
+    "claim": "Issued record IDs are committed immediately and never handed back"
+   }
+  ]
+ },
+ "calls": [
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 5767,
+   "cached_tokens": 6070,
+   "output_tokens": 4798,
+   "cost_usd": 0.00318,
+   "latency_ms": 21724,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 4627,
+   "cached_tokens": 0,
+   "output_tokens": 4713,
+   "cost_usd": 0.002935,
+   "latency_ms": 22303,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 2084,
+   "cached_tokens": 2146,
+   "output_tokens": 6089,
+   "cost_usd": 0.003326,
+   "latency_ms": 25675,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 2366,
+   "cached_tokens": 2146,
+   "output_tokens": 11314,
+   "cost_usd": 0.005974,
+   "latency_ms": 48350,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 1982,
+   "cached_tokens": 2146,
+   "output_tokens": 6542,
+   "cost_usd": 0.00354,
+   "latency_ms": 28037,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 1148,
+   "cached_tokens": 2146,
+   "output_tokens": 2699,
+   "cost_usd": 0.001514,
+   "latency_ms": 13475,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 1839,
+   "cached_tokens": 2146,
+   "output_tokens": 19727,
+   "cost_usd": 0.010115,
+   "latency_ms": 85830,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 2224,
+   "cached_tokens": 2146,
+   "output_tokens": 10600,
+   "cost_usd": 0.005599,
+   "latency_ms": 44776,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 2118,
+   "cached_tokens": 2146,
+   "output_tokens": 4783,
+   "cost_usd": 0.002678,
+   "latency_ms": 20957,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 15214,
+   "cached_tokens": 8929,
+   "output_tokens": 12465,
+   "cost_usd": 0.008223,
+   "latency_ms": 51946,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 2295,
+   "cached_tokens": 2146,
+   "output_tokens": 3087,
+   "cost_usd": 0.001852,
+   "latency_ms": 14732,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 2428,
+   "cached_tokens": 2146,
+   "output_tokens": 8272,
+   "cost_usd": 0.004461,
+   "latency_ms": 36193,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 4168,
+   "cached_tokens": 0,
+   "output_tokens": 1996,
+   "cost_usd": 0.030379,
+   "latency_ms": 14036,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 2463,
+   "cached_tokens": 2146,
+   "output_tokens": 6053,
+   "cost_usd": 0.003356,
+   "latency_ms": 26284,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 1262,
+   "cached_tokens": 2281,
+   "output_tokens": 1440,
+   "cost_usd": 0.017782,
+   "latency_ms": 10564,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 1593,
+   "cached_tokens": 2281,
+   "output_tokens": 1385,
+   "cost_usd": 0.01806,
+   "latency_ms": 10441,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 3848,
+   "cached_tokens": 2146,
+   "output_tokens": 12719,
+   "cost_usd": 0.006862,
+   "latency_ms": 52500,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 1216,
+   "cached_tokens": 2281,
+   "output_tokens": 1226,
+   "cost_usd": 0.015527,
+   "latency_ms": 10027,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "extract",
+   "model": "claude-haiku-5-5",
+   "prompt_version": "extract-v1",
+   "input_tokens": 3340,
+   "cached_tokens": 2146,
+   "output_tokens": 29839,
+   "cost_usd": 0.015358,
+   "latency_ms": 120288,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 1847,
+   "cached_tokens": 2281,
+   "output_tokens": 2105,
+   "cost_usd": 0.025895,
+   "latency_ms": 15275,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 2491,
+   "cached_tokens": 2281,
+   "output_tokens": 4261,
+   "cost_usd": 0.049065,
+   "latency_ms": 28937,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 1610,
+   "cached_tokens": 2281,
+   "output_tokens": 2226,
+   "cost_usd": 0.026512,
+   "latency_ms": 15433,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 1811,
+   "cached_tokens": 2281,
+   "output_tokens": 2621,
+   "cost_usd": 0.030965,
+   "latency_ms": 19457,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 1519,
+   "cached_tokens": 2281,
+   "output_tokens": 3011,
+   "cost_usd": 0.034135,
+   "latency_ms": 20321,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 1604,
+   "cached_tokens": 2281,
+   "output_tokens": 3496,
+   "cost_usd": 0.039197,
+   "latency_ms": 23626,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 2978,
+   "cached_tokens": 2281,
+   "output_tokens": 5622,
+   "cost_usd": 0.063892,
+   "latency_ms": 38274,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 1445,
+   "cached_tokens": 2281,
+   "output_tokens": 1700,
+   "cost_usd": 0.02084,
+   "latency_ms": 13702,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 2004,
+   "cached_tokens": 2281,
+   "output_tokens": 3004,
+   "cost_usd": 0.035277,
+   "latency_ms": 20579,
+   "status": "ok",
+   "error": null
+  },
+  {
+   "purpose": "translate",
+   "model": "claude-sonnet-5-6",
+   "prompt_version": "translate-v1",
+   "input_tokens": 1932,
+   "cached_tokens": 2281,
+   "output_tokens": 5707,
+   "cost_usd": 0.062127,
+   "latency_ms": 35955,
+   "status": "ok",
+   "error": null
+  }
+ ],
+ "run_at": "2026-12-26T00:56:37",
+ "ai": "claude-code"
+}
