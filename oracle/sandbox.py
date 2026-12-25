@@ -29,7 +29,9 @@ def sort_error(error: oracledb.Error) -> Outcome:
     """PRD 11.3. Anything we do not recognise counts as our fault, never as a broken rule."""
     info = error.args[0]
     code, full = getattr(info, "code", 0), getattr(info, "full_code", "")
-    if full in ("DPY-4024", "DPI-1067") or code == 1013:
+    # If the driver cannot stop a slow call, it closes the connection. That is still a timeout.
+    gave_up = full == "DPY-4011" and "socket timed out while" in str(info)
+    if full in ("DPY-4024", "DPI-1067") or code == 1013 or gave_up:
         return Outcome("timeout", detail=full or "ORA-01013")
     if 20000 <= code <= 20999 or code in APP_ERRORS:
         return Outcome("app_error", error=code, detail=str(info).splitlines()[0])
@@ -49,8 +51,12 @@ class Sandbox:
         self.base = self.checksum("PB_")
 
     def close(self) -> None:
-        self.connection.rollback()
-        self.connection.close()
+        """Never fails, so that it cannot hide the error that came before."""
+        try:
+            self.connection.rollback()
+            self.connection.close()
+        except oracledb.Error:
+            self.pool.drop(self.connection)  # already lost, and it must not go back to the pool
 
     def today(self) -> date:
         with self.connection.cursor() as cursor:

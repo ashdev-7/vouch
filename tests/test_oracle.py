@@ -2,6 +2,7 @@
 
 import os
 from datetime import date
+from types import SimpleNamespace
 
 import oracledb
 import pytest
@@ -10,17 +11,18 @@ from core.harness import base_case, harnesses
 from core.judge import SandboxFault
 from oracle.access import OracleAccess
 from oracle.preflight import preflight
-from oracle.sandbox import ResetMismatch, sort_error
+from oracle.sandbox import ResetMismatch, Sandbox, sort_error
 
 needs_oracle = pytest.mark.skipif(not os.environ.get("ORACLE_DSN"), reason="needs ORACLE_DSN")
 
 
 class Info:
-    def __init__(self, code, full_code=""):
+    def __init__(self, code, full_code="", text=""):
         self.code, self.full_code = code, full_code or f"ORA-{code:05}"
+        self.text = text or self.full_code
 
     def __str__(self):
-        return self.full_code
+        return self.text
 
 
 @pytest.mark.parametrize(
@@ -31,6 +33,22 @@ class Info:
 )  # fmt: skip
 def test_error_sorting(code, full, kind):
     assert sort_error(oracledb.DatabaseError(Info(code, full))).kind == kind
+
+
+def test_a_connection_lost_while_stopping_a_slow_call_is_a_timeout():
+    text = "DPY-4011: closed\nsocket timed out while recovering from previous socket timeout"
+    assert sort_error(oracledb.DatabaseError(Info(0, "DPY-4011", text))).kind == "timeout"
+
+
+def test_closing_a_lost_connection_does_not_fail():
+    def lost():
+        raise oracledb.InterfaceError(Info(0, "DPY-1001"))
+
+    dropped, sandbox = [], object.__new__(Sandbox)
+    sandbox.connection = SimpleNamespace(rollback=lost)
+    sandbox.pool = SimpleNamespace(drop=dropped.append)
+    sandbox.close()
+    assert dropped == [sandbox.connection]
 
 
 @pytest.fixture(scope="module")

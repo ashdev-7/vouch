@@ -190,8 +190,10 @@ class Worker:
                 opened[0].sandbox.verify()
         finally:
             if opened:
-                opened[0].sandbox.close()
-                lock.release()
+                try:
+                    opened[0].sandbox.close()
+                finally:
+                    lock.release()
 
     def _leave_nothing_open(self, job: dict, reason: str) -> None:
         """A rule that was not tested must say so (PRD 4.4: environment error)."""
