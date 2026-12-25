@@ -41,8 +41,8 @@ def http_get(url: str, tries: int = 4) -> bytes:
         headers["Authorization"] = f"Bearer {token}"
     for attempt in range(1, tries + 1):
         try:
-            request = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(request, timeout=60) as response:
+            request = urllib.request.Request(url, headers=headers)  # noqa: S310 (https addresses built here)
+            with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
                 return response.read()
         except urllib.error.HTTPError as error:
             if attempt == tries or (error.code != 429 and error.code < 500):
@@ -70,7 +70,7 @@ def is_wanted(path: str, with_postgres: bool) -> bool:
 
 
 def git_blob_hash(data: bytes) -> str:
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()  # noqa: S324 (git's own hash)
 
 
 def download(entry: dict) -> str:
