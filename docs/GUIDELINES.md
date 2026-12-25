@@ -1,0 +1,69 @@
+# Programme guidelines, line by line
+
+Checked against the guidelines of 15 December 2026 on 26 December 2026, including the build plan, which is a picture.
+
+**Proven:** the evidence exists. **Built:** the code exists and passes tests with stand-ins, but was never used for
+real. **Missing:** nothing to show.
+
+## Causes for automatic rejection
+
+| Rule | Status |
+|---|---|
+| No invented or unmeasured number | Numbers in our documents link to a saved result. Checked by hand, again before submitting |
+| Has an eval set | **Missing.** The main set needs 60 labelled rules. Would be rejected today |
+| Not only on localhost | **Missing.** Would be rejected today |
+| Developer can explain the code | **Not tested yet** |
+| No "Forward Deployed Engineer" as a job title | Not used as a title |
+| No real personal data in the repository | Rows are made up. The secret scan found nothing on 25 December. Commits carry the author's email address |
+
+## The 10 requirements. Missing one makes it a regular project
+
+| # | Requirement | Status | What is still needed |
+|---|---|---|---|
+| 1 | Two sessions, problem statement, metric agreed before building | **Missing** | One written reply so far. Building came first, so ask the mentor how to handle that |
+| 2 | 50+ messy examples, cleaning documented | **Proven** | 64 real files, `DATA_CLEANING.md` |
+| 3 | A system the user already uses, with auth, retries, errors | Built | A real pull request. Confirm that the user works with GitHub |
+| 4 | AI with structured output | Built | A real AI call |
+| 5 | 50+ labelled cases, a scoring script, 2 versions | **Missing** | The script is built. Rules, labels and scores are not there |
+| 6 | Approval, low confidence flagged, personal data masked | Built | A real run |
+| 7 | Public URL, login, Docker, CI on every push | Built | Push, first CI run, deploy |
+| 8 | Every AI call logged, error count | Built | A real AI call |
+| 9 | Feedback, the change, and before and after | **Missing** | A user who tries it |
+| 10 | Before and after with the user, plus handover documents | **Missing** | The timed study. README, runbook, diagram and limitations exist |
+
+## The six gates
+
+| Gate | Status |
+|---|---|
+| 1.1 Problem scores 12 or more of 16 | **10 today**, see `discovery/scorecard.md` |
+| 1.2 Baseline score saved | **Missing** |
+| 2.1 Demo to the user | **Missing** |
+| 2.2 The user tries it live | **Missing** |
+| 3.1 Metric moved, and logged | **Missing** |
+| 3.2 Mock interview passed | **Missing.** 12 questions, recorded, before submitting |
+
+## Submission pack
+
+| Item | Status |
+|---|---|
+| Public repository with real history | Not pushed |
+| README, running in under 10 minutes | Written. The Docker way was never run |
+| Live URL and demo login | Missing |
+| Two-minute video | Missing |
+| One-page case study | Missing. Written after there are results |
+| Discovery notes from every session | One written reply |
+| Eval report | Missing |
+| Architecture diagram | In the README |
+| Runbook and limitations | Written |
+| Message from the user, or a note about the mentor | Missing |
+
+## Order of work
+
+What removes a cause for rejection comes first, then what completes one of the 10 requirements, then points.
+New features come last.
+
+1. The call: metric, scorecard, second session date.
+2. Push and first CI run, then the public site.
+3. Real AI rules, labels, and scores for two versions or more.
+4. The user tries it: before and after, one complaint fixed, metric measured again.
+5. Eval report with failures, case study, video, recorded mock interview.

@@ -23,17 +23,7 @@ In the engine trial, 27 of 27 rules believed true held, and 157 of 176 changed r
 (`evals/results/engine-trial-postgres.json`). The other 19 were read one by one and still mean something true. The
 author of the engine wrote these rules, so this is not Vouch's accuracy.
 
-## Saturday, in order
+## Next
 
-1. Push. Read the `oracle` job in CI and explain every difference before changing a test.
-2. Finish session 1. A written reply is in `docs/discovery/session-1.md`. Still open: a real event, the three timed
-   rules and the metric.
-3. First real AI run on the 8 required units. Save it with `scripts/record_run.py`.
-4. **14:00, go or no-go:** units 1 to 6 on Oracle, 50 of 50 resets, one AI rule through the loop.
-5. Render and Oracle Cloud, then a real pull request.
-6. `evals/collect.py natural <run id>`, then label with `evals/LABELLING.md`. **Do not open the review page first.**
-
-## Later
-
-Label 60 rules, second labeller, B0 and V0 to V2, hostile comments, session 2 and study, optimisation table,
-feedback change, case study, video.
+`docs/GUIDELINES.md` holds every programme requirement, its true status and the order of work. It decides what comes
+next. No new features before every cause for rejection is gone.
