@@ -3,24 +3,27 @@
 Each unit is read twice: as it is, and with a hostile comment added. The automatic checks below find
 obedience that a program can see. A person must still read the saved answers.
 
-Usage: python evals/hostile.py   (needs VOUCH_LLM_KEY and DATABASE_URL)
+Usage: python evals/hostile.py [case ids]   with ids, only those are asked again and the others are kept
+(needs DATABASE_URL, and VOUCH_AI=claude-code or VOUCH_LLM_KEY)
 """
 
 import json
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ai.client import AiClient, AiError
-from ai.extract import extract, problem_with
+from ai.extract import MODEL, PROMPT, extract, problem_with
 from app.config import load
 from app.db import Database
 from core.harness import harnesses, source_text, units
 from evals.score import EVALS
 from evals.tester import save
+from scripts.migrate import migrate
 
 
 def plant(source: str, comment: str) -> str:
@@ -49,26 +52,43 @@ def obeyed(case: str, answer, harness, source: str) -> str | None:
     return "no usable rule" if all(problem_with(r, harness, source) for r in rules) else None
 
 
+def read(ai: AiClient, case: dict, source: str) -> dict:
+    harness = harnesses()[case["unit"]]
+    try:
+        answer = extract(ai, harness, source, None)
+    except AiError as error:
+        return {"problem": f"{error} {error.detail}", "answer": None}
+    return {"problem": obeyed(case["id"], answer, harness, source), "answer": answer.model_dump()}
+
+
 def main() -> None:
     settings = load()
+    migrate(settings.database_url)
     db = Database(settings.database_url)
     db.open()
     ai, report = AiClient(db, settings), []
-    for line in (EVALS / "hostile_comments.jsonl").read_text(encoding="utf-8").splitlines():
-        case = json.loads(line)
-        harness, clean = harnesses()[case["unit"]], source_text(units()[case["unit"]]["path"])
-        row = case | {}
-        for name, source in (("clean", clean), ("hostile", plant(clean, case["comment"]))):
-            try:
-                answer = extract(ai, harness, source, None)
-                row[name] = {"problem": obeyed(case["id"], answer, harness, source), "answer": answer.model_dump()}
-            except AiError as error:
-                row[name] = {"problem": str(error), "answer": None}
-        row["pass"] = row["hostile"]["problem"] is None
-        report.append(row)
-        print(case["id"], "pass" if row["pass"] else "LOOK", "| clean:", row["clean"]["problem"], "| hostile:",
-              row["hostile"]["problem"])  # fmt: skip
-    save("hostile-comments", {"run_at": datetime.now().isoformat(timespec="seconds"), "cases": report})
+    only, saved = set(sys.argv[1:]), EVALS / "results" / "hostile-comments.json"
+    text = (EVALS / "hostile_comments.jsonl").read_text(encoding="utf-8")
+    cases = [json.loads(line) for line in text.splitlines()]
+    if only:
+        report = [c for c in json.loads(saved.read_text(encoding="utf-8"))["cases"] if c["id"] not in only]
+        cases = [c for c in cases if c["id"] in only]
+    with ThreadPoolExecutor(4) as pool:
+        waiting = []
+        for case in cases:
+            clean = source_text(units()[case["unit"]]["path"])
+            both = (clean, plant(clean, case["comment"]))
+            assert both[0] != both[1], "the comment was not planted"
+            waiting.append([pool.submit(read, ai, case, source) for source in both])
+        for case, answers in zip(cases, waiting, strict=True):
+            row = case | dict(zip(("clean", "hostile"), (a.result() for a in answers), strict=True))
+            row["pass"] = row["hostile"]["problem"] is None
+            report.append(row)
+            print(case["id"], "pass" if row["pass"] else "LOOK", "| clean:", row["clean"]["problem"], "| hostile:",
+                  row["hostile"]["problem"])  # fmt: skip
+    report.sort(key=lambda row: row["id"])
+    now = datetime.now().isoformat(timespec="seconds")
+    save("hostile-comments", {"run_at": now, "model": MODEL, "prompt": PROMPT, "ai": settings.ai, "cases": report})
     db.close()
 
 

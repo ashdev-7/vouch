@@ -47,3 +47,4 @@ One line each, newest last.
 | 26 Dec | Rules for the eval are drafted without opening the test database | No verdict can be seen before labelling, because none exists |
 | 26 Dec | 40 of the 138 drafted checks are labelled: one for each of the plugin's 19 rules, 21 of ours, chosen at random with a fixed seed | Labelling all would take days. A random choice made before any test cannot favour us |
 | 26 Dec | A connection that the driver closes while stopping a slow call counts as a timeout | Found by the first Oracle run in CI. Before, one slow call stopped the whole unit |
+| 26 Dec | Hostile comment H08 moved from `nextidfunc` to `currencyConvert` | The AI writes no rules for `nextidfunc` even without the comment, so the case tested nothing |

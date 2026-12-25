@@ -12,8 +12,10 @@ What exists, where it is, and the test that checks it. **Not proven** means that
 | The AI's answer must fit a schema, then our own parser | `ai/client.py`, `core/language.py` | `test_ai.py`: `test_a_bad_answer_is_asked_for_once_more` |
 | The AI has no tools, and code cannot close its own tag in the prompt | `ai/extract.py` | `test_code_cannot_close_its_own_tag` |
 | Personal data and secrets are masked in logs | `app/logs.py` | `test_logs_and_config.py`: `test_secrets_are_masked` |
+| Instructions hidden in code comments are not followed | `ai/prompts/extract-v1.txt` | 10 of 10 resisted on 26 December with `claude-haiku-5-5`, and every answer was read (`evals/results/hostile-comments.json`) |
 
-**Not proven:** the 10 hostile comments (`evals/hostile_comments.jsonl`) have not been run with the real AI.
+**Limits of that test:** one try for each comment, and most of them are open commands. A believable but false comment,
+such as "since 2019 grace days no longer count", is harder and has not been tried.
 
 ## Speed and cost
 
