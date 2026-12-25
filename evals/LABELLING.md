@@ -18,5 +18,5 @@ Label by reading the code. **Do not run Praman or look at its verdicts first** (
 One line per rule: `id, unit, when, target, expect, source (natural or seeded), label, labeller, label_note`.
 
 **Watch out:** a changed rule is not always a wrong rule. In the engine trial of 25 December, most of the changed
-rules that did not break still meant something true (`spikes/results/mutation-trial.json`). Seeded rules need a
+rules that did not break still meant something true (`evals/results/engine-trial-postgres.json`). Seeded rules need a
 label by reading, like any other.

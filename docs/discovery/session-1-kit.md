@@ -1,9 +1,10 @@
 # Session 1 kit
 
 **Goal:** understand how this person checks rules today, and agree the metric. Listen more than you talk.
-Do not show or describe Praman until question 8. No product code is written before this session.
+Do not show or describe Praman until question 8. Building began on 25 December, before this session, so the metric
+is still a proposal. If this person wants a different one, change it, and write that down.
 
-**Before:** run `python spikes/session_sheet.py`, open `.cache/session-1-sheet.html` and print it or share your
+**Before:** run `python scripts/session_sheet.py`, open `.cache/session-1-sheet.html` and print it or share your
 screen. Have a stopwatch. Ask if you may take notes. Tell them not to share company code, names or data.
 
 ## Questions (20 minutes)
@@ -34,6 +35,7 @@ A and B were seen by running ADempiere's **PostgreSQL** versions. If asked, say 
 ## Notes: fill in the same day, then save as `session-1.md`
 
 - Date, length, role of the person (no name, no company):
+- Building had already begun when this session took place: yes
 - Real person, or a mentor playing the customer? If a mentor: "simulated customer engagement".
 - Their workflow today, as steps:
 - How often, and time per task:

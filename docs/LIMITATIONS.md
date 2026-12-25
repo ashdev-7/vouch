@@ -22,3 +22,17 @@
 - `not (x == 1)` is true when `x` is empty, because only `true` counts as true. In Oracle it would be unknown.
 - There is no day-of-week function, so weekend rules cannot be tested.
 - Praman reports what the old code does. It does not say whether that is right.
+
+## What a review cannot see
+
+- It is not measured whether the cited lines ran. The review page says so.
+- Gaps come from a limited search. "None found" does not mean that there are none.
+- A saved rule is compared on the day of the run. Rules that use `today` were tested for that day only.
+
+## The site
+
+- Two demo accounts. There is no sign-up and no password change.
+- Signing out removes the cookie, but a copied cookie stays valid until its 8 hours are over.
+- Request limits are counted in memory, so a restart resets them. The login lock is kept in the database.
+- The login lock uses the address that the host reports. Someone who can fake that address can get around the lock.
+- Runs are limited to one at a time for each user, and to 5 a day on the public site.

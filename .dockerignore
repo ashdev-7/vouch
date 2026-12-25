@@ -6,5 +6,4 @@ secrets/
 **/__pycache__/
 .claude/
 .github/
-spikes/
 tests/

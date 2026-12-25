@@ -1,37 +1,37 @@
 # Status
 
-**Friday 25 December 2026, night.** Setup and spikes. Product code starts after session 1.
+**Friday 25 December 2026, night.** The developer lifted the "no product code before session 1" rule, so the product
+is built ahead of the schedule. **Nothing has run on Oracle or with a real AI answer yet.**
 
-## Done
+## Built
 
-| What | Evidence |
-|---|---|
-| Push block for Claude, tested | `tests/test_push_block.py` |
-| ADempiere imported at the pinned commit, 64 files profiled | `docs/DATA_CLEANING.md` |
-| Schema and migration runner on PostgreSQL 16 | `tests/test_migrations.py` |
-| Catalogue, 15 harnesses, Oracle sandbox builder (builder not run on Oracle) | `catalog/`, `scripts/build_sandbox.py --dry-run` |
-| Golden inputs 5 of 5 and golden rules as listed, **on PostgreSQL** | `spikes/results/golden-postgres.json` |
-| Engine trial **on PostgreSQL** | `spikes/results/mutation-trial.json` |
-| Eval sets: 40 language cases, 10 hostile comments | `evals/` |
-| CI, Docker, Compose and Render files (none run yet) | `.github/workflows/ci.yml` |
+| What | Evidence | Still missing |
+|---|---|---|
+| `core/`: language, sentences, inputs, judging, gaps, confidence | `tests/test_language.py`, `test_render.py`, `test_judge.py` | |
+| Oracle sandbox and preflight | Error sorting in `tests/test_oracle.py` | Everything else in that file needs Oracle |
+| AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers | A real call |
+| Queue and worker: resume, cancel, no double work | `tests/test_app.py` | |
+| Site: login, runs, review, operations, study | `tests/test_app.py`, and opened in a browser | The study page needs labelled rules |
+| GitHub pull request | `tests/test_app.py` and `test_github.py`, against a fake GitHub | A real pull request |
+| Replay of a recorded run | `tests/test_app.py` | A run to record |
+| Eval tools | `tests/test_eval_sets.py` | 60 labelled rules |
+| CI, Docker, Compose, Render | Files only | None has run yet |
 
-**Engine trial:** 27 rules believed true all held. Of 176 automatic changes to them, 155 were broken. The other 21
-were read one by one: 2 are real misses (the tolerance decision in `DECISIONS.md`), 19 still mean something true.
-This is a check of the engine by its author, not the eval. Do not quote it as Praman's accuracy.
-
-## Not done, and why
-
-| What | Waiting for |
-|---|---|
-| Any run on Oracle | The first push (CI) or Docker or the cloud account |
-| 50 resets of `nextidfunc` | Oracle |
-| One AI extraction | `PRAMAN_LLM_KEY` |
-| Session 1 and the agreed metric | A person |
+**On PostgreSQL, not Oracle:** golden inputs 5 of 5 and golden rules 7 of 7 (`evals/results/golden-postgres.json`).
+In the engine trial, 27 of 27 rules believed true held, and 157 of 176 changed rules were broken
+(`evals/results/engine-trial-postgres.json`). The other 19 were read one by one and still mean something true. The
+author of the engine wrote these rules, so this is not Praman's accuracy.
 
 ## Saturday, in order
 
-1. Push. Read the `oracle` job in CI. Explain every difference before changing a test.
-2. Session 1 with `docs/discovery/session-1-kit.md`.
-3. `python spikes/extract_once.py invoiceDiscount --db oracle`: one AI rule through the whole loop.
+1. Push. Read the `oracle` job in CI and explain every difference before changing a test.
+2. Session 1 with `docs/discovery/session-1-kit.md`. Agree the metric.
+3. First real AI run on the 8 required units. Save it with `scripts/record_run.py`.
 4. **14:00, go or no-go:** units 1 to 6 on Oracle, 50 of 50 resets, one AI rule through the loop.
-5. Then `core/`, starting from `spikes/rule_language.py` and `spikes/attack.py`.
+5. Render and Oracle Cloud, then a real pull request.
+6. `evals/collect.py natural <run id>`, then label with `evals/LABELLING.md`. **Do not open the review page first.**
+
+## Later
+
+Label 60 rules, second labeller, B0 and V0 to V2, hostile comments, session 2 and study, optimisation table,
+feedback change, case study, video.

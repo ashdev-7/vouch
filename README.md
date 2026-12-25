@@ -1,9 +1,22 @@
 # Praman
 
-Praman tests business rules that an AI wrote about old code against the **original program**. It looks for one input
-where the rule and the code disagree, and shows the evidence to a person who approves or rejects the rule.
+Companies that replace old software let AI read the old code and write down its business rules. Some of those rules
+are wrong, and reading them does not show it. **Praman tests each rule against the original program**, shows one
+input where they disagree, and lets a person approve or reject it. Approved rules go into a GitHub pull request.
 
-> **Status, 25 December 2026:** setup and experiments. There is no app yet. See [docs/STATUS.md](docs/STATUS.md).
+> **Status, 25 December 2026:** built and tested with stand-ins. It has not yet run on Oracle or with a real AI
+> answer. See [docs/STATUS.md](docs/STATUS.md).
+
+## Try it
+
+```bash
+docker compose --profile quick up --build
+```
+
+Open http://localhost:8000 and sign in as `approver` with `approver-local`. No keys are needed. This shows a
+recorded run once one has been saved. For a live run with Oracle, see the [runbook](docs/RUNBOOK.md).
+
+## How it works
 
 ```mermaid
 flowchart LR
@@ -14,15 +27,30 @@ flowchart LR
   W --> GH[GitHub API]
 ```
 
-## Try what exists
+1. The AI reads one PL/SQL function and returns rules in a small language, with the lines that prove them.
+2. Our code checks every rule and turns it into an English sentence. The AI never writes the sentence you approve.
+3. Praman makes up to 300 inputs for each rule, runs the old code and compares.
+4. A broken rule is shown with its smallest failing input, and the AI gets two tries to correct it.
+5. A person decides. Broken and untested rules cannot be approved.
 
-Needs [uv](https://docs.astral.sh/uv/).
+## Work on it
+
+Needs [uv](https://docs.astral.sh/uv/) and PostgreSQL 16.
 
 ```bash
 uv sync --no-install-project
-uv run --no-sync python scripts/fetch_adempiere.py
-uv run --no-sync pytest -q
+uv run --no-sync python scripts/fetch_adempiere.py --postgres
+DATABASE_URL=postgresql://... uv run --no-sync pytest -q
 ```
+
+| Folder | Holds |
+|---|---|
+| `core/` | The rule language, input generation, judging. No network |
+| `oracle/` | One attempt against the old program, and undoing it |
+| `ai/` `jobs/` `github/` | Model calls, the queue and its steps, the pull request |
+| `app/` | Pages, login, settings, logs |
+| `catalog/` | The 15 code units and what may change in each |
+| `evals/` | Datasets, scoring and saved results |
 
 ## Documents
 

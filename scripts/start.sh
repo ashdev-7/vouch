@@ -3,5 +3,6 @@
 set -e
 python scripts/migrate.py
 python scripts/record_run.py load
-exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port "${PORT:-8000}" \
-  --proxy-headers --forwarded-allow-ips "*" --no-access-log
+# The host's proxy passes on the visitor's address. Nothing else can reach this port.
+export FORWARDED_ALLOW_IPS="*"
+exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port "${PORT:-8000}" --proxy-headers --no-access-log

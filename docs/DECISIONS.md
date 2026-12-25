@@ -21,3 +21,18 @@ One line each, newest last.
 | 25 Dec | SQL stays compatible with Oracle 19c | The free cloud database may be 19c, while Docker is 23 |
 | 25 Dec | `invoiceDiscount` has tolerance 0 and a 12.34 test value. PRD section 8 changed to match | 0.005 hid "rounds to 3 places". The developer agreed |
 | 25 Dec | The developer lifted the rule in the first line: product code starts before session 1 | Time. The metric stays a proposal until session 1, and the notes will say that building had begun |
+| 25 Dec | `CLAUDE.md` stays outside the repository | The developer asked for it |
+| 25 Dec | `messages.create` with a JSON schema instead of `messages.parse` | `parse` raises an error on a bad answer and loses the token counts, so the cost could not be logged |
+| 25 Dec | A call is refused if its highest possible cost would pass a limit | A limit checked only after spending is not a limit |
+| 25 Dec | Migration 002 adds `preflight` and `run.idempotency_key` | The PRD asks to store both, but its schema has no place for them |
+| 25 Dec | Behaviour that the AI could not express is stored as a `cannot_test` rule | PRD 4.4 and "no silent drops" |
+| 25 Dec | The gaps step tries up to 100 more inputs of its own | Inputs that no rule asks for are never run otherwise, so their behaviour would stay hidden |
+| 25 Dec | "Every variable in `when` was varied" looks at all inputs tried, not only the matching ones | For "payment date is empty" the matching inputs always have the same value |
+| 25 Dec | An Oracle error that is not on the list in PRD 11.3 counts as our fault | Blaming a rule wrongly is worse than stopping a unit |
+| 25 Dec | Units that share a table with a unit that commits take turns | A committed test value would show up in the other unit's checksum |
+| 25 Dec | Only the newest version of a rule can be decided. Earlier ones are shown as history | Approving a corrected rule and rejecting its old version would be double work |
+| 25 Dec | Coverage by code block is not built. `blocks` stays empty | Second in the cut order (PRD 2.4), and it cannot be tried without Oracle |
+| 25 Dec | The repair prompt gets the whole unit, not only the cited lines | A wrong rule often cites the wrong lines |
+| 25 Dec | ADempiere's files are fetched while the image is built | The free host sleeps, and fetching at each start would slow every wake-up. The image is not published |
+| 25 Dec | `docker compose --profile full up` instead of plain `up` | One file serves both ways, and the quick way must work without any settings |
+| 25 Dec | Experiments that turned out useful moved from `spikes/` to `evals/` | They now produce the evidence for the reports |
