@@ -51,3 +51,7 @@ and often no tests and nobody left to ask.
 4. We want to count wrong rules approved, and time per review. Would you measure something else?
 5. If you already had Claude Code with a login to the test database, would you still want this? Why?
 6. Can you try it for 30 minutes on Monday?
+
+## Update, 26 December 2026
+
+Asked for a call. They are happy to talk, and first want to know what it is about and which questions to expect.

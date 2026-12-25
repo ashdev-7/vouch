@@ -44,3 +44,4 @@
 - A real file from the plugin loads (`evals/plugin_rules.json`). Its rules are now checks (`evals/results/draft.json`), but have not been run yet, because labelling comes first.
 - AI calls made through Claude Code show the price of the same tokens at API rates. Nothing was billed, and their time includes starting Claude Code.
 - The rule language has no day of the week. The AI could not state the weekend rule of `nextBusinessDay` as a check.
+- The rule language does not accept `not in (...)`, only `not (... in (...))`. The AI sometimes writes the first form, and then a correct rule is refused.
