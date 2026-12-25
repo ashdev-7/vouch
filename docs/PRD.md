@@ -543,6 +543,7 @@ class Cite(BaseModel):
     end: int
     quote: str
 
+
 class RuleOut(BaseModel):
     title: str
     kind: Literal["calculation", "condition", "status_change", "lookup"]
@@ -551,10 +552,12 @@ class RuleOut(BaseModel):
     expect: str
     cites: list[Cite]
 
+
 class NotExpressible(BaseModel):
     description: str
     reason: str
     cites: list[Cite]
+
 
 class ExtractOut(BaseModel):
     rules: list[RuleOut]
