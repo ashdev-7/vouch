@@ -1,0 +1,72 @@
+# Guardrails, speed and cost, hardening, observability, reliability
+
+What exists, where it is, and the test that checks it. **Not proven** means that there is no evidence yet.
+
+## Guardrails and human in the loop
+
+| What | Code | Check |
+|---|---|---|
+| A person approves every rule. Nothing reaches GitHub without it | `app/web/review.py`, `github/publish.py` | `test_app.py`: `test_one_unit_from_start_to_pull_request` |
+| Broken rules cannot be approved | `app/web/review.py` | `test_these_rules_cannot_be_approved` |
+| Low confidence needs an extra confirmation | `core/confidence.py` | `test_low_confidence_needs_the_tick` |
+| The AI's answer must fit a schema, then our own parser | `ai/client.py`, `core/language.py` | `test_ai.py`: `test_a_bad_answer_is_asked_for_once_more` |
+| The AI has no tools, and code cannot close its own tag in the prompt | `ai/extract.py` | `test_code_cannot_close_its_own_tag` |
+| Personal data and secrets are masked in logs | `app/logs.py` | `test_logs_and_config.py`: `test_secrets_are_masked` |
+
+**Not proven:** the 10 hostile comments (`evals/hostile_comments.jsonl`) have not been run with the real AI.
+
+## Speed and cost
+
+| What | Code |
+|---|---|
+| The cheaper model writes rules, the stronger one corrects and translates | `ai/extract.py`, `ai/repair.py`, `ai/translate.py` |
+| The fixed part of the prompt is cached | `ai/client.py` |
+| A database result is used again for the same input | `jobs/evidence.py` |
+| Two functions are worked on at the same time | `jobs/worker.py` |
+| Spending limits per run, per day and for the project | `ai/client.py`: `test_the_budget_stops_the_next_call` |
+
+**Not proven:** no before and after comparison exists yet. A faster version only counts if quality stays the same, so
+it needs the labelled rules first. Starting point, from 29 real calls (`evals/results/draft.json`):
+
+| Step | Model | Median time | Slowest | Cost per call at API prices |
+|---|---|---|---|---|
+| Write rules from code | `claude-haiku-5-5` | 28.0 s | 120.3 s | $0.0053 |
+| Translate imported rules | `claude-sonnet-5-6` | 19.5 s | 38.3 s | $0.0335 |
+
+The calls went through Claude Code, four at a time, so the times include starting it.
+
+## Production hardening
+
+| What | Code | Check |
+|---|---|---|
+| Argon2 passwords, a lock after failed logins, signed cookies, roles, CSRF tokens, request limits | `app/auth.py` | `test_login_lock`, `test_changes_need_a_token`, `test_who_may_decide_and_only_once` |
+| Strict security headers | `app/main.py` | `test_pages_need_a_login_and_send_safe_headers` |
+| Public mode does not start with a missing or weak secret | `app/config.py` | `test_weak_public_settings_do_not_start` |
+| The database user has only the rights it needs | `scripts/create_oracle_users.py` | `evals/oracle_check.py`, in CI |
+| Docker image, run by a user without admin rights. CI with a real Oracle and a secret scan | `Dockerfile`, `.github/workflows/ci.yml` | Every push |
+
+**Not proven:** the public site. `render.yaml` is written but has never been deployed.
+
+## Observability
+
+| What | Code | Check |
+|---|---|---|
+| Every AI call: time, tokens, cost, status, prompt version. Failures too | `ai/client.py` | `test_a_good_answer_is_logged_with_its_cost`, `test_failures_are_logged` |
+| One JSON line per event, with a request id | `app/logs.py`, `app/main.py` | `test_errors_are_masked_in_json` |
+| Operations page: errors, cost, median and 95th percentile time, queue, last 50 events | `app/web/ops.py` | |
+| Audit trail of logins, decisions and publishing | `app/db.py` | |
+
+**Not proven:** the page has shown only made-up AI calls so far.
+
+## Reliability
+
+| When this fails | This happens | Check |
+|---|---|---|
+| The app restarts during a run | The work continues, and the AI is not asked again | `test_a_lost_job_continues_and_the_ai_is_not_asked_again` |
+| A database call hangs | It stops after 5 seconds, and the connection is replaced | `test_oracle.py`, in CI on a real Oracle |
+| GitHub is down | Three tries. Approvals stay saved | `test_github.py`: `test_it_gives_up_after_three_tries` |
+| The start button is pressed twice | One run | `test_starting_twice_makes_one_run` |
+| Two people decide at once | The first one counts | `test_who_may_decide_and_only_once` |
+| Oracle cannot be reached | Saved results can still be reviewed | `test_replay_mode_shows_results_but_starts_nothing` |
+
+A real failure of this kind was found by the first Oracle run and fixed on 26 December (`docs/DECISIONS.md`).
