@@ -1,0 +1,114 @@
+"""The files that go into the pull request."""
+
+import json
+import re
+
+import yaml
+
+from core.values import to_json
+
+LICENCE = "ADempiere, GPL v2, https://github.com/adempiere/adempiere"
+MAX_QUOTED, MAX_CASES = 5, 20
+
+
+def slug(title: str, rule_id) -> str:
+    """Readable, and unique because of the id."""
+    words = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:50].strip("-")
+    return f"{words or 'rule'}-{str(rule_id)[:8]}"
+
+
+def rule_file(rule: dict) -> str:
+    """rule: a row with its unit and decision. The AI title is only used for the file name."""
+    front = {
+        "id": str(rule["id"]),
+        "unit": rule["unit"],
+        "kind": rule["kind"],
+        "when": rule["when_expr"],
+        "target": rule["target"],
+        "expect": rule["expect_expr"],
+        "source": rule["source_path"],
+        "commit": rule["commit_sha"],
+        "lines": [[c["start"], c["end"]] for c in rule["cites"]],
+        "evidence": {
+            "matching_inputs": rule["applicable"],
+            "inputs_tried": rule["tries"],
+            "confidence": rule["confidence"],
+            "version": rule["version"],
+        },
+        "approved_by": rule["username"],
+        "approver_role": rule["role"],
+        "approved_on": rule["decided_at"].date().isoformat(),
+    }
+    quoted = quote(rule["source_text"], rule["cites"])
+    return "\n".join(
+        [
+            "---",
+            yaml.safe_dump(front, sort_keys=False, allow_unicode=True).rstrip(),
+            "---",
+            "",
+            rule["sentence"],
+            "",
+            f"**Evidence:** no break found in {rule['applicable']} matching inputs, out of {rule['tries']} tried. "
+            "This is not a proof.",
+            "",
+            f"**Reason for approval:** {one_line(rule['reason'])}",
+            "",
+            "```sql",
+            quoted,
+            "```",
+            "",
+            f"Code: {LICENCE}",
+            "",
+        ]
+    )
+
+
+def one_line(text: str) -> str:
+    """A reason is typed by a person, so it must not be able to add headings, links or mentions."""
+    return re.sub(r"([\\`*_\[\]<>#@|])", r"\\\1", " ".join(text.split()))
+
+
+def quote(source: str, cites: list[dict]) -> str:
+    """At most 5 lines of the original code."""
+    lines, numbers = source.splitlines(), []
+    for cite in cites:
+        numbers += [n for n in range(cite["start"], cite["end"] + 1) if n not in numbers]
+    return "\n".join(f"{n}: {lines[n - 1].strip()}" for n in sorted(numbers[:MAX_QUOTED])).replace("```", "'''")
+
+
+def test_file(rule: dict, cases: list[tuple[dict, object]]) -> str:
+    """cases: (input with today, expected value), simplest first."""
+    data = {
+        "rule": str(rule["id"]),
+        "unit": rule["unit"],
+        "target": rule["target"],
+        "cases": [
+            {"input": {k: to_json(v) for k, v in env.items()}, "expected": to_json(expected)}
+            for env, expected in cases[:MAX_CASES]
+        ],
+    }
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
+def readme(run: dict, counts: dict[str, int], gaps: list[dict]) -> str:
+    open_gaps = [g for g in gaps if g["resolution"] is None]
+    unresolved = sum(n for status, n in counts.items() if status not in ("approved", "rejected"))
+    lines = [
+        f"# Rules from run {str(run['id'])[:8]}",
+        "",
+        "Each rule was tested against the original program and approved by a person.",
+        "",
+        "| | Rules |",
+        "|---|---|",
+        f"| Approved | {counts.get('approved', 0)} |",
+        f"| Rejected | {counts.get('rejected', 0)} |",
+        f"| Not decided | {unresolved} |",
+        "",
+        f"## Behaviour that no rule explains: {len(open_gaps)}",
+        "",
+        *[f"- `{g['name']}`: {g['description']} ({g['cases']} similar cases)" for g in open_gaps],
+        "",
+        f"Code under test: {LICENCE}",
+        "",
+    ]
+    return "\n".join(lines)

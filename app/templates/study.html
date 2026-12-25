@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_code.html" import code as show_code %}
+{% from "_evidence.html" import broken %}
+{% block main %}
+<p class="quiet">Rule {{ place }} of {{ total }}</p>
+<article>
+  <h1 class="sentence">{{ item.sentence }}</h1>
+  {% if arm == "praman" %}
+  <p><span class="tag {{ item.status }}">{{ words[item.status] }}</span></p>
+  {% if item.case %}{{ broken(item.case, item.target) }}
+  {% else %}<p>No break found in <strong>{{ item.applicable }}</strong> matching inputs, out of {{ item.tries }} tried.</p>{% endif %}
+  {% endif %}
+  <form method="post" action="/study/{{ code }}/answer">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="ticket" value="{{ ticket }}">
+    <p class="actions"><button name="answer" value="approve">Approve</button>
+      <button name="answer" value="reject" class="plain">Reject</button></p>
+  </form>
+  <h2>The code: {{ item.unit }}</h2>
+  {{ show_code(lines, all=true) }}
+</article>
+{% endblock %}

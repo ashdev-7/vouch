@@ -1,0 +1,27 @@
+{
+ "note": "Written by hand for the tests, in the shape the AI returns. Not a real AI answer.",
+ "extract": {
+  "rules": [
+   {"title": "Discount when no payment date is given", "kind": "condition",
+    "when": "pay_date is null and today <= add_days(doc_date, discount_days + grace_days) and line_basis == 'N'",
+    "target": "result", "expect": "round(grand_total * discount / 100, 2)",
+    "cites": [{"start": 51, "end": 53, "quote": "IF (p_PayDate IS NOT NULL) THEN"}]},
+   {"title": "Discount on the lines total", "kind": "calculation",
+    "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+    "target": "result", "expect": "round(total_lines * discount / 100, 2)",
+    "cites": [{"start": 41, "end": 42, "quote": "IF (v_IsDiscountLineAmt = 'Y') THEN"}]},
+   {"title": "Quotes a line that is not there", "kind": "condition", "when": "grand_total == 0",
+    "target": "result", "expect": "0", "cites": [{"start": 48, "end": 50, "quote": "IF (v_Amount < 0) THEN"}]},
+   {"title": "Uses a name that does not exist", "kind": "condition", "when": "customer_type == 'X'",
+    "target": "result", "expect": "0", "cites": [{"start": 48, "end": 50, "quote": "IF (v_Amount = 0) THEN"}]}
+  ],
+  "not_expressible": [
+   {"description": "Errors are hidden and an empty value is returned", "reason": "Needs a missing invoice",
+    "cites": [{"start": 48, "end": 50, "quote": "IF (v_Amount = 0) THEN"}]}
+  ]
+ },
+ "repair": {"drop": false, "reason": "The empty date is passed on", "rule":
+   {"title": "No discount without a payment date", "kind": "condition", "when": "pay_date is null",
+    "target": "result", "expect": "0",
+    "cites": [{"start": 67, "end": 67, "quote": "RETURN paymentTermDiscount (v_Amount, 0"}]}}
+}

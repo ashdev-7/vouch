@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_code.html" import code as show_code %}
+{% from "_evidence.html" import broken %}
+{% block main %}
+<nav class="pager" aria-label="Rules">
+  <a href="/runs/{{ run.id }}">Back to the run</a>
+  <span>Rule {{ place }} of {{ total }}, {{ left }} to decide</span>
+  <span>{% if previous %}<a href="?rule={{ previous }}">Previous</a>{% endif %}
+    {% if next %}<a href="?rule={{ next }}">Next</a>{% endif %}</span>
+</nav>
+<article>
+  <p><span class="tag {{ rule.status }}">{{ words[rule.status] }}</span> {{ unit.name }}</p>
+  {% if rule.status == "cannot_test" and not rule.tries %}
+  <p class="quiet">In the AI's own words, not checked:</p><h1 class="sentence">{{ rule.title }}</h1>
+  {% else %}<h1 class="sentence">{{ rule.sentence }}</h1>{% endif %}
+
+  {% if cases %}{{ broken(cases[0], target) }}
+  {% elif rule.tries %}<p>No break found in <strong>{{ rule.applicable }}</strong> matching inputs, out of {{ rule.tries }} tried.</p>
+  {% if rule.status == "weak" %}<p class="quiet">Few inputs match this rule's condition, so passing them says little. Some code has only a few possible cases.</p>{% endif %}
+  {% endif %}
+  {% if rule.confidence %}<p>Confidence: <strong>{{ rule.confidence }}</strong></p>{% endif %}
+  {% if rule.confidence_why %}<ul class="why">{% for reason in rule.confidence_why %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+
+  {% set cited = code|selectattr("near")|list %}
+  {% if cited %}<h2>The code it comes from</h2>{{ show_code(code) }}{% endif %}
+
+  <details>
+    <summary>Show details</summary>
+    <dl class="check">
+      <dt>When</dt><dd><code>{{ rule.when_expr or "–" }}</code></dd>
+      <dt>Expect</dt><dd><code>{{ rule.target or "–" }} = {{ rule.expect_expr or "–" }}</code></dd>
+      <dt>AI title</dt><dd class="small">{{ rule.title }}</dd>
+    </dl>
+    {% if cases %}<h3>Failing inputs</h3>
+    {% for case in cases %}<p class="small">On {{ case.today }}: {% for name, value in case.input.items() %}{{ name }} {{ value }}{{ ", " if not loop.last }}{% endfor %}.
+      Expected {{ case.expected }}, got {{ case.actual }}.</p>{% endfor %}{% endif %}
+    {% if earlier %}<h3>Earlier versions</h3>
+    <ul>{% for old in earlier %}<li><span class="tag {{ old.status }}">{{ words[old.status] }}</span> {{ old.sentence }}</li>{% endfor %}</ul>{% endif %}
+    <h3>All of {{ unit.name }}</h3>
+    <p class="small">{{ unit.source_path }}, commit {{ unit.commit_sha[:8] }}</p>
+    {{ show_code(code, all=true) }}
+  </details>
+
+  {% if decision %}
+  <p class="notice"><strong>{{ words[decision.outcome] }}</strong> by {{ decision.username }}, {{ decision.decided_at|when }}: {{ decision.reason }}</p>
+  {% elif user.role != "approver" %}<p class="notice">Only an approver can decide.</p>
+  {% else %}
+  <form method="post" action="/rules/{{ rule.id }}/decision" class="stack decide">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Reason <textarea name="reason" rows="2" minlength="5" maxlength="2000" required></textarea></label>
+    {% if tick and not blocked %}<label class="tick"><input type="checkbox" name="checked" value="yes"> I have checked this myself</label>{% endif %}
+    <p class="actions"><button name="outcome" value="approved" {{ "disabled" if blocked }}>Approve</button>
+      <button name="outcome" value="rejected" class="plain">Reject</button>
+      {% if blocked %}<span class="quiet">{{ blocked }}</span>{% elif tick %}<span class="quiet">To approve, tick the box. The evidence is thin</span>{% endif %}</p>
+  </form>
+  {% endif %}
+</article>
+{% endblock %}

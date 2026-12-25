@@ -1,0 +1,58 @@
+"""Templates and the words that every page shares."""
+
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from fastapi import Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+
+from core.values import show
+
+templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates")
+STATUS_WORDS = {
+    "draft": "Draft",
+    "testable": "Waiting for tests",
+    "held": "Held",
+    "weak": "Weak evidence",
+    "broken": "Broken",
+    "unstable": "Unstable",
+    "cannot_test": "Can't be tested",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "stale": "Out of date",
+    "queued": "Waiting",
+    "running": "Running",
+    "ready": "Ready for review",
+    "published": "Published",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "done": "Done",
+}
+
+
+def when(moment: datetime | None) -> str:
+    if moment is None:
+        return ""
+    local = moment.astimezone(ZoneInfo("Asia/Kolkata"))
+    return f"{local.day} {local:%b %Y, %H:%M} IST"
+
+
+def money(value) -> str:
+    return f"${value:.4f}"
+
+
+templates.env.filters |= {"show": show, "when": when, "money": money}
+templates.env.globals["words"] = STATUS_WORDS
+
+
+def page(request: Request, name: str, status: int = 200, **values) -> HTMLResponse:
+    state = request.app.state
+    shared = {
+        "user": request.state.user,
+        "csrf": request.state.session.get("csrf", ""),
+        "warning": state.sandboxes.warning,
+        "reference": request.state.id,
+    }
+    return templates.TemplateResponse(request, name, shared | values, status_code=status)

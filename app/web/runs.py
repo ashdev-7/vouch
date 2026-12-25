@@ -1,0 +1,179 @@
+"""The runs page and the page of one run."""
+
+import secrets
+import uuid
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, Form, Request
+from fastapi.responses import RedirectResponse
+
+from app.auth import Problem, approver, csrf, current_user
+from app.config import RUNS_PER_DAY
+from app.db import audit
+from app.web.pages import page
+from core.harness import harnesses
+from github.api import GitHubError
+from github.publish import NothingApproved, publish
+from jobs import queue
+
+router = APIRouter()
+GUESS = Decimal("0.02")  # per unit, used until there are real calls to learn from
+
+
+@router.get("/")
+def show_runs(request: Request, user: dict = Depends(current_user)):
+    db = request.app.state.db
+    units = db.all(
+        "SELECT u.id, u.name, u.source_text, p.problem, p.checked_at, "
+        "(SELECT max(r.created_at) FROM job j JOIN run r ON r.id = j.run_id "
+        " JOIN code_unit o ON o.id = j.unit_id WHERE o.name = u.name) AS last_run "
+        "FROM code_unit u LEFT JOIN preflight p ON p.unit_id = u.id WHERE u.id = ANY(%s) ORDER BY u.id",
+        [list(request.app.state.unit_ids.values())],
+    )
+    for unit in units:
+        harness = harnesses().get(unit["name"])
+        unit["lines"] = len(unit["source_text"].splitlines())
+        unit["tables"] = harness.tables if harness else []
+        unit["description"] = harness.description if harness else ""
+        if unit["checked_at"] is None:
+            unit["problem"] = request.app.state.sandboxes.warning or "Not checked yet. The test database is waking up"
+    past = db.all(
+        "SELECT r.*, a.username, (SELECT count(*) FROM job WHERE run_id = r.id) AS units, "
+        "(SELECT count(*) FROM rule WHERE run_id = r.id) AS rules "
+        "FROM run r JOIN app_user a ON a.id = r.started_by ORDER BY r.created_at DESC LIMIT 20"
+    )
+    return page(
+        request,
+        "runs.html",
+        title="Runs",
+        units=units,
+        past=past,
+        each=cost_per_unit(db),
+        key=secrets.token_hex(16),
+    )
+
+
+def cost_per_unit(db) -> Decimal:
+    """The average so far, or a guess before the first run."""
+    row = db.one(
+        "SELECT sum(cost_usd) / nullif((SELECT count(*) FROM job WHERE step <> 'extract'), 0) AS each "
+        "FROM ai_call WHERE run_id IS NOT NULL"
+    )
+    return row["each"] or GUESS
+
+
+@router.get("/runs/estimate")
+def estimate(request: Request, user: dict = Depends(current_user)):
+    count = len(request.query_params.getlist("units"))
+    each = cost_per_unit(request.app.state.db)
+    return page(request, "_estimate.html", count=count, total=each * count)
+
+
+@router.post("/runs", dependencies=[Depends(csrf)])
+def start(
+    request: Request,
+    units: list[str] = Form([]),
+    key: str = Form(min_length=16, max_length=64),
+    user: dict = Depends(current_user),
+):
+    state, db = request.app.state, request.app.state.db
+    if known := db.one("SELECT id FROM run WHERE idempotency_key = %s", [key]):
+        return RedirectResponse(f"/runs/{known['id']}", 303)
+    chosen = [name for name in state.unit_ids if name in units]
+    if not chosen or len(chosen) != len(set(units)):
+        raise Problem(422, "Choose at least one unit from the list")
+    ids = [state.unit_ids[name] for name in chosen]
+    usable = db.one("SELECT count(*) AS n FROM preflight WHERE unit_id = ANY(%s) AND problem IS NULL", [ids])["n"]
+    if usable != len(ids):
+        raise Problem(409, "One of these units cannot be used at the moment")
+    with db.tx() as tx:
+        tx.execute("SELECT 1 FROM app_user WHERE id = %s FOR UPDATE", [user["id"]])
+        counts = tx.execute(
+            "SELECT count(*) FILTER (WHERE status IN ('queued', 'running') AND started_by = %s) AS active, "
+            "count(*) FILTER (WHERE created_at > now() - interval '1 day') AS today FROM run",
+            [user["id"]],
+        ).fetchone()
+        if counts["active"]:
+            raise Problem(409, "You already have a run in progress. Wait for it or cancel it")
+        if state.settings.public and counts["today"] >= RUNS_PER_DAY:
+            raise Problem(429, f"The public demo allows {RUNS_PER_DAY} runs a day. Look at an earlier run instead")
+        config = {"units": chosen, "seed": 1}
+        run_id = queue.start_run(tx, user, ids, config, state.settings.budget_run, key)
+    return RedirectResponse(f"/runs/{run_id}", 303)
+
+
+def run_details(request: Request, run_id: uuid.UUID) -> dict:
+    db = request.app.state.db
+    run = db.one("SELECT r.*, a.username FROM run r JOIN app_user a ON a.id = r.started_by WHERE r.id = %s", [run_id])
+    if run is None:
+        raise Problem(404, "This run does not exist")
+    jobs = db.all(
+        "SELECT j.*, u.name, (SELECT count(*) FROM rule r WHERE r.run_id = j.run_id AND r.unit_id = j.unit_id "
+        " AND NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id)) AS rules "
+        "FROM job j JOIN code_unit u ON u.id = j.unit_id WHERE j.run_id = %s ORDER BY j.id",
+        [run_id],
+    )
+    counts = db.all(
+        "SELECT status, count(*) AS n FROM rule r WHERE run_id = %s "
+        "AND NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id) GROUP BY status ORDER BY status",
+        [run_id],
+    )
+    corrected = db.one("SELECT count(*) AS n FROM rule WHERE run_id = %s AND parent_id IS NOT NULL", [run_id])
+    cost = db.one("SELECT coalesce(sum(cost_usd), 0) AS n FROM ai_call WHERE run_id = %s", [run_id])
+    gaps = db.all(
+        "SELECT g.*, u.name FROM gap g JOIN code_unit u ON u.id = g.unit_id WHERE g.run_id = %s ORDER BY g.id",
+        [run_id],
+    )
+    return {
+        "run": run, "jobs": jobs, "counts": {c["status"]: c["n"] for c in counts}, "cost": cost["n"],
+        "gaps": gaps, "corrected": corrected["n"], "active": run["status"] in ("queued", "running"),
+        "asleep": request.app.state.worker.asleep_since is not None,
+    }  # fmt: skip
+
+
+@router.get("/runs/{run_id}")
+def show_run(request: Request, run_id: uuid.UUID, user: dict = Depends(current_user)):
+    return page(request, "run.html", title="Run", **run_details(request, run_id))
+
+
+@router.get("/runs/{run_id}/progress")
+def progress(request: Request, run_id: uuid.UUID, user: dict = Depends(current_user)):
+    details = run_details(request, run_id)
+    response = page(request, "_progress.html", **details)
+    if not details["active"]:
+        response.headers["HX-Refresh"] = "true"  # the run has ended, so show the finished page
+    return response
+
+
+@router.post("/runs/{run_id}/cancel", dependencies=[Depends(csrf)])
+def cancel(request: Request, run_id: uuid.UUID, user: dict = Depends(current_user)):
+    if not queue.cancel_run(request.app.state.db, run_id, user["username"]):
+        raise Problem(409, "This run has already ended")
+    return RedirectResponse(f"/runs/{run_id}", 303)
+
+
+@router.post("/gaps/{gap_id}", dependencies=[Depends(csrf)])
+def resolve_gap(request: Request, gap_id: int, resolution: str = Form(), user: dict = Depends(approver)):
+    if resolution not in ("explained", "ignored"):
+        raise Problem(422, "Choose explained or ignored")
+    with request.app.state.db.tx() as tx:
+        gap = tx.execute(
+            "UPDATE gap SET resolution = %s, resolved_by = %s WHERE id = %s AND resolution IS NULL RETURNING run_id",
+            [resolution, user["id"], gap_id],
+        ).fetchone()
+        if gap is None:
+            raise Problem(409, "This gap was already handled")
+        audit(tx, user["username"], "gap resolved", gap["run_id"], gap=gap_id, resolution=resolution)
+    return RedirectResponse(f"/runs/{gap['run_id']}#gaps", 303)
+
+
+@router.post("/runs/{run_id}/publish", dependencies=[Depends(csrf)])
+def publish_run(request: Request, run_id: uuid.UUID, user: dict = Depends(current_user)):
+    state = request.app.state
+    try:
+        publish(state.db, state.github, run_id, user)
+    except NothingApproved as error:
+        raise Problem(409, str(error)) from error
+    except GitHubError as error:
+        raise Problem(502, f"{error}. Your approvals are saved") from error
+    return RedirectResponse(f"/runs/{run_id}", 303)

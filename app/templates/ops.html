@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Operations</h1>
+<form class="actions" method="get" action="/ops"><label>Run
+  <select name="run"><option value="">All runs</option>
+  {% for item in runs %}<option value="{{ item.id }}" {{ "selected" if run == item.id }}>{{ item.created_at|when }}</option>{% endfor %}</select></label>
+  <button class="plain">Show</button></form>
+<dl class="figures">
+  <div><dt>AI cost, all time</dt><dd>{{ spent.total|money }}</dd><dd class="quiet">limit ${{ settings.budget_project }}</dd></div>
+  <div><dt>AI cost, last 24 hours</dt><dd>{{ spent.day|money }}</dd><dd class="quiet">limit ${{ settings.budget_day }}</dd></div>
+  <div><dt>Database runs</dt><dd>{{ database.attempts }}</dd><dd class="quiet">{{ database.last_minute }} in the last minute</dd></div>
+  <div><dt>Results reused</dt><dd>{{ database.reused ~ "%" if database.reused is not none else "–" }}</dd><dd class="quiet">{{ database.uses }} uses</dd></div>
+  <div><dt>Average database run</dt><dd>{{ database.average_ms ~ " ms" if database.average_ms is not none else "–" }}</dd></div>
+</dl>
+<h2>AI calls</h2>
+{% if calls %}
+<div class="scroll"><table>
+  <thead><tr><th>Purpose</th><th>Model</th><th>Prompt</th><th class="number">Calls</th><th class="number">Errors</th><th class="number">Input tokens</th><th class="number">From cache</th><th class="number">Output tokens</th><th class="number">Cost</th><th class="number">p50</th><th class="number">p95</th></tr></thead>
+  <tbody>{% for c in calls %}<tr><td>{{ c.purpose }}</td><td>{{ c.model }}</td><td>{{ c.prompt_version }}</td><td class="number">{{ c.calls }}</td><td class="number">{{ c.errors }}</td><td class="number">{{ c.input }}</td><td class="number">{{ c.cached }}</td><td class="number">{{ c.output }}</td><td class="number">{{ c.cost|money }}</td><td class="number">{{ (c.p50 / 1000)|round(1) }} s</td><td class="number">{{ (c.p95 / 1000)|round(1) }} s</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if errors %}<p>Errors: {% for e in errors %}{{ e.status|replace("_", " ") }} {{ e.n }}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
+{% else %}<p>No AI calls yet.</p>{% endif %}
+<h2>Queue</h2>
+<p>{% for j in jobs %}{{ words[j.status] }} {{ j.n }}{{ ", " if not loop.last }}{% else %}No jobs yet{% endfor %}.
+  {% if waiting is not none %}The oldest has waited {{ waiting }} seconds.{% endif %}</p>
+<h2>Last 50 events</h2>
+{% if events %}
+<div class="scroll"><table><thead><tr><th>Time</th><th>Who</th><th>What</th><th>Details</th></tr></thead>
+  <tbody>{% for e in events %}<tr><td>{{ e.created_at|when }}</td><td>{{ e.actor }}</td><td>{{ e.action }}</td>
+    <td class="small">{% for k, v in e.detail.items() %}{{ k }}: {{ v if v is string or v is number else v|join(", ") }}{{ "; " if not loop.last }}{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>Nothing has happened yet.</p>{% endif %}
+{% endblock %}

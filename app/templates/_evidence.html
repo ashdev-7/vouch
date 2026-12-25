@@ -1,0 +1,8 @@
+{% macro broken(case, target) %}
+<dl class="proof">
+  <dt>Only this is different from a normal case</dt>
+  <dd>{% if case.changed %}{{ case.changed|join(", ") }}{% else %}Nothing. It fails in the normal case{% endif %}</dd>
+  <dt>The rule says</dt><dd>{{ target }} is <strong>{{ case.expected }}</strong></dd>
+  <dt>The old program did</dt><dd>{{ target }} is <strong>{{ case.actual }}</strong></dd>
+</dl>
+{% endmacro %}

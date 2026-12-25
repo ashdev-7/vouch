@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="narrow">
+{% if finished %}<h1>Thank you, that was the last rule</h1><p>Your answers are saved. You can close this page.</p>
+{% else %}<h1>{{ total }} rules to judge</h1>
+<p>An AI read old database code and wrote down its business rules. Some are wrong. For each rule, decide if you would approve it.</p>
+<p>For some rules you see only the rule and the code. For others you also see what happened when the old code was run.</p>
+<p>Work at your normal pace and without help. Your time for each rule is recorded, under your code and not your name.</p>
+<p><a class="button" href="/study/{{ code }}?begin=true">Begin</a></p>{% endif %}
+</section>
+{% endblock %}

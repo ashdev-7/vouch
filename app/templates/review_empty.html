@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block main %}
+<p><a href="/runs/{{ run.id }}">Back to the run</a></p>
+{% if finished %}<h1>Every rule is decided</h1><p>You can publish the approved rules from the run page.</p>
+<p><a href="/runs/{{ run.id }}">Go to the run</a></p>
+{% elif run.status in ("queued", "running") %}<h1>This run is still going</h1><p>Rules can be reviewed when every unit has finished.</p>
+{% else %}<h1>No rules were found in this run</h1>{% endif %}
+{% endblock %}

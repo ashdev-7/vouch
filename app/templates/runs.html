@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Start a run</h1>
+{% set usable = units|rejectattr("problem")|list %}
+{% if not usable %}<p class="notice">No unit can be tested at the moment. The reason is beside each one.</p>{% endif %}
+<form method="post" action="/runs" hx-get="/runs/estimate" hx-trigger="change" hx-target="#estimate" hx-params="units">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="hidden" name="key" value="{{ key }}">
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Code unit</th><th class="number">Lines</th><th>Tables</th><th>Last run</th></tr></thead>
+    <tbody>
+    {% for unit in units %}
+      <tr {% if unit.problem %}class="off"{% endif %}>
+        <td><input type="checkbox" name="units" value="{{ unit.name }}" id="u{{ unit.id }}" {{ "disabled" if unit.problem }}></td>
+        <td><label for="u{{ unit.id }}"><strong>{{ unit.name }}</strong><br>{{ unit.description }}</label>
+          {% if unit.problem %}<p class="reason">Not usable: {{ unit.problem }}</p>{% endif %}</td>
+        <td class="number">{{ unit.lines }}</td>
+        <td class="small">{{ unit.tables|join(", ") }}</td>
+        <td>{{ unit.last_run|when or "Never" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="actions"><button {{ "disabled" if not usable }}>Start run</button>
+    <span id="estimate" aria-live="polite">About {{ each|money }} of AI use for each unit</span></p>
+</form>
+
+<h2>Past runs</h2>
+{% if past %}
+<div class="scroll"><table>
+  <thead><tr><th>Started</th><th>By</th><th>Status</th><th class="number">Units</th><th class="number">Rules</th><th></th></tr></thead>
+  <tbody>
+  {% for run in past %}
+    <tr><td><a href="/runs/{{ run.id }}">{{ run.created_at|when }}</a></td><td>{{ run.username }}</td>
+      <td><span class="tag {{ run.status }}">{{ words[run.status] }}</span></td>
+      <td class="number">{{ run.units }}</td><td class="number">{{ run.rules }}</td>
+      <td>{% if run.pr_url %}<a href="{{ run.pr_url }}">Pull request</a>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p>No runs yet. Choose a unit above to start the first one.</p>{% endif %}
+{% endblock %}

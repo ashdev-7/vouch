@@ -1,0 +1,176 @@
+"""The review page: one rule at a time, disputes first (PRD 16.3)."""
+
+import uuid
+
+from fastapi import APIRouter, Depends, Form, Request
+from fastapi.responses import RedirectResponse
+from psycopg.errors import UniqueViolation
+
+from app.auth import Problem, approver, csrf, current_user
+from app.db import audit
+from app.web.pages import page
+from core.harness import base_case, harnesses
+from core.judge import differences
+from core.values import show
+from jobs.evidence import failing_cases
+from jobs.steps import actual
+
+router = APIRouter()
+BLOCKED = {
+    "broken": "The old program disagrees with this rule, so it cannot be approved",
+    "unstable": "The old program gave different results for the same input, so this cannot be approved",
+    "cannot_test": "This rule was never tested, so it cannot be approved",
+}
+LATEST = "NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id)"
+ORDER = (
+    "CASE WHEN r.status = 'broken' THEN 1 WHEN r.status = 'unstable' THEN 2 WHEN r.status = 'weak' THEN 3 "
+    "WHEN r.status = 'held' AND r.confidence = 'low' THEN 4 WHEN r.status = 'cannot_test' THEN 5 "
+    "WHEN r.status = 'held' THEN 6 ELSE 7 END, r.unit_id, r.created_at, r.id"
+)
+
+
+def needs_tick(rule: dict) -> bool:
+    return rule["status"] == "weak" or rule["confidence"] == "low"
+
+
+@router.get("/runs/{run_id}/review")
+def show_review(
+    request: Request, run_id: uuid.UUID, rule: uuid.UUID | None = None, user: dict = Depends(current_user)
+):
+    db = request.app.state.db
+    run = db.one("SELECT * FROM run WHERE id = %s", [run_id])
+    if run is None:
+        raise Problem(404, "This run does not exist")
+    queue = db.all(f"SELECT r.* FROM rule r WHERE r.run_id = %s AND {LATEST} ORDER BY {ORDER}", [run_id])  # noqa: S608
+    if not queue or run["status"] in ("queued", "running"):
+        return page(request, "review_empty.html", title="Review", run=run)
+    ids = [item["id"] for item in queue]
+    if rule is not None and rule not in ids:
+        raise Problem(404, "This rule is not in this run")
+    open_rules = [item["id"] for item in queue if item["status"] in {*BLOCKED, "held", "weak"}]
+    if rule is None and not open_rules:
+        return page(request, "review_empty.html", title="Review", run=run, finished=True)
+    place = ids.index(rule or open_rules[0])
+    current = queue[place]
+    return page(
+        request,
+        "review.html",
+        title="Review",
+        run=run,
+        rule=current,
+        place=place + 1,
+        total=len(ids),
+        left=len(open_rules),
+        previous=ids[place - 1] if place else None,
+        next=ids[place + 1] if place + 1 < len(ids) else None,
+        blocked=BLOCKED.get(current["status"]),
+        tick=needs_tick(current),
+        decision=find_decision(db, current["id"]),
+        **details(db, current),
+    )
+
+
+def details(db, rule: dict) -> dict:
+    """Everything the page says about one rule."""
+    unit = db.one("SELECT * FROM code_unit WHERE id = %s", [rule["unit_id"]])
+    harness = harnesses()[unit["name"]]
+    cases = []
+    for case in failing_cases(db, rule):
+        normal = base_case(harness, case["today"])
+        changed = differences(case["input"], normal)
+        cases.append(
+            {
+                "changed": [f"{harness.variables[n].label} is {show(v)}" for n, v in changed.items()],
+                "expected": show(case["expected"]),
+                "actual": actual(case["outcome"], rule["target"]),
+                "input": {harness.variables[n].label: show(v) for n, v in case["input"].items()},
+                "today": show(case["today"]),
+            }
+        )
+    observed = harness.observe.get(rule["target"])
+    return {
+        "unit": unit,
+        "cases": cases,
+        "target": observed.label if observed else "the error number",
+        "code": numbered(unit["source_text"], rule["cites"]),
+        "earlier": earlier_versions(db, rule),
+    }
+
+
+def numbered(source: str, cites: list[dict], around: int = 3) -> list[dict]:
+    """Every line, marked if it is cited and if it is close enough to show at once."""
+    lines = source.splitlines()
+    good = [c for c in cites if 1 <= c["start"] <= c["end"] <= len(lines)]
+    return [
+        {
+            "number": n,
+            "text": text.expandtabs(4),
+            "cited": any(c["start"] <= n <= c["end"] for c in good),
+            "near": any(c["start"] - around <= n <= c["end"] + around for c in good),
+        }
+        for n, text in enumerate(lines, 1)
+    ]
+
+
+def earlier_versions(db, rule: dict) -> list[dict]:
+    return db.all(
+        "WITH RECURSIVE older AS (SELECT * FROM rule WHERE id = %s "
+        "UNION ALL SELECT r.* FROM rule r JOIN older o ON r.id = o.parent_id) "
+        "SELECT * FROM older ORDER BY version DESC",
+        [rule["parent_id"]],
+    )
+
+
+def find_decision(db, rule_id) -> dict | None:
+    return db.one(
+        "SELECT d.*, a.username FROM decision d JOIN app_user a ON a.id = d.decided_by WHERE d.rule_id = %s",
+        [rule_id],
+    )
+
+
+@router.post("/rules/{rule_id}/decision", dependencies=[Depends(csrf)])
+def decide(
+    request: Request,
+    rule_id: uuid.UUID,
+    outcome: str = Form(),
+    reason: str = Form("", max_length=2000),
+    checked: str = Form(""),
+    user: dict = Depends(approver),
+):
+    db, reason = request.app.state.db, reason.strip()
+    if outcome not in ("approved", "rejected"):
+        raise Problem(422, "Choose approve or reject")
+    if len(reason) < 5:
+        raise Problem(422, "Give a reason of at least 5 characters")
+    if earlier := find_decision(db, rule_id):
+        raise Problem(409, f"Already decided by {earlier['username']}")
+    try:
+        with db.tx() as tx:
+            rule = tx.execute("SELECT * FROM rule WHERE id = %s FOR UPDATE", [rule_id]).fetchone()
+            if rule is None:
+                raise Problem(404, "This rule does not exist")
+            check_allowed(tx, rule, outcome, checked == "yes")
+            tx.execute(
+                "INSERT INTO decision (rule_id, outcome, reason, decided_by) VALUES (%s, %s, %s, %s)",
+                [rule_id, outcome, reason, user["id"]],
+            )
+            tx.execute("UPDATE rule SET status = %s WHERE id = %s", [outcome, rule_id])
+            audit(tx, user["username"], "decision", rule["run_id"], rule_id=rule_id, outcome=outcome)
+    except UniqueViolation as error:
+        raise Problem(409, "Already decided by someone else") from error
+    return RedirectResponse(f"/runs/{rule['run_id']}/review", 303)
+
+
+def check_allowed(tx, rule: dict, outcome: str, ticked: bool) -> None:
+    """The state rules of PRD 4.4. The page shows the same rules, but only this check counts."""
+    run = tx.execute("SELECT status FROM run WHERE id = %s", [rule["run_id"]]).fetchone()
+    if run["status"] not in ("ready", "published"):
+        raise Problem(409, "This run has not finished, so its rules cannot be decided yet")
+    if tx.execute("SELECT 1 FROM rule WHERE parent_id = %s", [rule["id"]]).fetchone():
+        raise Problem(409, "A corrected version of this rule exists. Decide on that one")
+    if rule["status"] not in {*BLOCKED, "held", "weak"}:
+        raise Problem(409, "This rule was already decided")
+    if outcome == "approved" and rule["status"] in BLOCKED:
+        raise Problem(409, BLOCKED[rule["status"]])
+    if outcome == "approved" and needs_tick(rule) and not ticked:
+        raise Problem(422, "The evidence is thin. Tick “I have checked this myself” to approve")

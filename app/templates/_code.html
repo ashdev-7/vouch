@@ -1,0 +1,5 @@
+{% macro code(lines, all=false) %}
+<pre class="code" tabindex="0">{% for line in lines if all or line.near %}{% if not all and not loop.first and line.number != loop.previtem.number + 1 %}<span class="skip-lines">⋯</span>
+{% endif %}<span class="line{{ ' cited' if line.cited }}"><span class="n">{{ line.number }}</span>{{ line.text }}</span>
+{% endfor %}</pre>
+{% endmacro %}

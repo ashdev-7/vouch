@@ -1,0 +1,150 @@
+"""Create the app: settings, database, worker, routes, error pages."""
+
+import logging
+import secrets
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
+from psycopg import OperationalError
+from psycopg_pool import PoolTimeout
+from starlette.exceptions import HTTPException
+
+from ai.client import AiClient
+from app import config, logs
+from app.auth import Problem, RateLimit, Sessions, new_session, seed_users
+from app.db import Database
+from app.web import login, ops, review, runs, study
+from app.web.pages import page
+from github.api import GitHub
+from jobs.units import sync_units
+from jobs.worker import Worker
+from oracle.access import NoOracle, OracleAccess
+
+log = logging.getLogger("praman.web")
+HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+    "connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Cache-Control": "no-store",
+}
+QUIET = ("/static/", "/healthz", "/readyz")
+
+
+def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bool = True) -> FastAPI:
+    """The arguments replace outside services in tests. work=False leaves the worker to the caller."""
+    settings = settings or config.load()
+    logs.set_up()
+    db = Database(settings.database_url)
+    if sandboxes is None:
+        has_oracle = settings.oracle_dsn and settings.oracle_password
+        sandboxes = (
+            OracleAccess(settings.oracle_user, settings.oracle_password, settings.oracle_dsn)
+            if has_oracle
+            else NoOracle()
+        )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        db.open()
+        seed_users(db, settings)
+        app.state.unit_ids = sync_units(db)
+        app.state.worker = Worker(db, AiClient(db, settings, ai_api), sandboxes, app.state.unit_ids)
+        if work:
+            app.state.worker.start()
+        yield
+        app.state.worker.stop()
+        db.close()
+
+    app = FastAPI(title="Praman", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.settings, app.state.db, app.state.sandboxes = settings, db, sandboxes
+    app.state.sessions, app.state.limit = Sessions(settings), RateLimit()
+    app.state.github = github or GitHub(settings.github_token, settings.github_repo)
+    app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+    for part in (login, runs, review, study, ops):
+        app.include_router(part.router)
+    app.middleware("http")(around_request)
+    for kind in (Problem, HTTPException, RequestValidationError, Exception):
+        app.add_exception_handler(kind, show_error)
+    return app
+
+
+async def around_request(request: Request, call_next) -> Response:
+    """Request id, session, rate limit, security headers and one log line."""
+    request.state.id, start = secrets.token_hex(4), time.perf_counter()
+    logs.context.set({"request_id": request.state.id})
+    state, quiet = request.app.state, request.url.path.startswith(QUIET)
+    request.state.session, request.state.user = {}, None
+    if not quiet:
+        request.state.session = state.sessions.read(request)
+        is_new = not request.state.session
+        request.state.session = request.state.session or new_session()
+        try:
+            request.state.user = await _load_user(state.db, request.state.session.get("user"))
+        except (OperationalError, PoolTimeout) as error:
+            return _finish(await show_error(request, error), request, start)
+        who = str(request.state.session.get("user") or (request.client and request.client.host))
+        polling = request.url.path.endswith("/progress")
+        if not polling and not state.limit.allow(who):
+            return _finish(
+                await show_error(request, Problem(429, "Too many requests. Wait a minute")), request, start
+            )
+    try:
+        response = await call_next(request)
+    except Exception as error:
+        response = await show_error(request, error)
+    if not quiet and is_new and not getattr(request.state, "session_written", False):
+        state.sessions.write(response, request.state.session)
+    return _finish(response, request, start)
+
+
+async def _load_user(db: Database, user_id):
+    from starlette.concurrency import run_in_threadpool
+
+    if user_id is None:
+        return None
+    return await run_in_threadpool(db.one, "SELECT id, username, role FROM app_user WHERE id = %s", [user_id])
+
+
+def _finish(response: Response, request: Request, start: float) -> Response:
+    for name, value in HEADERS.items():
+        if name != "Cache-Control" or not request.url.path.startswith("/static/"):
+            response.headers[name] = value
+    if request.app.state.settings.public:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+    if not request.url.path.startswith(QUIET):
+        log.info(
+            "%s %s", request.method, request.url.path,
+            extra={"duration_ms": round((time.perf_counter() - start) * 1000), "error_code": response.status_code},
+        )  # fmt: skip
+    return response
+
+
+async def show_error(request: Request, error: Exception) -> Response:
+    """A clear message and a reference that is also in the log."""
+    status, message = 500, "Something went wrong on our side"
+    if isinstance(error, Problem):
+        status, message = error.status, error.message
+    elif isinstance(error, RequestValidationError):
+        status, message = 422, "Something in this request was missing or not valid"
+    elif isinstance(error, HTTPException):
+        status = error.status_code
+        message = "This page does not exist" if status == 404 else str(error.detail)
+    elif isinstance(error, OperationalError | PoolTimeout):
+        status, message = 503, "The database is not available. Nothing was changed. Try again in a minute"
+        log.error("database unavailable")
+    else:
+        log.error("unexpected error", exc_info=error)
+    if request.url.path in ("/healthz", "/readyz"):
+        return JSONResponse({"status": "error"}, status)
+    if status == 401 and request.method == "GET" and request.url.path != "/login":
+        response: Response = RedirectResponse("/login", 303)
+        if request.headers.get("HX-Request"):
+            response = Response(status_code=204, headers={"HX-Redirect": "/login"})
+        return response
+    return page(request, "error.html", status=status, message=message, title="Problem")

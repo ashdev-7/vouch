@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block main %}
+<p><a href="/">All runs</a></p>
+<h1>Run of {{ run.created_at|when }}</h1>
+<p><span class="tag {{ run.status }}">{{ words[run.status] }}</span> started by {{ run.username }}
+  {% if run.error %}<span class="reason">{{ run.error }}</span>{% endif %}</p>
+<div {% if active %}hx-get="/runs/{{ run.id }}/progress" hx-trigger="every 2s"{% endif %}>{% include "_progress.html" %}</div>
+
+{% set total = counts.values()|sum %}
+<div class="actions">
+{% if active %}
+  <form method="post" action="/runs/{{ run.id }}/cancel"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="plain">Cancel run</button></form>
+{% else %}
+  {% if total %}<a class="button" href="/runs/{{ run.id }}/review">Review rules</a>
+  {% else %}<p>No rules were found in this run.</p>{% endif %}
+  {% if run.pr_url %}<a href="{{ run.pr_url }}">Open the pull request</a>
+  {% elif total and run.status == "ready" %}
+  <form method="post" action="/runs/{{ run.id }}/publish"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="plain" {{ "disabled" if not counts.approved }}>Publish {{ counts.approved or "" }} approved to GitHub</button>
+    {% if not counts.approved %}<span class="quiet">Approve a rule first</span>{% endif %}</form>
+  {% endif %}
+{% endif %}
+</div>
+
+{% if not active %}
+<h2 id="gaps">Behaviour that no rule explains</h2>
+{% if gaps %}
+<p class="quiet">The old program did this, and no surviving rule covers it. A rule may be missing.</p>
+<ul class="gaps">
+{% for gap in gaps %}
+  <li><p><strong>{{ gap.name }}</strong>: {{ gap.description }}
+    <span class="quiet">{{ gap.cases }} similar case{{ "s" if gap.cases != 1 }}</span></p>
+    {% if gap.resolution %}<p class="quiet">Marked as {{ gap.resolution }}</p>
+    {% elif user.role == "approver" %}
+    <form method="post" action="/gaps/{{ gap.id }}"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button class="link" name="resolution" value="explained">Explained</button>
+      <button class="link" name="resolution" value="ignored">Ignore</button></form>
+    {% endif %}</li>
+{% endfor %}
+</ul>
+{% else %}<p>None found.</p>{% endif %}
+{% endif %}
+{% endblock %}
