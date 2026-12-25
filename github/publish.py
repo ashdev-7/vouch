@@ -22,7 +22,8 @@ def publish(db: Database, github: GitHub, run_id, user: dict) -> str:
             return run["pr_url"]
         rules = tx.execute(
             "SELECT r.*, u.name AS unit, u.source_path, u.commit_sha, u.source_text, d.reason, d.decided_at, "
-            "a.username, a.role FROM rule r JOIN code_unit u ON u.id = r.unit_id "
+            "a.username, a.role, c.tool, c.name AS claim_name "
+            "FROM rule r LEFT JOIN claim c ON c.id = r.claim_id JOIN code_unit u ON u.id = r.unit_id "
             "JOIN decision d ON d.rule_id = r.id AND d.outcome = 'approved' JOIN app_user a ON a.id = d.decided_by "
             "WHERE r.run_id = %s AND r.status = 'approved' ORDER BY u.name, r.title",
             [run_id],

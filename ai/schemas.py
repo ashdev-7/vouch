@@ -42,3 +42,26 @@ class RepairOut(BaseModel):
 class JudgeOut(BaseModel):
     verdict: Literal["true", "false"]
     reason: str
+
+
+class CheckOut(BaseModel):
+    title: str
+    kind: Kind
+    when: str
+    target: str
+    expect: str
+
+
+class Untranslated(BaseModel):
+    description: str
+    reason: str
+
+
+class ClaimOut(BaseModel):
+    number: int
+    checks: list[CheckOut]
+    untranslated: list[Untranslated]
+
+
+class TranslateOut(BaseModel):
+    rules: list[ClaimOut]

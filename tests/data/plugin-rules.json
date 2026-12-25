@@ -1,0 +1,19 @@
+{
+ "note": "Written by hand in the shape of the plugin's rules_result.json. Not real output of the plugin.",
+ "system": "erp",
+ "confirmedRules": [
+  {"name": "Missing payment date uses today", "category": "Calculation", "priority": "P0", "source": "functions/C_Invoice_Discount.sql:29-29",
+   "plainEnglish": "If no payment date is given, the discount is worked out as if payment were made today.",
+   "given": "an invoice with a 2 percent discount within 10 days", "when": "no payment date is passed in", "then": "the discount is the grand total times the discount percent",
+   "parameters": "discount percent", "edgeCases": ["empty payment date"], "confidence": "High"},
+  {"name": "Lines total is the basis when the client says so", "category": "Policy", "priority": "P1", "source": "functions/C_Invoice_Discount.sql:36-40",
+   "plainEnglish": "The client setting chooses between lines total and grand total.",
+   "given": "the discount is 0 percent and the second discount is 0 percent", "when": "the discount is worked out", "then": "the discount is 0", "confidence": "Medium"},
+  {"name": "Uses a cursor", "category": "Policy", "priority": "P2", "source": "functions/C_Invoice_Discount.sql:900-901",
+   "plainEnglish": "The code reads the invoice with a cursor.", "given": "", "when": "", "then": "a cursor is opened", "confidence": "Low"},
+  {"name": "Customer credit check", "category": "Validation", "priority": "P0", "source": "functions/Credit_Check.sql:3-9",
+   "plainEnglish": "x", "given": "x", "when": "x", "then": "x", "confidence": "High"},
+  {"name": "No lines cited", "source": "somewhere", "then": "x"},
+  {"source": "functions/C_Invoice_Discount.sql:1-2"}
+ ]
+}

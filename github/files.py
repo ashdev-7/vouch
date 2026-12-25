@@ -39,6 +39,8 @@ def rule_file(rule: dict) -> str:
         "approver_role": rule["role"],
         "approved_on": rule["decided_at"].date().isoformat(),
     }
+    if rule.get("tool"):
+        front["written_by"], front["original_name"] = rule["tool"], rule["claim_name"]
     quoted = quote(rule["source_text"], rule["cites"])
     return "\n".join(
         [

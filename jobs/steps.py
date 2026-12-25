@@ -10,7 +10,9 @@ from ai.client import AiClient, AiError
 from ai.extract import extract, problem_with, usable
 from ai.repair import MAX_REPAIRS, only_dodges, repair
 from ai.schemas import RuleOut
+from ai.translate import as_rules, translate
 from app.db import Database
+from core.claims import doubts
 from core.gaps import find_gaps
 from core.harness import Harness
 from core.inputs import generate
@@ -37,28 +39,43 @@ class UnitSteps:
     def extract(self) -> None:
         if self.rules("true"):
             return  # saved before a restart
+        if claims := self.claims():
+            return self.translate(claims)
         answer = extract(self.ai, self.harness, self.source, self.job["run_id"])
         with self.db.tx() as tx:
             for rule, problem in usable(answer, self.harness, self.source):
                 self.save_rule(tx, rule, "ai", problem)
             for item in answer.not_expressible:
                 self.save_unexpressed(tx, item)
+        return None
 
-    def save_rule(self, tx, rule: RuleOut, origin: str, problem: str | None, parent: dict | None = None) -> None:
+    def claims(self) -> list[dict]:
+        sql = "SELECT * FROM claim WHERE run_id = %s AND unit_id = %s ORDER BY position"
+        return self.db.all(sql, [self.job["run_id"], self.unit["id"]])
+
+    def translate(self, claims: list[dict]) -> None:
+        """Turn another tool's rules into checks. Every claim leaves at least one row, tested or not."""
+        answer = translate(self.ai, self.harness, claims, self.job["run_id"])
+        with self.db.tx() as tx:
+            for claim, checks in zip(claims, answer, strict=True):
+                for rule, problem in as_rules(checks, claim, self.harness, self.source):
+                    self.save_rule(tx, rule, "imported", problem, claim_id=claim["id"])
+
+    def save_rule(self, tx, rule: RuleOut, origin: str, problem: str | None, parent=None, claim_id=None) -> None:
         shown = NO_SENTENCE
         if problem is None:
             shown = sentence(parse_rule(rule.model_dump(), self.harness), self.harness)
         tx.execute(
             "INSERT INTO rule (id, run_id, unit_id, parent_id, version, title, kind, when_expr, target, "
-            "expect_expr, sentence, cites, origin, status, confidence, confidence_why) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+            "expect_expr, sentence, cites, origin, status, confidence, confidence_why, claim_id) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (parent_id) DO NOTHING",
             [
                 uuid.uuid4(), self.job["run_id"], self.unit["id"], parent and parent["id"],
                 parent["version"] + 1 if parent else 1, rule.title[:200], rule.kind, rule.when, rule.target,
                 rule.expect, shown, Jsonb([c.model_dump() for c in rule.cites]), origin,
                 "cannot_test" if problem else "testable", "low" if problem else None,
-                Jsonb([problem]) if problem else None,
+                Jsonb([problem]) if problem else None, parent["claim_id"] if parent else claim_id,
             ],
         )  # fmt: skip
 
@@ -70,14 +87,15 @@ class UnitSteps:
     def attack(self) -> None:
         rules = self.rules("status = 'testable'")
         evidence = self.open_evidence() if rules else None
+        wording = {claim["id"]: claim["wording"] for claim in self.claims()}
         for rule in rules:
             as_check = {"when": rule["when_expr"], "target": rule["target"], "expect": rule["expect_expr"]}
             parsed = parse_rule(as_check, self.harness)
-            save_verdict(
-                self.db,
-                rule,
-                attack(parsed, self.harness, self.source, evidence.today, evidence.run, self.seed),
-            )
+            verdict = attack(parsed, self.harness, self.source, evidence.today, evidence.run, self.seed)
+            translation = None
+            if rule["origin"] == "imported":
+                translation = doubts(wording[rule["claim_id"]], rule["when_expr"], rule["expect_expr"])
+            save_verdict(self.db, rule, verdict, translation)
 
     def repair(self) -> None:
         """Up to two corrections for each broken rule. Every version stays in the record."""

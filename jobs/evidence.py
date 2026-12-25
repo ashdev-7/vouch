@@ -66,9 +66,9 @@ def input_of(row: dict) -> tuple[dict, date]:
     return env, env.pop("today")
 
 
-def save_verdict(db: Database, rule: dict, verdict: Verdict) -> None:
+def save_verdict(db: Database, rule: dict, verdict: Verdict, translation: list[str] | None = None) -> None:
     """The rule's status, confidence and evidence, in one transaction."""
-    level, why = confidence(verdict, repairs=rule["version"] - 1)
+    level, why = confidence(verdict, repairs=rule["version"] - 1, translation=translation)
     if verdict.timeouts:
         why = [*why, f"{verdict.timeouts} inputs ran out of time and were left out"]
     if verdict.status in ("unstable", "cannot_test") and verdict.reason not in why:

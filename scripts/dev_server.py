@@ -23,7 +23,8 @@ class Repeating(FakeAi):
     """Gives the same answers for ever. Only invoiceDiscount gets rules that make sense."""
 
     def create(self, **request):
-        kind = "repair" if "<failing_cases>" in request["messages"][0]["content"] else "extract"
+        text = request["messages"][0]["content"]
+        kind = "repair" if "<failing_cases>" in text else "translate" if "<rules>" in text else "extract"
         self.answers = [SAVED[kind]]
         return super().create(**request)
 

@@ -4,6 +4,11 @@
 <h1>Run of {{ run.created_at|when }}</h1>
 <p><span class="tag {{ run.status }}">{{ words[run.status] }}</span> started by {{ run.username }}
   {% if run.error %}<span class="reason">{{ run.error }}</span>{% endif %}</p>
+{% if run.config.source %}
+<p>Rules from {{ run.config.source.tool }}, file {{ run.config.source.file }}.</p>
+{% if run.config.source.skipped %}<details><summary>{{ run.config.source.skipped|length }} not tested</summary>
+  <ul>{% for reason in run.config.source.skipped %}<li>{{ reason }}</li>{% endfor %}</ul></details>{% endif %}
+{% endif %}
 <div {% if active %}hx-get="/runs/{{ run.id }}/progress" hx-trigger="every 2s"{% endif %}>{% include "_progress.html" %}</div>
 
 {% set total = counts.values()|sum %}

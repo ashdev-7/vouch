@@ -30,7 +30,14 @@ ORDER = (
 
 
 def needs_tick(rule: dict) -> bool:
-    return rule["status"] == "weak" or rule["confidence"] == "low"
+    return rule["status"] == "weak" or rule["confidence"] == "low" or rule["claim_id"] is not None
+
+
+def tick_text(rule: dict) -> str:
+    """What the approver confirms, beyond the evidence."""
+    if rule["claim_id"]:
+        return "I have compared this with the original wording"
+    return "I have checked this myself"
 
 
 @router.get("/runs/{run_id}/review")
@@ -64,7 +71,8 @@ def show_review(
         previous=ids[place - 1] if place else None,
         next=ids[place + 1] if place + 1 < len(ids) else None,
         blocked=BLOCKED.get(current["status"]),
-        tick=needs_tick(current),
+        tick=tick_text(current) if needs_tick(current) else None,
+        claim=db.one("SELECT * FROM claim WHERE id = %s", [current["claim_id"]]),
         decision=find_decision(db, current["id"]),
         **details(db, current),
     )
@@ -173,4 +181,4 @@ def check_allowed(tx, rule: dict, outcome: str, ticked: bool) -> None:
     if outcome == "approved" and rule["status"] in BLOCKED:
         raise Problem(409, BLOCKED[rule["status"]])
     if outcome == "approved" and needs_tick(rule) and not ticked:
-        raise Problem(422, "The evidence is thin. Tick “I have checked this myself” to approve")
+        raise Problem(422, f"To approve this rule, tick “{tick_text(rule)}”")

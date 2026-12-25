@@ -14,6 +14,15 @@
   <p class="quiet">In the AI's own words, not checked:</p><h1 class="sentence">{{ rule.title }}</h1>
   {% else %}<h1 class="sentence">{{ rule.sentence }}</h1>{% endif %}
 
+  {% if claim %}
+  <section class="notice"><h2>What {{ claim.tool }} wrote</h2>
+    <p><strong>{{ claim.name }}</strong></p><p class="wording">{{ claim.wording }}</p>
+    <p class="quiet">Its own confidence: {{ claim.their_confidence }}. It cites lines {{ claim.line_start }} to {{ claim.line_end }}.</p>
+    {% if rule.origin == "ai_repair" %}<p>The sentence above is a correction. The original broke when it was tested.</p>
+    {% elif rule.status == "broken" %}<p>Either this wording is wrong, or the sentence above does not say the same. Compare them.</p>{% endif %}
+  </section>
+  {% endif %}
+
   {% if cases %}{{ broken(cases[0], target) }}
   {% elif rule.tries %}<p>No break found in <strong>{{ rule.applicable }}</strong> matching inputs, out of {{ rule.tries }} tried.</p>
   {% if rule.status == "weak" %}<p class="quiet">Few inputs match this rule's condition, so passing them says little. Some code has only a few possible cases.</p>{% endif %}
@@ -48,10 +57,10 @@
   <form method="post" action="/rules/{{ rule.id }}/decision" class="stack decide">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
     <label>Reason <textarea name="reason" rows="2" minlength="5" maxlength="2000" required></textarea></label>
-    {% if tick and not blocked %}<label class="tick"><input type="checkbox" name="checked" value="yes"> I have checked this myself</label>{% endif %}
+    {% if tick and not blocked %}<label class="tick"><input type="checkbox" name="checked" value="yes"> {{ tick }}</label>{% endif %}
     <p class="actions"><button name="outcome" value="approved" {{ "disabled" if blocked }}>Approve</button>
       <button name="outcome" value="rejected" class="plain">Reject</button>
-      {% if blocked %}<span class="quiet">{{ blocked }}</span>{% elif tick %}<span class="quiet">To approve, tick the box. The evidence is thin</span>{% endif %}</p>
+      {% if blocked %}<span class="quiet">{{ blocked }}</span>{% elif tick %}<span class="quiet">To approve, tick the box first</span>{% endif %}</p>
   </form>
   {% endif %}
 </article>

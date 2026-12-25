@@ -15,8 +15,9 @@ from core.sources import ROOT
 FILE = ROOT / "evals" / "recorded" / "run.json"
 RULE = (
     "id", "parent_id", "version", "title", "kind", "when_expr", "target", "expect_expr", "sentence", "cites",
-    "origin", "status", "confidence", "confidence_why", "tries", "applicable", "created_at",
+    "origin", "status", "confidence", "confidence_why", "tries", "applicable", "created_at", "claim_id",
 )  # fmt: skip
+CLAIM = ("id", "position", "tool", "name", "wording", "line_start", "line_end", "their_confidence")
 CALL = (
     "purpose", "model", "prompt_version", "input_tokens", "cached_tokens", "output_tokens", "cost_usd",
     "latency_ms", "status", "error", "created_at",
@@ -42,10 +43,11 @@ def export_run(db: Database, run_id, database: str) -> dict:
     rules = db.all("SELECT * FROM rule WHERE run_id = %s ORDER BY version, created_at", [run_id])
     links = db.all("SELECT ra.* FROM rule_attempt ra JOIN rule r ON r.id = ra.rule_id WHERE r.run_id = %s", [run_id])
     gaps = db.all("SELECT unit_id, attempt_id, description, cases FROM gap WHERE run_id = %s ORDER BY id", [run_id])
+    claims = db.all("SELECT * FROM claim WHERE run_id = %s ORDER BY position", [run_id])
     needed = {x["attempt_id"] for x in links + gaps}
     attempts = db.all("SELECT * FROM attempt WHERE id = ANY(%s) ORDER BY id", [list(needed)])
     names = {u["id"]: u["name"] for u in units}
-    for row in rules + gaps + attempts:
+    for row in rules + gaps + attempts + claims:
         row["unit"] = names[row.pop("unit_id")]
     failed = {x["rule_id"] for x in links if x["verdict"] == "mismatch"}
     for rule in rules:
@@ -58,6 +60,7 @@ def export_run(db: Database, run_id, database: str) -> dict:
         "run": run,
         "units": units,
         "rules": [{k: r[k] for k in (*RULE, "unit")} for r in rules],
+        "claims": claims,
         "attempts": attempts,
         "links": links,
         "gaps": gaps,
@@ -95,6 +98,9 @@ def load_run(db: Database, data: dict, unit_ids: dict[str, int], user_id: int) -
                 "INSERT INTO job (run_id, unit_id, step, status, error) VALUES (%s, %s, %s, %s, %s)",
                 [run["id"], unit_ids[unit["name"]], unit["step"], unit["status"], unit["error"]],
             )
+        for claim in data["claims"]:
+            unit_id = unit_ids[claim["unit"]]
+            insert(tx, "claim", {k: claim[k] for k in CLAIM} | {"run_id": run["id"], "unit_id": unit_id})
         for rule in data["rules"]:
             insert(tx, "rule", {k: rule[k] for k in RULE} | {"run_id": run["id"], "unit_id": unit_ids[rule["unit"]]})
         ids = {}

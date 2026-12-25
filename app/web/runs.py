@@ -50,6 +50,7 @@ def show_runs(request: Request, user: dict = Depends(current_user)):
         past=past,
         each=cost_per_unit(db),
         key=secrets.token_hex(16),
+        import_key=secrets.token_hex(16),
     )
 
 
@@ -76,16 +77,28 @@ def start(
     key: str = Form(min_length=16, max_length=64),
     user: dict = Depends(current_user),
 ):
-    state, db = request.app.state, request.app.state.db
-    if known := db.one("SELECT id FROM run WHERE idempotency_key = %s", [key]):
-        return RedirectResponse(f"/runs/{known['id']}", 303)
+    state = request.app.state
     chosen = [name for name in state.unit_ids if name in units]
     if not chosen or len(chosen) != len(set(units)):
         raise Problem(422, "Choose at least one unit from the list")
-    ids = [state.unit_ids[name] for name in chosen]
-    usable = db.one("SELECT count(*) AS n FROM preflight WHERE unit_id = ANY(%s) AND problem IS NULL", [ids])["n"]
-    if usable != len(ids):
+    if set(chosen) - usable_units(request):
         raise Problem(409, "One of these units cannot be used at the moment")
+    return begin(request, user, chosen, {"units": chosen, "seed": 1}, key)
+
+
+def usable_units(request: Request) -> set[str]:
+    state = request.app.state
+    rows = state.db.all("SELECT unit_id FROM preflight WHERE problem IS NULL")
+    good = {row["unit_id"] for row in rows}
+    return {name for name, unit_id in state.unit_ids.items() if unit_id in good}
+
+
+def begin(request: Request, user: dict, names: list[str], config: dict, key: str, claims=()) -> RedirectResponse:
+    """Put the run in the queue, within the limits for one user. The same key leads to the same run."""
+    state, db = request.app.state, request.app.state.db
+    if known := db.one("SELECT id FROM run WHERE idempotency_key = %s", [key]):
+        return RedirectResponse(f"/runs/{known['id']}", 303)
+    ids = {name: state.unit_ids[name] for name in names}
     with db.tx() as tx:
         tx.execute("SELECT 1 FROM app_user WHERE id = %s FOR UPDATE", [user["id"]])
         counts = tx.execute(
@@ -97,8 +110,7 @@ def start(
             raise Problem(409, "You already have a run in progress. Wait for it or cancel it")
         if state.settings.public and counts["today"] >= RUNS_PER_DAY:
             raise Problem(429, f"The public demo allows {RUNS_PER_DAY} runs a day. Look at an earlier run instead")
-        config = {"units": chosen, "seed": 1}
-        run_id = queue.start_run(tx, user, ids, config, state.settings.budget_run, key)
+        run_id = queue.start_run(tx, user, ids, config, state.settings.budget_run, key, claims)
     return RedirectResponse(f"/runs/{run_id}", 303)
 
 

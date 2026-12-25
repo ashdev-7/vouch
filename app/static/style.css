@@ -74,3 +74,5 @@ summary { cursor: pointer; color: var(--accent); }
 .gaps form { display: flex; gap: 1rem; }
 .gaps li { margin-bottom: 1rem; }
 @media (max-width: 40rem) { .proof { grid-template-columns: 1fr; gap: .1rem; } .proof dd { margin-bottom: .7rem; } }
+.wording { white-space: pre-line; }
+.notice h2 { margin-top: 0; font-size: 1rem; }

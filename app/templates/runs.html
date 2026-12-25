@@ -25,6 +25,16 @@
     <span id="estimate" aria-live="polite">About {{ each|money }} of AI use for each unit</span></p>
 </form>
 
+<h2>Check rules from another tool</h2>
+<p>Upload <code>rules_result.json</code> from Claude Code's code-modernization plugin. Each rule is tested against the
+  old program, and its original wording stays beside the result.</p>
+<form method="post" action="/imports" enctype="multipart/form-data" class="actions">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="hidden" name="key" value="{{ import_key }}">
+  <label>Rules file <input type="file" name="file" accept=".json,application/json" required></label>
+  <button class="plain" {{ "disabled" if not usable }}>Test these rules</button>
+</form>
+
 <h2>Past runs</h2>
 {% if past %}
 <div class="scroll"><table>
