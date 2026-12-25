@@ -68,12 +68,19 @@ jobs:
       - name: Language cases, 50 resets, rights
         if: ${{ !cancelled() }}
         run: uv run --no-sync python evals/oracle_check.py
+      # The error lines become annotations, so that a failure can be read without opening the log.
       - name: Oracle tests
         if: ${{ !cancelled() }}
-        run: uv run --no-sync pytest -q tests/test_oracle.py
+        shell: bash
+        run: |
+          uv run --no-sync pytest -q -rf --tb=short tests/test_oracle.py | tee out.txt \
+            || { grep -E '^(E  |FAILED|ERROR)' out.txt | head -9 | sed 's/^/::error::/'; exit 1; }
       - name: Engine trial
         if: ${{ !cancelled() }}
-        run: uv run --no-sync python evals/engine_trial.py oracle
+        shell: bash
+        run: |
+          uv run --no-sync python evals/engine_trial.py oracle 2>&1 | tee out.txt \
+            || { tail -n 3 out.txt | sed 's/^/::error::/'; exit 1; }
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with: {name: oracle-results, path: evals/results/}

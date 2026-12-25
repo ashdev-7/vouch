@@ -10,6 +10,8 @@ SCHEMA = "VOUCH_OWNER"
 
 
 class OraclePool:
+    SIZE = 4
+
     def __init__(self, user: str, password: str, dsn: str):
         self._settings = {"user": user, "password": password, "dsn": dsn}
         self._pool: oracledb.ConnectionPool | None = None
@@ -20,7 +22,7 @@ class OraclePool:
         with self._lock:
             if self._pool is None:
                 self._pool = oracledb.create_pool(
-                    **self._settings, min=0, max=4, increment=1, tcp_connect_timeout=15,
+                    **self._settings, min=0, max=self.SIZE, increment=1, tcp_connect_timeout=15,
                     getmode=oracledb.POOL_GETMODE_TIMEDWAIT, wait_timeout=20_000, session_callback=_prepare,
                 )  # fmt: skip
             return self._pool

@@ -15,6 +15,7 @@ from oracle.pool import OraclePool
 from oracle.preflight import preflight, valid_in
 from oracle.sandbox import Sandbox
 
+OPEN_AT_ONCE = 2
 FIXED = "add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset"
 
 
@@ -31,10 +32,15 @@ class Tester:
         self.runs = 0
 
     def sandbox(self, unit: str) -> tuple[Sandbox, date]:
-        if unit not in self.sandboxes:
+        """Each open sandbox holds a connection and the pool has 4, so the one used longest ago is closed."""
+        found = self.sandboxes.pop(unit, None)
+        if found is None:
+            if len(self.sandboxes) == OPEN_AT_ONCE:
+                self.sandboxes.pop(next(iter(self.sandboxes)))[0].close()
             opened = self.open(harnesses()[unit])
-            self.sandboxes[unit] = opened, opened.today()
-        return self.sandboxes[unit]
+            found = opened, opened.today()
+        self.sandboxes[unit] = found  # last in the dict means used last
+        return found
 
     def preflight(self, harness: Harness) -> str | None:
         if harness.call.procedure and self.name == "postgres":
