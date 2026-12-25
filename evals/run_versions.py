@@ -74,7 +74,7 @@ def write_report(rules: list[dict]) -> None:
             saved[name] = json.loads(path.read_text(encoding="utf-8"))
     parts = ["# Eval report", "", "Written by `evals/run_versions.py` from the files in `evals/results/`.", ""]
     parts += [f"- **{n.upper()}** {VERSIONS[n]}: {d['database']}, {d['run_at'][:10]}" for n, d in saved.items()]
-    for source in ("natural", "seeded"):
+    for source in ("natural", "plugin", "seeded"):
         chosen = [r for r in rules if r["source"] == source]
         if chosen and saved:
             parts += ["", f"## {source.capitalize()} rules: {len(chosen)}", ""]

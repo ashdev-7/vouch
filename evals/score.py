@@ -15,7 +15,7 @@ def read_rules() -> list[dict]:
         return []
     rules = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     for rule in rules:
-        if rule["label"] not in LABELS or rule["source"] not in ("natural", "seeded"):
+        if rule["label"] not in LABELS or rule["source"] not in ("natural", "plugin", "seeded"):
             raise ValueError(f"{rule['id']}: label or source is not valid")
     if len({r["id"] for r in rules}) != len(rules):
         raise ValueError("two rules have the same id")

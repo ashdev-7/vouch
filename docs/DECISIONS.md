@@ -43,3 +43,5 @@ One line each, newest last.
 | 26 Dec | A number in our check that the original wording does not mention lowers confidence to low | It is the simplest sign of an invented condition, and it needs no AI |
 | 26 Dec | Rules in the file that we cannot test are listed with the reason | "No silent drops" also holds for other tools' rules |
 | 26 Dec | The plugin's defect note and open question are part of the original wording | The first real file showed that a rule's correct behaviour can be in its defect note. Dropping it would be unfair to the plugin |
+| 26 Dec | On the developer's computer the AI calls can go through Claude Code (`VOUCH_AI=claude-code`) | No API key yet. Same prompts, models, answer checks and log. Public mode refuses it, because a personal plan is not for serving other people |
+| 26 Dec | Rules for the eval are drafted without opening the test database | No verdict can be seen before labelling, because none exists |

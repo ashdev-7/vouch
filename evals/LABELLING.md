@@ -15,7 +15,7 @@ Label by reading the code. **Do not run Vouch or look at its verdicts first** (P
 4. A narrower rule is still true. "Paid *before* the last day gets the discount" is true if the last day counts too.
 5. The second labeller gets 30 rules without your labels. Record both. Settle differences in writing.
 
-One line per rule: `id, unit, when, target, expect, source (natural or seeded), label, labeller, label_note`.
+One line per rule: `id, unit, when, target, expect, source (natural, plugin or seeded), label, labeller, label_note`.
 
 **Watch out:** a changed rule is not always a wrong rule. In the engine trial of 25 December, most of the changed
 rules that did not break still meant something true (`evals/results/engine-trial-postgres.json`). Seeded rules need a

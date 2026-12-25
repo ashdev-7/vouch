@@ -26,6 +26,7 @@ class Settings:
     oracle_user: str = ""
     oracle_password: str = ""
     llm_key: str = ""
+    ai: str = "api"  # or "claude-code", on the developer's computer only
     budget_project: Decimal = Decimal(10)
     budget_day: Decimal = Decimal(3)
     budget_run: Decimal = Decimal("0.50")
@@ -48,6 +49,7 @@ def load(environ=os.environ) -> Settings:
         oracle_user=environ.get("ORACLE_USER", ""),
         oracle_password=environ.get("ORACLE_PASSWORD", ""),
         llm_key=environ.get("VOUCH_LLM_KEY", ""),
+        ai=environ.get("VOUCH_AI") or "api",
         budget_project=Decimal(environ.get("AI_BUDGET_PROJECT_USD") or 10),
         budget_day=Decimal(environ.get("AI_BUDGET_DAY_USD") or 3),
         budget_run=Decimal(environ.get("AI_BUDGET_RUN_USD") or "0.50"),
@@ -66,6 +68,8 @@ def check(settings: Settings) -> list[str]:
     problems = []
     if settings.env not in ("dev", "public"):
         problems.append("APP_ENV must be dev or public")
+    if settings.ai not in ("api", "claude-code") or (settings.public and settings.ai != "api"):
+        problems.append("VOUCH_AI must be api, or claude-code in dev mode")
     if not settings.database_url:
         problems.append("DATABASE_URL is missing")
     if not settings.public:

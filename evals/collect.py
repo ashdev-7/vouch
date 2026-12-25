@@ -1,41 +1,20 @@
-"""Collect rules to label. The output has no verdicts, so that the labeller cannot see them (PRD 22.2).
+"""Add changed versions of rules already labelled "true". They need a label too, and have no verdict (PRD 22.2).
 
-Usage: python evals/collect.py natural <run id>   rules the AI really wrote, from the app's database
-       python evals/collect.py seeded <count>     changed versions of rules already labelled "true"
-Both add to evals/to_label.jsonl. Label there, then move the lines to evals/rules.jsonl.
+Usage: python evals/collect.py <count>
+Adds to evals/to_label.jsonl. Label there, then move the lines to evals/rules.jsonl. evals/draft.py comes first.
 """
 
 import json
-import os
 import random
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.db import Database
 from evals.engine_trial import mutants
 from evals.score import EVALS, read_rules
 
 TARGET = EVALS / "to_label.jsonl"
-
-
-def natural(run_id: str) -> list[dict]:
-    """First versions only. A corrected rule was written after seeing a failing case."""
-    db = Database(os.environ["DATABASE_URL"])
-    db.open()
-    rows = db.all(
-        "SELECT u.name AS unit, r.when_expr, r.target, r.expect_expr, r.cites FROM rule r "
-        "JOIN code_unit u ON u.id = r.unit_id WHERE r.run_id = %s AND r.origin = 'ai' "
-        "AND r.sentence NOT LIKE 'This rule cannot be tested%%' ORDER BY u.id, r.created_at, r.id",
-        [run_id],
-    )
-    db.close()
-    return [
-        {"unit": r["unit"], "when": r["when_expr"], "target": r["target"], "expect": r["expect_expr"],
-         "source": "natural", "cites": r["cites"]}
-        for r in rows
-    ]  # fmt: skip
 
 
 def seeded(count: int) -> list[dict]:
@@ -57,8 +36,7 @@ def seeded(count: int) -> list[dict]:
 
 
 def main() -> None:
-    kind, value = sys.argv[1:3]
-    rows = natural(value) if kind == "natural" else seeded(int(value))
+    rows = seeded(int(sys.argv[1]))
     first = len(read_rules()) + (len(TARGET.read_text(encoding="utf-8").splitlines()) if TARGET.exists() else 0) + 1
     with TARGET.open("a", encoding="utf-8", newline="\n") as file:
         for number, row in enumerate(rows, first):

@@ -7,6 +7,7 @@ from pathlib import Path
 import anthropic
 from pydantic import BaseModel, ValidationError
 
+from ai.claude_code import ClaudeCode
 from app.config import PRICES, Settings
 from app.db import Database, audit
 
@@ -36,8 +37,11 @@ class AiClient:
     def __init__(self, db: Database, settings: Settings, api=None):
         self.db, self.settings = db, settings
         # The SDK waits longer after each failure, adds randomness and respects Retry-After.
-        self.api = api or anthropic.Anthropic(
-            api_key=settings.llm_key or "missing", max_retries=2, timeout=TIMEOUT_SECONDS
+        local = ClaudeCode() if settings.ai == "claude-code" else None
+        self.api = (
+            api
+            or local
+            or anthropic.Anthropic(api_key=settings.llm_key or "missing", max_retries=2, timeout=TIMEOUT_SECONDS)
         )
 
     def ask(
@@ -86,8 +90,10 @@ class AiClient:
             self._log(row, "timeout", start, error=type(error).__name__)
             raise AiError("timeout") from error
         except anthropic.APIError as error:
-            self._log(row, "error", start, error=f"{type(error).__name__} {getattr(error, 'status_code', '')}")
-            raise AiError("error") from error
+            detail = f"{type(error).__name__} {getattr(error, 'status_code', '')}"
+            detail += f" {error}" if self.settings.ai == "claude-code" else ""  # for example a usage limit
+            self._log(row, "error", start, error=detail)
+            raise AiError("error", detail) from error
         status, answer, detail = read(reply, schema)
         self._log(row, status, start, reply.usage, detail)
         if status != "ok":
