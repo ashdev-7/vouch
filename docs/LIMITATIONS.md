@@ -10,11 +10,16 @@ gave the same result on Oracle and on ADempiere's PostgreSQL versions.
 - Five columns that `C_PAYMENT_V` reads are missing from the model file. We add them empty.
 - Rows are made up. What the code reads but our tests never change is listed for each unit in `catalog/harness/` under `not_tested`, and shown with every rule it can affect.
 
-## The PostgreSQL trial is not evidence about Oracle
+## The public site tests on PostgreSQL, not on Oracle
 
-- `invoiceOpen` differs: Oracle rounds to 2 places, PostgreSQL to the currency's precision.
-- `add_months` differs at month ends. The trial uses our own version that follows Oracle.
-- `AD_Sequence_Doc` has no PostgreSQL version. `nextidfunc` does not commit on its own there.
+A live Oracle needs a credit card, which the developer does not have. The site runs ADempiere's own PostgreSQL version of
+each function, names it on every run and in every pull request, and shows the Oracle source. Oracle runs in CI, where
+`evals/compare_databases.py` gives both the same inputs. Its first results are not in yet.
+
+- `invoiceOpen` differs: Oracle rounds to 2 places, PostgreSQL to the currency's precision. Every rule of it says so and cannot get high confidence.
+- `add_months` differs at month ends. PostgreSQL uses our own version that follows Oracle.
+- `AD_Sequence_Doc` has no PostgreSQL version. `nextidfunc` does not commit on its own there, and its rules say so.
+- PostgreSQL has no Oracle error numbers. A rule that names one cannot be tested there.
 
 ## What a result means
 

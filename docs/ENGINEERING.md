@@ -76,6 +76,6 @@ The calls went through Claude Code, four at a time, so the times include startin
 | GitHub is down | Three tries. Approvals stay saved | `test_github.py`: `test_it_gives_up_after_three_tries` |
 | The start button is pressed twice | One run | `test_starting_twice_makes_one_run` |
 | Two people decide at once | The first one counts | `test_who_may_decide_and_only_once` |
-| Oracle cannot be reached | Saved results can still be reviewed | `test_replay_mode_shows_results_but_starts_nothing` |
+| No test database is set up | Saved results can still be reviewed | `test_replay_mode_shows_results_but_starts_nothing` |
 
 A real failure of this kind was found by the first Oracle run and fixed on 26 December (`docs/DECISIONS.md`).

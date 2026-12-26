@@ -4,7 +4,7 @@
 
 | Way | Command | Needs |
 |---|---|---|
-| Quick, a recorded run | `docker compose --profile quick up --build` | Docker |
+| Quick, tests on PostgreSQL | `docker compose --profile quick up --build` | Docker |
 | Full, with Oracle | `docker compose --profile full up --build` | Docker, `.env` from `.env.example` |
 | Pages only, without Docker | `python scripts/dev_server.py` | PostgreSQL, `DATABASE_URL`, `TRIAL_POSTGRES_URL` |
 
@@ -13,7 +13,15 @@ Then open http://localhost:8000. For the quick and pages-only ways the logins ar
 
 On Windows keep the Python environment out of OneDrive: `UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vouch`.
 
-## Set up the cloud database
+## Put the site on Render
+
+1. In Render choose New, then Blueprint, and pick the repository. `render.yaml` asks for nothing.
+2. The two demo passwords are made by Render. Find them under the web service, Environment.
+3. Later add `VOUCH_LLM_KEY` there for new AI runs, and the two `GITHUB_...` values for publishing.
+
+The test database is inside the web service and is rebuilt at every start, so it needs no setup and holds nothing to lose.
+
+## Use a cloud Oracle instead (optional, needs a credit card)
 
 1. Create an Always Free Autonomous Database. Allow access from the host's addresses and turn off "require mTLS".
 2. Set `ORACLE_DSN` to the TLS connection string, and `ORACLE_ADMIN_USER=ADMIN`.

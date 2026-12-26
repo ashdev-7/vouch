@@ -17,8 +17,9 @@ docker compose --profile quick up --build
 ```
 
 Open http://localhost:8000 and sign in as `approver` with `approver-local`. No keys are needed. **No recorded
-run has been saved yet, so the list of runs is empty for now.** The first one follows after the rules are labelled, because it would show
-the answers. For a live run with Oracle, see the [runbook](docs/RUNBOOK.md).
+run has been saved yet, so the list of runs is empty for now.** The first one follows after the rules are labelled,
+because it would show the answers. A new run needs an AI key. Tests use a small PostgreSQL inside the container, with
+ADempiere's PostgreSQL version of the functions. To test on Oracle, see the [runbook](docs/RUNBOOK.md).
 
 ## How it works
 
@@ -26,7 +27,7 @@ the answers. For a live run with Oracle, see the [runbook](docs/RUNBOOK.md).
 flowchart LR
   B[Browser] --> W[FastAPI app: pages, API, worker thread]
   W --> PG[(PostgreSQL: rules, evidence, logs)]
-  W --> OR[(Oracle: sandbox schema)]
+  W --> OR[(Test database: Oracle, or PostgreSQL on the public site)]
   W --> LLM[Claude API]
   W --> GH[GitHub API]
 ```
@@ -53,6 +54,7 @@ DATABASE_URL=postgresql://... uv run --no-sync pytest -q
 |---|---|
 | `core/` | The rule language, input generation, judging. No network |
 | `oracle/` | One attempt against the old program, and undoing it |
+| `postgres/` | The same on ADempiere's PostgreSQL version, where there is no Oracle |
 | `ai/` `jobs/` `github/` | Model calls, the queue and its steps, the pull request |
 | `app/` | Pages, login, settings, logs |
 | `catalog/` | The 15 code units and what may change in each |
