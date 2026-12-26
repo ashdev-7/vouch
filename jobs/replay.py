@@ -90,8 +90,8 @@ def load_run(db: Database, data: dict, unit_ids: dict[str, int], user_id: int) -
         tx.execute(
             "INSERT INTO run (id, started_by, status, config, budget_usd, created_at, finished_at) "
             "VALUES (%s, %s, 'ready', %s, %s, %s, %s)",
-            [run["id"], user_id, Jsonb(run["config"] | {"recorded_from": data["database"]}), run["budget_usd"],
-             run["created_at"], run["finished_at"]],
+            [run["id"], user_id, Jsonb(run["config"] | {"tested_on": f"{data['database']}, recorded"}),
+             run["budget_usd"], run["created_at"], run["finished_at"]],
         )  # fmt: skip
         for unit in data["units"]:
             tx.execute(

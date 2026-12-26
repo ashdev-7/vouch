@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.config import Settings
 from app.main import create_app
-from evals.postgres_trial import TrialAccess
+from postgres.access import PostgresAccess
 from scripts.migrate import migrate
 from tests.conftest import SAVED, FakeAi
 
@@ -39,7 +39,7 @@ def main() -> None:
         engineer_password="engineer-local",  # noqa: S106
         approver_password="approver-local",  # noqa: S106
     )
-    app = create_app(settings, TrialAccess(os.environ["TRIAL_POSTGRES_URL"]), Repeating())
+    app = create_app(settings, PostgresAccess(os.environ["TRIAL_POSTGRES_URL"]), Repeating())
     uvicorn.run(app, host="127.0.0.1", port=8000, access_log=False)
 
 

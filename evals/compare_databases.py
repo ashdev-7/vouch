@@ -1,0 +1,75 @@
+"""Does ADempiere's PostgreSQL version do the same as its Oracle version? Same inputs, both databases.
+
+The public site tests on PostgreSQL, so this says how far its results can be trusted for the Oracle code.
+Error numbers are not compared, because PostgreSQL has none: both must only stop with an error.
+Usage: python evals/compare_databases.py [inputs per unit]   (needs both databases)
+Writes evals/results/compare-databases.json.
+"""
+
+import sys
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from core.harness import Harness, harnesses, source_text, units
+from core.inputs import generate
+from core.judge import Outcome
+from core.values import show
+from evals.tester import connect, save
+from postgres.build import FILES
+
+KEPT = 5  # differing inputs written down for each unit
+
+
+def same(a: Outcome, b: Outcome, harness: Harness) -> bool:
+    """As strict as the judge: numbers may differ by the tolerance of the harness file, which is 0 by default."""
+    if a.kind != b.kind:
+        return False
+    for name, spec in harness.observe.items() if a.kind == "ok" else ():
+        x, y = a.values[name], b.values[name]
+        if spec.type == "number" and x is not None and y is not None:
+            if abs(x - y) > spec.tolerance:
+                return False
+        elif x != y:
+            return False
+    return True
+
+
+def words(outcome: Outcome) -> str:
+    if outcome.kind != "ok":
+        return f"{outcome.kind}: {outcome.detail}"
+    return ", ".join(f"{name} is {show(value)}" for name, value in outcome.values.items())
+
+
+def compare(harness: Harness, oracle, postgres, count: int) -> dict:
+    (left, today), (right, other_day) = oracle.sandbox(harness.unit), postgres.sandbox(harness.unit)
+    if today != other_day:
+        sys.exit("The two databases are on different days. Run it again")
+    inputs = generate(harness, [], source_text(units()[harness.unit]["path"]), today, 1, count)
+    different = []
+    for env in inputs:
+        a, b = left.run(env, today), right.run(env, today)
+        if not same(a, b, harness):
+            different.append({"input": env, "oracle": words(a), "postgres": words(b)})
+    return {"unit": harness.unit, "inputs": len(inputs), "different": len(different), "examples": different[:KEPT]}
+
+
+def main(count: int) -> None:
+    oracle, postgres = connect("oracle"), connect("postgres")
+    found = [compare(h, oracle, postgres, count) for name, h in harnesses().items() if name in FILES]
+    for unit in found:
+        print(f"{unit['unit']:22} {unit['inputs'] - unit['different']} of {unit['inputs']} the same")
+        for case in unit["examples"][:1]:
+            print(f"      {case}")
+    now = datetime.now().isoformat(timespec="seconds")
+    save("compare-databases", {"run_at": now, "only_on_oracle": sorted(set(harnesses()) - set(FILES)), "units": found})
+    total, wrong = sum(u["inputs"] for u in found), sum(u["different"] for u in found)
+    units_wrong = [u["unit"] for u in found if u["different"]]
+    print(
+        f"{total - wrong} of {total} inputs gave the same result. Units that differ: {', '.join(units_wrong) or 'none'}"
+    )
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 300)

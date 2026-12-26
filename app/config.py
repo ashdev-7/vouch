@@ -25,6 +25,7 @@ class Settings:
     oracle_dsn: str = ""
     oracle_user: str = ""
     oracle_password: str = ""
+    sandbox_url: str = ""  # an empty PostgreSQL database to test on where there is no Oracle. Vouch wipes it
     llm_key: str = ""
     ai: str = "api"  # or "claude-code", on the developer's computer only
     worker: bool = True  # VOUCH_WORKER=off: this copy only serves pages, and others do the runs
@@ -35,6 +36,10 @@ class Settings:
     github_repo: str = ""
     engineer_password: str = ""
     approver_password: str = ""
+
+    @property
+    def has_ai(self) -> bool:
+        return bool(self.llm_key) or self.ai == "claude-code"
 
     @property
     def public(self) -> bool:
@@ -49,6 +54,7 @@ def load(environ=os.environ) -> Settings:
         oracle_dsn=environ.get("ORACLE_DSN", ""),
         oracle_user=environ.get("ORACLE_USER", ""),
         oracle_password=environ.get("ORACLE_PASSWORD", ""),
+        sandbox_url=environ.get("SANDBOX_URL", ""),
         llm_key=environ.get("VOUCH_LLM_KEY", ""),
         ai=environ.get("VOUCH_AI") or "api",
         worker=environ.get("VOUCH_WORKER") != "off",
@@ -86,11 +92,6 @@ def check(settings: Settings) -> list[str]:
             problems.append(f"{name} must have at least 10 characters")
     if settings.engineer_password and settings.engineer_password == settings.approver_password:
         problems.append("the two demo passwords must differ")
-    for name, value in (
-        ("VOUCH_LLM_KEY", settings.llm_key),
-        ("GITHUB_TOKEN", settings.github_token),
-        ("GITHUB_RULEBOOK_REPO", settings.github_repo),
-    ):
-        if not value:
-            problems.append(f"{name} is missing")
+    if settings.sandbox_url and settings.sandbox_url == settings.database_url:
+        problems.append("SANDBOX_URL must be another database than DATABASE_URL, because Vouch wipes it")
     return problems

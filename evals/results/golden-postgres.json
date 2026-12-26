@@ -1,6 +1,6 @@
 {
  "database": "postgres",
- "run_at": "2026-12-26T11:49:09",
+ "run_at": "2026-12-26T23:24:32",
  "preflight": {
   "currencyRound": "passed",
   "nextBusinessDay": "passed",

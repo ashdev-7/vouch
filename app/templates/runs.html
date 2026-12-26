@@ -3,6 +3,7 @@
 <h1>Start a run</h1>
 {% set usable = units|rejectattr("problem")|list %}
 {% if not usable %}<p class="notice">No unit can be tested at the moment. The reason is beside each one.</p>{% endif %}
+{% if no_ai %}<p class="notice">{{ no_ai }}.</p>{% endif %}
 <form method="post" action="/runs" hx-get="/runs/estimate" hx-trigger="change" hx-target="#estimate" hx-params="units">
   <input type="hidden" name="csrf_token" value="{{ csrf }}">
   <input type="hidden" name="key" value="{{ key }}">
@@ -21,7 +22,7 @@
     {% endfor %}
     </tbody>
   </table></div>
-  <p class="actions"><button {{ "disabled" if not usable }}>Start run</button>
+  <p class="actions"><button {{ "disabled" if not usable or no_ai }}>Start run</button>
     <span id="estimate" aria-live="polite">About {{ each|money }} of AI use for each unit</span></p>
 </form>
 
@@ -32,7 +33,7 @@
   <input type="hidden" name="csrf_token" value="{{ csrf }}">
   <input type="hidden" name="key" value="{{ import_key }}">
   <label>Rules file <input type="file" name="file" accept=".json,application/json" required></label>
-  <button class="plain" {{ "disabled" if not usable }}>Test these rules</button>
+  <button class="plain" {{ "disabled" if not usable or no_ai }}>Test these rules</button>
 </form>
 
 <h2>Past runs</h2>

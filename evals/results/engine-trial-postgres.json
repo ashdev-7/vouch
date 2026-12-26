@@ -1,6 +1,6 @@
 {
  "database": "postgres",
- "seconds": 65.3,
+ "seconds": 90.0,
  "believed_true": [
   {
    "unit": "currencyRound",

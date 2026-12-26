@@ -12,10 +12,19 @@ from core.inputs import LIMIT, generate
 from core.language import CannotTest, evaluate, parse, variables
 
 ENOUGH = 20
+NO_NUMBER = 0  # an error from a database that does not give Oracle's error numbers
 
 
 class SandboxFault(Exception):
     """Our test database is at fault. The unit stops, and no rule is blamed for it."""
+
+
+class DayChanged(Exception):
+    """Midnight passed. The step is repeated with the new date."""
+
+
+class ResetMismatch(SandboxFault):
+    """The tables are not what they were before. Nothing after this can be trusted."""
 
 
 @dataclass
@@ -78,6 +87,8 @@ def agrees(expected, outcome: Outcome, target: str, harness: Harness) -> bool:
     if target == "error":
         if expected is not None and (isinstance(expected, bool) or not isinstance(expected, Decimal)):
             raise CannotTest("the rule does not give an error number")
+        if expected is not None and outcome.error == NO_NUMBER:
+            raise CannotTest("this test database does not give Oracle's error numbers")
         return expected == (None if outcome.error is None else Decimal(outcome.error))
     if outcome.kind != "ok":
         return False

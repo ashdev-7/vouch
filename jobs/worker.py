@@ -9,14 +9,13 @@ from ai.client import AiClient, AiError
 from app.db import Database, audit
 from app.logs import context
 from core.harness import harnesses
-from core.judge import SandboxFault
+from core.judge import DayChanged, ResetMismatch, SandboxFault
 from jobs import queue
 from jobs.evidence import Evidence
 from jobs.locks import UnitLocks
 from jobs.steps import UnitSteps
 from jobs.units import check_units
 from oracle.preflight import preflight
-from oracle.sandbox import DayChanged, ResetMismatch
 
 log = logging.getLogger("vouch.worker")
 STEPS = ("extract", "attack", "repair", "gaps")
@@ -51,6 +50,8 @@ class Worker:
         is_valid = self.sandboxes.is_valid
 
         def one(harness) -> str | None:
+            if reason := self.sandboxes.missing(harness.unit):
+                return reason
             with self.locks.hold(harness.unit, self._check_closing):
                 return preflight(harness, self.sandboxes.open, is_valid)
 

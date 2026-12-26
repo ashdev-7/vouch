@@ -1,7 +1,7 @@
 """Store and reuse what the old program did, and what that says about each rule."""
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import date
 
 from psycopg.types.json import Jsonb
@@ -29,7 +29,7 @@ class Evidence:
 
     def run(self, env: dict, fresh: bool = False) -> Outcome:
         self.check_stop()
-        key = cache_key(self.unit["content_hash"], self.harness.digest, env, self.today)
+        key = cache_key(f"{self.sandbox.name} {self.unit['content_hash']}", self.harness.digest, env, self.today)
         if not fresh and key in self.known:
             return self.known[key]
         outcome = self.sandbox.run(env, self.today)
@@ -69,10 +69,16 @@ def input_of(row: dict) -> tuple[dict, date]:
 
 
 def save_verdict(
-    db: Database, job: dict, harness: Harness, rule: dict, verdict: Verdict, translation: list[str] | None = None
+    db: Database,
+    job: dict,
+    harness: Harness,
+    rule: dict,
+    verdict: Verdict,
+    translation: list[str] | None = None,
+    differs: Iterable[str] = (),
 ) -> None:
-    """The rule's status, confidence and evidence, in one transaction."""
-    not_tested = blind_spots(harness, [check.env for check in verdict.checks])
+    """The rule's status, confidence and evidence, in one transaction. differs: how the tested code differs."""
+    not_tested = [*differs, *blind_spots(harness, [check.env for check in verdict.checks])]
     level, why = confidence(verdict, rule["version"] - 1, translation=translation, not_tested=not_tested)
     if verdict.timeouts:
         why = [*why, f"{verdict.timeouts} inputs ran out of time and were left out"]

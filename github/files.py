@@ -30,6 +30,7 @@ def rule_file(rule: dict) -> str:
         "commit": rule["commit_sha"],
         "lines": [[c["start"], c["end"]] for c in rule["cites"]],
         "evidence": {
+            "tested_on": rule["tested_on"],
             "matching_inputs": rule["applicable"],
             "inputs_tried": rule["tries"],
             "confidence": rule["confidence"],
@@ -54,7 +55,7 @@ def rule_file(rule: dict) -> str:
             rule["sentence"],
             "",
             f"**Evidence:** no break found in {rule['applicable']} matching inputs, out of {rule['tries']} tried. "
-            "This is not a proof.",
+            f"Tested on {rule['tested_on']}. This is not a proof.",
             "",
             *(["**Not tested, so the rule could still be wrong here:**", "", *limits, ""] if limits else []),
             f"**Reason for approval:** {one_line(rule['reason'])}",
@@ -103,6 +104,8 @@ def readme(run: dict, counts: dict[str, int], gaps: list[dict]) -> str:
         f"# Rules from run {str(run['id'])[:8]}",
         "",
         "Each rule was tested against the original program and approved by a person.",
+        "",
+        f"Tested on {run['config'].get('tested_on', 'an unnamed database')}.",
         "",
         "| | Rules |",
         "|---|---|",

@@ -17,7 +17,7 @@ from core.claims import doubts
 from core.gaps import find_gaps
 from core.harness import Harness
 from core.inputs import generate
-from core.judge import attack, parse_rule
+from core.judge import NO_NUMBER, attack, parse_rule
 from core.render import sentence
 from core.values import show
 from jobs.evidence import failing_cases, input_of, outcome_of, save_verdict
@@ -104,7 +104,7 @@ class UnitSteps:
             translation = None
             if rule["origin"] == "imported":
                 translation = doubts(wording[rule["claim_id"]], rule["when_expr"], rule["expect_expr"])
-            save_verdict(self.db, self.job, self.harness, rule, verdict, translation)
+            save_verdict(self.db, self.job, self.harness, rule, verdict, translation, evidence.sandbox.differs)
 
     def repair(self) -> None:
         """Up to two corrections for each broken rule. Every version stays in the record."""
@@ -174,7 +174,7 @@ class UnitSteps:
 def actual(outcome, target: str) -> str:
     """What the old program did, in words."""
     if outcome.kind == "app_error":
-        return f"error {outcome.error}"
+        return "an error" if outcome.error == NO_NUMBER else f"error {outcome.error}"
     if target == "error":
         return "no error"
     return show(outcome.values.get(target))

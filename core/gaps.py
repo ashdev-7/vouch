@@ -6,7 +6,7 @@ from datetime import date
 from lark import Tree
 
 from core.harness import Harness, base_case
-from core.judge import Outcome, differences
+from core.judge import NO_NUMBER, Outcome, differences
 from core.language import CannotTest, evaluate
 from core.values import show
 
@@ -59,6 +59,7 @@ def describe(env: dict, outcome: Outcome, base: dict, harness: Harness) -> str:
     changed = [f"{harness.variables[n].label} is {show(v)}" for n, v in differences(env, base).items()]
     start = "In the normal case" if not changed else "When " + " and ".join(changed)
     if outcome.kind == "app_error":
-        return f"{start}, the program stops with error {outcome.error}."
+        which = "an error" if outcome.error == NO_NUMBER else f"error {outcome.error}"
+        return f"{start}, the program stops with {which}."
     results = [f"{harness.observe[n].label} is {show(v)}" for n, v in outcome.values.items()]
     return f"{start}, {' and '.join(results)}."

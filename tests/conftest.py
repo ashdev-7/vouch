@@ -22,6 +22,7 @@ def new_database():
         admin.execute(f"CREATE DATABASE {name}")
         yield make_conninfo(URL, dbname=name)
         admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
+        admin.execute(f"DROP ROLE IF EXISTS {name}_run")
 
 
 @pytest.fixture
@@ -38,11 +39,13 @@ def trial_database():
 def trial(trial_database):
     """ADempiere's PostgreSQL functions in place of Oracle."""
     from core.sources import CACHE
-    from evals.postgres_trial import TrialAccess
+    from postgres.access import PostgresAccess
 
     if not (CACHE / "postgresql").exists():
         pytest.skip("run scripts/fetch_adempiere.py --postgres first")
-    return TrialAccess(trial_database)
+    access = PostgresAccess(trial_database)
+    assert access.is_awake()
+    return access
 
 
 class FakeAi:

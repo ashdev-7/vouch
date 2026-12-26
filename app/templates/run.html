@@ -4,6 +4,7 @@
 <h1>Run of {{ run.created_at|when }}</h1>
 <p><span class="tag {{ run.status }}">{{ words[run.status] }}</span> started by {{ run.username }}
   {% if run.error %}<span class="reason">{{ run.error }}</span>{% endif %}</p>
+{% if run.config.tested_on %}<p class="quiet">Tested on {{ run.config.tested_on }}.</p>{% endif %}
 {% if run.config.source %}
 <p>{{ claims }} rules from {{ run.config.source.tool }}, file {{ run.config.source.file }}.
   {% if not active %}<strong>{{ broke }} broke</strong> when tested against the old program.{% endif %}</p>

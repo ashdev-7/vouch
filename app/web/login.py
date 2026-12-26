@@ -50,5 +50,5 @@ def ready(request: Request):
         database = state.db.one("SELECT 1 AS ok") is not None
     except (Error, PoolTimeout):
         database = False
-    checks = {"postgresql": database, "oracle": state.sandboxes.is_awake()}
+    checks = {"postgresql": database, "test_database": state.sandboxes.is_awake()}
     return JSONResponse({k: "ok" if v else "unavailable" for k, v in checks.items()}, 200 if database else 503)

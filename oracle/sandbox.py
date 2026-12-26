@@ -8,21 +8,13 @@ from decimal import Decimal
 import oracledb
 
 from core.harness import Harness, key_column, model, place
-from core.judge import Outcome, SandboxFault
+from core.judge import DayChanged, Outcome, ResetMismatch, SandboxFault
 from core.values import tidy
 from oracle.pool import OraclePool
 
 CHECK_EVERY = 25
 APP_ERRORS = {1403, 1422, 1476, 6502, 6503, 1839, 1840, 1841, 1843, 1847, 1858, 1861}
 TYPES = {"number": Decimal, "date": oracledb.DB_TYPE_DATE, "text": oracledb.DB_TYPE_VARCHAR}
-
-
-class DayChanged(Exception):
-    """Midnight passed. The step is repeated with the new date."""
-
-
-class ResetMismatch(SandboxFault):
-    """The tables are not what they were before. Nothing after this can be trusted."""
 
 
 def sort_error(error: oracledb.Error) -> Outcome:
@@ -42,6 +34,7 @@ class Sandbox:
     """One unit's use of the test database. Not shared between threads."""
 
     name = "oracle"
+    differs = ()  # it runs the code that is shown
 
     def __init__(self, pool: OraclePool, harness: Harness):
         self.pool, self.harness = pool, harness

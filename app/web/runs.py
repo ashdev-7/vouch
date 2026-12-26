@@ -17,6 +17,7 @@ from github.publish import NothingApproved, publish
 from jobs import queue
 
 router = APIRouter()
+NO_AI = "This site has no AI key yet, so it cannot start a new run. Open a recorded run instead"
 GUESS = Decimal("0.02")  # per unit, used until there are real calls to learn from
 
 
@@ -50,6 +51,7 @@ def show_runs(request: Request, user: dict = Depends(current_user)):
         past=past,
         each=cost_per_unit(db),
         key=secrets.token_hex(16),
+        no_ai=None if request.app.state.has_ai else NO_AI,
         import_key=secrets.token_hex(16),
     )
 
@@ -96,6 +98,9 @@ def usable_units(request: Request) -> set[str]:
 def begin(request: Request, user: dict, names: list[str], config: dict, key: str, claims=()) -> RedirectResponse:
     """Put the run in the queue, within the limits for one user. The same key leads to the same run."""
     state, db = request.app.state, request.app.state.db
+    if not state.has_ai:
+        raise Problem(409, NO_AI)
+    config |= {"tested_on": state.sandboxes.label}
     if known := db.one("SELECT id FROM run WHERE idempotency_key = %s", [key]):
         return RedirectResponse(f"/runs/{known['id']}", 303)
     ids = {name: state.unit_ids[name] for name in names}

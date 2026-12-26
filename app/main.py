@@ -24,7 +24,8 @@ from github.api import GitHub
 from jobs.replay import recorded_on
 from jobs.units import sync_units
 from jobs.worker import Worker
-from oracle.access import NoOracle, OracleAccess
+from oracle.access import NoDatabase, OracleAccess
+from postgres.access import PostgresAccess
 
 log = logging.getLogger("vouch.web")
 HEADERS = {
@@ -42,13 +43,7 @@ def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bo
     settings = settings or config.load()
     logs.set_up()
     db = Database(settings.database_url)
-    if sandboxes is None:
-        has_oracle = settings.oracle_dsn and settings.oracle_password
-        sandboxes = (
-            OracleAccess(settings.oracle_user, settings.oracle_password, settings.oracle_dsn)
-            if has_oracle
-            else NoOracle(recorded_on())
-        )
+    sandboxes = sandboxes or test_database(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -64,6 +59,7 @@ def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bo
 
     app = FastAPI(title="Vouch", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings, app.state.db, app.state.sandboxes = settings, db, sandboxes
+    app.state.has_ai = bool(ai_api) or settings.has_ai
     app.state.sessions, app.state.limit = Sessions(settings), RateLimit()
     app.state.github = github or GitHub(settings.github_token, settings.github_repo)
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
@@ -73,6 +69,15 @@ def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bo
     for kind in (Problem, HTTPException, RequestValidationError, Exception):
         app.add_exception_handler(kind, show_error)
     return app
+
+
+def test_database(settings):
+    """Oracle if it is set up, otherwise PostgreSQL, otherwise only saved results."""
+    if settings.oracle_dsn and settings.oracle_password:
+        return OracleAccess(settings.oracle_user, settings.oracle_password, settings.oracle_dsn)
+    if settings.sandbox_url:
+        return PostgresAccess(settings.sandbox_url)
+    return NoDatabase(recorded_on())
 
 
 async def around_request(request: Request, call_next) -> Response:

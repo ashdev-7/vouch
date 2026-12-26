@@ -13,10 +13,10 @@ from core.judge import Outcome, Verdict, attack, differences, parse_rule
 from core.language import CannotTest
 from core.render import sentence
 from core.sources import ROOT
-from evals.postgres_trial import PostgresSandbox
 from oracle.pool import OraclePool
 from oracle.preflight import preflight, valid_in
 from oracle.sandbox import Sandbox
+from postgres.access import PostgresAccess
 
 OPEN_AT_ONCE = 2
 FIXED = "add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset"
@@ -98,10 +98,10 @@ def connect(kind: str) -> Tester:
         pool = OraclePool("VOUCH_RUN", os.environ["ORACLE_PASSWORD"], os.environ["ORACLE_DSN"])
         return Tester(lambda harness: Sandbox(pool, harness), valid_in(pool), kind)
     url = os.environ["TRIAL_POSTGRES_URL"]
-    builder = PostgresSandbox(url)
-    builder.build(builder.today())
-    builder.close()
-    return Tester(lambda harness: PostgresSandbox(url, harness), lambda _: True, kind)
+    access = PostgresAccess(url)
+    if not access.is_awake():
+        sys.exit("The trial database does not answer")
+    return Tester(access.open, access.is_valid, kind)
 
 
 def save(name: str, data) -> None:

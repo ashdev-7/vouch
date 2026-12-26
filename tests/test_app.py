@@ -5,8 +5,9 @@ import threading
 import pytest
 from fastapi.testclient import TestClient
 
+from core.harness import source_text, units
 from jobs import queue
-from oracle.access import NoOracle
+from oracle.access import NoDatabase
 from scripts.migrate import migrate
 from tests.conftest import SAVED
 from tests.fake_site import PASSWORDS, Site
@@ -73,6 +74,10 @@ def test_one_unit_from_start_to_pull_request(finished):
     for _ in range(2):
         assert engineer.post(f"{address}/publish").status_code == 303
     assert len(site.hub.pulls) == 1
+    assert "Tested on ADempiere's PostgreSQL version" in site.hub.pulls[0]["body"]
+    assert any(
+        "Tested on ADempiere's PostgreSQL version" in text for name, text in site.hub.files.items() if "rules/" in name
+    )
     names = sorted(site.hub.files)
     assert [n.split("/")[0] for n in names] == ["README.md", "rules", "tests"]
     text = site.hub.files[names[1]]
@@ -171,7 +176,7 @@ def test_pages_need_a_login_and_send_safe_headers(site):
     missing = visitor.get("/nope")
     assert missing.status_code == 404 and "Reference:" in missing.text
     assert visitor.get("/healthz").json() == {"status": "ok"}
-    assert visitor.get("/readyz").json() == {"postgresql": "ok", "oracle": "ok"}
+    assert visitor.get("/readyz").json() == {"postgresql": "ok", "test_database": "ok"}
 
 
 def test_two_workers_never_get_the_same_job(site):
@@ -232,7 +237,7 @@ def test_changed_code_makes_approved_rules_stale(finished):
 
 def test_replay_mode_shows_results_but_starts_nothing(empty_database):
     migrate(empty_database)
-    site = Site(empty_database, NoOracle())
+    site = Site(empty_database, NoDatabase())
     with TestClient(site.app):
         page = site.browser("engineer").get("/").text
         assert "Replay mode" in page and "No unit can be tested" in page
@@ -251,7 +256,7 @@ def test_a_recorded_run_can_be_reviewed_elsewhere(finished, trial):
     assert "source_text" not in json.dumps(data)
     for url in new_database():
         migrate(url)
-        other = Site(url, NoOracle("1 January 2026"))
+        other = Site(url, NoDatabase("1 January 2026"))
         with TestClient(other.app):
             ids = other.app.state.unit_ids
             assert load_run(other.db, data, ids, 1) and not load_run(other.db, data, ids, 1)
@@ -260,3 +265,25 @@ def test_a_recorded_run_can_be_reviewed_elsewhere(finished, trial):
             page = other.browser("approver").get(f"{address}/review?rule={held['id']}").text
             assert "No break found in" in page and "results recorded on 1 January 2026" in page
             assert decide(other.browser("approver"), held).status_code == 303
+
+
+def test_a_rule_of_a_unit_that_differs_on_postgres_says_so_and_is_never_high(empty_database, trial):
+    migrate(empty_database)
+    rule = {"title": "Open amount", "kind": "calculation", "when": "true", "target": "error", "expect": "null"}
+    source = source_text(units()["invoiceOpen"]["path"]).splitlines()
+    line = next(i for i, text in enumerate(source, 1) if text.strip().startswith("RETURN"))
+    rule["cites"] = [{"start": line, "end": line, "quote": source[line - 1].strip()}]
+    site = Site(empty_database, trial, {"rules": [rule], "not_expressible": []})
+    with TestClient(site.app):
+        start(site, site.browser("engineer"), units="invoiceOpen")
+        assert site.worker.step()
+        found = rules(site)["Open amount"]
+        assert (found["status"], found["confidence"]) == ("held", "medium")
+        assert "Oracle code rounds to 2 places" in found["not_tested"][0]
+
+
+def test_without_an_ai_key_nothing_starts_and_the_page_says_why(site):
+    site.app.state.has_ai = False
+    assert "no AI key" in site.browser("engineer").get("/").text
+    refused = start(site, site.browser("engineer"))
+    assert refused.status_code == 409 and "no AI key" in refused.text
