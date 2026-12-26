@@ -3,7 +3,7 @@
 import logging
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 
 from ai.client import AiClient, AiError
 from app.db import Database, audit
@@ -12,6 +12,7 @@ from core.harness import harnesses
 from core.judge import SandboxFault
 from jobs import queue
 from jobs.evidence import Evidence
+from jobs.locks import UnitLocks
 from jobs.steps import UnitSteps
 from jobs.units import check_units
 from oracle.preflight import preflight
@@ -29,14 +30,10 @@ class Stopped(Exception):
 class Worker:
     def __init__(self, db: Database, ai: AiClient, sandboxes, unit_ids: dict[str, int], pause: float = 1.0):
         self.db, self.ai, self.sandboxes, self.unit_ids, self.pause = db, ai, sandboxes, unit_ids, pause
-        self.stopping, self.active, self.cancelled = threading.Event(), set(), set()
+        self.stopping, self.active, self.cancelled = threading.Event(), set(), set()  # (job, lease)
         self.asleep_since: float | None = None
         self.threads: list[threading.Thread] = []
-        self.locks = {name: threading.Lock() for name in harnesses()}
-        # A unit that commits changes its tables for everybody, so units that share them take turns.
-        committing = [h for h in harnesses().values() if h.reset == "restore"]
-        shared, one = {t for h in committing for t in h.tables}, threading.Lock()
-        self.locks |= {n: one for n, h in harnesses().items() if shared & set(h.tables)}
+        self.locks = UnitLocks(db)
 
     def start(self) -> None:
         jobs = [self._beat, *[self._loop] * UNITS_AT_ONCE]
@@ -54,7 +51,7 @@ class Worker:
         is_valid = self.sandboxes.is_valid
 
         def one(harness) -> str | None:
-            with self.locks[harness.unit]:
+            with self.locks.hold(harness.unit, self._check_closing):
                 return preflight(harness, self.sandboxes.open, is_valid)
 
         check_units(self.db, self.unit_ids, one)
@@ -75,6 +72,8 @@ class Worker:
     def _guard(self, work) -> None:
         try:
             work()
+        except Stopped:
+            pass
         except Exception:
             log.exception("background work failed")
 
@@ -96,12 +95,15 @@ class Worker:
         job = queue.claim(self.db)
         if job is None:
             return False
-        self.active.add(job["id"])
+        held = (job["id"], job["lease"])
+        self.active.add(held)
         try:
             self._do(job)
+        except queue.LostJob:
+            log.warning("another worker has taken over job %s", job["id"])
         finally:
-            self.active.discard(job["id"])
-            self.cancelled.discard(job["id"])
+            self.active.discard(held)
+            self.cancelled.discard(held)
         return True
 
     def _awake(self) -> bool:
@@ -118,8 +120,13 @@ class Worker:
             self.asleep_since = None
         return False
 
+    def _check_closing(self) -> None:
+        if self.stopping.is_set():
+            raise Stopped
+
     def _check_stop(self, job: dict) -> None:
-        if self.stopping.is_set() or job["id"] in self.cancelled:
+        self._check_closing()
+        if (job["id"], job["lease"]) in self.cancelled:
             raise Stopped
 
     def _do(self, job: dict) -> None:
@@ -132,12 +139,14 @@ class Worker:
             with self._evidence(job, unit) as open_evidence:
                 harness = harnesses()[unit["name"]]
                 self._steps(job, UnitSteps(self.db, self.ai, job, unit, harness, open_evidence))
+        except queue.LostJob:
+            raise
         except Stopped:
-            if job["id"] not in self.cancelled:
-                return queue.give_back(self.db, job["id"])
+            if (job["id"], job["lease"]) not in self.cancelled:
+                return queue.give_back(self.db, job)
             error = "Cancelled"
         except DayChanged:
-            return queue.give_back(self.db, job["id"])  # the same step runs again with the new date
+            return queue.give_back(self.db, job)  # the same step runs again with the new date
         except AiError as problem:
             error = str(problem)
         except ResetMismatch as problem:
@@ -160,7 +169,7 @@ class Worker:
         for step in STEPS[STEPS.index(job["step"]) :]:
             self._check_stop(job)
             job["step"] = step
-            queue.next_step(self.db, job["id"], step)
+            queue.next_step(self.db, job, step)
             start = time.perf_counter()
             getattr(steps, step)()
             log.info("step %s done", step, extra={"duration_ms": _ms(start)})
@@ -169,40 +178,32 @@ class Worker:
     def _evidence(self, job: dict, unit: dict):
         """Gives a function that opens the test database on first use, and always closes it."""
         opened: list[Evidence] = []
-        lock = self.locks[unit["name"]]
+        with ExitStack() as at_the_end:  # closes the sandbox first, then frees the unit
 
-        def open_once() -> Evidence:
-            if not opened:
-                lock.acquire()
-                try:
+            def open_once() -> Evidence:
+                if not opened:
+                    stop = lambda: self._check_stop(job)  # noqa: E731
+                    at_the_end.enter_context(self.locks.hold(unit["name"], stop))
                     harness = harnesses()[unit["name"]]
                     sandbox = self.sandboxes.open(harness)
-                    stop = lambda: self._check_stop(job)  # noqa: E731
+                    at_the_end.callback(sandbox.close)
                     opened.append(Evidence(self.db, sandbox, unit, harness, sandbox.today(), stop))
-                except BaseException:
-                    lock.release()
-                    raise
-            return opened[0]
+                return opened[0]
 
-        try:
             yield open_once
             if opened:
                 opened[0].sandbox.verify()
-        finally:
-            if opened:
-                try:
-                    opened[0].sandbox.close()
-                finally:
-                    lock.release()
 
     def _leave_nothing_open(self, job: dict, reason: str) -> None:
         """A rule that was not tested must say so (PRD 4.4: environment error)."""
-        self.db.run(
-            "UPDATE rule SET status = 'cannot_test', confidence = 'low', "
-            "confidence_why = jsonb_build_array(%s::text) "
-            "WHERE run_id = %s AND unit_id = %s AND status IN ('draft', 'testable')",
-            [reason, job["run_id"], job["unit_id"]],
-        )
+        with self.db.tx() as tx:
+            queue.hold(tx, job)
+            tx.execute(
+                "UPDATE rule SET status = 'cannot_test', confidence = 'low', "
+                "confidence_why = jsonb_build_array(%s::text) "
+                "WHERE run_id = %s AND unit_id = %s AND status IN ('draft', 'testable')",
+                [reason, job["run_id"], job["unit_id"]],
+            )
 
 
 def _ms(start: float) -> int:

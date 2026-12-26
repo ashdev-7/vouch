@@ -58,7 +58,7 @@ DATABASE_URL=postgresql://... uv run --no-sync pytest -q
 
 ## Documents
 
-[Requirements](docs/PRD.md) · [Guardrails, cost, hardening, observability and reliability](docs/ENGINEERING.md) · [Status](docs/STATUS.md) · [Decisions](docs/DECISIONS.md) ·
+[Requirements](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Guardrails, cost, hardening, observability and reliability](docs/ENGINEERING.md) · [Status](docs/STATUS.md) · [Decisions](docs/DECISIONS.md) ·
 [Data cleaning](docs/DATA_CLEANING.md) · [Runbook](docs/RUNBOOK.md) · [Limitations](docs/LIMITATIONS.md)
 
 ## Credit

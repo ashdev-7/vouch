@@ -11,6 +11,7 @@ from core.confidence import confidence
 from core.harness import Harness
 from core.judge import Outcome, Verdict
 from core.values import cache_key, from_json, pack, to_json, unpack
+from jobs.queue import hold
 
 
 class Evidence:
@@ -66,7 +67,7 @@ def input_of(row: dict) -> tuple[dict, date]:
     return env, env.pop("today")
 
 
-def save_verdict(db: Database, rule: dict, verdict: Verdict, translation: list[str] | None = None) -> None:
+def save_verdict(db: Database, job: dict, rule: dict, verdict: Verdict, translation: list[str] | None = None) -> None:
     """The rule's status, confidence and evidence, in one transaction."""
     level, why = confidence(verdict, repairs=rule["version"] - 1, translation=translation)
     if verdict.timeouts:
@@ -74,6 +75,7 @@ def save_verdict(db: Database, rule: dict, verdict: Verdict, translation: list[s
     if verdict.status in ("unstable", "cannot_test") and verdict.reason not in why:
         why = [verdict.reason, *why]
     with db.tx() as tx:
+        hold(tx, job)
         with tx.cursor() as cursor:
             cursor.executemany(
                 "INSERT INTO rule_attempt (rule_id, attempt_id, verdict, expected, minimal) "

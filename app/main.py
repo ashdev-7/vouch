@@ -56,7 +56,7 @@ def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bo
         seed_users(db, settings)
         app.state.unit_ids = sync_units(db)
         app.state.worker = Worker(db, AiClient(db, settings, ai_api), sandboxes, app.state.unit_ids)
-        if work:
+        if work and settings.worker:
             app.state.worker.start()
         yield
         app.state.worker.stop()

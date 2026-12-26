@@ -15,7 +15,7 @@ set_json_dumps(lambda value: json.dumps(value, default=str))
 class Database:
     def __init__(self, url: str):
         self.pool = ConnectionPool(
-            url, min_size=1, max_size=8, timeout=10, open=False, kwargs={"row_factory": dict_row}
+            url, min_size=1, max_size=10, timeout=10, open=False, kwargs={"row_factory": dict_row}
         )
 
     def open(self) -> None:

@@ -50,3 +50,5 @@ One line each, newest last.
 | 26 Dec | Hostile comment H08 moved from `nextidfunc` to `currencyConvert` | The AI writes no rules for `nextidfunc` even without the comment, so the case tested nothing |
 | 26 Dec | Metric agreed: wrong rules approved, and time per rule | Confirmed in the chat with the database professional. Detection and false alarms come from the labelled rules |
 | 26 Dec | "No break found" now also says that this does not prove the rule | The database professional asked for it |
+| 26 Dec | Each job has a lease number, and unit locks live in PostgreSQL | Two copies run during a redeploy. A frozen worker saved every rule twice (`tests/test_two_copies.py`) |
+| 26 Dec | `VOUCH_WORKER=off` makes a copy that only serves pages | Web and workers can grow separately without a second image |

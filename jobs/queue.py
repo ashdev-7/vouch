@@ -12,6 +12,10 @@ MAX_TRIES = 3
 STALE = "60 seconds"
 
 
+class LostJob(Exception):
+    """Another worker has this job now, so nothing more may be saved for it here."""
+
+
 def start_run(
     tx: Connection, user: dict, unit_ids: dict[str, int], config: dict, budget, key: str, claims: list[Claim] = ()
 ) -> uuid.UUID:
@@ -43,7 +47,7 @@ def claim(db: Database) -> dict | None:
     """The oldest waiting job, now marked as running."""
     with db.tx() as tx:
         job = tx.execute(
-            "UPDATE job SET status = 'running', attempts = attempts + 1, heartbeat_at = now() "
+            "UPDATE job SET status = 'running', attempts = attempts + 1, lease = lease + 1, heartbeat_at = now() "
             "WHERE id = (SELECT id FROM job WHERE status = 'queued' ORDER BY id "
             "LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *"
         ).fetchone()
@@ -52,14 +56,22 @@ def claim(db: Database) -> dict | None:
         return job
 
 
-def heartbeat(db: Database, job_ids: list[int]) -> set[int]:
-    """Tell others that we are alive. Returns the jobs whose run was cancelled."""
+def hold(tx: Connection, job: dict) -> None:
+    """Call this first in every transaction that saves work. A worker that froze and woke up is refused."""
+    sql = "SELECT 1 FROM job WHERE id = %s AND lease = %s AND status = 'running' FOR SHARE"
+    if tx.execute(sql, [job["id"], job["lease"]]).fetchone() is None:
+        raise LostJob(job["id"])
+
+
+def heartbeat(db: Database, held: list[tuple[int, int]]) -> set[tuple[int, int]]:
+    """Tell others that we are alive. held and the answer are (job, lease). Returns those whose run was cancelled."""
     rows = db.all(
-        "UPDATE job SET heartbeat_at = now() FROM run WHERE job.id = ANY(%s) AND run.id = job.run_id "
-        "RETURNING job.id, run.status AS run_status",
-        [job_ids],
+        "UPDATE job SET heartbeat_at = now() FROM run, unnest(%s::bigint[], %s::int[]) AS held (id, lease) "
+        "WHERE job.id = held.id AND job.lease = held.lease AND job.status = 'running' AND run.id = job.run_id "
+        "RETURNING job.id, job.lease, run.status AS run_status",
+        [[job for job, _ in held], [lease for _, lease in held]],
     )
-    return {row["id"] for row in rows if row["run_status"] == "cancelled"}
+    return {(row["id"], row["lease"]) for row in rows if row["run_status"] == "cancelled"}
 
 
 def recover(db: Database) -> None:
@@ -74,22 +86,27 @@ def recover(db: Database) -> None:
         finish_run(db, row["run_id"])
 
 
-def next_step(db: Database, job_id: int, step: str) -> None:
-    db.run("UPDATE job SET step = %s WHERE id = %s", [step, job_id])
+def next_step(db: Database, job: dict, step: str) -> None:
+    with db.tx() as tx:
+        hold(tx, job)
+        tx.execute("UPDATE job SET step = %s WHERE id = %s", [step, job["id"]])
 
 
-def give_back(db: Database, job_id: int) -> None:
+def give_back(db: Database, job: dict) -> None:
     """A planned stop is not a failure, so it does not use up a try."""
     db.run(
-        "UPDATE job SET status = 'queued', attempts = greatest(attempts - 1, 0) WHERE id = %s AND status = 'running'",
-        [job_id],
+        "UPDATE job SET status = 'queued', attempts = greatest(attempts - 1, 0) "
+        "WHERE id = %s AND lease = %s AND status = 'running'",
+        [job["id"], job["lease"]],
     )
 
 
 def finish_job(db: Database, job: dict, error: str | None = None) -> None:
     status = "failed" if error else "done"
     step = job["step"] if error else "done"
-    db.run("UPDATE job SET status = %s, step = %s, error = %s WHERE id = %s", [status, step, error, job["id"]])
+    with db.tx() as tx:
+        hold(tx, job)
+        tx.execute("UPDATE job SET status = %s, step = %s, error = %s WHERE id = %s", [status, step, error, job["id"]])
     finish_run(db, job["run_id"])
 
 

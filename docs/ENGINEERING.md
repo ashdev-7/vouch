@@ -66,6 +66,8 @@ The calls went through Claude Code, four at a time, so the times include startin
 
 | When this fails | This happens | Check |
 |---|---|---|
+| A frozen worker wakes up after another took its job | Nothing it does is saved | `test_a_worker_that_was_frozen_cannot_save_over_the_new_one` |
+| Two copies run at once, as in a redeploy | One waits for the other to finish with a unit | `test_a_unit_is_tested_by_one_copy_at_a_time` |
 | The app restarts during a run | The work continues, and the AI is not asked again | `test_a_lost_job_continues_and_the_ai_is_not_asked_again` |
 | A database call hangs | It stops after 5 seconds, and the connection is replaced | `test_oracle.py`, in CI on a real Oracle |
 | GitHub is down | Three tries. Approvals stay saved | `test_github.py`: `test_it_gives_up_after_three_tries` |

@@ -27,6 +27,7 @@ class Settings:
     oracle_password: str = ""
     llm_key: str = ""
     ai: str = "api"  # or "claude-code", on the developer's computer only
+    worker: bool = True  # VOUCH_WORKER=off: this copy only serves pages, and others do the runs
     budget_project: Decimal = Decimal(10)
     budget_day: Decimal = Decimal(3)
     budget_run: Decimal = Decimal("0.50")
@@ -50,6 +51,7 @@ def load(environ=os.environ) -> Settings:
         oracle_password=environ.get("ORACLE_PASSWORD", ""),
         llm_key=environ.get("VOUCH_LLM_KEY", ""),
         ai=environ.get("VOUCH_AI") or "api",
+        worker=environ.get("VOUCH_WORKER") != "off",
         budget_project=Decimal(environ.get("AI_BUDGET_PROJECT_USD") or 10),
         budget_day=Decimal(environ.get("AI_BUDGET_DAY_USD") or 3),
         budget_run=Decimal(environ.get("AI_BUDGET_RUN_USD") or "0.50"),

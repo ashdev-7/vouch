@@ -3,6 +3,7 @@
 import json
 import uuid
 from collections.abc import Callable
+from contextlib import contextmanager
 
 from psycopg.types.json import Jsonb
 
@@ -20,6 +21,7 @@ from core.judge import attack, parse_rule
 from core.render import sentence
 from core.values import show
 from jobs.evidence import failing_cases, input_of, outcome_of, save_verdict
+from jobs.queue import hold
 
 NO_SENTENCE = "This rule cannot be tested, so there is no checked sentence for it."
 EXPLORE = 100  # inputs tried in the gaps step, on top of those that tested rules
@@ -32,6 +34,13 @@ class UnitSteps:
         self.source = unit["source_text"]
         self.seed = job["run_seed"]
 
+    @contextmanager
+    def saving(self):
+        """A transaction that is refused if another worker has taken over the job."""
+        with self.db.tx() as tx:
+            hold(tx, self.job)
+            yield tx
+
     def rules(self, where: str) -> list[dict]:
         sql = f"SELECT * FROM rule WHERE run_id = %s AND unit_id = %s AND {where} ORDER BY created_at, title"  # noqa: S608
         return self.db.all(sql, [self.job["run_id"], self.unit["id"]])
@@ -42,7 +51,7 @@ class UnitSteps:
         if claims := self.claims():
             return self.translate(claims)
         answer = extract(self.ai, self.harness, self.source, self.job["run_id"])
-        with self.db.tx() as tx:
+        with self.saving() as tx:
             for rule, problem in usable(answer, self.harness, self.source):
                 self.save_rule(tx, rule, "ai", problem)
             for item in answer.not_expressible:
@@ -56,7 +65,7 @@ class UnitSteps:
     def translate(self, claims: list[dict]) -> None:
         """Turn another tool's rules into checks. Every claim leaves at least one row, tested or not."""
         answer = translate(self.ai, self.harness, claims, self.job["run_id"])
-        with self.db.tx() as tx:
+        with self.saving() as tx:
             for claim, checks in zip(claims, answer, strict=True):
                 for rule, problem in as_rules(checks, claim, self.harness, self.source):
                     self.save_rule(tx, rule, "imported", problem, claim_id=claim["id"])
@@ -95,7 +104,7 @@ class UnitSteps:
             translation = None
             if rule["origin"] == "imported":
                 translation = doubts(wording[rule["claim_id"]], rule["when_expr"], rule["expect_expr"])
-            save_verdict(self.db, rule, verdict, translation)
+            save_verdict(self.db, self.job, rule, verdict, translation)
 
     def repair(self) -> None:
         """Up to two corrections for each broken rule. Every version stays in the record."""
@@ -124,12 +133,13 @@ class UnitSteps:
         problem = problem_with(answer.rule, self.harness, self.source)
         if problem is None and only_dodges(answer.rule, cases, self.harness, self.source):
             problem = "The correction only avoids the failing example, so it was refused"
-        with self.db.tx() as tx:
+        with self.saving() as tx:
             self.save_rule(tx, answer.rule, "ai_repair", problem, parent=rule)
         return None
 
     def note(self, rule: dict, text: str) -> None:
-        self.db.run("UPDATE rule SET confidence_why = %s WHERE id = %s", [json.dumps([text]), rule["id"]])
+        with self.saving() as tx:
+            tx.execute("UPDATE rule SET confidence_why = %s WHERE id = %s", [json.dumps([text]), rule["id"]])
 
     def gaps(self) -> None:
         """Look for behaviour that no surviving rule covers, also with inputs no rule asked for."""
@@ -151,7 +161,7 @@ class UnitSteps:
             as_check = {"when": rule["when_expr"], "target": rule["target"], "expect": rule["expect_expr"]}
             whens.append(parse_rule(as_check, self.harness).when)
         found = find_gaps(attempts, whens, evidence.today, self.harness)
-        with self.db.tx() as tx:
+        with self.saving() as tx:
             owner = [self.job["run_id"], self.unit["id"]]
             tx.execute("DELETE FROM gap WHERE run_id = %s AND unit_id = %s AND resolution IS NULL", owner)
             for gap in found:
