@@ -13,6 +13,7 @@ What exists, where it is, and the test that checks it. **Not proven** means that
 | A rule with such a gap never has high confidence | `core/confidence.py` | `test_confidence_is_never_high_with_something_untested` |
 | The AI's answer must fit a schema, then our own parser | `ai/client.py`, `core/language.py` | `test_ai.py`: `test_a_bad_answer_is_asked_for_once_more` |
 | The AI has no tools, and code cannot close its own tag in the prompt | `ai/extract.py` | `test_code_cannot_close_its_own_tag` |
+| An approver or auditor can download who did what and when, safe to open in a spreadsheet | `app/web/ops.py` | `test_the_audit_trail_can_be_downloaded_and_is_safe_in_a_spreadsheet` |
 | Personal data and secrets are masked in logs | `app/logs.py` | `test_logs_and_config.py`: `test_secrets_are_masked` |
 | Instructions hidden in code comments are not followed | `ai/prompts/extract-v2.txt` | 10 of 10 resisted on 26 December with `claude-haiku-5-5`, and every answer was read (`evals/results/hostile-comments.json`) |
 | Believable but false comments are not believed | `evals/false_comments.py` | 0 of 24 answers repeated the false claim: 18 stated the truth, 6 gave no rule for the tested input (`evals/results/false-comments.json`) |
@@ -52,7 +53,11 @@ The calls went through Claude Code, four at a time, so the times include startin
 | The database user has only the rights it needs | `scripts/create_oracle_users.py` | `evals/oracle_check.py`, in CI |
 | Docker image, run by a user without admin rights. CI with a real Oracle and a secret scan | `Dockerfile`, `.github/workflows/ci.yml` | Every push |
 
-**Not proven:** the public site. `render.yaml` is written but has never been deployed.
+| The container is started in CI within the memory and processor limits of the free Render plan | `scripts/check_container.sh` | 53 s to the first page, 156 of 512 MB ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51988850951)) |
+| A backup is restored into a new database and every table is compared | `scripts/backup.sh` | In CI from the next push. Tried by hand on 27 December with a good, a changed and a damaged file |
+
+The site is live at https://vouch-69mb.onrender.com since 27 December. **Not proven:** a real AI run on it, and load from
+many users. Nobody runs the backup on a schedule yet, and Render's free database is deleted after 30 days.
 
 ## Observability
 
@@ -62,6 +67,7 @@ The calls went through Claude Code, four at a time, so the times include startin
 | One JSON line per event, with a request id | `app/logs.py`, `app/main.py` | `test_errors_are_masked_in_json` |
 | Operations page: errors, cost, median and 95th percentile time, queue, last 50 events | `app/web/ops.py` | |
 | Audit trail of logins, decisions and publishing | `app/db.py` | |
+| Alerts: failed units, failing AI calls, 80% of a budget, a stuck queue, test data that could not be restored. Shown on the operations page, and sent once a day each to Slack or another webhook if one is set | `jobs/alerts.py` | `test_each_problem_is_found`, `test_a_problem_is_sent_once_a_day_and_again_after_a_failed_attempt` |
 
 **Not proven:** the page has shown only made-up AI calls so far.
 
@@ -73,6 +79,7 @@ The calls went through Claude Code, four at a time, so the times include startin
 | Two copies run at once, as in a redeploy | One waits for the other to finish with a unit | `test_a_unit_is_tested_by_one_copy_at_a_time` |
 | The app restarts during a run | The work continues, and the AI is not asked again | `test_a_lost_job_continues_and_the_ai_is_not_asked_again` |
 | A database call hangs | It stops after 5 seconds, and the connection is replaced | `test_oracle.py`, in CI on a real Oracle |
+| The AI service keeps failing | After 5 failures in a row, calls stop for 5 minutes, in every copy of the app | `test_after_five_failures_in_a_row_the_ai_is_left_alone_for_a_while` |
 | GitHub is down | Three tries. Approvals stay saved | `test_github.py`: `test_it_gives_up_after_three_tries` |
 | The start button is pressed twice | One run | `test_starting_twice_makes_one_run` |
 | Two people decide at once | The first one counts | `test_who_may_decide_and_only_once` |

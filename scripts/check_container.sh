@@ -20,5 +20,7 @@ begin=$(date +%s)
 docker exec -u root -e TRIAL_POSTGRES_URL="postgresql://vouch@/sandbox?host=/tmp" vouch-check \
   python evals/golden.py postgres > golden.txt || { tail -n 3 golden.txt | sed 's/^/::error::/'; exit 1; }
 golden=$(($(date +%s) - begin))
+backup=$(docker exec -u root vouch-check sh -c 'sh scripts/backup.sh save /tmp/app.dump > /dev/null && sh scripts/backup.sh check /tmp/app.dump') \
+  || { echo "::error::the backup could not be restored"; exit 1; }
 memory=$(docker stats --no-stream --format '{{.MemUsage}}' vouch-check)
-echo "::notice::Render limits: page after ${page}s, tests after ${tests}s more, golden checks passed in ${golden}s, memory $memory"
+echo "::notice::Render limits: page after ${page}s, tests after ${tests}s more, golden checks passed in ${golden}s, memory $memory. $backup"

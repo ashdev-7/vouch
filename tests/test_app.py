@@ -287,3 +287,15 @@ def test_without_an_ai_key_nothing_starts_and_the_page_says_why(site):
     assert "no AI key" in site.browser("engineer").get("/").text
     refused = start(site, site.browser("engineer"))
     assert refused.status_code == 409 and "no AI key" in refused.text
+
+
+def test_the_audit_trail_can_be_downloaded_and_is_safe_in_a_spreadsheet(site):
+    from app.web.ops import plain
+
+    start(site, site.browser("engineer"))
+    assert site.browser().get("/ops/audit.csv").headers["location"] == "/login"
+    reply = site.browser("approver").get("/ops/audit.csv")
+    assert reply.headers["content-type"].startswith("text/csv")
+    assert "engineer,run started," in reply.text and '""units"": [""invoiceDiscount""]' in reply.text
+    assert plain("=1+1") == "'=1+1" and plain("login") == "login"
+    assert "No problems found" in site.browser("engineer").get("/ops").text

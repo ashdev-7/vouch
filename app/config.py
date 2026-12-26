@@ -34,6 +34,7 @@ class Settings:
     budget_run: Decimal = Decimal("0.50")
     github_token: str = ""
     github_repo: str = ""
+    alert_url: str = ""  # gets {"text": ...} for each problem, as Slack's incoming webhooks expect
     engineer_password: str = ""
     approver_password: str = ""
 
@@ -63,6 +64,7 @@ def load(environ=os.environ) -> Settings:
         budget_run=Decimal(environ.get("AI_BUDGET_RUN_USD") or "0.50"),
         github_token=environ.get("GITHUB_TOKEN", ""),
         github_repo=environ.get("GITHUB_RULEBOOK_REPO", ""),
+        alert_url=environ.get("ALERT_WEBHOOK_URL", ""),
         engineer_password=environ.get("DEMO_ENGINEER_PASSWORD", ""),
         approver_password=environ.get("DEMO_APPROVER_PASSWORD", ""),
     )
@@ -92,6 +94,8 @@ def check(settings: Settings) -> list[str]:
             problems.append(f"{name} must have at least 10 characters")
     if settings.engineer_password and settings.engineer_password == settings.approver_password:
         problems.append("the two demo passwords must differ")
+    if settings.alert_url and not settings.alert_url.startswith("https://"):
+        problems.append("ALERT_WEBHOOK_URL must start with https://")
     if settings.sandbox_url and settings.sandbox_url == settings.database_url:
         problems.append("SANDBOX_URL must be another database than DATABASE_URL, because Vouch wipes it")
     return problems

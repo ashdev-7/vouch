@@ -65,8 +65,8 @@ twice. The test above failed first and passes now. It matters because an ordinar
 | Runs safely with two copies | Done, tested on one computer |
 | Known security problems in packages stop the build | In CI from the next push |
 | Live site, and one real run from start to pull request | The site is live. **The run is missing.** Needs the AI key and the rulebook repository |
-| Database backups, and a restore that was tried | **Missing.** Render's free database is deleted after 30 days, so a paid one is needed |
-| Alerts to a person: failed runs, error rate, spending, a waiting queue | **Missing.** The numbers are on `/ops`, but nobody is told |
+| Database backups, and a restore that was tried | `scripts/backup.sh` saves and proves a restore. **Missing:** a schedule. Render's free database is deleted after 30 days, so a paid one is needed |
+| Alerts to a person: failed runs, error rate, spending, a waiting queue | Built. They go to a webhook such as Slack once `ALERT_WEBHOOK_URL` is set. No real one is connected yet |
 | Quality check before a new prompt or model goes live | **Missing.** Needs the labelled rules |
 | Company login, one account for each person | **Missing.** Two demo accounts today |
 | Oracle in the customer's own network | **Missing.** The worker needs only outgoing connections, so it can run there |

@@ -14,14 +14,16 @@ from app.db import Database, audit
 MAX_TOKENS = 16_000
 TIMEOUT_SECONDS = 180
 PROMPTS = Path(__file__).parent / "prompts"
+FAILURES_IN_A_ROW, PAUSE_MINUTES = 5, 5
 MILLION = Decimal(1_000_000)
 
 
 class AiError(Exception):
-    """The message is shown to the user. `kind` is a status of the ai_call table."""
+    """The message is shown to the user. `kind` is a status of the ai_call table, or paused."""
 
     MESSAGES = {
         "over_budget": "AI budget used up",
+        "paused": "The AI service keeps failing, so calls are paused for a few minutes",
         "invalid_output": "The AI answer could not be used",
         "refused": "The AI declined to answer",
         "error": "The AI service did not respond. Try this unit again",
@@ -74,6 +76,8 @@ class AiClient:
             self._log(row, "over_budget", 0, error=f"{limit} limit")
             audit(self.db, "vouch", "budget stop", run_id, limit=limit, purpose=purpose)
             raise AiError("over_budget", limit)
+        if self.paused():
+            raise AiError("paused")
         start = time.perf_counter()
         try:
             reply = self.api.messages.create(
@@ -99,6 +103,18 @@ class AiClient:
         if status != "ok":
             raise AiError(status, detail)
         return answer
+
+    def paused(self) -> bool:
+        """After 5 failed calls in a row nothing is sent for 5 minutes. The calls are in the database, so every
+        copy of the app agrees. The first call after the pause decides if it goes on."""
+        row = self.db.one(
+            "SELECT count(*) FILTER (WHERE status IN ('error', 'timeout')) AS failed, "
+            "max(created_at) > now() - make_interval(mins => %s) AS recent "
+            "FROM (SELECT status, created_at FROM ai_call WHERE status <> 'over_budget' "
+            "ORDER BY id DESC LIMIT %s) last",
+            [PAUSE_MINUTES, FAILURES_IN_A_ROW],
+        )
+        return row["failed"] == FAILURES_IN_A_ROW and row["recent"]
 
     def over_budget(self, estimate: Decimal, run_id) -> str | None:
         """The name of the limit that this call could pass, or None."""

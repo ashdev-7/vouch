@@ -89,6 +89,20 @@ def test_the_budget_stops_the_next_call(db, limit):
     assert db.one("SELECT action FROM audit_event")["action"] == "budget stop"
 
 
+def test_after_five_failures_in_a_row_the_ai_is_left_alone_for_a_while(db):
+    down = [anthropic.APITimeoutError(httpx.Request("POST", "https://x"))] * 5
+    fake, call = ask(db, *down, SAVED["extract"])
+    for _ in range(5):
+        with pytest.raises(AiError, match="did not respond"):
+            call()
+    with pytest.raises(AiError, match="paused"):
+        call()
+    assert len(fake.calls) == 5  # the sixth was never sent
+    db.run("UPDATE ai_call SET created_at = created_at - interval '6 minutes'")
+    assert call().rules  # one try after the pause, and it works again
+    assert not AiClient(db, Settings("dev", "x", ""), fake).paused()
+
+
 def test_failed_calls_without_usage_cost_nothing():
     assert cost("claude-sonnet-5-6", counts(None)) == 0
 

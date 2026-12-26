@@ -67,3 +67,4 @@ One line each, newest last.
 | 26 Dec | Units whose two versions are known to differ say so on every rule, and never get high confidence | The code shown is Oracle's, so a difference is something that was not tested |
 | 26 Dec | The same inputs run on both databases in CI | It measures how far a PostgreSQL result can be trusted. The first run found one more unit that differs, `paymentTermDueDays`. CI now fails if a difference is not declared |
 | 26 Dec | The public site starts without an AI key or a GitHub token, and says what is missing | Deploying should not wait for them |
+| 27 Dec | Alerts, a pause after 5 failed AI calls, an audit download and a tested backup | All were on our own list of what is missing before a customer could use it. Workspaces, more webhooks and sign-up stay out: no user asked for them |

@@ -41,6 +41,12 @@ The test database is inside the web service and is rebuilt at every start, so it
 
 `python scripts/record_run.py save <run id> "<where it ran>"`, then commit `evals/recorded/run.json`.
 
+## Alerts and backups
+
+- Set `ALERT_WEBHOOK_URL` to a Slack incoming webhook. Each problem is sent once a day. `/ops` shows the open ones.
+- `scripts/backup.sh save <file>` saves the app's database. `backup.sh check <file>` restores it into a new database on
+  `CHECK_SERVER` and compares every table. Keep the file private: it holds password hashes.
+
 ## If something fails
 
 Every error page shows a reference. Search the logs for it as `request_id`.

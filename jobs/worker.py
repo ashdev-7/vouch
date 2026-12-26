@@ -10,7 +10,7 @@ from app.db import Database, audit
 from app.logs import context
 from core.harness import harnesses
 from core.judge import DayChanged, ResetMismatch, SandboxFault
-from jobs import queue
+from jobs import alerts, queue
 from jobs.evidence import Evidence
 from jobs.locks import UnitLocks
 from jobs.steps import UnitSteps
@@ -20,6 +20,7 @@ from oracle.preflight import preflight
 log = logging.getLogger("vouch.worker")
 STEPS = ("extract", "attack", "repair", "gaps")
 UNITS_AT_ONCE, HEARTBEAT_SECONDS, WAKE_SECONDS = 2, 10, 300
+ALERT_EVERY = 6  # heartbeats, so about once a minute
 
 
 class Stopped(Exception):
@@ -58,11 +59,14 @@ class Worker:
         check_units(self.db, self.unit_ids, one)
 
     def _beat(self) -> None:
-        checked = False
+        checked, beats = False, 0
         while not self.stopping.wait(0 if not checked else HEARTBEAT_SECONDS):
             try:
                 self.cancelled |= queue.heartbeat(self.db, list(self.active))
                 queue.recover(self.db)
+                if beats % ALERT_EVERY == 0:
+                    alerts.tell(self.db, self.ai.settings)
+                beats += 1
                 if not checked and (checked := self.sandboxes.is_awake()):
                     threading.Thread(target=self._guard, args=[self.check], daemon=True).start()
             except Exception:

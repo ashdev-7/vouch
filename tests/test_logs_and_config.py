@@ -56,6 +56,7 @@ def test_good_public_settings_start():
     "change",
     [
         {"SECRET_KEY": ""}, {"SECRET_KEY": "short"}, {"DATABASE_URL": ""}, {"SANDBOX_URL": "postgresql://x"},
+        {"ALERT_WEBHOOK_URL": "http://example.com/hook"},
         {"VOUCH_AI": "claude-code"},
         {"DEMO_APPROVER_PASSWORD": "password"}, {"DEMO_APPROVER_PASSWORD": "engineer-pass-1"}, {"APP_ENV": "prod"},
     ],

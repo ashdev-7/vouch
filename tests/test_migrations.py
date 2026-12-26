@@ -8,6 +8,7 @@ from scripts.migrate import migrate
 
 def test_migrations_apply_once(empty_database):
     names = ["001_init.sql", "002_preflight_and_keys.sql", "003_claims.sql", "004_lease.sql", "005_not_tested.sql"]
+    names.append("006_alert.sql")
     assert migrate(empty_database) == names
     assert migrate(empty_database) == []
 

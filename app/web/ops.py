@@ -1,11 +1,17 @@
 """Operations: every number here is calculated from logged rows (PRD 19)."""
 
+import csv
+import io
+import json
 import uuid
+from datetime import UTC
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import Response
 
 from app.auth import current_user
 from app.web.pages import page
+from jobs import alerts
 
 router = APIRouter()
 CALLS = (
@@ -56,6 +62,7 @@ def show_ops(request: Request, run: uuid.UUID | None = None, user: dict = Depend
             "SELECT coalesce(sum(cost_usd), 0) AS total, "
             "coalesce(sum(cost_usd) FILTER (WHERE created_at > now() - interval '1 day'), 0) AS day FROM ai_call"
         ),
+        problems=alerts.problems(db, request.app.state.settings),
         settings=request.app.state.settings,
         events=db.all(
             "SELECT * FROM audit_event WHERE %(run)s::uuid IS NULL OR run_id = %(run)s ORDER BY id DESC LIMIT 50",
@@ -63,3 +70,29 @@ def show_ops(request: Request, run: uuid.UUID | None = None, user: dict = Depend
         ),
         runs=db.all("SELECT id, created_at FROM run ORDER BY created_at DESC LIMIT 20"),
     )
+
+
+@router.get("/ops/audit.csv")
+def export_audit(request: Request, run: uuid.UUID | None = None, user: dict = Depends(current_user)) -> Response:
+    """Who did what and when, for an auditor. Times are in UTC."""
+    rows = request.app.state.db.all(
+        "SELECT id, created_at, actor, action, run_id, detail FROM audit_event "
+        "WHERE %(run)s::uuid IS NULL OR run_id = %(run)s ORDER BY id",
+        {"run": run},
+    )
+    out = io.StringIO()
+    table = csv.writer(out, lineterminator="\r\n")
+    table.writerow(["id", "time", "who", "what", "run", "details"])
+    for row in rows:
+        detail = json.dumps(row["detail"], ensure_ascii=False)
+        time = row["created_at"].astimezone(UTC).isoformat(timespec="seconds")
+        table.writerow(
+            [row["id"], time, plain(row["actor"]), plain(row["action"]), row["run_id"] or "", plain(detail)]
+        )
+    headers = {"Content-Disposition": 'attachment; filename="vouch-audit.csv"'}
+    return Response(out.getvalue(), media_type="text/csv; charset=utf-8", headers=headers)
+
+
+def plain(text: str) -> str:
+    """A spreadsheet runs a cell that starts like a formula, so such a cell gets a quote in front."""
+    return f"'{text}" if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
