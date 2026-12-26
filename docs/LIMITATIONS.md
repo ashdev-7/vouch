@@ -1,7 +1,7 @@
 # Known limitations
 
 **Oracle has run only in CI (26 December 2026),** in a throwaway container, never on a permanent server. The engine trial
-below is from ADempiere's PostgreSQL versions.
+gave the same result on Oracle and on ADempiere's PostgreSQL versions.
 
 ## The sandbox is not a full ADempiere
 

@@ -19,9 +19,9 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | Eval tools | `tests/test_eval_sets.py` | 60 labelled rules |
 | CI, Docker, Compose, Render | All four CI jobs green, with the Docker build ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)) | Compose, Render |
 
-**On PostgreSQL, not Oracle:** golden inputs 6 of 6 and golden rules 9 of 9 (`evals/results/golden-postgres.json`).
+**The same on Oracle and PostgreSQL:** golden inputs 6 of 6 and golden rules 9 of 9 (`evals/results/golden-oracle.json`).
 In the engine trial, 35 of 35 rules believed true held, and 277 of 317 changed rules were broken
-(`evals/results/engine-trial-postgres.json`). The other 40 were tried again with five times as many inputs. One
+(`evals/results/engine-trial-oracle.json`). The other 40 were tried again on PostgreSQL with five times as many inputs. One
 broke, so the trial had missed it, with medium confidence (`evals/results/engine-trial-postgres-deep.json`).
 The author of the engine wrote these rules and improved the engine with them, so this is **not** Vouch's accuracy.
 
@@ -31,8 +31,7 @@ They found a wrong rule with high confidence, because a branch of the code was n
 such gaps, the setup files cover many more cases, inputs reach rare combinations, and what stays untested is shown to
 the approver. Reasons are in `docs/DECISIONS.md`. The changed setup files, golden
 rules and new language cases passed on a real Oracle in CI
-([run](https://github.com/ashdev-7/vouch/actions/runs/51913760482)). The engine trial also ran there, but its numbers
-are not saved in this repository yet.
+([run](https://github.com/ashdev-7/vouch/actions/runs/51913760482)). Its result files are in `evals/results/`.
 
 ## Next
 

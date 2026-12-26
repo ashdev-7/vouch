@@ -1,0 +1,245 @@
+{
+ "database": "oracle",
+ "run_at": "2026-12-26T07:13:02",
+ "preflight": {
+  "currencyRound": "passed",
+  "nextBusinessDay": "passed",
+  "paymentTermDiscount": "passed",
+  "invoiceDiscount": "passed",
+  "paymentTermDueDate": "passed",
+  "acctBalance": "passed",
+  "AD_Sequence_Doc": "passed",
+  "nextidfunc": "passed",
+  "paymentTermDueDays": "passed",
+  "currencyRate": "passed",
+  "currencyConvert": "passed",
+  "invoicePaid": "passed",
+  "paymentAllocated": "passed",
+  "invoiceOpen": "passed",
+  "paymentAvailable": "passed"
+ },
+ "inputs": [
+  {
+   "unit": "invoiceDiscount",
+   "change": {},
+   "expected": "20.00",
+   "got": "20",
+   "pass": true
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": {
+    "pay_date": null
+   },
+   "expected": "0.00",
+   "got": "0",
+   "pass": true
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": {
+    "line_basis": "Y"
+   },
+   "expected": "18.00",
+   "got": "18",
+   "pass": true
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "change": {},
+   "expected": "2026-02-15",
+   "got": "2026-02-15",
+   "pass": true
+  },
+  {
+   "unit": "invoiceDiscount",
+   "change": {
+    "schedule_valid": "Y",
+    "schedule_id": 101
+   },
+   "expected": "15",
+   "got": "15",
+   "pass": true
+  },
+  {
+   "unit": "acctBalance",
+   "change": {
+    "account_sign": "C"
+   },
+   "expected": "-60",
+   "got": "-60",
+   "pass": true
+  }
+ ],
+ "rules": [
+  {
+   "must_be": "broken",
+   "pass": true,
+   "unit": "invoiceDiscount",
+   "when": "pay_date is null and today <= add_days(doc_date, discount_days + grace_days)",
+   "target": "result",
+   "expect": "round(grand_total * discount / 100, 2)",
+   "status": "broken",
+   "reason": "",
+   "tries": 18,
+   "applicable": 1,
+   "database_runs": 3,
+   "not_tested": [],
+   "confidence": null,
+   "sentence": "When payment date is empty and today is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
+   "changed": {
+    "pay_date": null
+   },
+   "expected": "20.00",
+   "actual": "0"
+  },
+  {
+   "must_be": "broken",
+   "pass": true,
+   "unit": "invoiceDiscount",
+   "when": "pay_date is null",
+   "target": "result",
+   "expect": "0",
+   "status": "broken",
+   "reason": "",
+   "tries": 239,
+   "applicable": 97,
+   "database_runs": 109,
+   "not_tested": [],
+   "confidence": null,
+   "sentence": "When payment date is empty, the discount is 0.",
+   "changed": {
+    "pay_date": null,
+    "schedule_valid": "Y",
+    "schedule_id": "101"
+   },
+   "expected": "0",
+   "actual": "15"
+  },
+  {
+   "must_be": "held",
+   "pass": true,
+   "unit": "invoiceDiscount",
+   "when": "pay_date is null and schedule_valid == 'N'",
+   "target": "result",
+   "expect": "0",
+   "status": "held",
+   "reason": "",
+   "tries": 300,
+   "applicable": 158,
+   "database_runs": 149,
+   "not_tested": [],
+   "confidence": "high",
+   "sentence": "When payment date is empty and payment schedule valid flag is “N”, the discount is 0."
+  },
+  {
+   "must_be": "broken",
+   "pass": true,
+   "unit": "paymentTermDueDate",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "target": "result",
+   "expect": "add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset + if(day_of_month(doc_date) > cutoff, 1, 0))",
+   "status": "broken",
+   "reason": "",
+   "tries": 1,
+   "applicable": 1,
+   "database_runs": 3,
+   "not_tested": [],
+   "confidence": null,
+   "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus (month offset + (1 if the day of the month of document date is more than cutoff day, otherwise 0)) months.",
+   "changed": {},
+   "expected": "2026-03-15",
+   "actual": "2026-02-15"
+  },
+  {
+   "must_be": "broken",
+   "pass": true,
+   "unit": "paymentTermDueDate",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "target": "result",
+   "expect": "add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset)",
+   "status": "broken",
+   "reason": "",
+   "tries": 7,
+   "applicable": 3,
+   "database_runs": 4,
+   "not_tested": [],
+   "confidence": null,
+   "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
+   "changed": {
+    "doc_date": "2026-01-31"
+   },
+   "expected": "2026-02-15",
+   "actual": "2026-03-15"
+  },
+  {
+   "must_be": "held",
+   "pass": true,
+   "unit": "paymentTermDueDate",
+   "when": "term_id == 9501 and due_fixed == 'Y'",
+   "target": "result",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "status": "held",
+   "reason": "",
+   "tries": 300,
+   "applicable": 235,
+   "database_runs": 232,
+   "not_tested": [],
+   "confidence": "high",
+   "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
+  },
+  {
+   "must_be": "broken",
+   "pass": true,
+   "unit": "acctBalance",
+   "when": "account_type in ('A','E')",
+   "target": "result",
+   "expect": "debit - credit",
+   "status": "broken",
+   "reason": "",
+   "tries": 25,
+   "applicable": 21,
+   "database_runs": 23,
+   "not_tested": [],
+   "confidence": null,
+   "sentence": "When account type is “A” or “E”, the balance is debit amount − credit amount.",
+   "changed": {
+    "account_sign": "C"
+   },
+   "expected": "60",
+   "actual": "-60"
+  },
+  {
+   "must_be": "held",
+   "pass": true,
+   "unit": "acctBalance",
+   "when": "account_type in ('A','E') and account_sign in ('N','D')",
+   "target": "result",
+   "expect": "debit - credit",
+   "status": "held",
+   "reason": "",
+   "tries": 300,
+   "applicable": 222,
+   "database_runs": 202,
+   "not_tested": [],
+   "confidence": "high",
+   "sentence": "When account type is “A” or “E” and account sign is “N” or “D”, the balance is debit amount − credit amount."
+  },
+  {
+   "must_be": "held",
+   "pass": true,
+   "unit": "paymentTermDueDate",
+   "when": "term_id == 9501 and due_fixed == 'N'",
+   "target": "result",
+   "expect": "add_days(doc_date, net_days)",
+   "status": "held",
+   "reason": "",
+   "tries": 300,
+   "applicable": 176,
+   "database_runs": 176,
+   "not_tested": [],
+   "confidence": "high",
+   "sentence": "When payment term is 9501 and fixed due date flag is “N”, the due date is document date plus net days."
+  }
+ ]
+}
