@@ -1,5 +1,7 @@
-# Render blueprint. Not deployed yet: the account arrives on 26 December 2026.
-# Check that the free plan still builds from a Dockerfile before relying on it (PRD 25.2).
+# Render blueprint. Everything here is on the free plan, and nothing has to be typed in to start.
+# The test database is a PostgreSQL inside the web service, see scripts/start.sh.
+# Later, under Environment in the dashboard: VOUCH_LLM_KEY for new AI runs, GITHUB_TOKEN and
+# GITHUB_RULEBOOK_REPO for publishing. Without them those two buttons say that they are not set up.
 services:
   - type: web
     name: vouch
@@ -15,14 +17,8 @@ services:
       - {key: AI_BUDGET_PROJECT_USD, value: "10"}
       - {key: AI_BUDGET_DAY_USD, value: "3"}
       - {key: AI_BUDGET_RUN_USD, value: "0.50"}
-      - {key: ORACLE_DSN, sync: false}
-      - {key: ORACLE_USER, sync: false}
-      - {key: ORACLE_PASSWORD, sync: false}
-      - {key: VOUCH_LLM_KEY, sync: false}
-      - {key: GITHUB_TOKEN, sync: false}
-      - {key: GITHUB_RULEBOOK_REPO, sync: false}
-      - {key: DEMO_ENGINEER_PASSWORD, sync: false}
-      - {key: DEMO_APPROVER_PASSWORD, sync: false}
+      - {key: DEMO_ENGINEER_PASSWORD, generateValue: true}
+      - {key: DEMO_APPROVER_PASSWORD, generateValue: true}
 
 databases:
   - name: vouch-db

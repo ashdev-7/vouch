@@ -44,12 +44,18 @@ jobs:
         env: {ORACLE_PASSWORD: ci_only_admin_1}
         ports: ["1521:1521"]
         options: --health-cmd healthcheck.sh --health-interval 10s --health-timeout 5s --health-retries 60
+      postgres:
+        image: postgres:17-alpine
+        env: {POSTGRES_USER: vouch, POSTGRES_PASSWORD: ci_only, POSTGRES_DB: trial}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U vouch" --health-interval 5s --health-retries 20
     env:
       ORACLE_DSN: localhost:1521/FREEPDB1
       ORACLE_ADMIN_USER: SYSTEM
       ORACLE_ADMIN_PASSWORD: ci_only_admin_1
       ORACLE_OWNER_PASSWORD: ci_only_owner_1
       ORACLE_PASSWORD: ci_only_runner_1
+      TRIAL_POSTGRES_URL: postgresql://vouch:ci_only@localhost:5432/trial
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
@@ -81,16 +87,31 @@ jobs:
         run: |
           uv run --no-sync python evals/engine_trial.py oracle 2>&1 | tee out.txt \
             || { tail -n 3 out.txt | sed 's/^/::error::/'; exit 1; }
+      - name: The same inputs on Oracle and on PostgreSQL
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          uv run --no-sync python evals/compare_databases.py 2>&1 | tee out.txt \
+            || { tail -n 3 out.txt | sed 's/^/::error::/'; exit 1; }
+          tail -n 1 out.txt | sed 's/^/::notice::/'
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with: {name: oracle-results, path: evals/results/}
 
   docker:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_USER: vouch, POSTGRES_PASSWORD: ci_only, POSTGRES_DB: vouch}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U vouch" --health-interval 5s --health-retries 20
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t vouch .
+      - name: Start it within the limits of the free Render plan
+        run: sh scripts/check_container.sh vouch postgresql://vouch:ci_only@localhost:5432/vouch
 
   dependencies:
     runs-on: ubuntu-latest

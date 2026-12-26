@@ -1,4 +1,4 @@
-# Quick: docker compose --profile quick up --build   no Oracle, no keys, no .env. Shows a recorded run.
+# Quick: docker compose --profile quick up --build   no Oracle, no keys, no .env. Tests on PostgreSQL.
 # Full:  docker compose --profile full up --build    PostgreSQL, Oracle and the app. Needs .env.
 services:
   postgres:
