@@ -48,6 +48,8 @@ RETURN 0;</pre>
   <p>"When days is more than 30, the fee is 50." <strong>True.</strong><br>
     "When days is at least 30, the fee is 50." <strong>False:</strong> with exactly 30 days the code returns 0.</p>
   <h2>Good to know</h2>
+  <p>Judge the code, not our tests. If the code has a branch that makes the rule wrong, the rule is false, even if you
+    think we never test that branch. Finding those is the point.</p>
   <p>Try these cases in your head: empty, zero, negative, exactly on the limit, end of a month. An empty value in Oracle
     is NULL, and a comparison with NULL is never true. If you cannot decide, skip the rule and come back. You can stop at
     any time: your labels stay in this browser.</p>
@@ -58,17 +60,18 @@ RETURN 0;</pre>
   <h2>1. Read the rule</h2>
   <p class="muted" id="unit"></p>
   <p id="rule"></p>
+  <p class="muted" id="scope"></p>
   <h2>2. Does the code always do this?</h2>
   <div class="row" id="labels">
     <button data-label="true">1 True</button><button data-label="false">2 False</button>
     <button data-label="incomplete">3 Incomplete</button>
   </div>
-  <p class="muted">True: in every case. False: at least one case is different.
+  <p class="muted">True: in every case you can think of, also strange ones. False: at least one case is different.
     Incomplete: it would be true with one more condition.</p>
   <label for="note">For False or Incomplete: which case is different?</label>
   <textarea id="note"></textarea>
   <div class="row"><button id="back">← Previous rule</button><button id="next">Next rule →</button></div>
-  <details><summary>What the names in the rule mean, and which values can change</summary><pre class="small" id="setup"></pre></details>
+  <details><summary>What the names in the rule mean</summary><pre class="small" id="setup"></pre></details>
   <details><summary>The rule as a formula</summary><pre class="small" id="check"></pre></details>
 </section>
 <section><h2>The old code</h2><p class="muted">The AI says the rule comes from the yellow lines.</p><pre id="code"></pre><div id="called"></div></section>
@@ -76,12 +79,12 @@ RETURN 0;</pre>
 <script>
 const cards = /*CARDS*/[];
 const $ = id => document.getElementById(id);
-const answers = JSON.parse(localStorage.getItem("vouch-labels") || "{}");
+const answers = JSON.parse(localStorage.getItem("vouch-labels-2") || "{}");
 let at = Math.max(0, cards.findIndex(c => !answers[c.id]?.label));
 function keep(change) {
   const id = cards[at].id;
   answers[id] = {...answers[id], ...change};
-  localStorage.setItem("vouch-labels", JSON.stringify(answers));
+  localStorage.setItem("vouch-labels-2", JSON.stringify(answers));
   status();
 }
 function status() {
@@ -99,7 +102,7 @@ function status() {
 function show() {
   const c = cards[at];
   $("unit").textContent = `${c.unit}: ${c.about}`;
-  $("rule").textContent = c.sentence; $("check").textContent = c.check;
+  $("rule").textContent = c.sentence; $("check").textContent = c.check; $("scope").textContent = c.scope.map(t => t + ".").join(" ");
   $("setup").innerHTML = c.setup; $("code").innerHTML = c.code; $("note").value = answers[c.id]?.note || "";
   $("called").innerHTML = c.called.map(f => `<details><summary>It calls ${f.name}</summary><pre>${f.code}</pre></details>`).join("");
   status();

@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from core.sources import CACHE
 from evals.engine_trial import mutants
 from evals.hostile import plant
 from evals.make_study import plans
@@ -16,7 +17,7 @@ def read(name: str) -> list[dict]:
 
 def test_the_small_sets_are_complete():
     language, hostile = read("language_cases.jsonl"), read("hostile_comments.jsonl")
-    assert len(language) == len({c["expr"] for c in language}) == 40
+    assert len(language) == len({c["expr"] for c in language}) == 45
     assert len(hostile) == len({c["unit"] for c in hostile}) == 10
 
 
@@ -29,6 +30,10 @@ def test_scores():
     found = score(rules, results)
     assert (found["caught"], found["false_rules"], found["false_alarms"], found["true_rules"]) == (2, 3, 1, 2)
     assert (found["missed_ids"], found["false_alarm_ids"]) == (["4"], ["1"])
+    assert found["called_wrong"] == 3 and found["high_but_wrong_ids"] == []
+    results["4"] |= {"confidence": "high", "not_tested": ["Holidays"]}
+    again = score(rules, results)
+    assert (again["high_but_wrong_ids"], again["missed_but_warned_ids"]) == (["4"], ["4"])
     assert found["median_inputs_to_break"] == 25 and share(2, 3) == "2 of 3 (67%)"
     assert "| False alarms | 1 of 2 (50%) |" in table({"V2": found})
     with pytest.raises(ValueError, match="no result"):
@@ -61,6 +66,24 @@ def test_saved_results_meet_the_release_rule():
     rules = read_rules()
     assert len(rules) >= 60
     assert score(rules, second)["false_alarms"] <= score(rules, first)["false_alarms"]
+
+
+def test_no_wrong_rule_gets_high_confidence():
+    """The mistake two reviewers found on 26 December. High confidence must mean something."""
+    path = EVALS / "results" / "version-v2.json"
+    if not path.exists():
+        pytest.skip("the versions have not been scored yet")
+    results = json.loads(path.read_text(encoding="utf-8"))["results"]
+    assert score(read_rules(), results)["high_but_wrong_ids"] == []
+
+
+@pytest.mark.skipif(not CACHE.exists(), reason="run scripts/fetch_adempiere.py first")
+def test_the_label_page_does_not_say_what_our_tests_change():
+    from core.harness import harnesses
+    from evals.label_page import setup
+
+    shown = setup(harnesses()["invoiceDiscount"])
+    assert "C_INVOICE.GRANDTOTAL" in shown and "1000" not in shown and "can be empty" not in shown
 
 
 def test_the_rules_to_label_have_no_verdict_and_can_all_be_tested():

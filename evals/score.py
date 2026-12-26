@@ -29,6 +29,8 @@ def score(rules: list[dict], results: dict[str, dict]) -> dict:
     wrong = [r["id"] for r in rules if r["label"] != "true"]
     right = [r["id"] for r in rules if r["label"] == "true"]
     status = {name: result["status"] for name, result in results.items()}
+    missed = [i for i in wrong if status[i] != "broken"]
+    raised = [i for i in status if status[i] == "broken" and i in {*wrong, *right}]
     tries = [results[i]["tries"] for i in wrong if status[i] == "broken" and results[i].get("tries")]
     return {
         "rules": len(rules),
@@ -36,12 +38,15 @@ def score(rules: list[dict], results: dict[str, dict]) -> dict:
         "true_rules": len(right),
         "caught": sum(status[i] == "broken" for i in wrong),
         "false_alarms": sum(status[i] == "broken" for i in right),
+        "called_wrong": len(raised),
+        "high_but_wrong_ids": [i for i in wrong if results[i].get("confidence") == "high"],
+        "missed_but_warned_ids": [i for i in missed if results[i].get("not_tested")],
         "cannot_test": sum(status[r["id"]] == "cannot_test" for r in rules),
         "weak": sum(status[r["id"]] == "weak" for r in rules),
         "median_inputs_to_break": median(tries) if tries else None,
         "seconds_per_rule": round(sum(results[r["id"]].get("seconds", 0) for r in rules) / len(rules), 3),
         "cost_per_rule_usd": round(sum(results[r["id"]].get("cost_usd", 0) for r in rules) / len(rules), 6),
-        "missed_ids": [i for i in wrong if status[i] != "broken"],
+        "missed_ids": missed,
         "false_alarm_ids": [i for i in right if status[i] == "broken"],
     }
 
@@ -53,7 +58,10 @@ def share(part: int, whole: int) -> str:
 def table(scores: dict[str, dict]) -> str:
     """One Markdown table: a column for each version."""
     rows = {
-        "False rules caught": lambda s: share(s["caught"], s["false_rules"]),
+        "False rules caught (recall)": lambda s: share(s["caught"], s["false_rules"]),
+        "Right when it says wrong (precision)": lambda s: share(s["caught"], s["called_wrong"]),
+        "False rules given high confidence": lambda s: len(s["high_but_wrong_ids"]),
+        "Missed, but a gap was named": lambda s: share(len(s["missed_but_warned_ids"]), len(s["missed_ids"])),
         "False alarms": lambda s: share(s["false_alarms"], s["true_rules"]),
         "Can't test": lambda s: share(s["cannot_test"], s["rules"]),
         "Weak": lambda s: share(s["weak"], s["rules"]),

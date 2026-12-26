@@ -5,14 +5,15 @@ Label by reading the code. **Do not run Vouch or look at its verdicts first** (P
 
 | Label | Use it when |
 |---|---|
-| `true` | The rule holds for every input the harness allows, including empty values |
-| `false` | At least one allowed input gives a different result |
+| `true` | The code does this for all data it could meet, also data that our tests never make |
+| `false` | At least one case gives a different result |
 | `incomplete` | It would be true with one more condition. Counts as false |
 
 Run `python evals/label_page.py` and open the page it names. Save the file at the end, then run it again with
 `--save <file>`.
 
-1. Read the unit and the functions it calls. Read the harness: only its variables can change.
+1. Read the unit and the functions it calls. Do not look at the harness file: a label that follows our tests would
+   hide what our tests miss. The page shows only what the rules are about, such as an invoice that exists.
 2. For each rule ask: what if a value is empty, zero, negative, exactly on the limit, or at a month end?
 3. If unsure, write a query by hand, run it, and put it in `label_note`.
 4. A narrower rule is still true. "Paid *before* the last day gets the discount" is true if the last day counts too.

@@ -54,12 +54,12 @@ def listing(unit: str, cites: list[dict]) -> str:
 
 
 def setup(harness: Harness) -> str:
-    """What can change in the tests and what is always the same."""
-    rows = [f"{n}: {v.label}{', can be empty' if v.nullable else ''}" for n, v in harness.variables.items()]
-    fixed = [
-        f"{t}: {', '.join(f'{c}={v}' for c, v in row.items())}" for t, all_ in harness.rows.items() for row in all_
-    ]
-    return html.escape("\n".join(["CAN CHANGE", *rows, "", "ROWS IN THE TEST DATABASE", *fixed]))
+    """What the names mean. It does not say what our tests change, or the labels would repeat our blind spots."""
+    rows = []
+    for name, variable in harness.variables.items():
+        column = f", the column {variable.set.split('@')[0]}" if variable.set else ""
+        rows.append(f"{name}: {variable.label}{column}")
+    return html.escape("\n".join(rows))
 
 
 def card(rule: dict) -> dict:
@@ -70,6 +70,7 @@ def card(rule: dict) -> dict:
         "sentence": sentence(parse_rule(rule, harness), harness),
         "check": f"when {rule['when']}\n{rule['target']} = {rule['expect']}",
         "code": listing(rule["unit"], rule["cites"]), "setup": setup(harness),
+        "scope": [limit.about for limit in harness.not_tested if limit.effect == "scope"],
         "called": [{"name": name, "code": listing(name, [])} for name in called],
     }  # fmt: skip
 

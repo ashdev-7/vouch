@@ -24,7 +24,7 @@ def item(rule: dict, tester) -> dict:
     if report["status"] not in ("held", "weak", "broken"):
         raise ValueError(f"{rule['id']} cannot be used, because it is {report['status']}")
     target = harness.observe[rule["target"]].label
-    shown = {k: report[k] for k in ("unit", "sentence", "status", "tries", "applicable")}
+    shown = {k: report[k] for k in ("unit", "sentence", "status", "tries", "applicable", "not_tested")}
     shown |= {"cites": rule["cites"], "target": target, "case": None}
     if report["status"] == "broken":
         actual = report["actual"] if isinstance(report["actual"], str) else show(report["actual"])

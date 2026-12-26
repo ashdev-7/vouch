@@ -8,6 +8,6 @@ the usage in `evals/results/b0/`.
 > (`units/`), and files that describe which rows and values may change (`harness/`). You can run the code in the
 > Oracle database given in `connection.txt`. Undo every change you make to its tables.
 >
-> For each of the 60 rules, decide if it is true. A rule is false if any allowed input gives a different result,
-> and also if a condition is missing. Write `verdicts.jsonl` with one line per rule: `id`, `verdict` (`true` or
+> For each of the 60 rules, decide if it is true. A rule is false if any data that the program could meet gives a
+> different result, also data that is not in the files, and also if a condition is missing. Write `verdicts.jsonl` with one line per rule: `id`, `verdict` (`true` or
 > `false`), `input` that shows it is false or null, and `reason` in one sentence. Judge every rule.
