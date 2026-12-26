@@ -147,6 +147,65 @@ def test_confidence(status, applicable, varied, repairs, level):
     assert found == level and bool(why) == (status != "broken")
 
 
+def test_confidence_is_never_high_with_something_untested():
+    solid = Verdict("held", tries=300, applicable=250, varied=True)
+    assert confidence(solid, 0)[0] == "high"
+    assert confidence(solid, 0, not_tested=["Payment schedules"])[0] == "medium"
+    solid.unmoved = ["schedule_id"]
+    level, why = confidence(solid, 0)
+    assert level == "medium" and "Always the same while the condition was true: schedule_id" in why
+
+
+def test_a_value_that_never_moved_is_reported():
+    harness = make_harness(
+        variables={
+            "amount": {"label": "a", "type": "number", "base": 1, "values": list(range(2, 40)), "arg": "A"},
+            "flag": {"label": "f", "type": "text", "base": "N", "values": ["N"], "arg": "B"},
+        },
+        call={"function": "demo", "args": {"A": "$amount", "B": "$flag"}},
+    )
+    rule = parse_rule({"when": "amount > 0", "expect": "1", "target": "result"}, harness)
+    verdict = attack(rule, harness, SOURCE, TODAY, lambda *_: Outcome("ok", {"result": Decimal(1)}))
+    assert (verdict.status, verdict.unmoved) == ("held", ["flag"])
+
+
+def test_a_break_that_needs_four_values_at_once_is_found():
+    """The shape of the payment schedule in invoiceDiscount. Single changes and pairs never reach it."""
+    letters = "abcdefgh"
+    harness = make_harness(
+        variables={n: {"label": n, "type": "number", "base": 0, "values": [1, 2, 3], "arg": n} for n in letters},
+        call={"function": "demo", "args": {n: f"${n}" for n in letters}},
+    )
+
+    def hidden(env, _fresh=False):
+        special = env["a"] == 1 and env["b"] == 2 and env["c"] == 3 and env["d"] > 0
+        return Outcome("ok", {"result": Decimal(special)})
+
+    rule = parse_rule({"when": "a == 1", "expect": "0", "target": "result"}, harness)
+    assert attack(rule, harness, "", TODAY, hidden).status == "broken"
+    assert attack(rule, harness, "", TODAY, hidden, targeted=False).status == "held"
+
+
+def test_narrow_conditions_are_reached():
+    verdict = test_rule("flag == 'Y' and amount == 60 and paid is not null and paid < today", "amount")
+    assert verdict.applicable >= 1 and all(check.match for check in verdict.checks)
+
+
+def test_amounts_close_to_zero_are_tried():
+    harness = make_harness(
+        variables={n: {"label": n, "type": "number", "base": 7 + i, "values": [100 * i, 31], "arg": n}
+                   for i, n in enumerate("ab")},
+        call={"function": "demo", "args": {"a": "$a", "b": "$b"}},
+    )  # fmt: skip
+
+    def tidies_up(env, _fresh=False):
+        left = env["a"] - env["b"]
+        return Outcome("ok", {"result": Decimal(0) if abs(left) < Decimal("0.00999") else round(left, 2)})
+
+    rule = parse_rule({"when": "true", "expect": "round(a - b, 2)", "target": "result"}, harness)
+    assert attack(rule, harness, "", TODAY, tidies_up).status == "broken"
+
+
 @pytest.mark.parametrize(
     "change",
     [{"smoke": {}}, {"call": {"function": "demo", "args": {"A": "$amount"}}}, {"reset": "maybe"}, {"extra": 1}],

@@ -19,4 +19,7 @@ observe:
   next_id_after:  {label: the next ID afterwards, type: number, from: AD_SEQUENCE.CURRENTNEXT@9801}
   next_sys_after: {label: the next system ID afterwards, type: number, from: AD_SEQUENCE.CURRENTNEXTSYS@9801}
 smoke: {result: 1000000, next_id_after: 1000001, next_sys_after: 50000}
+not_tested:
+  - about: Database triggers on the sequence table. The test database has none, but a real one may
+    covers: [triggers]
 notes: Sequence 999999 does not exist. The helper hides that error, so the result is empty.

@@ -7,6 +7,7 @@ from datetime import date
 from psycopg.types.json import Jsonb
 
 from app.db import Database
+from core.blind import blind_spots
 from core.confidence import confidence
 from core.harness import Harness
 from core.judge import Outcome, Verdict
@@ -67,9 +68,12 @@ def input_of(row: dict) -> tuple[dict, date]:
     return env, env.pop("today")
 
 
-def save_verdict(db: Database, job: dict, rule: dict, verdict: Verdict, translation: list[str] | None = None) -> None:
+def save_verdict(
+    db: Database, job: dict, harness: Harness, rule: dict, verdict: Verdict, translation: list[str] | None = None
+) -> None:
     """The rule's status, confidence and evidence, in one transaction."""
-    level, why = confidence(verdict, repairs=rule["version"] - 1, translation=translation)
+    not_tested = blind_spots(harness, [check.env for check in verdict.checks])
+    level, why = confidence(verdict, rule["version"] - 1, translation=translation, not_tested=not_tested)
     if verdict.timeouts:
         why = [*why, f"{verdict.timeouts} inputs ran out of time and were left out"]
     if verdict.status in ("unstable", "cannot_test") and verdict.reason not in why:
@@ -88,9 +92,10 @@ def save_verdict(db: Database, job: dict, rule: dict, verdict: Verdict, translat
                 ],
             )  # fmt: skip
         tx.execute(
-            "UPDATE rule SET status = %s, confidence = %s, confidence_why = %s, tries = %s, applicable = %s "
+            "UPDATE rule SET status = %s, confidence = %s, confidence_why = %s, tries = %s, applicable = %s, "
+            "not_tested = %s "
             "WHERE id = %s AND status IN ('draft', 'testable')",
-            [verdict.status, level, json.dumps(why), verdict.tries, verdict.applicable, rule["id"]],
+            [verdict.status, level, json.dumps(why), verdict.tries, verdict.applicable, Jsonb(not_tested), rule["id"]],
         )
 
 

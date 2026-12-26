@@ -76,7 +76,8 @@ def test_one_unit_from_start_to_pull_request(finished):
     names = sorted(site.hub.files)
     assert [n.split("/")[0] for n in names] == ["README.md", "rules", "tests"]
     text = site.hub.files[names[1]]
-    assert "When payment date is empty, the discount is 0." in text and "approver_role: approver" in text
+    assert "When payment date is empty and payment schedule valid flag is “N”, the discount is 0." in text
+    assert "approver_role: approver" in text
     assert "<b>" not in text.replace("\\<b\\>", "") and "@" not in text
     assert '"expected"' in site.hub.files[names[2]]
     assert "pull/1" in engineer.get(address).text
@@ -100,6 +101,19 @@ def test_these_rules_cannot_be_approved(finished, status):
     site.db.run("UPDATE rule SET status = %s WHERE id = %s", [status, rule["id"]])
     assert decide(site.browser("approver"), rule, checked="yes").status_code == 409
     assert site.db.one("SELECT count(*) AS n FROM decision")["n"] == 0
+
+
+def test_what_was_not_tested_is_shown_and_must_be_confirmed(finished):
+    site, address = finished
+    rule, approver = rules(site)["Discount on the lines total"], site.browser("approver")
+    assert rule["confidence"] == "medium" and "Several holidays" in rule["not_tested"][0]
+    page = approver.get(f"{address}/review?rule={rule['id']}").text
+    assert "What was not tested" in page and "Several holidays" in page and "an invoice that exists" in page
+    assert decide(approver, rule).status_code == 422
+    assert decide(approver, rule, checked="yes").status_code == 303
+    site.browser("engineer").post(f"{address}/publish")
+    [text] = [t for name, t in site.hub.files.items() if name.startswith("rules/")]
+    assert "could still be wrong here" in text and "- Several holidays" in text
 
 
 def test_low_confidence_needs_the_tick(finished):
@@ -210,7 +224,7 @@ def test_changed_code_makes_approved_rules_stale(finished):
 
     site, _ = finished
     rule = rules(site)["Discount on the lines total"]
-    decide(site.browser("approver"), rule)
+    assert decide(site.browser("approver"), rule, checked="yes").status_code == 303
     site.db.run("UPDATE code_unit SET content_hash = 'older' WHERE id = %s", [rule["unit_id"]])
     sync_units(site.db)
     assert rules(site)["Discount on the lines total"]["status"] == "stale"

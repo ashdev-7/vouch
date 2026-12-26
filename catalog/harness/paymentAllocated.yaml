@@ -3,6 +3,12 @@ description: How much of a payment has been matched to invoices
 reset: rollback
 tables: [C_PAYMENT, C_ALLOCATIONLINE, C_ALLOCATIONHDR, C_CURRENCY, C_CONVERSION_RATE, C_CONVERSIONTYPE]
 rows:
+  C_CURRENCY:
+    - {C_CURRENCY_ID: 91300, AD_CLIENT_ID: 0, ISO_CODE: XVC, ISEURO: N, ISEMUMEMBER: N, STDPRECISION: 2, COSTINGPRECISION: 4}
+    - {C_CURRENCY_ID: 91301, AD_CLIENT_ID: 0, ISO_CODE: XVD, ISEURO: N, ISEMUMEMBER: N, STDPRECISION: 2, COSTINGPRECISION: 4}
+  C_CONVERSIONTYPE: [{C_CONVERSIONTYPE_ID: 91300, AD_CLIENT_ID: 91300, ISDEFAULT: Y, VALUE: S, NAME: Spot}]
+  C_CONVERSION_RATE:
+    - {C_CONVERSION_RATE_ID: 91300, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91301, C_CURRENCY_ID_TO: 91300, C_CONVERSIONTYPE_ID: 91300, MULTIPLYRATE: 1.25, VALIDFROM: 2026-01-01, VALIDTO: 2026-12-31}
   C_PAYMENT: [{C_PAYMENT_ID: 91300, AD_CLIENT_ID: 91300, AD_ORG_ID: 0, C_CURRENCY_ID: 91300, ISRECEIPT: Y, PAYAMT: 500}]
   C_ALLOCATIONHDR: [{C_ALLOCATIONHDR_ID: 91301, AD_CLIENT_ID: 91300, AD_ORG_ID: 0, C_CURRENCY_ID: 91300, DATETRX: 2026-01-10, DOCSTATUS: CO}]
   C_ALLOCATIONLINE:
@@ -15,9 +21,25 @@ variables:
   discount1:  {label: first discount amount, type: number, step: 0.01, base: 3, values: [0], set: C_ALLOCATIONLINE.DISCOUNTAMT@91301}
   amount2:    {label: second allocated amount, type: number, step: 0.01, base: 50, values: [0, 0.01], set: C_ALLOCATIONLINE.AMOUNT@91302}
   status:     {label: allocation status, type: text, base: CO, values: [CO, CL, DR, VO], set: C_ALLOCATIONHDR.DOCSTATUS@91301}
+  currency:   {label: allocation currency, type: number, base: 91300, values: [91301], set: C_ALLOCATIONHDR.C_CURRENCY_ID@91301}
+  target_currency: {label: currency asked for, type: number, base: 91300, nullable: true, values: [91301], arg: P_C_CURRENCY_ID}
+  rate:       {label: rate from currency 91301 to 91300, type: number, base: 1.25, nullable: true, values: [0, 1, 0.3333], set: C_CONVERSION_RATE.MULTIPLYRATE@91300}
 call:
   function: paymentAllocated
-  args: {P_C_PAYMENT_ID: 91300, P_C_CURRENCY_ID: 91300}
+  args: {P_C_PAYMENT_ID: 91300, P_C_CURRENCY_ID: $target_currency}
 observe:
   result: {label: the allocated amount, type: number, from: return, tolerance: 0.0000001}
 smoke: {result: 250}
+not_tested:
+  - about: Rules here are about a payment that exists and has two lines in one allocation
+    covers: [argument P_C_PAYMENT_ID]
+    effect: scope
+  - about: Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals
+    covers: [C_CURRENCY.ISEURO, C_CURRENCY.*EMU*, C_CURRENCY.STDPRECISION, C_CONVERSION*, C_ALLOCATIONHDR.DATETRX]
+    matters_if: "currency != target_currency and (charge_id is null or charge_id == 0)"
+  - about: The costing precision and the date on the allocation line. The code never uses them
+    covers: [C_CURRENCY.COSTINGPRECISION, C_ALLOCATIONLINE.DATETRX]
+    effect: none
+  - about: The payment's own currency, date and status. The code never reads them
+    covers: [C_PAYMENT.C_CURRENCY_ID, C_PAYMENT.DATETRX, C_PAYMENT.DOCSTATUS]
+    effect: none

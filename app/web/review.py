@@ -30,13 +30,15 @@ ORDER = (
 
 
 def needs_tick(rule: dict) -> bool:
-    return rule["status"] == "weak" or rule["confidence"] == "low" or rule["claim_id"] is not None
+    return rule["status"] == "weak" or rule["confidence"] == "low" or bool(rule["claim_id"] or rule["not_tested"])
 
 
 def tick_text(rule: dict) -> str:
     """What the approver confirms, beyond the evidence."""
     if rule["claim_id"]:
         return "I have compared this with the original wording"
+    if rule["not_tested"]:
+        return "I have read what was not tested"
     return "I have checked this myself"
 
 
@@ -91,6 +93,7 @@ def details(db, rule: dict) -> dict:
         "first_cases": shown_cases(db, first, harness) if first else [],
         "first_target": label_of(first["target"], harness) if first else "",
         "target": label_of(rule["target"], harness),
+        "scope": [limit.about for limit in harness.not_tested if limit.effect == "scope"],
         "code": numbered(unit["source_text"], rule["cites"]),
         "earlier": earlier,
     }

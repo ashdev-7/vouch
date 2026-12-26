@@ -3,6 +3,12 @@ description: Part of a payment that is still free to use
 reset: rollback
 tables: [C_PAYMENT, C_BPARTNER, C_ALLOCATIONLINE, C_ALLOCATIONHDR, C_CURRENCY, C_CONVERSION_RATE, C_CONVERSIONTYPE]
 rows:
+  C_CURRENCY:
+    - {C_CURRENCY_ID: 91500, AD_CLIENT_ID: 0, ISO_CODE: XVE, ISEURO: N, ISEMUMEMBER: N, STDPRECISION: 2, COSTINGPRECISION: 4}
+    - {C_CURRENCY_ID: 91501, AD_CLIENT_ID: 0, ISO_CODE: XVF, ISEURO: N, ISEMUMEMBER: N, STDPRECISION: 2, COSTINGPRECISION: 4}
+  C_CONVERSIONTYPE: [{C_CONVERSIONTYPE_ID: 91500, AD_CLIENT_ID: 91500, ISDEFAULT: Y, VALUE: S, NAME: Spot}]
+  C_CONVERSION_RATE:
+    - {C_CONVERSION_RATE_ID: 91500, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91501, C_CURRENCY_ID_TO: 91500, C_CONVERSIONTYPE_ID: 91500, MULTIPLYRATE: 1.25, VALIDFROM: 2026-01-01, VALIDTO: 2026-12-31}
   C_PAYMENT: [{C_PAYMENT_ID: 91500, AD_CLIENT_ID: 91500, AD_ORG_ID: 0, C_CURRENCY_ID: 91500, ISRECEIPT: Y, PAYAMT: 500}]
   C_ALLOCATIONHDR: [{C_ALLOCATIONHDR_ID: 91501, AD_CLIENT_ID: 91500, AD_ORG_ID: 0, C_CURRENCY_ID: 91500, DATETRX: 2026-01-10, DOCSTATUS: CO}]
   C_ALLOCATIONLINE: [{C_ALLOCATIONLINE_ID: 91501, AD_CLIENT_ID: 91500, C_ALLOCATIONHDR_ID: 91501, C_PAYMENT_ID: 91500, AMOUNT: 200, DISCOUNTAMT: 0, WRITEOFFAMT: 0}]
@@ -12,9 +18,25 @@ variables:
   charge_id:  {label: charge, type: number, base: null, nullable: true, values: [0, 1], set: C_PAYMENT.C_CHARGE_ID@91500}
   allocated:  {label: allocated amount, type: number, step: 0.01, base: 200, values: [0, -200, 499.995, 500], set: C_ALLOCATIONLINE.AMOUNT@91501}
   status:     {label: allocation status, type: text, base: CO, values: [CO, CL, DR, VO], set: C_ALLOCATIONHDR.DOCSTATUS@91501}
+  currency:   {label: allocation currency, type: number, base: 91500, values: [91501], set: C_ALLOCATIONHDR.C_CURRENCY_ID@91501}
+  payment_currency: {label: payment currency, type: number, base: 91500, values: [91501], set: C_PAYMENT.C_CURRENCY_ID@91500}
+  rate:       {label: rate from currency 91501 to 91500, type: number, base: 1.25, nullable: true, values: [0, 1, 0.3333], set: C_CONVERSION_RATE.MULTIPLYRATE@91500}
 call:
   function: paymentAvailable
   args: {P_C_PAYMENT_ID: 91500}
 observe:
   result: {label: the available amount, type: number, from: return, tolerance: 0.0000001}
 smoke: {result: 300}
+not_tested:
+  - about: Rules here are about a payment that exists and has one allocation
+    covers: [argument P_C_PAYMENT_ID]
+    effect: scope
+  - about: Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals
+    covers: [C_CURRENCY.ISEURO, C_CURRENCY.*EMU*, C_CURRENCY.STDPRECISION, C_CONVERSION*, C_ALLOCATIONHDR.DATETRX]
+    matters_if: "currency != payment_currency and (charge_id is null or charge_id == 0)"
+  - about: The costing precision and the date on the allocation line. The code never uses them
+    covers: [C_CURRENCY.COSTINGPRECISION, C_ALLOCATIONLINE.DATETRX]
+    effect: none
+  - about: The payment's date, status, tax, discount and write-off. The code does not use them for this amount
+    covers: [C_PAYMENT.DATETRX, C_PAYMENT.DOCSTATUS, C_PAYMENT.*AMT]
+    effect: none

@@ -65,6 +65,21 @@ class Call(Strict):
     out: dict[str, Kind] = {}
 
 
+class Limit(Strict):
+    """Something our tests never change.
+
+    covers: names from core/blind.py that this sentence explains.
+    effect: unknown lowers confidence. none cannot change a result, and `about` says why. scope says which cases
+    the rules are about at all, for example an invoice that exists.
+    matters_if: a condition in the rule language. The limit is left out for rules that never meet it.
+    """
+
+    about: str
+    covers: list[str] = []
+    effect: Literal["unknown", "none", "scope"] = "unknown"
+    matters_if: str = "true"
+
+
 class Harness(Strict):
     unit: str
     description: str
@@ -75,6 +90,7 @@ class Harness(Strict):
     call: Call
     observe: dict[str, Observed]
     smoke: dict[str, Any]
+    not_tested: list[Limit] = []
     notes: str = ""
 
     @model_validator(mode="after")
@@ -111,6 +127,7 @@ class Column:
     size: int | None
     default: str | None
     is_key: bool
+    required: bool = False
 
 
 @cache
@@ -156,6 +173,7 @@ def model() -> dict[str, list[Column]]:
                 int(c.get("size")) if c.get("size") else None,
                 c.get("default"),
                 c.get("primaryKey") == "true",
+                c.get("required") == "true",
             )
             for c in table.findall("column")
         ]

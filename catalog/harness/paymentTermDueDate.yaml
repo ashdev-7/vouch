@@ -5,13 +5,13 @@ tables: [C_PAYMENTTERM]
 rows:
   C_PAYMENTTERM: [{C_PAYMENTTERM_ID: 9501, AD_CLIENT_ID: 9500, ISDUEFIXED: Y, NETDAYS: 30, FIXMONTHDAY: 15, FIXMONTHOFFSET: 1, FIXMONTHCUTOFF: 9}]
 variables:
-  doc_date:     {label: document date, type: date, base: 2026-01-10, values: [2026-01-01, 2026-01-31, 2026-02-28, 2028-02-29, 2026-04-30, 2026-12-15], arg: DOCDATE}
+  doc_date:     {label: document date, type: date, base: 2026-01-10, nullable: true, values: [2026-01-01, 2026-01-31, 2026-02-28, 2028-02-29, 2026-04-30, 2026-12-15], arg: DOCDATE}
   due_fixed:    {label: fixed due date flag, type: text, base: Y, values: [Y, N], set: C_PAYMENTTERM.ISDUEFIXED@9501}
   net_days:     {label: net days, type: number, base: 30, values: [0, 1, 45], set: C_PAYMENTTERM.NETDAYS@9501}
-  fix_day:      {label: fixed day of month, type: number, base: 15, values: [1, 28, 30, 31], set: C_PAYMENTTERM.FIXMONTHDAY@9501}
-  month_offset: {label: month offset, type: number, base: 1, values: [0, 2, 12], set: C_PAYMENTTERM.FIXMONTHOFFSET@9501}
-  cutoff:       {label: cutoff day, type: number, base: 9, values: [0, 20, 31], set: C_PAYMENTTERM.FIXMONTHCUTOFF@9501}
-  term_id:      {label: payment term, type: number, base: 9501, values: [999999], arg: PAYMENTTERM_ID}
+  fix_day:      {label: fixed day of month, type: number, base: 15, nullable: true, values: [1, 28, 30, 31], set: C_PAYMENTTERM.FIXMONTHDAY@9501}
+  month_offset: {label: month offset, type: number, base: 1, nullable: true, values: [0, 2, 12], set: C_PAYMENTTERM.FIXMONTHOFFSET@9501}
+  cutoff:       {label: cutoff day, type: number, base: 9, nullable: true, values: [0, 20, 31], set: C_PAYMENTTERM.FIXMONTHCUTOFF@9501}
+  term_id:      {label: payment term, type: number, base: 9501, nullable: true, values: [999999], arg: PAYMENTTERM_ID}
 call:
   function: paymentTermDueDate
   args: {PAYMENTTERM_ID: $term_id, DOCDATE: $doc_date}

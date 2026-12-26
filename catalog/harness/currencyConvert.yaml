@@ -13,12 +13,23 @@ variables:
   amount:        {label: amount, type: number, step: 0.01, base: 100, nullable: true, values: [0, 0.01, 1234.56, -100], arg: P_AMOUNT}
   from_currency: {label: source currency, type: number, base: 91101, nullable: true, values: [91102, 999999], arg: P_CURFROM_ID}
   to_currency:   {label: target currency, type: number, base: 91102, nullable: true, values: [91101, 999999], arg: P_CURTO_ID}
-  conv_date:     {label: conversion date, type: date, base: 2026-06-15, values: [2025-12-31, 2026-01-01, 2026-12-31, 2027-01-01], arg: P_CONVDATE}
+  conv_date:     {label: conversion date, type: date, base: 2026-06-15, nullable: true, values: [2025-12-31, 2026-01-01, 2026-12-31, 2027-01-01], arg: P_CONVDATE}
+  type_id:       {label: conversion type, type: number, base: null, nullable: true, values: [91101, 999999], arg: P_CONVERSIONTYPE_ID}
   rate:          {label: stored rate, type: number, base: 0.647169, nullable: true, values: [0, 1, 2.5], set: C_CONVERSION_RATE.MULTIPLYRATE@91101}
   precision:     {label: target currency precision, type: number, base: 2, nullable: true, values: [0, 3], set: C_CURRENCY.STDPRECISION@91102}
 call:
   function: currencyConvert
-  args: {P_AMOUNT: $amount, P_CURFROM_ID: $from_currency, P_CURTO_ID: $to_currency, P_CONVDATE: $conv_date, P_CONVERSIONTYPE_ID: null, P_CLIENT_ID: 91100, P_ORG_ID: 0}
+  args: {P_AMOUNT: $amount, P_CURFROM_ID: $from_currency, P_CURTO_ID: $to_currency, P_CONVDATE: $conv_date, P_CONVERSIONTYPE_ID: $type_id, P_CLIENT_ID: 91100, P_ORG_ID: 0}
 observe:
   result: {label: the converted amount, type: number, from: return, tolerance: 0.0000001}
 smoke: {result: 64.72}
+not_tested:
+  - about: Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these
+    covers: [C_CURRENCY.ISEURO, C_CURRENCY.*EMU*, C_CONVERSION_RATE.VALID*, C_CONVERSIONTYPE.ISDEFAULT, argument P_CLIENT_ID, argument P_ORG_ID]
+    matters_if: "amount != 0 and from_currency != to_currency"
+  - about: The keys of the stored rate. Choosing other currencies and types has the same effect
+    covers: [C_CONVERSION_RATE.C_*]
+    effect: none
+  - about: The costing precision. This unit never asks for it
+    covers: [C_CURRENCY.COSTINGPRECISION]
+    effect: none

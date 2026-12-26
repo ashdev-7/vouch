@@ -9,10 +9,10 @@ variables:
   pay_date:     {label: payment date, type: date, base: 2026-03-01, nullable: true, values: [2026-01-10, 2026-02-09, 2026-02-15], arg: PAYDATE}
   due_fixed:    {label: fixed due date flag, type: text, base: N, values: [Y, N], set: C_PAYMENTTERM.ISDUEFIXED@9901}
   net_days:     {label: net days, type: number, base: 30, values: [0, 1, 45], set: C_PAYMENTTERM.NETDAYS@9901}
-  fix_day:      {label: fixed day of month, type: number, base: 15, values: [1, 28, 30, 31], set: C_PAYMENTTERM.FIXMONTHDAY@9901}
-  month_offset: {label: month offset, type: number, base: 1, values: [0, 2], set: C_PAYMENTTERM.FIXMONTHOFFSET@9901}
-  cutoff:       {label: cutoff day, type: number, base: 9, values: [1, 20, 31], set: C_PAYMENTTERM.FIXMONTHCUTOFF@9901}
-  term_id:      {label: payment term, type: number, base: 9901, values: [0, 999999], arg: PAYMENTTERM_ID}
+  fix_day:      {label: fixed day of month, type: number, base: 15, nullable: true, values: [1, 28, 30, 31], set: C_PAYMENTTERM.FIXMONTHDAY@9901}
+  month_offset: {label: month offset, type: number, base: 1, nullable: true, values: [0, 2], set: C_PAYMENTTERM.FIXMONTHOFFSET@9901}
+  cutoff:       {label: cutoff day, type: number, base: 9, nullable: true, values: [1, 20, 31], set: C_PAYMENTTERM.FIXMONTHCUTOFF@9901}
+  term_id:      {label: payment term, type: number, base: 9901, nullable: true, values: [0, 999999], arg: PAYMENTTERM_ID}
 call:
   function: paymentTermDueDays
   args: {PAYMENTTERM_ID: $term_id, DOCDATE: $doc_date, PAYDATE: $pay_date}

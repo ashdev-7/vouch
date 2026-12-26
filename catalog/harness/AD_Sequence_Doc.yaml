@@ -15,6 +15,7 @@ variables:
   suffix:          {label: suffix, type: text, base: null, nullable: true, values: [/26], set: AD_SEQUENCE.SUFFIX@9001}
   active:          {label: active flag, type: text, base: Y, values: [Y, N], set: AD_SEQUENCE.ISACTIVE@9001}
   auto_sequence:   {label: automatic numbering flag, type: text, base: Y, values: [Y, N], set: AD_SEQUENCE.ISAUTOSEQUENCE@9001}
+  table_flag:      {label: table ID flag, type: text, base: N, values: [Y, N], set: AD_SEQUENCE.ISTABLEID@9001}
   other_next_no:   {label: other client's next number, type: number, base: 300, values: [0], set: AD_SEQUENCE.CURRENTNEXT@9002}
   other_next_sys:  {label: other client's next system number, type: number, base: 8001, values: [-1], set: AD_SEQUENCE.CURRENTNEXTSYS@9002}
   other_increment: {label: other client's increment, type: number, base: 1, values: [5], set: AD_SEQUENCE.INCREMENTNO@9002}
@@ -29,6 +30,19 @@ observe:
   other_no_after:     {label: the other client's next number afterwards, type: number, from: AD_SEQUENCE.CURRENTNEXT@9002}
   other_sys_after:    {label: the other client's next system number afterwards, type: number, from: AD_SEQUENCE.CURRENTNEXTSYS@9002}
 smoke: {document_no: INV-5001, own_no_after: 700, own_sys_after: 5002, other_no_after: 300, other_sys_after: 8002}
+not_tested:
+  - about: Database triggers on the sequence table. The test database has none, but a real one may
+    covers: [triggers]
+  - about: More than two sequences with the same name
+  - about: A name that does not exist. No row is found, exactly as when the sequence is switched off
+    covers: [AD_SEQUENCE.NAME, argument P_SEQUENCENAME]
+    effect: none
+  - about: An empty client, active flag or table ID flag. No row is found, exactly as when the sequence is switched off
+    covers: [empty client_id, empty active, empty table_flag]
+    effect: none
+  - about: The time of the last change. The code writes it but never reads it
+    covers: [AD_SEQUENCE.UPDATED]
+    effect: none
 notes: >
   Row 9002 belongs to another client but has the same sequence name. The smoke value 8002 is what the
   code should do by reading it. There is no PostgreSQL version, so nothing here has been run yet.

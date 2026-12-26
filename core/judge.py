@@ -52,6 +52,7 @@ class Verdict:
     applicable: int = 0
     checks: list[Check] = field(default_factory=list)
     varied: bool = False  # every variable in `when` took more than one value among the inputs tried
+    unmoved: list[str] = field(default_factory=list)  # not in `when`, but had one value in all matching inputs
     timeouts: int = 0  # inputs that ran out of time, so they say nothing about the rule
 
 
@@ -132,6 +133,8 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
     except CannotTest as error:
         return Verdict("cannot_test", reason=str(error))
     verdict.varied = all(len({env[n] for env in inputs}) > 1 for n in variables(rule.when) - {"today"})
+    free = [name for name in harness.variables if name not in variables(rule.when)]
+    verdict.unmoved = [n for n in free if len({c.env[n] for c in verdict.checks}) == 1]
     if verdict.applicable < ENOUGH:
         verdict.status = "weak"
         verdict.reason = f"Only {verdict.applicable} of {len(inputs)} inputs matched the rule's condition"

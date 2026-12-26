@@ -19,7 +19,7 @@
    {
     "title": "Discount on the lines total",
     "kind": "calculation",
-    "when": "line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+    "when": "schedule_valid == 'N' and line_basis == 'Y' and pay_date <= add_days(doc_date, discount_days + grace_days)",
     "target": "result",
     "expect": "round(total_lines * discount / 100, 2)",
     "cites": [
@@ -79,7 +79,7 @@
   "rule": {
    "title": "No discount without a payment date",
    "kind": "condition",
-   "when": "pay_date is null",
+   "when": "pay_date is null and schedule_valid == 'N'",
    "target": "result",
    "expect": "0",
    "cites": [
@@ -118,7 +118,7 @@
      {
       "title": "Zero percent gives nothing",
       "kind": "calculation",
-      "when": "discount == 0 and discount2 == 0",
+      "when": "discount == 0 and discount2 == 0 and schedule_valid == 'N'",
       "target": "result",
       "expect": "0"
      }

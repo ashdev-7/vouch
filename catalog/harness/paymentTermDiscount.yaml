@@ -3,6 +3,7 @@ description: Discount allowed by a payment term
 reset: rollback
 tables: [C_PAYMENTTERM, C_NONBUSINESSDAY]
 rows:
+  C_NONBUSINESSDAY: [{C_NONBUSINESSDAY_ID: 9301, AD_CLIENT_ID: 9300, ISACTIVE: Y, NAME: Made-up holiday, DATE1: 2026-06-01}]
   C_PAYMENTTERM: [{C_PAYMENTTERM_ID: 9301, AD_CLIENT_ID: 9300, ISNEXTBUSINESSDAY: N, DISCOUNTDAYS: 10, DISCOUNT: 2, DISCOUNTDAYS2: 20, DISCOUNT2: 1, GRACEDAYS: 0}]
 variables:
   amount:            {label: amount, type: number, step: 0.01, base: 1000, nullable: true, values: [0, 1, 12.34, 99.99, -1000], arg: AMOUNT}
@@ -14,6 +15,7 @@ variables:
   discount2:         {label: second discount percent, type: number, base: 1, values: [0, 1.5], set: C_PAYMENTTERM.DISCOUNT2@9301}
   grace_days:        {label: grace days, type: number, base: 0, values: [0, 5], set: C_PAYMENTTERM.GRACEDAYS@9301}
   next_business_day: {label: next-business-day flag, type: text, base: N, values: [Y, N], set: C_PAYMENTTERM.ISNEXTBUSINESSDAY@9301}
+  holiday:           {label: holiday date, type: date, base: 2026-06-01, values: [2026-01-17, 2026-01-19, 2026-01-27], set: C_NONBUSINESSDAY.DATE1@9301}
   term_id:           {label: payment term, type: number, base: 9301, nullable: true, values: [999999], arg: PAYMENTTERM_ID}
 call:
   function: paymentTermDiscount
@@ -21,7 +23,17 @@ call:
 observe:
   result: {label: the discount, type: number, from: return, tolerance: 0}
 smoke: {result: 20.00}
+not_tested:
+  - about: The currency argument. The code never uses it
+    covers: [argument CURRENCY_ID]
+    effect: none
+  - about: An empty next-business-day flag. The code compares it with Y, so empty acts like N
+    covers: [empty next_business_day]
+    effect: none
+  - about: Several holidays, holidays that were switched off, and holidays of another client
+    covers: [C_NONBUSINESSDAY.ISACTIVE]
+    matters_if: "next_business_day == 'Y' and pay_date is not null"
 notes: >
-  The currency argument is never used by the code, so it is fixed. In the base case the first discount
+  In the base case the first discount
   date is a Saturday, so that the next-business-day flag makes a difference one step away from normal.
   Amount 12.34 gives a discount with more than two decimals, so wrong rounding shows.

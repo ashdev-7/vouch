@@ -3,7 +3,12 @@ description: Amount still open on an invoice
 reset: rollback
 tables: [C_INVOICE, C_DOCTYPE, C_INVOICEPAYSCHEDULE, C_PAYMENTTERM, C_ALLOCATIONLINE, C_ALLOCATIONHDR, C_CURRENCY, C_CONVERSION_RATE, C_CONVERSIONTYPE]
 rows:
-  C_CURRENCY: [{C_CURRENCY_ID: 91400, AD_CLIENT_ID: 0, ISO_CODE: XRI, ISEURO: N, ISEMUMEMBER: N, STDPRECISION: 2, COSTINGPRECISION: 4}]
+  C_CURRENCY:
+    - {C_CURRENCY_ID: 91400, AD_CLIENT_ID: 0, ISO_CODE: XRI, ISEURO: N, ISEMUMEMBER: N, STDPRECISION: 2, COSTINGPRECISION: 4}
+    - {C_CURRENCY_ID: 91401, AD_CLIENT_ID: 0, ISO_CODE: XVG, ISEURO: N, ISEMUMEMBER: N, STDPRECISION: 2, COSTINGPRECISION: 4}
+  C_CONVERSIONTYPE: [{C_CONVERSIONTYPE_ID: 91400, AD_CLIENT_ID: 91400, ISDEFAULT: Y, VALUE: S, NAME: Spot}]
+  C_CONVERSION_RATE:
+    - {C_CONVERSION_RATE_ID: 91400, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91401, C_CURRENCY_ID_TO: 91400, C_CONVERSIONTYPE_ID: 91400, MULTIPLYRATE: 1.25, VALIDFROM: 2026-01-01, VALIDTO: 2026-12-31}
   C_DOCTYPE: [{C_DOCTYPE_ID: 91400, AD_CLIENT_ID: 91400, NAME: Made-up invoice type, DOCBASETYPE: ARI}]
   C_INVOICE: [{C_INVOICE_ID: 91400, AD_CLIENT_ID: 91400, AD_ORG_ID: 0, C_DOCTYPE_ID: 91400, C_CURRENCY_ID: 91400, DATEINVOICED: 2026-01-05, GRANDTOTAL: 300, TOTALLINES: 280, ISPAYSCHEDULEVALID: N}]
   C_INVOICEPAYSCHEDULE:
@@ -16,17 +21,36 @@ variables:
   doc_type:        {label: document base type, type: text, base: ARI, values: [ARI, ARC, API, APC], set: C_DOCTYPE.DOCBASETYPE@91400}
   paid_amount:     {label: allocated amount, type: number, step: 0.01, base: 120, values: [0, 100, 299.995, 300, 400], set: C_ALLOCATIONLINE.AMOUNT@91401}
   discount_amount: {label: allocated discount, type: number, step: 0.01, base: 0, values: [10], set: C_ALLOCATIONLINE.DISCOUNTAMT@91401}
+  write_off:       {label: allocated write-off, type: number, step: 0.01, base: 0, nullable: true, values: [4], set: C_ALLOCATIONLINE.WRITEOFFAMT@91401}
+  currency:        {label: allocation currency, type: number, base: 91400, values: [91401], set: C_ALLOCATIONHDR.C_CURRENCY_ID@91401}
+  invoice_currency: {label: invoice currency, type: number, base: 91400, values: [91401], set: C_INVOICE.C_CURRENCY_ID@91400}
+  rate:            {label: rate from currency 91401 to 91400, type: number, base: 1.25, nullable: true, values: [0, 1, 0.3333], set: C_CONVERSION_RATE.MULTIPLYRATE@91400}
   status:          {label: allocation status, type: text, base: CO, values: [CO, CL, DR], set: C_ALLOCATIONHDR.DOCSTATUS@91401}
   schedule_valid:  {label: payment schedule valid flag, type: text, base: N, values: [Y, N], set: C_INVOICE.ISPAYSCHEDULEVALID@91400}
   schedule_id:     {label: payment schedule, type: number, base: 0, nullable: true, values: [91401, 91402, 999999], arg: P_C_INVOICEPAYSCHEDULE_ID}
   due1:            {label: first instalment, type: number, step: 0.01, base: 100, values: [120, 150], set: C_INVOICEPAYSCHEDULE.DUEAMT@91401}
   due2:            {label: second instalment, type: number, step: 0.01, base: 200, values: [20, 180], set: C_INVOICEPAYSCHEDULE.DUEAMT@91402}
+  valid1:          {label: first instalment valid flag, type: text, base: Y, values: [Y, N], set: C_INVOICEPAYSCHEDULE.ISVALID@91401}
+  due_date2:       {label: due date of the second instalment, type: date, base: 2026-03-01, values: [2026-01-15], set: C_INVOICEPAYSCHEDULE.DUEDATE@91402}
 call:
   function: invoiceOpen
   args: {P_C_INVOICE_ID: 91400, P_C_INVOICEPAYSCHEDULE_ID: $schedule_id}
 observe:
   result: {label: the open amount, type: number, from: return, tolerance: 0.0000001}
 smoke: {result: 180}
+not_tested:
+  - about: Rules here are about an invoice that exists, with one allocation and two instalments. The first is due on 1 February 2026
+    covers: [argument P_C_INVOICE_ID]
+    effect: scope
+  - about: Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals
+    covers: [C_CURRENCY.ISEURO, C_CURRENCY.*EMU*, C_CURRENCY.STDPRECISION, C_CONVERSION*, C_ALLOCATIONHDR.DATETRX]
+    matters_if: "currency != invoice_currency"
+  - about: The costing precision and the date on the allocation line. The code never uses them
+    covers: [C_CURRENCY.COSTINGPRECISION, C_ALLOCATIONLINE.DATETRX]
+    effect: none
+  - about: Payment terms, charges, lines total, invoice status and schedule discounts. The code does not use them for this amount
+    covers: [C_PAYMENTTERM.*, C_INVOICE.CHARGEAMT, C_INVOICE.TOTALLINES, C_INVOICE.DOCSTATUS, C_INVOICEPAYSCHEDULE.DISCOUNTAMT]
+    effect: none
 notes: >
   Oracle always rounds to 2 places. ADempiere's PostgreSQL version uses the currency's precision instead,
   so PostgreSQL results for this unit are not evidence about Oracle.

@@ -41,6 +41,9 @@ def rule_file(rule: dict) -> str:
     }
     if rule.get("tool"):
         front["written_by"], front["original_name"] = rule["tool"], rule["claim_name"]
+    if rule["not_tested"]:
+        front["not_tested"] = rule["not_tested"]
+    limits = [f"- {one_line(text)}" for text in rule["not_tested"]]
     quoted = quote(rule["source_text"], rule["cites"])
     return "\n".join(
         [
@@ -53,6 +56,7 @@ def rule_file(rule: dict) -> str:
             f"**Evidence:** no break found in {rule['applicable']} matching inputs, out of {rule['tries']} tried. "
             "This is not a proof.",
             "",
+            *(["**Not tested, so the rule could still be wrong here:**", "", *limits, ""] if limits else []),
             f"**Reason for approval:** {one_line(rule['reason'])}",
             "",
             "```sql",
