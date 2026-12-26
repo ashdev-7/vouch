@@ -7,6 +7,7 @@ from psycopg.types.json import Jsonb
 
 from app.db import Database, audit
 from core.claims import Claim
+from jobs.retest import copy_rules
 
 MAX_TRIES = 3
 STALE = "60 seconds"
@@ -17,9 +18,17 @@ class LostJob(Exception):
 
 
 def start_run(
-    tx: Connection, user: dict, unit_ids: dict[str, int], config: dict, budget, key: str, claims: list[Claim] = ()
+    tx: Connection,
+    user: dict,
+    unit_ids: dict[str, int],
+    config: dict,
+    budget,
+    key: str,
+    claims: list[Claim] = (),
+    rules: list[dict] = (),
 ) -> uuid.UUID:
-    """One run and one job per unit. The same key always gives the same run. claims: rules of another tool."""
+    """One run and one job per unit. The same key always gives the same run. claims: rules of another tool.
+    rules: approved ones to test again."""
     row = tx.execute(
         "INSERT INTO run (id, started_by, status, config, budget_usd, idempotency_key) "
         "VALUES (%s, %s, 'queued', %s, %s, %s) ON CONFLICT (idempotency_key) DO NOTHING RETURNING id",
@@ -29,9 +38,10 @@ def start_run(
         return tx.execute("SELECT id FROM run WHERE idempotency_key = %s", [key]).fetchone()["id"]
     for unit_id in unit_ids.values():
         tx.execute(
-            "INSERT INTO job (run_id, unit_id, step, status) VALUES (%s, %s, 'extract', 'queued')",
-            [row["id"], unit_id],
+            "INSERT INTO job (run_id, unit_id, step, status) VALUES (%s, %s, %s, 'queued')",
+            [row["id"], unit_id, "attack" if rules else "extract"],
         )
+    copy_rules(tx, row["id"], unit_ids, rules)
     for position, claim in enumerate(claims, 1):
         tx.execute(
             "INSERT INTO claim (id, run_id, unit_id, position, tool, name, wording, line_start, line_end, "

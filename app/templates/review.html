@@ -14,6 +14,9 @@
   <p class="quiet">In the AI's own words, not checked:</p><h1 class="sentence">{{ rule.title }}</h1>
   {% else %}{% if first %}<p class="quiet">Corrected by AI after the original broke:</p>{% endif %}<h1 class="sentence">{{ rule.sentence }}</h1>{% endif %}
 
+  {% if approved_before %}<p class="notice">Approved before by {{ approved_before.username }}, {{ approved_before.decided_at|when }}: {{ approved_before.reason }}.
+    This is the same rule, tested again on the code as it is now, with new inputs.</p>{% endif %}
+
   {% if claim %}
   <section class="notice"><h2>What {{ claim.tool }} wrote</h2>
     <p><strong>{{ claim.name }}</strong></p><p class="wording">{{ claim.wording }}</p>

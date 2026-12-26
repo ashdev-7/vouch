@@ -7,6 +7,7 @@ import httpx
 
 from app.config import Settings
 from app.db import Database
+from jobs.retest import rules_in_force
 
 log = logging.getLogger("vouch.alerts")
 SHARE_SPENT, SHARE_FAILED, FEWEST_CALLS, WAIT_MINUTES = Decimal("0.8"), 0.2, 5, 10
@@ -31,6 +32,8 @@ def problems(db: Database, settings: Settings) -> dict[str, str]:
     found = {}
     if seen["dirty"]:
         found["test data"] = "The test data could not be restored after a test. Rebuild it before trusting new results"
+    if stale := sum(rule["status"] == "stale" for rule in rules_in_force(db)):
+        found["approved rules"] = f"{stale} approved rules are out of date and must be tested again"
     if seen["failed"]:
         found["failed units"] = f"{seen['failed']} code units failed in the last 24 hours"
     if calls["calls"] >= FEWEST_CALLS and calls["errors"] >= SHARE_FAILED * calls["calls"]:

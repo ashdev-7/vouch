@@ -95,10 +95,13 @@ def usable_units(request: Request) -> set[str]:
     return {name for name, unit_id in state.unit_ids.items() if unit_id in good}
 
 
-def begin(request: Request, user: dict, names: list[str], config: dict, key: str, claims=()) -> RedirectResponse:
-    """Put the run in the queue, within the limits for one user. The same key leads to the same run."""
+def begin(
+    request: Request, user: dict, names: list[str], config: dict, key: str, claims=(), rules=()
+) -> RedirectResponse:
+    """Put the run in the queue, within the limits for one user. The same key leads to the same run.
+    rules: approved ones to test again, which needs no AI."""
     state, db = request.app.state, request.app.state.db
-    if not state.has_ai:
+    if not state.has_ai and not rules:
         raise Problem(409, NO_AI)
     config |= {"tested_on": state.sandboxes.label}
     if known := db.one("SELECT id FROM run WHERE idempotency_key = %s", [key]):
@@ -115,7 +118,7 @@ def begin(request: Request, user: dict, names: list[str], config: dict, key: str
             raise Problem(409, "You already have a run in progress. Wait for it or cancel it")
         if state.settings.public and counts["today"] >= RUNS_PER_DAY:
             raise Problem(429, f"The public demo allows {RUNS_PER_DAY} runs a day. Look at an earlier run instead")
-        run_id = queue.start_run(tx, user, ids, config, state.settings.budget_run, key, claims)
+        run_id = queue.start_run(tx, user, ids, config, state.settings.budget_run, key, claims, rules)
     return RedirectResponse(f"/runs/{run_id}", 303)
 
 

@@ -19,6 +19,7 @@ from oracle.preflight import preflight
 
 log = logging.getLogger("vouch.worker")
 STEPS = ("extract", "attack", "repair", "gaps")
+RETEST_STEPS = ("attack",)  # an approved rule is never changed by the AI. If it breaks, a person must see that
 UNITS_AT_ONCE, HEARTBEAT_SECONDS, WAKE_SECONDS = 2, 10, 300
 ALERT_EVERY = 6  # heartbeats, so about once a minute
 
@@ -138,6 +139,7 @@ class Worker:
         unit = self.db.one("SELECT * FROM code_unit WHERE id = %s", [job["unit_id"]])
         run = self.db.one("SELECT config FROM run WHERE id = %s", [job["run_id"]])
         job["run_seed"] = run["config"].get("seed", 1)
+        job["steps"] = RETEST_STEPS if "retest" in run["config"] else STEPS
         context.set({"run_id": job["run_id"], "unit": unit["name"]})
         start, error = time.perf_counter(), None
         try:
@@ -171,7 +173,7 @@ class Worker:
         return None
 
     def _steps(self, job: dict, steps: UnitSteps) -> None:
-        for step in STEPS[STEPS.index(job["step"]) :]:
+        for step in job["steps"][job["steps"].index(job["step"]) :]:
             self._check_stop(job)
             job["step"] = step
             queue.next_step(self.db, job, step)

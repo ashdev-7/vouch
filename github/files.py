@@ -100,6 +100,13 @@ def test_file(rule: dict, cases: list[tuple[dict, object]]) -> str:
 def readme(run: dict, counts: dict[str, int], gaps: list[dict]) -> str:
     open_gaps = [g for g in gaps if g["resolution"] is None]
     unresolved = sum(n for status, n in counts.items() if status not in ("approved", "rejected"))
+    explained = [
+        f"## Behaviour that no rule explains: {len(open_gaps)}",
+        "",
+        *[f"- `{g['name']}`: {g['description']} ({g['cases']} similar cases)" for g in open_gaps],
+    ]
+    if "retest" in run["config"]:
+        explained = ["Approved rules, tested again. This run did not look for behaviour that no rule explains."]
     lines = [
         f"# Rules from run {str(run['id'])[:8]}",
         "",
@@ -113,9 +120,7 @@ def readme(run: dict, counts: dict[str, int], gaps: list[dict]) -> str:
         f"| Rejected | {counts.get('rejected', 0)} |",
         f"| Not decided | {unresolved} |",
         "",
-        f"## Behaviour that no rule explains: {len(open_gaps)}",
-        "",
-        *[f"- `{g['name']}`: {g['description']} ({g['cases']} similar cases)" for g in open_gaps],
+        *explained,
         "",
         f"Code under test: {LICENCE}",
         "",

@@ -5,6 +5,7 @@
 <p><span class="tag {{ run.status }}">{{ words[run.status] }}</span> started by {{ run.username }}
   {% if run.error %}<span class="reason">{{ run.error }}</span>{% endif %}</p>
 {% if run.config.tested_on %}<p class="quiet">Tested on {{ run.config.tested_on }}.</p>{% endif %}
+{% if run.config.retest %}<p>Approved rules, tested again for <a href="/impact?part={{ run.config.retest }}">{{ run.config.retest }}</a> and all code that depends on it. No AI was used.</p>{% endif %}
 {% if run.config.source %}
 <p>{{ claims }} rules from {{ run.config.source.tool }}, file {{ run.config.source.file }}.
   {% if not active %}<strong>{{ broke }} broke</strong> when tested against the old program.{% endif %}</p>
@@ -30,7 +31,7 @@
 {% endif %}
 </div>
 
-{% if not active %}
+{% if not active and not run.config.retest %}
 <h2 id="gaps">Behaviour that no rule explains</h2>
 {% if gaps %}
 <p class="quiet">The old program did this, and no surviving rule covers it. A rule may be missing.</p>

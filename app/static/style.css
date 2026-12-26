@@ -76,3 +76,10 @@ summary { cursor: pointer; color: var(--accent); }
 @media (max-width: 40rem) { .proof { grid-template-columns: 1fr; gap: .1rem; } .proof dd { margin-bottom: .7rem; } }
 .wording { white-space: pre-line; }
 .notice h2 { margin-top: 0; font-size: 1rem; }
+.map path { fill: none; stroke: #8b939b; stroke-width: 1.5; }
+.map rect { fill: var(--paper); stroke: #8b939b; stroke-dasharray: 5 4; }
+.map text { font: .8rem system-ui, sans-serif; fill: var(--ink); }
+.map .tested rect { stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
+.map .chosen rect { fill: var(--accent); stroke: var(--accent); stroke-dasharray: none; }
+.map .chosen text { fill: #fff; font-weight: 600; }
+.map a:hover rect { stroke-width: 3; }

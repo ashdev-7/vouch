@@ -35,6 +35,8 @@ separately from the same image. **This split has been tested with several worker
 | A broken or untested rule cannot be approved | Allowed states are checked on the server | `test_these_rules_cannot_be_approved` |
 | The sentence a person approves is exactly what was tested | Our code writes it from the check, never the AI | `tests/test_render.py` |
 | Evidence belongs to the exact code that ran | Results are keyed by the hash of the code, harness, input and date. Changed code makes approvals stale | `test_changed_code_makes_approved_rules_stale` |
+| A change is followed to everything that depends on it | `core/impact.py` reads the calls, views and tables out of 66 source files. It cannot see Java code or SQL that is built while running | `test_the_map_agrees_with_the_catalogue`, `test_a_change_is_followed_through_a_view` |
+| An approval ends when its evidence does | A retest runs the approved rule on new inputs, without AI. If it breaks, the approval is out of date and cannot be published | `test_a_rule_that_breaks_in_a_retest_loses_its_approval` |
 | High confidence is never given where the tests could not look | Our code compares what the program reads with what the tests change | `tests/test_blind.py` |
 | A job is saved by one worker only | Each claim gets a new lease number. Every save checks it | `test_a_worker_that_was_frozen_cannot_save_over_the_new_one` |
 | A unit is tested by one copy at a time | Lock in PostgreSQL, freed if the process dies | `test_a_unit_is_tested_by_one_copy_at_a_time` |

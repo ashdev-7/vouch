@@ -96,7 +96,9 @@ class UnitSteps:
     def attack(self) -> None:
         rules = self.rules("status = 'testable'")
         evidence = self.open_evidence() if rules else None
-        wording = {claim["id"]: claim["wording"] for claim in self.claims()}
+        claims = [rule["claim_id"] for rule in rules if rule["claim_id"]]  # in a retest they belong to an older run
+        rows = self.db.all("SELECT id, wording FROM claim WHERE id = ANY(%s)", [claims])
+        wording = {row["id"]: row["wording"] for row in rows}
         for rule in rules:
             as_check = {"when": rule["when_expr"], "target": rule["target"], "expect": rule["expect_expr"]}
             parsed = parse_rule(as_check, self.harness)

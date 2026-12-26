@@ -68,3 +68,8 @@ One line each, newest last.
 | 26 Dec | The same inputs run on both databases in CI | It measures how far a PostgreSQL result can be trusted. The first run found one more unit that differs, `paymentTermDueDays`. CI now fails if a difference is not declared |
 | 26 Dec | The public site starts without an AI key or a GitHub token, and says what is missing | Deploying should not wait for them |
 | 27 Dec | Alerts, a pause after 5 failed AI calls, an audit download and a tested backup | All were on our own list of what is missing before a customer could use it. Workspaces, more webhooks and sign-up stay out: no user asked for them |
+| 27 Dec | Impact page and retest, although new features come last. The developer asked for them | The PRD already marks approved rules as out of date (US-9), but gave no way to see why or to test them again |
+| 27 Dec | A rule in a retest is never corrected by the AI, and passing is not an approval | A person approved exactly this rule. If it breaks, a person must see that |
+| 27 Dec | An approved rule that breaks in a retest becomes out of date, also when the code did not change | Otherwise a rule proven wrong could still be published |
+| 27 Dec | A function counts as used only if it is called with brackets | `DocumentNo` is both a function and a column. Matching names alone gave false links |
+| 27 Dec | A quoted line that moved is found again. If it is gone or appears twice, the quote is left out | Showing the wrong line would be worse than showing none |

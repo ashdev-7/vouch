@@ -6,7 +6,7 @@ from datetime import date
 
 from psycopg.types.json import Jsonb
 
-from app.db import Database
+from app.db import Database, audit
 from core.blind import blind_spots
 from core.confidence import confidence
 from core.harness import Harness
@@ -103,6 +103,10 @@ def save_verdict(
             "WHERE id = %s AND status IN ('draft', 'testable')",
             [verdict.status, level, json.dumps(why), verdict.tries, verdict.applicable, Jsonb(not_tested), rule["id"]],
         )
+        if rule["retest_of"] and verdict.status == "broken":  # the approval no longer holds
+            sql = "UPDATE rule SET status = 'stale' WHERE id = %s AND status = 'approved'"
+            if tx.execute(sql, [rule["retest_of"]]).rowcount:
+                audit(tx, "vouch", "approved rule broke", job["run_id"], rule_id=rule["retest_of"])
 
 
 def failing_cases(db: Database, rule: dict) -> list[dict]:

@@ -6,7 +6,7 @@ Companies that replace old software let AI read the old code and write down its 
 are wrong, and reading them does not show it. **Vouch tests each rule against the original program**, shows one
 input where they disagree, and lets a person approve or reject it. Approved rules go into a GitHub pull request.
 
-> **Status, 26 December 2026:** the test engine passes its checks on a real Oracle database in CI, and the AI steps have
+> **Status, 27 December 2026:** the test engine passes its checks on a real Oracle database in CI, and the AI steps have
 > run with real answers on the developer's computer. The [public site](https://vouch-69mb.onrender.com) opens, but no run has
 > been made on it. There is no eval score and no result with a user yet. See [docs/STATUS.md](docs/STATUS.md).
 
@@ -39,6 +39,8 @@ flowchart LR
    It also lists what the code reads but the tests never change. Such a rule never gets high confidence.
 4. A broken rule is shown with its smallest failing input, and the AI gets two tries to correct it.
 5. A person decides. Broken and untested rules cannot be approved.
+6. When code changes, a map read from the source shows everything that depends on it. The approved rules behind it are
+   out of date until they are tested and approved again. That test needs no AI.
 
 ## Work on it
 

@@ -76,6 +76,7 @@ def show_review(
         tick=tick_text(current) if needs_tick(current) else None,
         claim=db.one("SELECT * FROM claim WHERE id = %s", [current["claim_id"]]),
         decision=find_decision(db, current["id"]),
+        approved_before=find_decision(db, current["retest_of"]),
         **details(db, current),
     )
 

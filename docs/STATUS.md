@@ -1,6 +1,6 @@
 # Status
 
-**Saturday 26 December 2026.** The developer lifted the "no product code before session 1" rule, so the product
+**Sunday 27 December 2026.** The developer lifted the "no product code before session 1" rule, so the product
 is built ahead of the schedule. On 26 December it ran on a real Oracle for the first time
 ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51838323386)), and with real AI answers on the developer's computer (`evals/results/draft.json`).
 
@@ -13,6 +13,7 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | PostgreSQL test database for the public site | `tests/test_postgres.py`, local golden checks | [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591): within Render's free limits the first page came after 84 s, with 158 of 512 MB used. 4,133 of 4,200 inputs gave the same result as Oracle |
 | AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers | A real call |
 | Import of rules from Anthropic's plugin | `tests/test_claims.py`, with a real file of 19 rules | A real AI translation |
+| Impact page and retest of approved rules, without AI | `tests/test_impact.py`. The map agrees with the hand-written catalogue for all 15 units, code and tables | Use with really approved rules |
 | Queue and worker: resume, cancel, no double work | `tests/test_app.py` | |
 | Site: login, runs, review, operations, study | `tests/test_app.py`, and opened in a browser | The study page needs labelled rules |
 | GitHub pull request | `tests/test_app.py` and `test_github.py`, against a fake GitHub | A real pull request |

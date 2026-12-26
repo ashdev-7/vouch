@@ -11,7 +11,7 @@ real. **Missing:** nothing to show.
 |---|---|
 | No invented or unmeasured number | Numbers in our documents link to a saved result. Checked by hand, again before submitting |
 | Has an eval set | **Missing.** The main set needs 60 labelled rules. 40 are ready for labelling. Would be rejected today |
-| Not only on localhost | **Missing.** Would be rejected today |
+| Not only on localhost | [Live](https://vouch-69mb.onrender.com) since 27 December. No real run on it yet |
 | Developer can explain the code | **Not tested yet.** A study guide exists. Next: a recorded mock interview |
 | No "Forward Deployed Engineer" as a job title | Not used as a title |
 | No real personal data in the repository | Rows are made up. The secret scan found nothing on 25 December. Commits carry the author's email address |

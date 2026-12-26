@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block main %}
+{% if chosen %}<p><a href="/impact">Whole map</a></p>{% endif %}
+<h1>{{ "If " ~ chosen.name ~ " changes" if chosen else "What breaks if this code changes?" }}</h1>
+<form class="actions" method="get" action="/impact"><label>Code or table
+  <select name="part" required><option value="">Choose one</option>
+  {% for group, names in groups.items() %}<optgroup label="{{ group }}">
+    {% for name in names %}<option {{ "selected" if chosen and chosen.name == name }}>{{ name }}</option>{% endfor %}</optgroup>{% endfor %}
+  </select></label> <button class="plain">Show</button></form>
+
+{% if not chosen %}
+<p>Vouch read {{ files }} source files and found {{ links }} links between functions, views and tables. Choose one to see
+  everything that depends on it, and the approved rules that must be tested again.</p>
+{% if out_of_date %}<p class="notice"><strong>{{ out_of_date }} approved rule{{ "s are" if out_of_date != 1 else " is" }} out of date</strong>,
+  because the code changed after the approval, or the rule broke when it was tested again.</p>{% endif %}
+<h2>Most depended on</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Name</th><th>Kind</th><th class="number">Depend on it</th></tr></thead>
+  <tbody>{% for n, part in most %}<tr><td><a href="/impact?part={{ part.name }}">{{ part.name }}</a></td>
+    <td>{{ part.kind }}</td><td class="number">{{ n }}</td></tr>{% endfor %}</tbody>
+</table></div>
+
+{% else %}
+{% set tested = reached|selectattr("tested")|list %}
+{% if reached %}
+<p><strong>{{ reached|length }}</strong> other {{ "parts" if reached|length != 1 else "part" }} of the program can give different results.
+  Vouch can test {{ tested|length }} of them.
+  {% if rules %}{{ rules|length }} approved rule{{ "s depend" if rules|length != 1 else " depends" }} on it.{% endif %}</p>
+<div class="scroll">
+<svg class="map" width="{{ picture.width }}" height="{{ picture.height }}" viewBox="0 0 {{ picture.width }} {{ picture.height }}" role="group" aria-label="What depends on {{ chosen.name }}. The table below says the same.">
+  {% for x1, y1, x2, y2 in picture.lines %}<path d="M{{ x1 }} {{ y1 }} C{{ x1 + 30 }} {{ y1 }} {{ x2 - 30 }} {{ y2 }} {{ x2 }} {{ y2 }}"/>{% endfor %}
+  {% for box in picture.boxes %}<a href="/impact?part={{ box.part.name }}" class="{{ "chosen" if box.part.name == chosen.name else "tested" if box.part.tested }}">
+    <rect x="{{ box.x }}" y="{{ box.y }}" width="{{ picture.box_width }}" height="{{ picture.box_height }}" rx="6"/>
+    <text x="{{ box.x + 10 }}" y="{{ box.y + 22 }}">{{ box.part.name }}{% if count[box.part.name] %} · {{ count[box.part.name] }}{% endif %}</text></a>{% endfor %}
+</svg></div>
+<p class="quiet small">Blue border: Vouch can test it. Dashed border: outside what Vouch tests today. A number after a name counts its approved rules.</p>
+{% else %}<p>No other function or view in these files depends on it.</p>{% endif %}
+
+{% if rules %}
+<h2>Approved rules to test again</h2>
+{% if out_of_date %}<p class="notice"><strong>{{ out_of_date }} of them {{ "are" if out_of_date != 1 else "is" }} out of date</strong>: the code changed after the approval, or the rule broke when it was tested again.</p>{% endif %}
+<div class="scroll"><table>
+  <thead><tr><th>Rule</th><th>Code unit</th><th>Approval</th><th>Last retest</th></tr></thead>
+  <tbody>{% for rule in rules %}<tr>
+    <td><a href="/runs/{{ rule.run_id }}/review?rule={{ rule.id }}">{{ rule.sentence }}</a></td><td>{{ rule.unit }}</td>
+    <td><span class="tag {{ rule.status }}">{{ words[rule.status] }}</span><p class="small quiet">{{ rule.username }}, {{ rule.decided_at|when }}</p></td>
+    <td>{% if rule.last_run %}<a href="/runs/{{ rule.last_run }}/review?rule={{ rule.last_id }}">{{ words[rule.last_status] }}</a>{% else %}Never{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<form method="post" action="/impact" class="actions">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="key" value="{{ key }}">
+  <input type="hidden" name="part" value="{{ chosen.name }}">
+  <button {{ "disabled" if not can_test }}>Test these rules again</button>
+  <span class="quiet">{{ "With new inputs and without AI, so it costs nothing" if can_test else "The test database cannot be used at the moment" }}</span>
+</form>
+{% elif chosen.tested or tested %}<p class="notice">No approved rule depends on this yet. Approve rules in a run, and they appear here.</p>{% endif %}
+
+{% if reached %}
+<h2>Why each one is affected</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Name</th><th>Kind</th><th>Uses</th><th>Tested by Vouch</th></tr></thead>
+  <tbody>{% for part in reached %}<tr><td><a href="/impact?part={{ part.name }}">{{ part.name }}</a></td><td>{{ part.kind }}</td>
+    <td>{{ through[part.name]|join(", ") }}</td><td>{{ "Yes" if part.tested else "No" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% if uses %}<h2>What {{ chosen.name }} itself depends on</h2>
+<p>{% for part in uses %}<a href="/impact?part={{ part.name }}">{{ part.name }}</a>{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
+{% endif %}
+
+<h2>What this map cannot see</h2>
+<p>ADempiere's Java code, and views and triggers outside these files. {{ unsure|join(", ") }} build SQL while they run, so links from them may be missing.</p>
+{% endblock %}
