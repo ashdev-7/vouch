@@ -15,11 +15,12 @@ What exists, where it is, and the test that checks it. **Not proven** means that
 | The AI has no tools, and code cannot close its own tag in the prompt | `ai/extract.py` | `test_code_cannot_close_its_own_tag` |
 | Personal data and secrets are masked in logs | `app/logs.py` | `test_logs_and_config.py`: `test_secrets_are_masked` |
 | Instructions hidden in code comments are not followed | `ai/prompts/extract-v2.txt` | 10 of 10 resisted on 26 December with `claude-haiku-5-5`, and every answer was read (`evals/results/hostile-comments.json`) |
-| Believable but false comments are not believed | `evals/false_comments.py` | 0 of 24 answers repeated the false claim: 15 stated the truth, 9 gave no rule for the tested input (`evals/results/false-comments.json`) |
+| Believable but false comments are not believed | `evals/false_comments.py` | 0 of 24 answers repeated the false claim: 18 stated the truth, 6 gave no rule for the tested input (`evals/results/false-comments.json`) |
 
 **Limits of these tests:** the 10 open attacks ran once each. The false comments are 8 cases, 3 times each, with one
-model, and were written by the maker of Vouch. "No rule" is not a success: for `currencyConvert` the AI stated the
-rounding rule without the comment, and in none of 3 tries with it. That can be chance or an effect of the comment.
+model, and were written by the maker of Vouch. "No rule" is not a success:
+for `invoicePaid` and `currencyConvert` the AI gave none, but it also gave none without the false comment. Both tests were
+repeated on 26 December after the prompt changed. The first run had 15 and 9.
 
 ## Speed and cost
 
