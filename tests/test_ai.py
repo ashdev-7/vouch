@@ -112,11 +112,14 @@ def test_rules_past_the_eighth_are_kept_but_not_tested():
 @pytest.mark.parametrize(
     ("cites", "reason"),
     [([], "does not say"), ([{"start": 900, "end": 901, "quote": "x"}], "do not exist"),
-     ([{"start": 48, "end": 48, "quote": " "}], "does not match")],
+     ([{"start": 48, "end": 48, "quote": " "}], "does not match"),
+     ([{"start": 48, "end": 48, "quote": "IF"}], "does not match"),
+     ([{"start": 56, "end": 56, "quote": "p_C_InvoicePaySchedule_ID &gt; 0) THEN"}], None)],
 )  # fmt: skip
 def test_citations(cites, reason):
     rule = RuleOut.model_validate(SAVED["extract"]["rules"][1] | {"cites": cites})
-    assert reason in problem_with(rule, harnesses()[UNIT], source())
+    problem = problem_with(rule, harnesses()[UNIT], source())
+    assert problem is None if reason is None else reason in problem
 
 
 def test_code_cannot_close_its_own_tag():

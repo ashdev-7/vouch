@@ -1,5 +1,6 @@
 """Ask the AI for the rules of one unit, and check each one (PRD 10.3 and 10.5)."""
 
+import html
 import re
 
 from ai.client import AiClient
@@ -74,8 +75,9 @@ def problem_with(rule: RuleOut, harness: Harness, source: str) -> str | None:
     for cite in rule.cites:
         if not 1 <= cite.start <= cite.end <= len(lines):
             return f"Cited lines {cite.start} to {cite.end} do not exist"
-        quote, line = (" ".join(text.split()) for text in (cite.quote, lines[cite.start - 1]))
-        if not quote or not line.startswith(quote):
+        # The AI sees our escaped text, so it may quote &gt; where the file has >
+        quote, line = (" ".join(text.split()) for text in (html.unescape(cite.quote), lines[cite.start - 1]))
+        if len(quote) < min(8, len(line)) or quote not in line:
             return f"The quoted text does not match line {cite.start}"
     return None
 
