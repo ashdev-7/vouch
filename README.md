@@ -7,8 +7,8 @@ are wrong, and reading them does not show it. **Vouch tests each rule against th
 input where they disagree, and lets a person approve or reject it. Approved rules go into a GitHub pull request.
 
 > **Status, 26 December 2026:** the test engine passes its checks on a real Oracle database in CI, and the AI steps have
-> run with real answers on the developer's computer. There is no public site, no eval score and no result with a user
-> yet. See [docs/STATUS.md](docs/STATUS.md).
+> run with real answers on the developer's computer. The [public site](https://vouch-69mb.onrender.com) opens, but no run has
+> been made on it. There is no eval score and no result with a user yet. See [docs/STATUS.md](docs/STATUS.md).
 
 ## Try it
 

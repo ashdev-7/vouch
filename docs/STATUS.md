@@ -34,6 +34,11 @@ the approver. Reasons are in `docs/DECISIONS.md`. The changed setup files, golde
 rules and new language cases passed on a real Oracle in CI
 ([run](https://github.com/ashdev-7/vouch/actions/runs/51913760482)). Its result files are in `evals/results/`.
 
+## Live since 27 December
+
+https://vouch-69mb.onrender.com on Render's free plan. Checked from outside: the login page, both databases answer, pages need a login, http goes to
+https, and the security headers are there. No AI key, no GitHub token and no run on it yet.
+
 ## Next
 
 `docs/GUIDELINES.md` holds every programme requirement, its true status and the order of work. It decides what comes
