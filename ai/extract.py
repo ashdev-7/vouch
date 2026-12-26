@@ -8,7 +8,7 @@ from core.harness import Harness, catalogue, source_text, units
 from core.judge import parse_rule
 from core.language import CannotTest
 
-MODEL, PROMPT, MAX_RULES = "claude-haiku-5-5", "extract-v1", 8
+MODEL, PROMPT, MAX_RULES = "claude-haiku-5-5", "extract-v2", 8
 
 
 def extract(ai: AiClient, harness: Harness, source: str, run_id, model: str = MODEL) -> ExtractOut:
@@ -31,6 +31,17 @@ def signatures(unit: str) -> str:
     return "\n".join(found) or "none"
 
 
+def facts(harness: Harness) -> list[str]:
+    """What stays the same: which rows exist, by key, and what the rules are about at all."""
+    fixed = [f"argument {n} = {v}" for n, v in harness.call.args.items() if not str(v).startswith("$")]
+    changing = {v.set.split("@")[0].upper() for v in harness.variables.values() if v.set}
+    for table, rows in harness.rows.items():
+        for row in rows:
+            kept = [f"{c} = {v}" for c, v in row.items() if f"{table}.{c}".upper() not in changing]
+            fixed.append(f"{table}: {', '.join(kept)}")
+    return fixed + [limit.about for limit in harness.not_tested if limit.effect == "scope"]
+
+
 def unit_text(harness: Harness, source: str) -> str:
     """The changing part of the prompt. The fixed part comes first so that it can be cached."""
     variables = [
@@ -44,6 +55,7 @@ def unit_text(harness: Harness, source: str) -> str:
             f"<unit>{harness.unit}: {harness.description}</unit>",
             "<variables>", *variables, "</variables>",
             "<observable>", *observable, "error: Oracle error number, null for no error", "</observable>",
+            "<fixed>", *facts(harness), "</fixed>",
             "<called_functions>", escape(signatures(harness.unit)), "</called_functions>",
             "<code>", escape(code), "</code>",
         ]

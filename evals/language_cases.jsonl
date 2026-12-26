@@ -38,3 +38,8 @@
 {"id": "L38", "expr": "day_of_month(date'2026-02-17')", "expected": {"type": "number", "value": "17"}, "oracle_sql": "EXTRACT(DAY FROM DATE '2026-02-17')"}
 {"id": "L39", "expr": "concat('INV-', 5001, null)", "expected": {"type": "text", "value": "INV-5001"}, "oracle_sql": "'INV-' || 5001 || NULL"}
 {"id": "L40", "expr": "concat('A', 0.5)", "expected": {"type": "text", "value": "A.5"}, "oracle_sql": "'A' || 0.5"}
+{"id": "L41", "expr": "weekday(date'2026-01-17')", "expected": {"type": "number", "value": "6"}, "oracle_sql": "TRUNC(DATE '2026-01-17') - TRUNC(DATE '2026-01-17', 'IW') + 1"}
+{"id": "L42", "expr": "weekday(date'2026-01-18')", "expected": {"type": "number", "value": "7"}, "oracle_sql": "TRUNC(DATE '2026-01-18') - TRUNC(DATE '2026-01-18', 'IW') + 1"}
+{"id": "L43", "expr": "if('B' not in ('A','C'), 1, 0)", "expected": {"type": "number", "value": "1"}, "oracle_sql": "CASE WHEN 'B' NOT IN ('A','C') THEN 1 ELSE 0 END"}
+{"id": "L44", "expr": "if('B' not in ('A',null), 1, 0)", "expected": {"type": "number", "value": "0"}, "oracle_sql": "CASE WHEN 'B' NOT IN ('A',NULL) THEN 1 ELSE 0 END"}
+{"id": "L45", "expr": "if(null not in ('A','C'), 1, 0)", "expected": {"type": "number", "value": "0"}, "oracle_sql": "CASE WHEN NULL NOT IN ('A','C') THEN 1 ELSE 0 END"}

@@ -16,6 +16,7 @@ OTHER_WORDS = {"==": "is", "!=": "is not", "<": "is less than", "<=": "is at mos
                ">=": "is at least"}  # fmt: skip
 SIGNS = {"+": "+", "-": "−", "*": "×", "/": "÷"}
 DATE_CALLS = {"trunc_date", "add_days", "add_months", "first_of_month", "last_of_month"}
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 SIMPLE = {"lit", "num", "str", "date", "null", "true", "false", "var"}
 
 
@@ -55,9 +56,14 @@ class Words:
                 return f"{self.inner(kids[0])} is empty"
             case "notnull":
                 return f"{self.inner(kids[0])} is not empty"
-            case "isin":
-                return f"{self.inner(kids[0])} is {self.either([self.text(k) for k in kids[1:]])}"
+            case "isin" | "notin":
+                verb = "is" if node.data == "isin" else "is not"
+                if days := self.weekdays(kids[0], kids[1:]):
+                    return f"{self.inner(kids[0].children[1])} {verb} {self.either(days)}"
+                return f"{self.inner(kids[0])} {verb} {self.either([self.text(k) for k in kids[1:]])}"
             case "cmp":
+                if str(kids[1]) in ("==", "!=") and (days := self.weekdays(kids[0], [kids[2]])):
+                    return f"{self.inner(kids[0].children[1])} {OTHER_WORDS[str(kids[1])]} {days[0]}"
                 words = DATE_WORDS if self.is_date(kids[0]) or self.is_date(kids[2]) else OTHER_WORDS
                 return f"{self.side(kids[0])} {words[str(kids[1])]} {self.side(kids[2])}"
             case "minus":
@@ -85,6 +91,13 @@ class Words:
 
     def either(self, items: list[str]) -> str:
         return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} or {items[-1]}"
+
+    def weekdays(self, node: Tree, values: list[Tree]) -> list[str]:
+        """'a Saturday' for each value, if the node is weekday(...) and the values are plain numbers 1 to 7."""
+        if node.data != "call" or str(node.children[0]) != "weekday":
+            return []
+        numbers = [str(v.children[0]) if v.data == "num" else "" for v in values]
+        return [f"a {WEEKDAYS[int(n) - 1]}" for n in numbers] if set(numbers) <= set("1234567") else []
 
     def is_date(self, node: Tree) -> bool:
         if node.data == "var":
@@ -131,6 +144,8 @@ class Words:
                 return f"the last day of the month of {first}"
             case "day_of_month":
                 return f"the day of the month of {first}"
+            case "weekday":
+                return f"the weekday number of {first} (Monday is 1)"
             case "concat":
                 return " followed by ".join(inner)
         raise ValueError(f"no words for {name}")

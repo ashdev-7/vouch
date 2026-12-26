@@ -46,6 +46,12 @@ def words(when, expect, target="result", unit="invoiceDiscount"):
          "When payment date is (the first day of the month of document date) plus 1 month, the discount is 1."),
         ("pay_date < add_days(doc_date, 3)", "1",
          "When payment date is before document date plus 3 days, the discount is 1."),
+        ("pay_date is not null and weekday(pay_date) in (6, 7)", "0",
+         "When payment date is not empty and payment date is a Saturday or a Sunday, the discount is 0."),
+        ("weekday(pay_date) != 1", "0", "When payment date is not a Monday, the discount is 0."),
+        ("weekday(pay_date) > 5", "0",
+         "When the weekday number of payment date (Monday is 1) is more than 5, the discount is 0."),
+        ("line_basis not in ('Y','N')", "0", "When line basis flag is not “Y” or “N”, the discount is 0."),
         ("true", "concat('A', 1)", "Always, the discount is “A” followed by 1."),
     ],
 )  # fmt: skip

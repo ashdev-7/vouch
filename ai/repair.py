@@ -10,7 +10,7 @@ from core.inputs import constants
 from core.language import evaluate, parse
 from core.values import show
 
-MODEL, PROMPT, MAX_REPAIRS = "claude-sonnet-5-6", "repair-v1", 2
+MODEL, PROMPT, MAX_REPAIRS = "claude-sonnet-5-6", "repair-v2", 2
 
 
 def repair(ai: AiClient, harness: Harness, source: str, rule: dict, cases: list[dict], run_id) -> RepairOut:
@@ -47,9 +47,15 @@ def only_dodges(rule: RuleOut, cases: list[dict], harness: Harness, source: str)
             value = evaluate(other, {})
             name = str(side.children[0])
             failing = any(case["input"].get(name) == value for case in cases)
-            if failing and value not in known and not _in_text(value, source):
+            if failing and value not in known and not _in_text(value, source) and not _is_flag(name, harness, source):
                 return True
     return False
+
+
+def _is_flag(name: str, harness: Harness, source: str) -> bool:
+    """The code often mentions only one side of a flag. IF valid = 'Y' makes valid == 'N' a fair condition too."""
+    variable = harness.variables.get(name)
+    return variable is not None and any(isinstance(v, str) and _in_text(v, source) for v in variable.values)
 
 
 def _in_text(value, source: str) -> bool:

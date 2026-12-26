@@ -16,13 +16,14 @@ GRAMMAR = r"""
     | sum_ "is" "null" -> isnull
     | sum_ "is" "not" "null" -> notnull
     | sum_ "in" "(" lit ("," lit)* ")" -> isin
+    | sum_ "not" "in" "(" lit ("," lit)* ")" -> notin
 ?sum_: term (ADD term)*
 ?term: unary (MUL unary)*
 ?unary: "-" unary -> minus | atom
 ?atom: lit | NAME -> var | FUNC "(" [or_ ("," or_)*] ")" -> call | "(" or_ ")"
 lit: NUMBER -> num | STRING -> str | "date" STRING -> date
    | "null" -> null | "true" -> true | "false" -> false
-FUNC.2: /(round|abs|min|max|floor|coalesce|if|trunc_date|add_days|add_months|days_between|first_of_month|last_of_month|day_of_month|concat)(?=\s*\()/
+FUNC.2: /(round|abs|min|max|floor|coalesce|if|trunc_date|add_days|add_months|days_between|first_of_month|last_of_month|day_of_month|weekday|concat)(?=\s*\()/
 OP: "==" | "!=" | "<=" | ">=" | "<" | ">"
 ADD: "+" | "-"
 MUL: "*" | "/"
@@ -35,7 +36,8 @@ MAX_CHARS, MAX_NODES, MAX_DEPTH = 500, 60, 8
 ARGS = {  # name: (fewest, most) arguments
     "round": (1, 2), "abs": (1, 1), "min": (2, 9), "max": (2, 9), "floor": (1, 1), "coalesce": (2, 9),
     "if": (3, 3), "trunc_date": (1, 1), "add_days": (2, 2), "add_months": (2, 2), "days_between": (2, 2),
-    "first_of_month": (1, 1), "last_of_month": (1, 1), "day_of_month": (1, 1), "concat": (2, 9),
+    "first_of_month": (1, 1), "last_of_month": (1, 1), "day_of_month": (1, 1), "weekday": (1, 1),
+    "concat": (2, 9),
 }  # fmt: skip
 ORACLE_NUMBER = Context(prec=40, rounding=ROUND_HALF_UP)
 PARSER = Lark(GRAMMAR, parser="lalr")
@@ -173,6 +175,9 @@ def _evaluate(node, env):
         case "isin":
             value = _evaluate(kids[0], env)
             return any(compare(value, "==", _evaluate(k, env)) for k in kids[1:])
+        case "notin":  # as in Oracle: an empty value, or an empty item in the list, never matches
+            value = _evaluate(kids[0], env)
+            return all(compare(value, "!=", _evaluate(k, env)) for k in kids[1:])
         case "cmp":
             return compare(_evaluate(kids[0], env), str(kids[1]), _evaluate(kids[2], env))
         case "minus":
@@ -246,4 +251,6 @@ def _function(name: str, nodes: list, env: dict):
             return day(args[0]).replace(day=monthrange(args[0].year, args[0].month)[1])
         case "day_of_month":
             return Decimal(day(args[0]).day)
+        case "weekday":
+            return Decimal(day(args[0]).isoweekday())  # Monday is 1, Sunday is 7
     raise CannotTest(f"unknown function {name}")

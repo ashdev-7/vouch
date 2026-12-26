@@ -50,7 +50,7 @@ def test_a_good_answer_is_logged_with_its_cost(db):
     row = db.one("SELECT * FROM ai_call")
     # 1,000 new input tokens, 1,500 cached and 2,000 output at the Haiku prices
     assert row["cost_usd"] == Decimal("0.001115")
-    assert (row["status"], row["cached_tokens"], row["prompt_version"]) == ("ok", 1500, "extract-v1")
+    assert (row["status"], row["cached_tokens"], row["prompt_version"]) == ("ok", 1500, "extract-v2")
     assert fake.calls[0]["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert "tools" not in fake.calls[0]
 

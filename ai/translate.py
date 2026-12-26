@@ -1,13 +1,13 @@
 """Turn another tool's rules into checks. The AI never sees the code, so it cannot hide a mistake in a rule."""
 
 from ai.client import AiClient
-from ai.extract import escape
+from ai.extract import escape, facts
 from ai.schemas import CheckOut, Cite, ClaimOut, RuleOut, TranslateOut
 from core.harness import Harness
 from core.judge import parse_rule
 from core.language import CannotTest
 
-MODEL, PROMPT = "claude-sonnet-5-6", "translate-v1"
+MODEL, PROMPT = "claude-sonnet-5-6", "translate-v2"
 MISSING = "The AI gave no check for this rule"
 
 
@@ -27,12 +27,6 @@ def claims_text(harness: Harness, claims: list[dict]) -> str:
         for name, v in harness.variables.items()
     ]
     observable = [f"{name}: {o.type}, {o.label}" for name, o in harness.observe.items()]
-    fixed = [f"argument {n} = {v}" for n, v in harness.call.args.items() if not str(v).startswith("$")]
-    for table, rows in harness.rows.items():
-        changing = {v.set.split("@")[0].upper() for v in harness.variables.values() if v.set}
-        for row in rows:
-            kept = [f"{c} = {v}" for c, v in row.items() if f"{table}.{c}".upper() not in changing]
-            fixed.append(f"{table}: {', '.join(kept)}")
     rules = [
         f'<rule number="{n}">\n{escape(c["name"])}\n{escape(c["wording"])}\n</rule>' for n, c in enumerate(claims, 1)
     ]
@@ -41,7 +35,7 @@ def claims_text(harness: Harness, claims: list[dict]) -> str:
             f"<unit>{harness.unit}: {harness.description}</unit>",
             "<variables>", *variables, "</variables>",
             "<observable>", *observable, "error: Oracle error number, null for no error", "</observable>",
-            "<fixed>", *fixed, "</fixed>",
+            "<fixed>", *facts(harness), "</fixed>",
             "<rules>", *rules, "</rules>",
         ]
     )  # fmt: skip
