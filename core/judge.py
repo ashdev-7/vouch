@@ -131,6 +131,10 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
                 continue
             verdict.tries = tried
             repeats = [run(env, True) for _ in range(2)]
+            if any(outcome.kind == "timeout" for outcome in repeats):
+                verdict.status = "unstable"
+                verdict.reason = "The program ran out of time when a break was checked again"
+                return verdict
             if not all(outcome.same_as(result.outcome) for outcome in repeats):
                 verdict.status = "unstable"
                 verdict.reason = "The program gave different results for the same input"
@@ -175,7 +179,10 @@ def shrink(failing: Check, base: dict, check: Callable[[dict], Check | None]) ->
         for name, normal in base.items():
             if failing.env[name] == normal:
                 continue
-            candidate = check(failing.env | {name: normal})
+            try:
+                candidate = check(failing.env | {name: normal})
+            except CannotTest:  # the rule has no value here. That must not hide the break that was found
+                continue
             if candidate is not None and not candidate.match:
                 failing, changed = candidate, True
     return failing

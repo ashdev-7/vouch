@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% macro plural(n, one, many) %}{{ n }} {{ one if n == 1 else many }}{% endmacro %}
+{% block main %}
+<div id="board" {% if active %}hx-get="/" hx-trigger="every 5s" hx-select="#board" hx-swap="outerHTML"{% endif %}>
+<h1>Dashboard</h1>
+<p class="actions"><a class="button" href="/runs">Start a run</a> <a href="/runs#import">Check rules from another tool</a> <a href="/impact">What breaks if code changes?</a></p>
+
+<dl class="tiles">
+  <div><dt>Waiting for a decision</dt><dd>{{ waiting }}</dd></div>
+  <div><dt>Approved and in date</dt><dd>{{ approved }}</dd></div>
+  <div><dt>Approved, now out of date</dt><dd>{{ stale }}</dd></div>
+  <div><dt>Rules that broke in a test</dt><dd>{{ caught }}</dd></div>
+  <div><dt>Code units ready to test</dt><dd>{{ usable }}<small> of {{ units|length }}</small></dd></div>
+</dl>
+
+<h2>What needs you now</h2>
+<ul class="todo">
+{% for name, message in problems.items() %}<li><span class="tag failed">Problem</span> <span>{{ message }}. <a href="/ops">Operations</a></span></li>{% endfor %}
+{% if stale %}<li><span class="tag stale">Out of date</span> <span>{{ plural(stale, "approved rule", "approved rules") }} must be tested again. <a href="/impact">See why</a></span>
+  <form method="post" action="/impact"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="key" value="{{ key }}">
+    <button class="plain">Test again, without AI</button></form></li>{% endif %}
+{% for run in to_review %}<li><span class="tag ready">Review</span> <span>{{ plural(run.n, "rule", "rules") }} to decide in the <a href="/runs/{{ run.id }}/review">run of {{ run.created_at|when }}</a></span></li>{% endfor %}
+{% for gap in gaps %}<li><span class="tag weak">Unexplained</span> <span>{{ plural(gap.n, "behaviour that no rule explains", "behaviours that no rule explains") }}. <a href="/runs/{{ gap.run_id }}#gaps">Look at them</a></span></li>{% endfor %}
+{% for run in active %}<li><span class="tag {{ run.status }}">{{ words[run.status] }}</span> <span><a href="/runs/{{ run.id }}">Run by {{ run.username }}</a>: {{ run.ended }} of {{ plural(run.units, "unit", "units") }} finished</span></li>{% endfor %}
+{% if not (problems or stale or to_review or gaps or active) %}<li><span class="tag done">All clear</span> <span>Nothing is waiting for you.</span></li>{% endif %}
+</ul>
+
+<div class="halves">
+<section><h2>System</h2>
+  <table><tbody>{% for name, well, text in system %}<tr><th scope="row">{{ name }}</th>
+    <td><span class="tag {{ "done" if well else "stale" }}">{{ "OK" if well else "Look" }}</span> {{ text }}</td></tr>{% endfor %}
+    <tr><th scope="row">AI cost today</th><td><meter min="0" max="{{ settings.budget_day }}" high="{{ settings.budget_day * 8 / 10 }}" value="{{ spent.day }}"></meter> {{ spent.day|money }} of ${{ settings.budget_day }}</td></tr>
+    <tr><th scope="row">AI cost in total</th><td><meter min="0" max="{{ settings.budget_project }}" high="{{ settings.budget_project * 8 / 10 }}" value="{{ spent.total }}"></meter> {{ spent.total|money }} of ${{ settings.budget_project }}</td></tr>
+  </tbody></table></section>
+<section><h2>Latest activity</h2>
+  {% if events %}<table><tbody>{% for e in events %}<tr><td class="small quiet">{{ e.created_at|when }}</td><td>{{ e.actor }}</td>
+    <td>{% if e.run_id %}<a href="/runs/{{ e.run_id }}">{{ e.action }}</a>{% else %}{{ e.action }}{% endif %}</td></tr>{% endfor %}</tbody></table>
+  <p><a href="/ops">All events</a></p>{% else %}<p>Nothing has happened yet.</p>{% endif %}</section>
+</div>
+
+<h2>Code units</h2>
+<div class="scroll"><table class="dense">
+  <thead><tr><th>Code unit</th><th>Can be tested</th><th class="number">To decide</th><th class="number">Broken</th><th class="number">Approved</th><th class="number">Out of date</th></tr></thead>
+  <tbody>{% for unit in units %}<tr>
+    <td><a href="/impact?part={{ unit.name }}">{{ unit.name }}</a> <span class="small quiet">{{ unit.description }}</span></td>
+    <td>{% if unit.problem %}<span class="tag stale">No</span><p class="small quiet">{{ unit.problem }}</p>{% else %}<span class="tag done">Yes</span>{% endif %}</td>
+    {% for n in (unit.waiting, unit.broken, unit.approved, unit.stale) %}<td class="number{{ " quiet" if not n }}">{{ n or "–" }}</td>{% endfor %}
+  </tr>{% endfor %}</tbody>
+</table></div>
+</div>
+{% endblock %}

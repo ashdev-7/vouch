@@ -2,7 +2,7 @@
 
 import os
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 SESSION_HOURS = 8
 RUNS_PER_DAY = 5
@@ -34,6 +34,7 @@ class Settings:
     budget_run: Decimal = Decimal("0.50")
     github_token: str = ""
     github_repo: str = ""
+    address_header: str = ""  # set by the host's own proxy, for example cf-connecting-ip
     alert_url: str = ""  # gets {"text": ...} for each problem, as Slack's incoming webhooks expect
     engineer_password: str = ""
     approver_password: str = ""
@@ -59,11 +60,12 @@ def load(environ=os.environ) -> Settings:
         llm_key=environ.get("VOUCH_LLM_KEY", ""),
         ai=environ.get("VOUCH_AI") or "api",
         worker=environ.get("VOUCH_WORKER") != "off",
-        budget_project=Decimal(environ.get("AI_BUDGET_PROJECT_USD") or 10),
-        budget_day=Decimal(environ.get("AI_BUDGET_DAY_USD") or 3),
-        budget_run=Decimal(environ.get("AI_BUDGET_RUN_USD") or "0.50"),
+        budget_project=dollars(environ, "AI_BUDGET_PROJECT_USD", "10"),
+        budget_day=dollars(environ, "AI_BUDGET_DAY_USD", "3"),
+        budget_run=dollars(environ, "AI_BUDGET_RUN_USD", "0.50"),
         github_token=environ.get("GITHUB_TOKEN", ""),
         github_repo=environ.get("GITHUB_RULEBOOK_REPO", ""),
+        address_header=environ.get("CLIENT_ADDRESS_HEADER", ""),
         alert_url=environ.get("ALERT_WEBHOOK_URL", ""),
         engineer_password=environ.get("DEMO_ENGINEER_PASSWORD", ""),
         approver_password=environ.get("DEMO_APPROVER_PASSWORD", ""),
@@ -71,6 +73,16 @@ def load(environ=os.environ) -> Settings:
     if problems := check(settings):
         raise SystemExit("Vouch cannot start: " + "; ".join(problems))
     return settings
+
+
+def dollars(environ, name: str, normal: str) -> Decimal:
+    try:
+        value = Decimal(environ.get(name) or normal)
+    except InvalidOperation:
+        value = Decimal("NaN")
+    if not value.is_finite() or value < 0:
+        raise SystemExit(f"Vouch cannot start: {name} must be an amount in dollars, such as {normal}")
+    return value
 
 
 def check(settings: Settings) -> list[str]:
@@ -82,6 +94,8 @@ def check(settings: Settings) -> list[str]:
         problems.append("VOUCH_AI must be api, or claude-code in dev mode")
     if not settings.database_url:
         problems.append("DATABASE_URL is missing")
+    if settings.sandbox_url and settings.sandbox_url == settings.database_url:
+        problems.append("SANDBOX_URL must be another database than DATABASE_URL, because Vouch wipes it")
     if not settings.public:
         return problems if settings.secret_key else [*problems, "SECRET_KEY is missing"]
     if len(settings.secret_key) < 32 or settings.secret_key.lower() in WEAK:
@@ -96,6 +110,4 @@ def check(settings: Settings) -> list[str]:
         problems.append("the two demo passwords must differ")
     if settings.alert_url and not settings.alert_url.startswith("https://"):
         problems.append("ALERT_WEBHOOK_URL must start with https://")
-    if settings.sandbox_url and settings.sandbox_url == settings.database_url:
-        problems.append("SANDBOX_URL must be another database than DATABASE_URL, because Vouch wipes it")
     return problems

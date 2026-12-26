@@ -45,6 +45,27 @@ class Sessions:
         )  # fmt: skip
 
 
+def address_of(request: Request) -> str:
+    """Where a request comes from. X-Forwarded-For can be made up by the visitor, so on a host whose proxy sets a
+    header of its own, that one is used."""
+    trusted = request.app.state.settings.address_header
+    return (request.headers.get(trusted) if trusted else None) or (request.client.host if request.client else "")
+
+
+def _session_id(session: dict) -> str:
+    return hashlib.sha256(session.get("csrf", "").encode()).hexdigest()
+
+
+def end_session(db: Database, session: dict) -> None:
+    """The cookie stops working everywhere, also a copy of it."""
+    db.run("DELETE FROM ended_session WHERE ended_at < now() - make_interval(hours => %s)", [SESSION_HOURS])
+    db.run("INSERT INTO ended_session (id) VALUES (%s) ON CONFLICT DO NOTHING", [_session_id(session)])
+
+
+def is_ended(db: Database, session: dict) -> bool:
+    return db.one("SELECT 1 AS yes FROM ended_session WHERE id = %s", [_session_id(session)]) is not None
+
+
 def new_session(user_id: int | None = None) -> dict:
     """A new token at every login, so that an old one is worthless."""
     return {"user": user_id, "csrf": secrets.token_urlsafe(24)}

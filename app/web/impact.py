@@ -65,16 +65,22 @@ def stale(rules: list[dict]) -> int:
 @router.post("/impact", dependencies=[Depends(csrf)])
 def test_again(
     request: Request,
-    part: str = Form(),
+    part: str = Form(""),
     key: str = Form(min_length=16, max_length=64),
     user: dict = Depends(current_user),
 ):
-    """A run with the approved rules of everything that depends on this part. No AI is used."""
-    reached = {parts()[name].name for name in affected(find_part(part))} & usable_units(request)
-    rules = [rule for rule in rules_in_force(request.app.state.db) if rule["unit"] in reached]
+    """A run with the approved rules of everything that depends on this part, or without a part: with every rule
+    that is out of date. No AI is used."""
+    usable, chosen = usable_units(request), parts()[find_part(part)].name if part else None
+    rules = [rule for rule in rules_in_force(request.app.state.db) if rule["unit"] in usable]
+    if chosen:
+        reached = {parts()[name].name for name in affected(chosen.upper())}
+        rules = [rule for rule in rules if rule["unit"] in reached]
+    else:
+        rules = [rule for rule in rules if rule["status"] == "stale"]
     if not rules:
         raise Problem(409, "No approved rule here can be tested at the moment")
     names = [name for name in request.app.state.unit_ids if any(rule["unit"] == name for rule in rules)]
     # A new seed gives new random inputs. Otherwise unchanged code would only repeat saved results.
-    config = {"units": names, "seed": secrets.randbelow(10**6) + 2, "retest": parts()[find_part(part)].name}
+    config = {"units": names, "seed": secrets.randbelow(10**6) + 2, "retest": chosen}
     return begin(request, user, names, config, key, rules=rules)

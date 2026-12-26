@@ -13,6 +13,8 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | PostgreSQL test database for the public site | `tests/test_postgres.py`, local golden checks | [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591): within Render's free limits the first page came after 84 s, with 158 of 512 MB used. 4,133 of 4,200 inputs gave the same result as Oracle |
 | AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers | A real call |
 | Import of rules from Anthropic's plugin | `tests/test_claims.py`, with a real file of 19 rules | A real AI translation |
+| Dashboard: what needs a person, state of each unit, system, cost, activity | `tests/test_home.py` | Use with a real run |
+| A hostile test of our own app, 27 December: 16 bugs found and fixed | `tests/test_hostile.py` | |
 | Impact page and retest of approved rules, without AI | `tests/test_impact.py`. The map agrees with the hand-written catalogue for all 15 units, code and tables | Use with really approved rules |
 | Queue and worker: resume, cancel, no double work | `tests/test_app.py` | |
 | Site: login, runs, review, operations, study | `tests/test_app.py`, and opened in a browser | The study page needs labelled rules |

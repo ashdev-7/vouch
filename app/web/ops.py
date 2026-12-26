@@ -5,15 +5,18 @@ import io
 import json
 import uuid
 from datetime import UTC
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import Response
+from pydantic import BeforeValidator
 
 from app.auth import current_user
 from app.web.pages import page
 from jobs import alerts
 
 router = APIRouter()
+OneRun = Annotated[uuid.UUID | None, BeforeValidator(lambda text: text or None)]  # "All runs" sends an empty value
 CALLS = (
     "SELECT purpose, model, prompt_version, count(*) AS calls, count(*) FILTER (WHERE status <> 'ok') AS errors, "
     "sum(input_tokens + cached_tokens) AS input, sum(cached_tokens) AS cached, sum(output_tokens) AS output, "
@@ -32,7 +35,7 @@ DATABASE = (
 
 
 @router.get("/ops")
-def show_ops(request: Request, run: uuid.UUID | None = None, user: dict = Depends(current_user)):
+def show_ops(request: Request, run: OneRun = None, user: dict = Depends(current_user)):
     db, only = request.app.state.db, {"run": run}
     database = db.one(DATABASE, only)
     database["total"] = db.one("SELECT count(*) AS n FROM attempt")["n"]
@@ -73,7 +76,7 @@ def show_ops(request: Request, run: uuid.UUID | None = None, user: dict = Depend
 
 
 @router.get("/ops/audit.csv")
-def export_audit(request: Request, run: uuid.UUID | None = None, user: dict = Depends(current_user)) -> Response:
+def export_audit(request: Request, run: OneRun = None, user: dict = Depends(current_user)) -> Response:
     """Who did what and when, for an auditor. Times are in UTC."""
     rows = request.app.state.db.all(
         "SELECT id, created_at, actor, action, run_id, detail FROM audit_event "

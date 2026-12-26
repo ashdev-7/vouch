@@ -21,6 +21,10 @@ BLOCKED = {
     "unstable": "The old program gave different results for the same input, so this cannot be approved",
     "cannot_test": "This rule was never tested, so it cannot be approved",
 }
+CLOSED = {
+    "cancelled": "This run was cancelled, so its rules cannot be decided",
+    "failed": "This run failed, so its rules cannot be decided",
+}
 LATEST = "NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id)"
 ORDER = (
     "CASE WHEN r.status = 'broken' THEN 1 WHEN r.status = 'unstable' THEN 2 WHEN r.status = 'weak' THEN 3 "
@@ -72,6 +76,7 @@ def show_review(
         left=len(open_rules),
         previous=ids[place - 1] if place else None,
         next=ids[place + 1] if place + 1 < len(ids) else None,
+        closed=CLOSED.get(run["status"]),
         blocked=BLOCKED.get(current["status"]),
         tick=tick_text(current) if needs_tick(current) else None,
         claim=db.one("SELECT * FROM claim WHERE id = %s", [current["claim_id"]]),
@@ -191,7 +196,7 @@ def check_allowed(tx, rule: dict, outcome: str, ticked: bool) -> None:
     """The state rules of PRD 4.4. The page shows the same rules, but only this check counts."""
     run = tx.execute("SELECT status FROM run WHERE id = %s", [rule["run_id"]]).fetchone()
     if run["status"] not in ("ready", "published"):
-        raise Problem(409, "This run has not finished, so its rules cannot be decided yet")
+        raise Problem(409, CLOSED.get(run["status"], "This run has not finished, so its rules cannot be decided yet"))
     if tx.execute("SELECT 1 FROM rule WHERE parent_id = %s", [rule["id"]]).fetchone():
         raise Problem(409, "A corrected version of this rule exists. Decide on that one")
     if rule["status"] not in {*BLOCKED, "held", "weak"}:

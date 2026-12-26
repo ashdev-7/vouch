@@ -68,6 +68,7 @@
 
   {% if decision %}
   <p class="notice"><strong>{{ words[decision.outcome] }}</strong> by {{ decision.username }}, {{ decision.decided_at|when }}: {{ decision.reason }}</p>
+  {% elif closed %}<p class="notice">{{ closed }}.</p>
   {% elif user.role != "approver" %}<p class="notice">Only an approver can decide.</p>
   {% else %}
   <form method="post" action="/rules/{{ rule.id }}/decision" class="stack decide">

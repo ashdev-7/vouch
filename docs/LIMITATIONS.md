@@ -46,7 +46,6 @@ of 4,200 inputs gave the same result ([CI run](https://github.com/ashdev-7/vouch
 ## The site
 
 - Two demo accounts. There is no sign-up and no password change.
-- Signing out removes the cookie, but a copied cookie stays valid until its 8 hours are over.
 - Request limits are counted in memory, so a restart resets them. The login lock is kept in the database.
 - The login lock uses the address that the host reports. Someone who can fake that address can get around the lock.
 - Runs are limited to one at a time for each user, and to 5 a day on the public site.

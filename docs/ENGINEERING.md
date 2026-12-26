@@ -53,6 +53,7 @@ The calls went through Claude Code, four at a time, so the times include startin
 | The database user has only the rights it needs | `scripts/create_oracle_users.py` | `evals/oracle_check.py`, in CI |
 | Docker image, run by a user without admin rights. CI with a real Oracle and a secret scan | `Dockerfile`, `.github/workflows/ci.yml` | Every push |
 
+| Signing out ends a session everywhere. The login lock cannot be dodged with a made-up address. Large forms are refused before they are read | `app/auth.py`, `app/main.py` | `tests/test_hostile.py` |
 | The container is started in CI within the memory and processor limits of the free Render plan | `scripts/check_container.sh` | 53 s to the first page, 156 of 512 MB ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51988850951)) |
 | A backup is restored into a new database and every table is compared | `scripts/backup.sh` | In CI from the next push. Tried by hand on 27 December with a good, a changed and a damaged file |
 

@@ -11,6 +11,8 @@ MESSAGES = {
     401: "GitHub refused the token. It may have expired",
     403: "GitHub does not allow this. Check the permissions of the token",
     404: "GitHub cannot find the rulebook repository, or the token cannot see it",
+    301: "The rulebook repository has moved. Correct GITHUB_RULEBOOK_REPO",
+    409: "The rulebook repository is empty. Add a README to it first",
     422: "GitHub did not accept the change",
 }
 

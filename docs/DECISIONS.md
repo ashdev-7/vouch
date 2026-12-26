@@ -73,3 +73,6 @@ One line each, newest last.
 | 27 Dec | An approved rule that breaks in a retest becomes out of date, also when the code did not change | Otherwise a rule proven wrong could still be published |
 | 27 Dec | A function counts as used only if it is called with brackets | `DocumentNo` is both a function and a column. Matching names alone gave false links |
 | 27 Dec | A quoted line that moved is found again. If it is gone or appears twice, the quote is left out | Showing the wrong line would be worse than showing none |
+| 27 Dec | The first page is a dashboard. Starting a run moved to `/runs` | A person should see at once what needs them. The numbers use the same definition as the review page |
+| 27 Dec | Signing out is remembered in the database, by a hash of the session | A signed cookie alone cannot be taken back. Other people on the same demo account stay signed in |
+| 27 Dec | On Render the visitor's address comes from Cloudflare's own header | The visitor can make up `X-Forwarded-For`, and dodged the login lock with it |

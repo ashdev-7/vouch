@@ -21,6 +21,8 @@ run has been saved yet, so the list of runs is empty for now.** The first one fo
 because it would show the answers. A new run needs an AI key. Tests use a small PostgreSQL inside the container, with
 ADempiere's PostgreSQL version of the functions. To test on Oracle, see the [runbook](docs/RUNBOOK.md).
 
+The first page is a dashboard: what needs a decision, which approvals are out of date, and whether the system is well.
+
 ## How it works
 
 ```mermaid

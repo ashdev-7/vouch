@@ -83,3 +83,14 @@ summary { cursor: pointer; color: var(--accent); }
 .map .chosen rect { fill: var(--accent); stroke: var(--accent); stroke-dasharray: none; }
 .map .chosen text { fill: #fff; font-weight: 600; }
 .map a:hover rect { stroke-width: 3; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .75rem; margin: 1.25rem 0; }
+.tiles div { border: 1px solid var(--line); border-radius: 6px; padding: .8rem 1rem; display: flex; flex-direction: column; justify-content: space-between; }
+.tiles dt { font-size: .875rem; color: var(--quiet); }
+.tiles dd { margin: .3rem 0 0; font-size: 1.9rem; font-weight: 600; line-height: 1.1; }
+.tiles small { font-size: .95rem; font-weight: 400; color: var(--quiet); }
+.todo { list-style: none; padding: 0; margin: 0; }
+.todo li { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.todo .tag { min-width: 7.5rem; text-align: center; }
+.halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 0 2.5rem; }
+.dense th, .dense td { padding-block: .3rem; }
+meter { width: 6rem; vertical-align: middle; }

@@ -239,7 +239,7 @@ def test_replay_mode_shows_results_but_starts_nothing(empty_database):
     migrate(empty_database)
     site = Site(empty_database, NoDatabase())
     with TestClient(site.app):
-        page = site.browser("engineer").get("/").text
+        page = site.browser("engineer").get("/runs").text
         assert "Replay mode" in page and "No unit can be tested" in page
         assert site.browser("engineer").post("/runs", units="acctBalance", key="k" * 20).status_code == 409
 
@@ -284,7 +284,7 @@ def test_a_rule_of_a_unit_that_differs_on_postgres_says_so_and_is_never_high(emp
 
 def test_without_an_ai_key_nothing_starts_and_the_page_says_why(site):
     site.app.state.has_ai = False
-    assert "no AI key" in site.browser("engineer").get("/").text
+    assert "no AI key" in site.browser("engineer").get("/runs").text
     refused = start(site, site.browser("engineer"))
     assert refused.status_code == 409 and "no AI key" in refused.text
 

@@ -21,7 +21,7 @@ NO_AI = "This site has no AI key yet, so it cannot start a new run. Open a recor
 GUESS = Decimal("0.02")  # per unit, used until there are real calls to learn from
 
 
-@router.get("/")
+@router.get("/runs")
 def show_runs(request: Request, user: dict = Depends(current_user)):
     db = request.app.state.db
     units = db.all(
@@ -144,6 +144,12 @@ def run_details(request: Request, run_id: uuid.UUID) -> dict:
         "WHERE r.run_id = %s AND r.origin = 'imported' AND ra.verdict = 'mismatch'",
         [run_id],
     )
+    late = db.one(
+        "SELECT count(*) AS n FROM decision d JOIN rule r ON r.id = d.rule_id "
+        "JOIN audit_event e ON e.run_id = r.run_id AND e.action = 'publish finished' "
+        "WHERE r.run_id = %s AND r.status = 'approved' AND d.decided_at > e.created_at",
+        [run_id],
+    )
     claims = db.one("SELECT count(*) AS n FROM claim WHERE run_id = %s", [run_id])
     cost = db.one("SELECT coalesce(sum(cost_usd), 0) AS n FROM ai_call WHERE run_id = %s", [run_id])
     gaps = db.all(
@@ -152,7 +158,7 @@ def run_details(request: Request, run_id: uuid.UUID) -> dict:
     )
     return {
         "run": run, "jobs": jobs, "counts": {c["status"]: c["n"] for c in counts}, "cost": cost["n"],
-        "gaps": gaps, "corrected": corrected["n"], "claims": claims["n"], "broke": broke["n"],
+        "gaps": gaps, "corrected": corrected["n"], "claims": claims["n"], "late": late["n"], "broke": broke["n"],
         "active": run["status"] in ("queued", "running"),
         "asleep": request.app.state.worker.asleep_since is not None,
     }  # fmt: skip

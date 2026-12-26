@@ -32,6 +32,8 @@ def build(url: str) -> str:
     """Rebuild everything. Gives the address for running the code, with a new password known only to this process."""
     with psycopg.connect(url, options="-c timezone=UTC") as db:
         today = db.execute("SELECT current_date").fetchone()[0]
+        if db.execute("SELECT to_regclass('public.schema_migration')").fetchone()[0]:
+            raise ValueError("this is the database of the app itself, so it was not wiped")
         db.execute("DROP SCHEMA public CASCADE")
         db.execute("CREATE SCHEMA public")
         db.execute("DO $$ BEGIN CREATE ROLE adempiere; EXCEPTION WHEN duplicate_object THEN NULL; END $$")

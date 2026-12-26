@@ -10,15 +10,15 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
-from psycopg import OperationalError
+from psycopg import DataError, OperationalError
 from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException
 
 from ai.client import AiClient
 from app import config, logs
-from app.auth import Problem, RateLimit, Sessions, new_session, seed_users
+from app.auth import Problem, RateLimit, Sessions, address_of, is_ended, new_session, seed_users
 from app.db import Database
-from app.web import impact, imports, login, ops, review, runs, study
+from app.web import home, impact, imports, login, ops, review, runs, study
 from app.web.pages import page
 from github.api import GitHub
 from jobs.replay import recorded_on
@@ -35,6 +35,7 @@ HEADERS = {
     "Referrer-Policy": "same-origin",
     "Cache-Control": "no-store",
 }
+MAX_BODY = 2_000_000  # bytes. The largest thing anybody sends is a rules file of 1 MB
 QUIET = ("/static/", "/healthz", "/readyz")
 
 
@@ -63,7 +64,7 @@ def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bo
     app.state.sessions, app.state.limit = Sessions(settings), RateLimit()
     app.state.github = github or GitHub(settings.github_token, settings.github_repo)
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
-    for part in (login, runs, imports, impact, review, study, ops):
+    for part in (login, home, runs, imports, impact, review, study, ops):
         app.include_router(part.router)
     app.middleware("http")(around_request)
     for kind in (Problem, HTTPException, RequestValidationError, Exception):
@@ -86,15 +87,17 @@ async def around_request(request: Request, call_next) -> Response:
     logs.context.set({"request_id": request.state.id})
     state, quiet = request.app.state, request.url.path.startswith(QUIET)
     request.state.session, request.state.user = {}, None
+    if too_large(request):
+        return _finish(await show_error(request, Problem(413, "This is too large to send")), request, start)
     if not quiet:
         request.state.session = state.sessions.read(request)
         is_new = not request.state.session
         request.state.session = request.state.session or new_session()
         try:
-            request.state.user = await _load_user(state.db, request.state.session.get("user"))
+            request.state.user = await _load_user(state.db, request.state.session)
         except (OperationalError, PoolTimeout) as error:
             return _finish(await show_error(request, error), request, start)
-        who = str(request.state.session.get("user") or (request.client and request.client.host))
+        who = str(request.state.session.get("user") or address_of(request))
         polling = request.url.path.endswith("/progress")
         if not polling and not state.limit.allow(who):
             return _finish(await show_error(request, Problem(429, "Too many requests. Wait a minute")), request, start)
@@ -107,18 +110,27 @@ async def around_request(request: Request, call_next) -> Response:
     return _finish(response, request, start)
 
 
-async def _load_user(db: Database, user_id):
+def too_large(request: Request) -> bool:
+    """Checked before anything is read, because reading a huge form could use up the memory."""
+    if request.method in ("GET", "HEAD"):
+        return False
+    size = request.headers.get("content-length", "")
+    return not size.isdigit() or int(size) > MAX_BODY
+
+
+async def _load_user(db: Database, session: dict):
     from starlette.concurrency import run_in_threadpool
 
-    if user_id is None:
+    if session.get("user") is None or await run_in_threadpool(is_ended, db, session):
         return None
-    return await run_in_threadpool(db.one, "SELECT id, username, role FROM app_user WHERE id = %s", [user_id])
+    return await run_in_threadpool(db.one, "SELECT id, username, role FROM app_user WHERE id = %s", [session["user"]])
 
 
 def _finish(response: Response, request: Request, start: float) -> Response:
     for name, value in HEADERS.items():
-        if name != "Cache-Control" or not request.url.path.startswith("/static/"):
-            response.headers[name] = value
+        response.headers[name] = value
+    if request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"  # ask if it changed, so that an update shows at once
     if request.app.state.settings.public:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
     if not request.url.path.startswith(QUIET):
@@ -136,9 +148,15 @@ async def show_error(request: Request, error: Exception) -> Response:
         status, message = error.status, error.message
     elif isinstance(error, RequestValidationError):
         status, message = 422, "Something in this request was missing or not valid"
+        if error.errors()[0]["loc"][0] == "path":
+            status, message = 404, "This page does not exist"
+    elif isinstance(error, DataError):  # for example a zero byte, which PostgreSQL cannot store
+        status, message = 422, "This contains characters or numbers that cannot be saved"
     elif isinstance(error, HTTPException):
         status = error.status_code
-        message = "This page does not exist" if status == 404 else str(error.detail)
+        message = {404: "This page does not exist", 405: "This address cannot be opened like this"}.get(
+            status, str(error.detail)
+        )
     elif isinstance(error, OperationalError | PoolTimeout):
         status, message = 503, "The database is not available. Nothing was changed. Try again in a minute"
         log.error("database unavailable")

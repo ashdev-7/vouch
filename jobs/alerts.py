@@ -33,9 +33,9 @@ def problems(db: Database, settings: Settings) -> dict[str, str]:
     if seen["dirty"]:
         found["test data"] = "The test data could not be restored after a test. Rebuild it before trusting new results"
     if stale := sum(rule["status"] == "stale" for rule in rules_in_force(db)):
-        found["approved rules"] = f"{stale} approved rules are out of date and must be tested again"
+        found["approved rules"] = f"{some(stale, 'approved rule')} out of date. Test again before relying on this"
     if seen["failed"]:
-        found["failed units"] = f"{seen['failed']} code units failed in the last 24 hours"
+        found["failed units"] = f"{some(seen['failed'], 'code unit')} failed in the last 24 hours"
     if calls["calls"] >= FEWEST_CALLS and calls["errors"] >= SHARE_FAILED * calls["calls"]:
         found["AI errors"] = f"{calls['errors']} of {calls['calls']} AI calls failed in the last hour"
     for name, limit in (("day", settings.budget_day), ("project", settings.budget_project)):
@@ -44,6 +44,10 @@ def problems(db: Database, settings: Settings) -> dict[str, str]:
     if (seen["waiting"] or 0) >= WAIT_MINUTES:
         found["queue"] = f"A run has waited {round(seen['waiting'])} minutes to start"
     return found
+
+
+def some(n: int, thing: str) -> str:
+    return f"{n} {thing}{'' if n == 1 else 's'}"
 
 
 def tell(db: Database, settings: Settings, http: httpx.Client | None = None) -> int:

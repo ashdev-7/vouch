@@ -111,6 +111,16 @@ def give_back(db: Database, job: dict) -> None:
     )
 
 
+def close_rules(tx: Connection, run_id, reason: str) -> None:
+    """Rules of units that will not be tested any more. Units that still run close their own."""
+    tx.execute(
+        "UPDATE rule r SET status = 'cannot_test', confidence = 'low', confidence_why = jsonb_build_array(%s::text) "
+        "FROM job j WHERE j.run_id = r.run_id AND j.unit_id = r.unit_id AND j.status = 'failed' "
+        "AND r.run_id = %s AND r.status IN ('draft', 'testable')",
+        [reason, run_id],
+    )
+
+
 def finish_job(db: Database, job: dict, error: str | None = None) -> None:
     status = "failed" if error else "done"
     step = job["step"] if error else "done"
@@ -127,6 +137,7 @@ def finish_run(db: Database, run_id) -> None:
         states = [r["status"] for r in tx.execute("SELECT status FROM job WHERE run_id = %s", [run_id])]
         if run["status"] not in ("queued", "running") or {"queued", "running"} & set(states):
             return
+        close_rules(tx, run_id, "This unit stopped before the rule was tested")
         ready = "done" in states
         tx.execute(
             "UPDATE run SET status = %s, error = %s, finished_at = now() WHERE id = %s",
@@ -147,5 +158,6 @@ def cancel_run(db: Database, run_id, actor: str) -> bool:
                 "UPDATE job SET status = 'failed', error = 'Cancelled' WHERE run_id = %s AND status = 'queued'",
                 [run_id],
             )
+            close_rules(tx, run_id, "The run was cancelled before the rule was tested")
             audit(tx, actor, "run cancelled", run_id)
         return bool(changed)
