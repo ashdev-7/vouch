@@ -8,7 +8,7 @@ below is from ADempiere's PostgreSQL versions.
 - Foreign keys, check rules, triggers and `NOT NULL` (except on keys) are left out.
 - `charAt` is our own small function. ADempiere ships it as Java.
 - Five columns that `C_PAYMENT_V` reads are missing from the model file. We add them empty.
-- Rows are made up. Payment schedules, several exchange rates at once and mixed currencies are varied little or not at all.
+- Rows are made up. What the code reads but our tests never change is listed for each unit in `catalog/harness/` under `not_tested`, and shown with every rule it can affect.
 
 ## The PostgreSQL trial is not evidence about Oracle
 
@@ -19,9 +19,13 @@ below is from ADempiere's PostgreSQL versions.
 ## What a result means
 
 - "Held" means no break was found in a stated number of tries. It never means proven.
-- Only the values a harness may change are tested. A rule that is wrong elsewhere will hold.
+- Only the values a harness may change are tested. A rule that is wrong elsewhere will hold, but with a named gap and
+  at most medium confidence. The search for gaps (`core/blind.py`) compares names in the code. It cannot find what
+  depends on the number of rows, on database settings, or on code outside the database.
+- "Rules here are about an invoice that exists" is a chosen scope. What happens to missing documents is not tested.
+- Our inputs were improved after the engine trial missed wrong rules, on 25 and 26 December. The trial is therefore a
+  development test, not an independent score. The labelled rules are kept apart for that.
 - `not (x == 1)` is true when `x` is empty, because only `true` counts as true. In Oracle it would be unknown.
-- There is no day-of-week function, so weekend rules cannot be tested.
 - Vouch reports what the old code does. It does not say whether that is right.
 
 ## What a review cannot see
@@ -44,5 +48,4 @@ below is from ADempiere's PostgreSQL versions.
 - Only files of the catalogue can be tested, and triggers are not covered.
 - A real file from the plugin loads (`evals/plugin_rules.json`). Its rules are now checks (`evals/results/draft.json`), but have not been run yet, because labelling comes first.
 - AI calls made through Claude Code show the price of the same tokens at API rates. Nothing was billed, and their time includes starting Claude Code.
-- The rule language has no day of the week. The AI could not state the weekend rule of `nextBusinessDay` as a check.
-- The rule language does not accept `not in (...)`, only `not (... in (...))`. The AI sometimes writes the first form, and then a correct rule is refused.
+- 15 of ADempiere's 64 cleaned files can be tested. Each new function needs a harness file written by hand, and nobody has measured how long that takes. This is the main limit to growth.

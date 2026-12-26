@@ -52,3 +52,14 @@ One line each, newest last.
 | 26 Dec | "No break found" now also says that this does not prove the rule | The database professional asked for it |
 | 26 Dec | Each job has a lease number, and unit locks live in PostgreSQL | Two copies run during a redeploy. A frozen worker saved every rule twice (`tests/test_two_copies.py`) |
 | 26 Dec | `VOUCH_WORKER=off` makes a copy that only serves pages | Web and workers can grow separately without a second image |
+| 26 Dec | A rule is never "high" while something that could matter was not tested | Two outside reviews found it: "no payment date means no discount" passed 100 tests with high confidence, but the code has a payment schedule branch that we never tested |
+| 26 Dec | A program looks for these gaps in the code, and a test fails if one is neither tested nor named | A list written by hand is what failed. The search found gaps in 13 of the 15 units |
+| 26 Dec | A gap counts only for rules that can meet it (`matters_if`) | A warning on every rule would soon be ignored |
+| 26 Dec | Approving a rule with a named gap needs a tick | The person takes over exactly the part that the tests could not cover |
+| 26 Dec | Half of the inputs now mix many values while the rule's condition stays true | With payment schedules added, the wrong rule still passed: it breaks only if four values are special at once |
+| 26 Dec | Inputs also aim at half a cent and at zero inside `round(...)` | Changed rules survived because the old code treats amounts below one cent as zero |
+| 26 Dec | `weekday(date)` and `not in (...)` added to the rule language. `not in` with an empty value is false, as in Oracle | The AI wrote both, and correct rules were refused |
+| 26 Dec | A label describes the code for all data, also data that our tests never make. The label page no longer shows our test rows | Otherwise labels would repeat the blind spots of the tests, and the score would hide them |
+| 26 Dec | The score also counts wrong rules with high confidence, and misses with and without a named gap | The first must be 0. It is the most dangerous mistake Vouch can make |
+| 26 Dec | Both AI steps see which rows exist. The rules for labelling were drafted again and chosen again | No label and no verdict existed. The first drafts did not know which records exist and were wrong for a trivial reason |
+| 26 Dec | A correction may use the other side of a flag, such as `== 'N'` when the code says `= 'Y'` | The guard against dodging refused a right correction |

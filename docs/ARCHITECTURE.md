@@ -35,6 +35,7 @@ separately from the same image. **This split has been tested with several worker
 | A broken or untested rule cannot be approved | Allowed states are checked on the server | `test_these_rules_cannot_be_approved` |
 | The sentence a person approves is exactly what was tested | Our code writes it from the check, never the AI | `tests/test_render.py` |
 | Evidence belongs to the exact code that ran | Results are keyed by the hash of the code, harness, input and date. Changed code makes approvals stale | `test_changed_code_makes_approved_rules_stale` |
+| High confidence is never given where the tests could not look | Our code compares what the program reads with what the tests change | `tests/test_blind.py` |
 | A job is saved by one worker only | Each claim gets a new lease number. Every save checks it | `test_a_worker_that_was_frozen_cannot_save_over_the_new_one` |
 | A unit is tested by one copy at a time | Lock in PostgreSQL, freed if the process dies | `test_a_unit_is_tested_by_one_copy_at_a_time` |
 | A crash loses no finished work | Every step is saved and can be repeated | `test_a_lost_job_continues_and_the_ai_is_not_asked_again` |
@@ -51,6 +52,7 @@ twice. The test above failed first and passes now. It matters because an ordinar
 | A lease number, not only a heartbeat | A heartbeat cannot tell a slow worker from a dead one | |
 | One image, one repository | One developer, one release | Separate teams |
 | The old program is the judge | An AI judge can share the mistake of the AI that wrote the rule | Code that cannot be run |
+| Warn about gaps in the tests instead of hiding them | A passed test says nothing about a branch that never ran | Measured branch coverage from Oracle, which would replace part of the search |
 | Made-up rows, never customer data | A leak is impossible if the data was never there | A customer who allows masked copies |
 | GitHub pull request as the output | Review, history and undo already exist there | A customer who works in Jira |
 
@@ -70,6 +72,7 @@ twice. The test above failed first and passes now. It matters because an ordinar
 | Oracle in the customer's own network | **Missing.** The worker needs only outgoing connections, so it can run there |
 | Triggers and logic spread over packages | **Missing.** The largest functional gap. A database professional named it as a risk |
 | Load test with several workers | **Missing** |
+| A new function in minutes, not by hand | **Missing.** Each one needs a harness file. The search for gaps already lists what the file must cover, so drafting it is the next step |
 
 **Proposed targets, not results:** 99.5% of page requests succeed in a month, 95% of runs finish without help, no rule is
 ever published without approval, and a restore takes under an hour.

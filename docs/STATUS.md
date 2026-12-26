@@ -1,6 +1,6 @@
 # Status
 
-**Friday 25 December 2026, night.** The developer lifted the "no product code before session 1" rule, so the product
+**Saturday 26 December 2026.** The developer lifted the "no product code before session 1" rule, so the product
 is built ahead of the schedule. On 26 December it ran on a real Oracle for the first time
 ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51838323386)), and with real AI answers on the developer's computer (`evals/results/draft.json`).
 
@@ -8,7 +8,7 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 
 | What | Evidence | Still missing |
 |---|---|---|
-| `core/`: language, sentences, inputs, judging, gaps, confidence | `tests/test_language.py`, `test_render.py`, `test_judge.py` | |
+| `core/`: language, sentences, inputs, judging, gaps, confidence | `tests/test_language.py`, `test_render.py`, `test_judge.py`, `test_blind.py` | |
 | Oracle sandbox and preflight | Error sorting in `tests/test_oracle.py` | All Oracle steps passed in the [CI run of 26 December](https://github.com/ashdev-7/vouch/actions/runs/51839362770). Not run on Oracle Cloud yet |
 | AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers | A real call |
 | Import of rules from Anthropic's plugin | `tests/test_claims.py`, with a real file of 19 rules | A real AI translation |
@@ -19,10 +19,18 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | Eval tools | `tests/test_eval_sets.py` | 60 labelled rules |
 | CI, Docker, Compose, Render | All four CI jobs green, with the Docker build ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)) | Compose, Render |
 
-**On PostgreSQL, not Oracle:** golden inputs 5 of 5 and golden rules 7 of 7 (`evals/results/golden-postgres.json`).
-In the engine trial, 27 of 27 rules believed true held, and 157 of 176 changed rules were broken
-(`evals/results/engine-trial-postgres.json`). The other 19 were read one by one and still mean something true. The
-author of the engine wrote these rules, so this is not Vouch's accuracy.
+**On PostgreSQL, not Oracle:** golden inputs 6 of 6 and golden rules 9 of 9 (`evals/results/golden-postgres.json`).
+In the engine trial, 35 of 35 rules believed true held, and 277 of 317 changed rules were broken
+(`evals/results/engine-trial-postgres.json`). The other 40 were tried again with five times as many inputs. One
+broke, so the trial had missed it, with medium confidence (`evals/results/engine-trial-postgres-deep.json`).
+The author of the engine wrote these rules and improved the engine with them, so this is **not** Vouch's accuracy.
+
+## Changed after two outside reviews, 26 December
+
+They found a wrong rule with high confidence, because a branch of the code was never tested. Now a program looks for
+such gaps, the setup files cover many more cases, inputs reach rare combinations, and what stays untested is shown to
+the approver. Reasons are in `docs/DECISIONS.md`. The changed setup files have **not run on Oracle yet**: that happens
+in CI after the next push.
 
 ## Next
 

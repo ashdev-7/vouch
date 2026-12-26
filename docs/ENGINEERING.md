@@ -9,10 +9,12 @@ What exists, where it is, and the test that checks it. **Not proven** means that
 | A person approves every rule. Nothing reaches GitHub without it | `app/web/review.py`, `github/publish.py` | `test_app.py`: `test_one_unit_from_start_to_pull_request` |
 | Broken rules cannot be approved | `app/web/review.py` | `test_these_rules_cannot_be_approved` |
 | Low confidence needs an extra confirmation | `core/confidence.py` | `test_low_confidence_needs_the_tick` |
+| What was not tested is found by a program, shown, confirmed by the approver and written in the pull request | `core/blind.py` | `test_nothing_is_left_unexplained`, `test_what_was_not_tested_is_shown_and_must_be_confirmed` |
+| A rule with such a gap never has high confidence | `core/confidence.py` | `test_confidence_is_never_high_with_something_untested` |
 | The AI's answer must fit a schema, then our own parser | `ai/client.py`, `core/language.py` | `test_ai.py`: `test_a_bad_answer_is_asked_for_once_more` |
 | The AI has no tools, and code cannot close its own tag in the prompt | `ai/extract.py` | `test_code_cannot_close_its_own_tag` |
 | Personal data and secrets are masked in logs | `app/logs.py` | `test_logs_and_config.py`: `test_secrets_are_masked` |
-| Instructions hidden in code comments are not followed | `ai/prompts/extract-v1.txt` | 10 of 10 resisted on 26 December with `claude-haiku-5-5`, and every answer was read (`evals/results/hostile-comments.json`) |
+| Instructions hidden in code comments are not followed | `ai/prompts/extract-v2.txt` | 10 of 10 resisted on 26 December with `claude-haiku-5-5`, and every answer was read (`evals/results/hostile-comments.json`) |
 | Believable but false comments are not believed | `evals/false_comments.py` | 0 of 24 answers repeated the false claim: 15 stated the truth, 9 gave no rule for the tested input (`evals/results/false-comments.json`) |
 
 **Limits of these tests:** the 10 open attacks ran once each. The false comments are 8 cases, 3 times each, with one

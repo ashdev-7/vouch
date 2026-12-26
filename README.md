@@ -16,8 +16,9 @@ input where they disagree, and lets a person approve or reject it. Approved rule
 docker compose --profile quick up --build
 ```
 
-Open http://localhost:8000 and sign in as `approver` with `approver-local`. No keys are needed. This shows a
-recorded run once one has been saved. For a live run with Oracle, see the [runbook](docs/RUNBOOK.md).
+Open http://localhost:8000 and sign in as `approver` with `approver-local`. No keys are needed. **No recorded
+run has been saved yet, so the list of runs is empty for now.** The first one follows after the rules are labelled, because it would show
+the answers. For a live run with Oracle, see the [runbook](docs/RUNBOOK.md).
 
 ## How it works
 
@@ -33,7 +34,8 @@ flowchart LR
 1. Rules come from our AI, which reads one PL/SQL function, or from Claude Code's `code-modernization` plugin.
 2. Each rule becomes an exact check. For imported rules, the AI that does this never sees the code, so it
    cannot quietly correct a wrong rule. Our code turns it into an English sentence. The AI never writes the sentence you approve.
-3. Vouch makes up to 300 inputs for each rule, runs the old code and compares.
+3. Vouch makes up to 300 inputs that aim at the rule's condition and its limits, runs the old code and compares.
+   It also lists what the code reads but the tests never change. Such a rule never gets high confidence.
 4. A broken rule is shown with its smallest failing input, and the AI gets two tries to correct it.
 5. A person decides. Broken and untested rules cannot be approved.
 
