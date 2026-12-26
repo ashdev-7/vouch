@@ -36,8 +36,8 @@ it needs the labelled rules first. Starting point, from 29 real calls (`evals/re
 
 | Step | Model | Median time | Slowest | Cost per call at API prices |
 |---|---|---|---|---|
-| Write rules from code | `claude-haiku-5-5` | 28.0 s | 120.3 s | $0.0053 |
-| Translate imported rules | `claude-sonnet-5-6` | 19.5 s | 38.3 s | $0.0335 |
+| Write rules from code | `claude-haiku-5-5` | 38.4 s | 116.2 s | $0.0061 |
+| Translate imported rules | `claude-sonnet-5-6` | 22.6 s | 44.0 s | $0.0396 |
 
 The calls went through Claude Code, four at a time, so the times include starting it.
 
