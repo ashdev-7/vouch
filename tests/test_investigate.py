@@ -1,5 +1,6 @@
 """The investigating agent: what it may do, what it is told, and when its answer is refused."""
 
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -123,7 +124,8 @@ def test_lists_can_dodge_and_record_keys_do_not(unit, when, case, dodges):
     assert only_dodges(rule, [{"input": case}], harnesses()[unit], source_text(units()[unit]["path"])) == dodges
 
 
-def test_behaviour_without_a_rule_is_explained_tested_and_shown(empty_database, trial):
+def test_behaviour_without_a_rule_is_explained_tested_and_shown(empty_database, trial, monkeypatch):
+    monkeypatch.setattr("jobs.steps.MAX_EXPLAINED", 1)  # the answers below are for one investigation
     from fastapi.testclient import TestClient
 
     from tests.test_app import start
@@ -205,3 +207,35 @@ def test_the_agent_is_only_used_if_one_question_is_not_enough(db, version, answe
     assert [s["action"] for s in found.steps] == actions and len(fake.calls) == len(actions)
     if '"expect": "7"' in str(answers[0]).replace("'", '"'):
         assert "was refused already" in last(fake)
+
+
+def test_broken_rules_wait_for_the_ai_together(empty_database, trial):
+    """Three rules that all break. One at a time would keep only one question open."""
+    from fastapi.testclient import TestClient
+
+    from tests.test_app import start
+
+    migrate(empty_database)
+    base = SAVED["extract"]["rules"][0]
+    wrong = [base | {"title": f"Wrong {n}", "expect": str(n)} for n in (7, 8, 9)]
+    site = Site(empty_database, trial, SAVED["extract"] | {"rules": wrong, "not_expressible": []})
+    dropped, waiting, most, lock = SAVED["repair"] | {"drop": True}, [], [], threading.Lock()
+    site.ai.answers += [dropped] * 3
+    create = site.ai.messages.create
+
+    def slow(**request):
+        with lock:
+            waiting.append(1)
+            most.append(len(waiting))
+        time.sleep(0.4)
+        with lock:
+            waiting.pop()
+            return create(**request)
+
+    site.ai.messages.create = slow
+    with TestClient(site.app):
+        start(site, site.browser("engineer"))
+        assert site.worker.step()
+        assert max(most) == 3
+        done = site.db.one("SELECT count(DISTINCT rule_id) AS n FROM agent_step WHERE about = 'repair'")
+        assert done["n"] == 3 and site.db.one("SELECT status FROM job")["status"] == "done"

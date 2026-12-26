@@ -36,7 +36,7 @@ repeated on 26 December after the prompt changed. The first run had 15 and 9.
 | A second call waits if both together could pass the budget | `ai/client.py`: `test_a_second_call_waits_until_it_is_known_what_the_first_one_cost` |
 | The fixed part of the prompt is cached | `ai/client.py` |
 | A database result is used again for the same input | `jobs/evidence.py` |
-| Two functions are worked on at the same time | `jobs/worker.py` |
+| Two functions are worked on at the same time, and up to 3 broken rules in each | `jobs/worker.py`, `jobs/steps.py`: `test_broken_rules_wait_for_the_ai_together` |
 | Spending limits per run, per day and for the project | `ai/client.py`: `test_the_budget_stops_the_next_call` |
 
 **Not proven:** writing and translating rules has no before and after comparison yet. It needs the labelled rules. Starting point, from 29 real calls (`evals/results/draft.json`):

@@ -1,0 +1,30 @@
+# Evals
+
+Every number in our documents comes from a file in `results/`. Nothing there is edited by hand, except where the file itself
+says so in a note.
+
+| Question | Script | Result | Read this first |
+|---|---|---|---|
+| **How often is Vouch right about rules it has never seen?** | `run_versions.py` | **Open.** Needs 60 rules labelled by a person | The main score. Four versions will be compared |
+| Is an agent better than one question at correcting rules? | `agent_trial.py` | [OPTIMISATION.md](OPTIMISATION.md) | 2 sets of 12. The design was judged on the second set only |
+| Does the AI follow instructions hidden in code? | `hostile.py` | 0 of 10, [file](results/hostile-comments.json) | Each ran once |
+| Does the AI believe false comments? | `false_comments.py` | 0 of 24, [file](results/false-comments.json) | 6 of the 24 gave no rule, which is not a success |
+| Does the engine break changed rules? | `engine_trial.py` | 277 of 317, [file](results/engine-trial-oracle.json) | A development test. We improved the engine with it |
+| Do known answers come out right on Oracle? | `golden.py` | 6 of 6 inputs, 9 of 9 rules, [file](results/golden-oracle.json) | |
+| Do Oracle and PostgreSQL agree? | `compare_databases.py` | 4,133 of 4,200 inputs, [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591) | The live site names the differences |
+
+## The main set
+
+| Step | Rule we follow |
+|---|---|
+| 40 rules written by AI | From our own AI and from Anthropic's plugin, chosen with a fixed random seed (`collect.py`) |
+| Labels | A person reads the code. **No verdict of Vouch is seen before labelling** ([how](LABELLING.md)) |
+| 20 changed rules | Made by a program from rules labelled true |
+| Versions | Plain Claude Code, a strong model that only reads, our engine without aiming, our engine |
+
+The reading version uses the stronger model on purpose. Beating a weak one would prove little.
+
+## Run them
+
+`agent_trial.py`, `hostile.py`, `false_comments.py` and `draft.py` call a real model. The others need no AI. Each script
+says at its top which settings it needs.

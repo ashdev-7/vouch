@@ -2,8 +2,11 @@
 
 import json
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from contextvars import copy_context
+from functools import partial
 
 from psycopg.types.json import Jsonb
 
@@ -25,6 +28,7 @@ from jobs.evidence import failing_cases, input_of, outcome_of, save_verdict
 from jobs.queue import hold
 
 NO_SENTENCE = "This rule cannot be tested, so there is no checked sentence for it."
+AT_ONCE = 3  # rules of one unit that the AI works on at the same time
 MAX_EXPLAINED = 2  # unexplained behaviours the AI looks into, for each unit
 EXPLORE = 100  # inputs tried in the gaps step, on top of those that tested rules
 
@@ -116,11 +120,12 @@ class UnitSteps:
         for _ in range(MAX_REPAIRS):
             tried = "SELECT 1 FROM agent_step s WHERE s.rule_id = rule.id AND s.about = 'repair'"
             broken = self.rules(f"status = 'broken' AND version <= {MAX_REPAIRS} AND NOT EXISTS ({tried})")
-            for rule in broken:
-                self._repair_one(rule)
+            work = [partial(self._correct, rule, self._program()) for rule in broken]
+            for rule, found in zip(broken, side_by_side(work), strict=True):
+                self._save_correction(rule, found)
             self.attack()
 
-    def _repair_one(self, rule: dict) -> None:
+    def _correct(self, rule: dict, program: Program) -> Found:
         cases = [
             {
                 "input": c["input"],
@@ -129,7 +134,9 @@ class UnitSteps:
             }
             for c in failing_cases(self.db, rule)
         ]
-        found = correct(self.ai, self._program(), rule, cases, self.job["run_id"])
+        return correct(self.ai, program, rule, cases, self.job["run_id"])
+
+    def _save_correction(self, rule: dict, found: Found) -> None:
         with self.saving() as tx:
             self._save_steps(tx, rule["id"], "repair", found)
             if found.rule:
@@ -170,10 +177,10 @@ class UnitSteps:
     def _explain(self, gaps: list) -> bool:
         """True if there are new rules, also those saved before a restart."""
         if not self.db.one("SELECT explained FROM job WHERE id = %s", [self.job["id"]])["explained"]:
-            answers = [
-                investigate(self.ai, self._program(), unexplained(gap.description), [], self.job["run_id"])
-                for gap in gaps
-            ]
+            run_id = self.job["run_id"]
+            tasks = [unexplained(gap.description) for gap in gaps]
+            work = [partial(investigate, self.ai, self._program(), task, [], run_id) for task in tasks]
+            answers = list(side_by_side(work))
             known = {same_check(as_rule(r), self.harness) for r in self.rules("true")}
             with self.saving() as tx:
                 for found in answers:
@@ -202,6 +209,13 @@ class UnitSteps:
             for rule in self.rules("status IN ('held', 'weak')")
         ]
         return find_gaps(attempts, whens, evidence.today, self.harness)
+
+
+def side_by_side(work: Iterable[Callable[[], Found]]) -> Iterator[Found]:
+    """The answers in order. Waiting for the AI takes most of the time, so several rules wait together. Runs of the
+    old program still happen one at a time (jobs/evidence.py)."""
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        yield from [f.result() for f in [pool.submit(copy_context().run, one) for one in work]]
 
 
 def as_rule(row: dict) -> RuleOut:

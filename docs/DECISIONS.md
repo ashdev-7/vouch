@@ -81,3 +81,4 @@ One line each, newest last.
 | 27 Dec | Up to 2 unexplained behaviours for each unit go to the agent, but not in runs with another tool's rules | Otherwise our own rules would be mixed with the ones being checked |
 | 27 Dec | An answer may be 40,000 tokens long when writing rules | 2 of 12 real answers were longer than the old limit of 16,000. The live site would have refused them |
 | 27 Dec | Version V0 in the evals reads with the stronger model | Beating the cheap model would prove little |
+| 27 Dec | Up to 3 broken rules of a function wait for the AI at the same time. The old program still runs one input at a time | Waiting for the AI is most of the time. One connection to the old program keeps undoing simple |

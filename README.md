@@ -2,53 +2,101 @@
 
 [![CI](https://github.com/ashdev-7/vouch/actions/workflows/ci.yml/badge.svg)](https://github.com/ashdev-7/vouch/actions/workflows/ci.yml)
 
-Companies that replace old software let AI read the old code and write down its business rules. Some of those rules
-are wrong, and reading them does not show it. **Vouch tests each rule against the original program**, shows one
-input where they disagree, and lets a person approve or reject it. Approved rules go into a GitHub pull request.
+**AI reads old code and writes down its business rules. Vouch runs the old code to find out which of those rules are wrong.**
 
-> **Status, 27 December 2026:** the test engine passes its checks on a real Oracle database in CI, and the AI steps have
-> run with real answers on the developer's computer. The [public site](https://vouch-69mb.onrender.com) opens, but no run has
-> been made on it. There is no eval score and no result with a user yet. See [docs/STATUS.md](docs/STATUS.md).
+[Live site](https://vouch-69mb.onrender.com) (free host: the first visit can take a minute) ·
+[Architecture](docs/ARCHITECTURE.md) · [The AI and its agent](ai/README.md) · [Evals](evals/README.md) · [Cost and speed](docs/COST_AND_SPEED.md)
 
-## Try it
+> **Status, 27 December 2026.** Built and live. The agent is [measured](evals/OPTIMISATION.md) on 24 made cases. **Still open:** a score on
+> rules labelled by a person, a run with real AI on the live site, and a result with a user. [Full status](docs/STATUS.md)
 
-```bash
-docker compose --profile quick up --build
-```
+![The review page: the rule in plain words, the evidence, the code, and each step the AI took](docs/images/review.png)
 
-Open http://localhost:8000 and sign in as `approver` with `approver-local`. No keys are needed. **No recorded
-run has been saved yet, so the list of runs is empty for now.** The first one follows after the rules are labelled,
-because it would show the answers. A new run needs an AI key. Tests use a small PostgreSQL inside the container, with
-ADempiere's PostgreSQL version of the functions. To test on Oracle, see the [runbook](docs/RUNBOOK.md).
+*The review page. The old program really ran here. The AI's part in this picture is scripted test data.*
 
-The first page is a dashboard: what needs a decision, which approvals are out of date, and whether the system is well.
+## The problem in one example
+
+Companies that replace old software let AI read the old code first. This rule about ADempiere's `invoiceDiscount` sounds right, and
+the code even contains a line that sets today as the default:
+
+| | Discount on an invoice of 1,000 |
+|---|---|
+| **The rule:** "If no payment date is given, today is used" | 20.00 |
+| **The old program,** run with an empty payment date | **0.00** |
+
+The code sets the default, then passes on the original empty date. Reading does not show it, running does. Vouch found
+it with its 18th input ([result](evals/results/golden-postgres.json)). Built into the new system, this rule would give wrong discounts.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  B[Browser] --> W[FastAPI app: pages, API, worker thread]
-  W --> PG[(PostgreSQL: rules, evidence, logs)]
-  W --> OR[(Test database: Oracle, or PostgreSQL on the public site)]
-  W --> LLM[Claude API]
-  W --> GH[GitHub API]
+  code[Old PL/SQL code] --> write["AI writes rules<br/>as exact checks"]
+  plugin["Rules from Anthropic's<br/>modernization plugin"] --> translate["AI turns them into checks,<br/>without seeing the code"]
+  write --> attack
+  translate --> attack{{"Attack: up to 300 inputs<br/>on the old program"}}
+  attack -->|broken| agent["AI corrects it. If one question<br/>is not enough, an agent runs<br/>its own experiments"]
+  agent --> attack
+  attack -->|held| gaps{{"Any behaviour that<br/>no rule covers?"}}
+  gaps -->|yes| agent
+  attack -->|held| person(["A person decides"])
+  person -->|approved| pr[GitHub pull request]
+
+  classDef ai fill:#ede9fe,stroke:#7c3aed,color:#1e1b4b
+  classDef rule fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+  classDef person fill:#fef3c7,stroke:#d97706,color:#1c1917
+  class write,translate,agent ai
+  class attack,gaps rule
+  class person person
 ```
 
-1. Rules come from our AI, which reads one PL/SQL function, or from Claude Code's `code-modernization` plugin.
-2. Each rule becomes an exact check. For imported rules, the AI that does this never sees the code, so it
-   cannot quietly correct a wrong rule. Our code turns it into an English sentence. The AI never writes the sentence you approve.
-3. Vouch makes up to 300 inputs that aim at the rule's condition and its limits, runs the old code and compares.
-   It also lists what the code reads but the tests never change. Such a rule never gets high confidence.
-4. A broken rule is shown with its smallest failing input, and the AI gets two tries to correct it. If one question is not
-   enough, an agent chooses its own experiments on the old program first. It also looks into behaviour that no rule
-   explains. Its answers are attacked like any other rule, and the reviewer sees every step ([measured](evals/OPTIMISATION.md)).
-5. A person decides. Broken and untested rules cannot be approved.
-6. When code changes, a map read from the source shows everything that depends on it. The approved rules behind it are
-   out of date until they are tested and approved again. That test needs no AI.
+Purple is AI, blue is ordinary code, yellow is a person. **No AI judges another AI.** The old program is the judge.
 
-## Work on it
+When code changes later, a map read from the source shows everything that depends on it. The approvals behind it are out of date
+until the rules are tested and approved again. That test needs no AI.
 
-Needs [uv](https://docs.astral.sh/uv/) and PostgreSQL 16.
+## Where AI is used, and where it is not
+
+| Job | Who does it | Why |
+|---|---|---|
+| Read code and state a rule | AI | A parser finds an `IF`, not what it means for the business |
+| Choose experiments when a rule breaks | AI agent | It has to form a guess and try to prove it wrong |
+| Decide if a rule is wrong | The old program | An AI judge can share the mistake of the AI that wrote the rule |
+| Write the sentence a person approves | Our code | So the sentence always says exactly what was tested |
+| Set the confidence | Our code, from evidence | A model's own confidence is not evidence |
+| Approve | A person | A wrong rule gets built into the new system |
+
+## Does it work?
+
+| Question | Result | Limits |
+|---|---|---|
+| Does the agent correct broken rules better than one question? | Right in **10 of 12** cases, one question 8 of 12 ([details](evals/OPTIMISATION.md)) | Few cases, made by us |
+| Do instructions hidden in the code fool the AI? | 0 of 10 were followed ([result](evals/results/hostile-comments.json)) | Each ran once |
+| Does it believe false comments? | 0 of 24 answers repeated the false claim. 18 told the truth, 6 gave no rule ([result](evals/results/false-comments.json)) | 8 cases, 3 times each |
+| Does the engine find changed rules? | 277 of 317 broken, and 35 of 35 rules believed true held, on real Oracle ([result](evals/results/engine-trial-oracle.json)) | **Not our accuracy.** We improved the engine with these |
+| How often is Vouch right about rules it has never seen? | **Not measured yet.** 60 rules labelled by a person come first | |
+
+## What it costs
+
+| Step | AI cost at API prices | Typical time |
+|---|---|---|
+| Write the rules of one function | $0.006 | 38 s |
+| Correct one broken rule | $0.066 on average | 10 s, up to 3 minutes when the agent is needed |
+| Test a rule, test it again after a change | $0 | seconds |
+
+A run stops at $0.50, a day at $3. [How this was measured, and what would make it cheaper](docs/COST_AND_SPEED.md)
+
+## Run it
+
+```bash
+docker compose --profile quick up --build
+```
+
+Open http://localhost:8000 and sign in as `approver` with `approver-local`. No keys are needed to look around. The list of runs
+is empty for now, because a recorded run would give away the answers before the rules are labelled. A new run needs an AI key.
+For Oracle, see the [runbook](docs/RUNBOOK.md).
+
+To work on the code you need [uv](https://docs.astral.sh/uv/) and PostgreSQL 16:
 
 ```bash
 uv sync --no-install-project
@@ -56,22 +104,33 @@ uv run --no-sync python scripts/fetch_adempiere.py --postgres
 DATABASE_URL=postgresql://... uv run --no-sync pytest -q
 ```
 
+## For reviewers: what to check, and where
+
+| If you care about | Look at |
+|---|---|
+| The agent and its limits | [ai/README.md](ai/README.md), [`ai/investigate.py`](ai/investigate.py) |
+| How rules are attacked | [`core/judge.py`](core/judge.py), [`core/inputs.py`](core/inputs.py) |
+| Evals and honest failures | [evals/README.md](evals/README.md) |
+| Guardrails, hardening, observability, reliability | [docs/ENGINEERING.md](docs/ENGINEERING.md), with a test for each claim |
+| Messy data | [docs/DATA_CLEANING.md](docs/DATA_CLEANING.md): 64 real files, each with at least one problem |
+| Why things are as they are | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Talking to users | [docs/discovery](docs/discovery) |
+| What does not work | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) |
+
 | Folder | Holds |
 |---|---|
 | `core/` | The rule language, input generation, judging. No network |
-| `oracle/` | One attempt against the old program, and undoing it |
-| `postgres/` | The same on ADempiere's PostgreSQL version, where there is no Oracle |
-| `ai/` `jobs/` `github/` | Model calls, the queue and its steps, the pull request |
+| `oracle/` `postgres/` | One attempt against the old program, and undoing it |
+| `ai/` `jobs/` `github/` | Model calls and the agent, the queue and its steps, the pull request |
 | `app/` | Pages, login, settings, logs |
-| `catalog/` | The 15 code units and what may change in each |
+| `catalog/` | The 15 functions that can be tested, and what may change in each |
 | `evals/` | Datasets, scoring and saved results |
 
-## Documents
+## Limits you should know first
 
-[Requirements](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Guardrails, cost, hardening, observability and reliability](docs/ENGINEERING.md) · [Status](docs/STATUS.md) · [Decisions](docs/DECISIONS.md) ·
-[Data cleaning](docs/DATA_CLEANING.md) · [Runbook](docs/RUNBOOK.md) · [Limitations](docs/LIMITATIONS.md)
+- 15 functions can be tested. Each new one needs a setup file written by hand, and nobody has measured how long that takes.
+- "Held" means that no break was found. It never means proven.
+- The live site runs ADempiere's PostgreSQL version of each function. Oracle runs in CI on every push.
 
-## Credit
-
-The code under test is [ADempiere](https://github.com/adempiere/adempiere), GPL v2. Its files are downloaded at a
-pinned commit and are not part of this repository.
+The code under test is [ADempiere](https://github.com/adempiere/adempiere), GPL v2. Its files are downloaded at a pinned commit
+and are not part of this repository. All rows are made up.

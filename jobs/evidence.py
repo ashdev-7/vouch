@@ -1,6 +1,7 @@
 """Store and reuse what the old program did, and what that says about each rule."""
 
 import json
+import threading
 from collections.abc import Callable, Iterable
 from datetime import date
 
@@ -21,6 +22,7 @@ class Evidence:
     def __init__(self, db: Database, sandbox, unit: dict, harness: Harness, today: date, check_stop: Callable):
         self.db, self.sandbox, self.unit, self.harness = db, sandbox, unit, harness
         self.today, self.check_stop = today, check_stop
+        self.lock = threading.Lock()  # several investigations share one connection to the old program
         rows = db.all(
             "SELECT * FROM attempt WHERE unit_id = %s AND input->'today'->>'value' = %s",
             [unit["id"], today.isoformat()],
@@ -36,6 +38,10 @@ class Evidence:
         return cache_key(f"{self.sandbox.name} {self.unit['content_hash']}", self.harness.digest, env, self.today)
 
     def run(self, env: dict, fresh: bool = False) -> Outcome:
+        with self.lock:
+            return self._run(env, fresh)
+
+    def _run(self, env: dict, fresh: bool) -> Outcome:
         self.check_stop()
         key = self.key(env)
         if not fresh and key in self.known:
