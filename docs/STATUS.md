@@ -29,8 +29,10 @@ The author of the engine wrote these rules and improved the engine with them, so
 
 They found a wrong rule with high confidence, because a branch of the code was never tested. Now a program looks for
 such gaps, the setup files cover many more cases, inputs reach rare combinations, and what stays untested is shown to
-the approver. Reasons are in `docs/DECISIONS.md`. The changed setup files have **not run on Oracle yet**: that happens
-in CI after the next push.
+the approver. Reasons are in `docs/DECISIONS.md`. The changed setup files, golden
+rules and new language cases passed on a real Oracle in CI
+([run](https://github.com/ashdev-7/vouch/actions/runs/51913760482)). The engine trial also ran there, but its numbers
+are not saved in this repository yet.
 
 ## Next
 
