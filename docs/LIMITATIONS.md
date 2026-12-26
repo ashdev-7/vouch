@@ -14,9 +14,13 @@ gave the same result on Oracle and on ADempiere's PostgreSQL versions.
 
 A live Oracle needs a credit card, which the developer does not have. The site runs ADempiere's own PostgreSQL version of
 each function, names it on every run and in every pull request, and shows the Oracle source. Oracle runs in CI, where
-`evals/compare_databases.py` gives both the same inputs. Its first results are not in yet.
+`evals/compare_databases.py` gives both the same inputs. In the first run 4,133
+of 4,200 inputs gave the same result ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591)). The other 67 were in
+`invoiceOpen` and `paymentTermDueDays`.
 
 - `invoiceOpen` differs: Oracle rounds to 2 places, PostgreSQL to the currency's precision. Every rule of it says so and cannot get high confidence.
+- `paymentTermDueDays` differs for fixed-day terms. From reading both versions: Oracle stops with an error when the day,
+  offset or cutoff is empty, PostgreSQL gives 0, and month ends move differently. Its rules say so too.
 - `add_months` differs at month ends. PostgreSQL uses our own version that follows Oracle.
 - `AD_Sequence_Doc` has no PostgreSQL version. `nextidfunc` does not commit on its own there, and its rules say so.
 - PostgreSQL has no Oracle error numbers. A rule that names one cannot be tested there.

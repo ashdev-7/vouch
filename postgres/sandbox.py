@@ -18,6 +18,8 @@ TIME_LIMIT_MS = 5000
 # Where ADempiere's two versions are known to differ. Shown with every rule of the unit, which then needs a tick.
 DIFFERS = {
     "invoiceOpen": "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
+    "paymentTermDueDays": "Tested on PostgreSQL. For fixed-day terms the Oracle code can stop "
+    "with an error when a value is empty, and it moves month ends differently",
     "nextidfunc": "Tested on PostgreSQL. The Oracle code also saves the new number at once, so it cannot be undone",
 }
 CASTS = {"number": "numeric", "date": "timestamptz", "text": "varchar"}

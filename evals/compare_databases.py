@@ -3,7 +3,7 @@
 The public site tests on PostgreSQL, so this says how far its results can be trusted for the Oracle code.
 Error numbers are not compared, because PostgreSQL has none: both must only stop with an error.
 Usage: python evals/compare_databases.py [inputs per unit]   (needs both databases)
-Writes evals/results/compare-databases.json.
+Writes evals/results/compare-databases.json. Exits 1 if a unit differs and postgres/sandbox.py does not say so.
 """
 
 import sys
@@ -18,6 +18,7 @@ from core.judge import Outcome
 from core.values import show
 from evals.tester import connect, save
 from postgres.build import FILES
+from postgres.sandbox import DIFFERS
 
 KEPT = 5  # differing inputs written down for each unit
 
@@ -55,7 +56,7 @@ def compare(harness: Harness, oracle, postgres, count: int) -> dict:
     return {"unit": harness.unit, "inputs": len(inputs), "different": len(different), "examples": different[:KEPT]}
 
 
-def main(count: int) -> None:
+def main(count: int) -> int:
     oracle, postgres = connect("oracle"), connect("postgres")
     found = [compare(h, oracle, postgres, count) for name, h in harnesses().items() if name in FILES]
     for unit in found:
@@ -66,10 +67,14 @@ def main(count: int) -> None:
     save("compare-databases", {"run_at": now, "only_on_oracle": sorted(set(harnesses()) - set(FILES)), "units": found})
     total, wrong = sum(u["inputs"] for u in found), sum(u["different"] for u in found)
     units_wrong = [u["unit"] for u in found if u["different"]]
+    hidden = set(units_wrong) - set(DIFFERS)
+    if hidden:
+        print(f"Not declared in postgres/sandbox.py: {', '.join(sorted(hidden))}")
     print(
         f"{total - wrong} of {total} inputs gave the same result. Units that differ: {', '.join(units_wrong) or 'none'}"
     )
+    return int(bool(hidden))
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 300)
+    sys.exit(main(int(sys.argv[1]) if len(sys.argv) > 1 else 300))
