@@ -5,7 +5,10 @@ import os
 import sys
 from datetime import date
 
+from core.blind import blind_spots
+from core.confidence import confidence
 from core.harness import Harness, base_case, harnesses, source_text, units
+from core.inputs import LIMIT
 from core.judge import Outcome, Verdict, attack, differences, parse_rule
 from core.language import CannotTest
 from core.render import sentence
@@ -30,6 +33,7 @@ class Tester:
         self.sandboxes: dict[str, tuple] = {}
         self.cache: dict[tuple, Outcome] = {}
         self.runs = 0
+        self.limit = LIMIT
 
     def sandbox(self, unit: str) -> tuple[Sandbox, date]:
         """Each open sandbox holds a connection and the pool has 4, so the one used longest ago is closed."""
@@ -66,7 +70,7 @@ class Tester:
         except CannotTest as error:
             return Verdict("cannot_test", reason=str(error))
         source = source_text(units()[unit]["path"])
-        return attack(parsed, harness, source, today, run, seed, targeted=targeted)
+        return attack(parsed, harness, source, today, run, seed, self.limit, targeted)
 
     def report(self, rule: dict, targeted: bool = True) -> dict:
         """The rule and its verdict as plain values, for a results file."""
@@ -76,6 +80,8 @@ class Tester:
         found |= {"applicable": verdict.applicable, "database_runs": self.runs - runs}
         if verdict.status != "cannot_test":
             harness = harnesses()[rule["unit"]]
+            found["not_tested"] = blind_spots(harness, [check.env for check in verdict.checks])
+            found["confidence"] = confidence(verdict, 0, not_tested=found["not_tested"])[0]
             found["sentence"] = sentence(parse_rule(rule, harness), harness)
         for check in verdict.checks:
             if check.minimal:

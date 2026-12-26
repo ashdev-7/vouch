@@ -21,10 +21,13 @@ INPUTS = [
     ("invoiceDiscount", {"pay_date": None}, "0.00"),
     ("invoiceDiscount", {"line_basis": "Y"}, "18.00"),
     ("paymentTermDueDate", {}, "2026-02-15"),
+    ("invoiceDiscount", {"schedule_valid": "Y", "schedule_id": 101}, "15"),
     ("acctBalance", {"account_sign": "C"}, "-60"),
 ]
 RULES = [
     ("invoiceDiscount", "pay_date is null and today <= add_days(doc_date, discount_days + grace_days)", NORMAL, "broken"),
+    ("invoiceDiscount", "pay_date is null", "0", "broken"),
+    ("invoiceDiscount", "pay_date is null and schedule_valid == 'N'", "0", "held"),
     ("paymentTermDueDate", "term_id == 9501 and due_fixed == 'Y'", f"{FIXED} + if(day_of_month(doc_date) > cutoff, 1, 0))", "broken"),
     ("paymentTermDueDate", "term_id == 9501 and due_fixed == 'Y'", f"{FIXED})", "broken"),
     ("paymentTermDueDate", "term_id == 9501 and due_fixed == 'Y'", None, "held"),

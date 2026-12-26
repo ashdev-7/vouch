@@ -1,6 +1,6 @@
 {
  "database": "postgres",
- "run_at": "2026-12-25T23:56:53",
+ "run_at": "2026-12-26T11:49:09",
  "preflight": {
   "currencyRound": "passed",
   "nextBusinessDay": "passed",
@@ -52,6 +52,16 @@
    "pass": true
   },
   {
+   "unit": "invoiceDiscount",
+   "change": {
+    "schedule_valid": "Y",
+    "schedule_id": 101
+   },
+   "expected": "15",
+   "got": "15",
+   "pass": true
+  },
+  {
    "unit": "acctBalance",
    "change": {
     "account_sign": "C"
@@ -74,12 +84,53 @@
    "tries": 18,
    "applicable": 1,
    "database_runs": 3,
+   "not_tested": [],
+   "confidence": null,
    "sentence": "When payment date is empty and today is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": null
    },
    "expected": "20.00",
    "actual": "0.00"
+  },
+  {
+   "must_be": "broken",
+   "pass": true,
+   "unit": "invoiceDiscount",
+   "when": "pay_date is null",
+   "target": "result",
+   "expect": "0",
+   "status": "broken",
+   "reason": "",
+   "tries": 239,
+   "applicable": 97,
+   "database_runs": 109,
+   "not_tested": [],
+   "confidence": null,
+   "sentence": "When payment date is empty, the discount is 0.",
+   "changed": {
+    "pay_date": null,
+    "schedule_valid": "Y",
+    "schedule_id": "101"
+   },
+   "expected": "0",
+   "actual": "15"
+  },
+  {
+   "must_be": "held",
+   "pass": true,
+   "unit": "invoiceDiscount",
+   "when": "pay_date is null and schedule_valid == 'N'",
+   "target": "result",
+   "expect": "0",
+   "status": "held",
+   "reason": "",
+   "tries": 300,
+   "applicable": 158,
+   "database_runs": 149,
+   "not_tested": [],
+   "confidence": "high",
+   "sentence": "When payment date is empty and payment schedule valid flag is “N”, the discount is 0."
   },
   {
    "must_be": "broken",
@@ -93,6 +144,8 @@
    "tries": 1,
    "applicable": 1,
    "database_runs": 3,
+   "not_tested": [],
+   "confidence": null,
    "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus (month offset + (1 if the day of the month of document date is more than cutoff day, otherwise 0)) months.",
    "changed": {},
    "expected": "2026-03-15",
@@ -110,6 +163,8 @@
    "tries": 7,
    "applicable": 3,
    "database_runs": 4,
+   "not_tested": [],
+   "confidence": null,
    "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
     "doc_date": "2026-01-31"
@@ -127,8 +182,10 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 151,
-   "database_runs": 148,
+   "applicable": 235,
+   "database_runs": 232,
+   "not_tested": [],
+   "confidence": "high",
    "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
   },
   {
@@ -140,9 +197,11 @@
    "expect": "debit - credit",
    "status": "broken",
    "reason": "",
-   "tries": 16,
-   "applicable": 12,
-   "database_runs": 14,
+   "tries": 25,
+   "applicable": 21,
+   "database_runs": 23,
+   "not_tested": [],
+   "confidence": null,
    "sentence": "When account type is “A” or “E”, the balance is debit amount − credit amount.",
    "changed": {
     "account_sign": "C"
@@ -160,8 +219,10 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 92,
-   "database_runs": 81,
+   "applicable": 222,
+   "database_runs": 202,
+   "not_tested": [],
+   "confidence": "high",
    "sentence": "When account type is “A” or “E” and account sign is “N” or “D”, the balance is debit amount − credit amount."
   },
   {
@@ -174,8 +235,10 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 39,
-   "database_runs": 39,
+   "applicable": 176,
+   "database_runs": 176,
+   "not_tested": [],
+   "confidence": "high",
    "sentence": "When payment term is 9501 and fixed due date flag is “N”, the due date is document date plus net days."
   }
  ]
