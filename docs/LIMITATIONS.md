@@ -47,8 +47,17 @@ of 4,200 inputs gave the same result ([CI run](https://github.com/ashdev-7/vouch
 
 - Two demo accounts. There is no sign-up and no password change.
 - Request limits are counted in memory, so a restart resets them. The login lock is kept in the database.
-- The login lock uses the address that the host reports. Someone who can fake that address can get around the lock.
+- The login lock uses the address that the host reports. On Render, faking it was tried on 27 December and no longer works.
 - Runs are limited to one at a time for each user, and to 5 a day on the public site.
+
+## The investigating agent
+
+- It was measured on 24 cases made by the maker of Vouch, with one changed place each ([results](../evals/OPTIMISATION.md)).
+- Explaining behaviour that no rule covers has only been tested with made-up AI answers.
+- The tests with hostile and false comments were done on the rule-writing prompt, not on the agent's prompt. A misled agent
+  still cannot pass a wrong rule, because the old program decides.
+- Some behaviour needs more than the 8 levels our rule language allows. The agent then gives up, and the rule stays broken.
+- A call that runs out of time is logged with no cost, although the AI service may charge for it.
 
 ## Rules from another tool
 

@@ -285,8 +285,7 @@ def test_a_rule_of_a_unit_that_differs_on_postgres_says_so_and_is_never_high(emp
 def test_without_an_ai_key_nothing_starts_and_the_page_says_why(site):
     site.app.state.has_ai = False
     assert "no AI key" in site.browser("engineer").get("/runs").text
-    refused = start(site, site.browser("engineer"))
-    assert refused.status_code == 409 and "no AI key" in refused.text
+    assert "no AI key" in start(site, site.browser("engineer")).text and not site.db.all("SELECT 1 AS x FROM run")
 
 
 def test_the_audit_trail_can_be_downloaded_and_is_safe_in_a_spreadsheet(site):

@@ -27,9 +27,17 @@ class Evidence:
         )
         self.known = {row["cache_key"]: outcome_of(row) for row in rows}
 
+    def past(self) -> list[tuple[dict, Outcome]]:
+        """Every result known for this code on this day."""
+        rows = self.db.all("SELECT * FROM attempt WHERE cache_key = ANY(%s) ORDER BY id", [list(self.known)])
+        return [(input_of(row)[0], outcome_of(row)) for row in rows if row["cache_key"] == self.key(input_of(row)[0])]
+
+    def key(self, env: dict) -> str:
+        return cache_key(f"{self.sandbox.name} {self.unit['content_hash']}", self.harness.digest, env, self.today)
+
     def run(self, env: dict, fresh: bool = False) -> Outcome:
         self.check_stop()
-        key = cache_key(f"{self.sandbox.name} {self.unit['content_hash']}", self.harness.digest, env, self.today)
+        key = self.key(env)
         if not fresh and key in self.known:
             return self.known[key]
         outcome = self.sandbox.run(env, self.today)

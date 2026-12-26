@@ -39,7 +39,9 @@ flowchart LR
    cannot quietly correct a wrong rule. Our code turns it into an English sentence. The AI never writes the sentence you approve.
 3. Vouch makes up to 300 inputs that aim at the rule's condition and its limits, runs the old code and compares.
    It also lists what the code reads but the tests never change. Such a rule never gets high confidence.
-4. A broken rule is shown with its smallest failing input, and the AI gets two tries to correct it.
+4. A broken rule is shown with its smallest failing input, and the AI gets two tries to correct it. If one question is not
+   enough, an agent chooses its own experiments on the old program first. It also looks into behaviour that no rule
+   explains. Its answers are attacked like any other rule, and the reviewer sees every step ([measured](evals/OPTIMISATION.md)).
 5. A person decides. Broken and untested rules cannot be approved.
 6. When code changes, a map read from the source shows everything that depends on it. The approved rules behind it are
    out of date until they are tested and approved again. That test needs no AI.

@@ -12,7 +12,7 @@
   <p><span class="tag {{ rule.status }}">{{ words[rule.status] }}</span> {{ unit.name }}</p>
   {% if rule.status == "cannot_test" and not rule.tries %}
   <p class="quiet">In the AI's own words, not checked:</p><h1 class="sentence">{{ rule.title }}</h1>
-  {% else %}{% if first %}<p class="quiet">Corrected by AI after the original broke:</p>{% endif %}<h1 class="sentence">{{ rule.sentence }}</h1>{% endif %}
+  {% else %}{% if rule.origin == "ai_gap" %}<p class="quiet">Found by AI for behaviour that no other rule covered:</p>{% elif first %}<p class="quiet">Corrected by AI after the original broke:</p>{% endif %}<h1 class="sentence">{{ rule.sentence }}</h1>{% endif %}
 
   {% if approved_before %}<p class="notice">Approved before by {{ approved_before.username }}, {{ approved_before.decided_at|when }}: {{ approved_before.reason }}.
     This is the same rule, tested again on the code as it is now, with new inputs.</p>{% endif %}
@@ -48,6 +48,16 @@
 
   {% set cited = code|selectattr("near")|list %}
   {% if cited %}<h2>The code it comes from</h2>{{ show_code(code) }}{% endif %}
+
+  {% if steps %}
+  <details>
+    <summary>How the AI investigated this, in {{ steps|length }} step{{ "s" if steps|length > 1 }}</summary>
+    <p class="small quiet">The AI chose what to try. Our program ran it and wrote down the result. Its reasons are its own words, not checked.</p>
+    <ol class="trail">{% for step in steps %}
+      <li><strong>{{ {"run": "Tried", "answer": "Proposed a rule", "give_up": "Gave up", "stopped": "Stopped"}[step.action] }}</strong>{% if step.why %}: {{ step.why }}{% endif %}
+        <pre>{{ step.seen }}</pre></li>{% endfor %}</ol>
+  </details>
+  {% endif %}
 
   <details>
     <summary>Show details</summary>

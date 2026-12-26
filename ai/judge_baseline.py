@@ -5,7 +5,7 @@ from ai.extract import unit_text
 from ai.schemas import JudgeOut
 from core.harness import Harness
 
-MODEL, PROMPT = "claude-haiku-5-5", "judge-v2"
+MODEL, PROMPT = "claude-sonnet-5-6", "judge-v2"  # the stronger model, so that the comparison is fair
 
 
 def judge(ai: AiClient, harness: Harness, source: str, rule: dict) -> JudgeOut:

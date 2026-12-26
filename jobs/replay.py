@@ -18,6 +18,7 @@ RULE = (
     "origin", "status", "confidence", "confidence_why", "tries", "applicable", "not_tested", "created_at", "claim_id",
 )  # fmt: skip
 CLAIM = ("id", "position", "tool", "name", "wording", "line_start", "line_end", "their_confidence")
+STEP = ("rule_id", "about", "turn", "action", "why", "seen", "created_at")
 CALL = (
     "purpose", "model", "prompt_version", "input_tokens", "cached_tokens", "output_tokens", "cost_usd",
     "latency_ms", "status", "error", "created_at",
@@ -53,6 +54,9 @@ def export_run(db: Database, run_id, database: str) -> dict:
     for rule in rules:
         if rule["status"] in ("approved", "rejected", "stale"):
             rule["status"] = tested_status(rule, rule["id"] in failed)
+    steps = db.all(
+        "SELECT s.* FROM agent_step s JOIN rule r ON r.id = s.rule_id WHERE r.run_id = %s ORDER BY s.id", [run_id]
+    )
     calls = db.all("SELECT * FROM ai_call WHERE run_id = %s ORDER BY id", [run_id])
     return {
         "database": database,
@@ -64,6 +68,7 @@ def export_run(db: Database, run_id, database: str) -> dict:
         "attempts": attempts,
         "links": links,
         "gaps": gaps,
+        "steps": [{k: s[k] for k in STEP} for s in steps],
         "calls": [{k: c[k] for k in CALL} for c in calls],
     }
 
@@ -119,6 +124,8 @@ def load_run(db: Database, data: dict, unit_ids: dict[str, int], user_id: int) -
         for gap in data["gaps"]:
             row = {"description": gap["description"], "cases": gap["cases"], "run_id": run["id"]}
             insert(tx, "gap", row | {"unit_id": unit_ids[gap["unit"]], "attempt_id": ids[gap["attempt_id"]]})
+        for step in data.get("steps", []):  # runs saved before 27 December have none
+            insert(tx, "agent_step", {k: step[k] for k in STEP})
         for call in data["calls"]:
             insert(tx, "ai_call", {k: call[k] for k in CALL} | {"run_id": run["id"]})
     return True

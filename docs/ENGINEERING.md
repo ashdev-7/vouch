@@ -12,7 +12,10 @@ What exists, where it is, and the test that checks it. **Not proven** means that
 | What was not tested is found by a program, shown, confirmed by the approver and written in the pull request | `core/blind.py` | `test_nothing_is_left_unexplained`, `test_what_was_not_tested_is_shown_and_must_be_confirmed` |
 | A rule with such a gap never has high confidence | `core/confidence.py` | `test_confidence_is_never_high_with_something_untested` |
 | The AI's answer must fit a schema, then our own parser | `ai/client.py`, `core/language.py` | `test_ai.py`: `test_a_bad_answer_is_asked_for_once_more` |
-| The AI has no tools, and code cannot close its own tag in the prompt | `ai/extract.py` | `test_code_cannot_close_its_own_tag` |
+| The AI cannot act on its own. The agent may only ask us to run the old program with values for variables that a person declared, at most 5 inputs in each of 6 turns. It never writes SQL | `ai/investigate.py` | `test_values_that_are_not_allowed_never_reach_the_database`, `test_it_stops_after_the_last_turn` |
+| The agent does not judge itself. Its answer must fit every known result, then the normal attack tests it | `ai/investigate.py`, `jobs/steps.py` | `test_an_answer_that_a_known_result_contradicts_is_sent_back`, `test_behaviour_without_a_rule_is_explained_tested_and_shown` |
+| Every step of the agent is saved and shown to the reviewer | `jobs/steps.py`, `review.html` | the same test |
+| No tools of the AI service are switched on, and code cannot close its own tag in the prompt | `ai/extract.py` | `test_code_cannot_close_its_own_tag` |
 | An approver or auditor can download who did what and when, safe to open in a spreadsheet | `app/web/ops.py` | `test_the_audit_trail_can_be_downloaded_and_is_safe_in_a_spreadsheet` |
 | Personal data and secrets are masked in logs | `app/logs.py` | `test_logs_and_config.py`: `test_secrets_are_masked` |
 | Instructions hidden in code comments are not followed | `ai/prompts/extract-v2.txt` | 10 of 10 resisted on 26 December with `claude-haiku-5-5`, and every answer was read (`evals/results/hostile-comments.json`) |
@@ -28,13 +31,15 @@ repeated on 26 December after the prompt changed. The first run had 15 and 9.
 | What | Code |
 |---|---|
 | The cheaper model writes rules, the stronger one corrects and translates | `ai/extract.py`, `ai/repair.py`, `ai/translate.py` |
+| One cheap question first, the agent only if that fails. 41% cheaper and 35% faster than the agent alone, equally often right on 12 cases | `ai/investigate.py`: `correct`, measured in [OPTIMISATION.md](../evals/OPTIMISATION.md) |
+| The long part of the agent's message is cached between turns | `ai/client.py` |
+| A second call waits if both together could pass the budget | `ai/client.py`: `test_a_second_call_waits_until_it_is_known_what_the_first_one_cost` |
 | The fixed part of the prompt is cached | `ai/client.py` |
 | A database result is used again for the same input | `jobs/evidence.py` |
 | Two functions are worked on at the same time | `jobs/worker.py` |
 | Spending limits per run, per day and for the project | `ai/client.py`: `test_the_budget_stops_the_next_call` |
 
-**Not proven:** no before and after comparison exists yet. A faster version only counts if quality stays the same, so
-it needs the labelled rules first. Starting point, from 29 real calls (`evals/results/draft.json`):
+**Not proven:** writing and translating rules has no before and after comparison yet. It needs the labelled rules. Starting point, from 29 real calls (`evals/results/draft.json`):
 
 | Step | Model | Median time | Slowest | Cost per call at API prices |
 |---|---|---|---|---|
@@ -52,10 +57,9 @@ The calls went through Claude Code, four at a time, so the times include startin
 | Public mode does not start with a missing or weak secret | `app/config.py` | `test_weak_public_settings_do_not_start` |
 | The database user has only the rights it needs | `scripts/create_oracle_users.py` | `evals/oracle_check.py`, in CI |
 | Docker image, run by a user without admin rights. CI with a real Oracle and a secret scan | `Dockerfile`, `.github/workflows/ci.yml` | Every push |
-
 | Signing out ends a session everywhere. The login lock cannot be dodged with a made-up address. Large forms are refused before they are read | `app/auth.py`, `app/main.py` | `tests/test_hostile.py` |
 | The container is started in CI within the memory and processor limits of the free Render plan | `scripts/check_container.sh` | 53 s to the first page, 156 of 512 MB ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51988850951)) |
-| A backup is restored into a new database and every table is compared | `scripts/backup.sh` | In CI from the next push. Tried by hand on 27 December with a good, a changed and a damaged file |
+| A backup is restored into a new database and every table is compared | `scripts/backup.sh` | In CI: 18 tables and 48 rows came back the same ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51997256606)) |
 
 The site is live at https://vouch-69mb.onrender.com since 27 December. **Not proven:** a real AI run on it, and load from
 many users. Nobody runs the backup on a schedule yet, and Render's free database is deleted after 30 days.

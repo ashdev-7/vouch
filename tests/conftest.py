@@ -48,6 +48,9 @@ def trial(trial_database):
     return access
 
 
+GIVE_UP = {"why": "No single rule describes this", "action": "give_up", "inputs": [], "rule": None}
+
+
 class FakeAi:
     """Stands in for the Anthropic SDK. `answers` are dicts, SDK errors or ready replies, used in order."""
 
@@ -57,6 +60,8 @@ class FakeAi:
 
     def create(self, **request):
         self.calls.append(request)
+        if not self.answers and "action" in request["output_config"]["format"]["schema"]["properties"]:
+            return ai_reply(json.dumps(GIVE_UP))  # tests that are not about the agent need not script it
         answer = self.answers.pop(0)
         if isinstance(answer, Exception):
             raise answer

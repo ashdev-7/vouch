@@ -39,6 +39,20 @@ class RepairOut(BaseModel):
     rule: RuleOut | None
 
 
+class Change(BaseModel):
+    name: str
+    value: str | None
+
+
+class StepOut(BaseModel):
+    """One turn of the investigating agent."""
+
+    why: str
+    action: Literal["run", "answer", "give_up"]
+    inputs: list[list[Change]]
+    rule: RuleOut | None
+
+
 class JudgeOut(BaseModel):
     verdict: Literal["true", "false"]
     reason: str

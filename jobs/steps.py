@@ -7,9 +7,10 @@ from contextlib import contextmanager
 
 from psycopg.types.json import Jsonb
 
-from ai.client import AiClient, AiError
-from ai.extract import extract, problem_with, usable
-from ai.repair import MAX_REPAIRS, only_dodges, repair
+from ai.client import AiClient
+from ai.extract import extract, same_check, usable
+from ai.investigate import Found, Program, correct, investigate, unexplained
+from ai.repair import MAX_REPAIRS
 from ai.schemas import RuleOut
 from ai.translate import as_rules, translate
 from app.db import Database
@@ -24,6 +25,7 @@ from jobs.evidence import failing_cases, input_of, outcome_of, save_verdict
 from jobs.queue import hold
 
 NO_SENTENCE = "This rule cannot be tested, so there is no checked sentence for it."
+MAX_EXPLAINED = 2  # unexplained behaviours the AI looks into, for each unit
 EXPLORE = 100  # inputs tried in the gaps step, on top of those that tested rules
 
 
@@ -70,8 +72,8 @@ class UnitSteps:
                 for rule, problem in as_rules(checks, claim, self.harness, self.source):
                     self.save_rule(tx, rule, "imported", problem, claim_id=claim["id"])
 
-    def save_rule(self, tx, rule: RuleOut, origin: str, problem: str | None, parent=None, claim_id=None) -> None:
-        shown = NO_SENTENCE
+    def save_rule(self, tx, rule: RuleOut, origin: str, problem: str | None, parent=None, claim_id=None) -> uuid.UUID:
+        shown, new = NO_SENTENCE, uuid.uuid4()
         if problem is None:
             shown = sentence(parse_rule(rule.model_dump(), self.harness), self.harness)
         tx.execute(
@@ -80,13 +82,14 @@ class UnitSteps:
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (parent_id) DO NOTHING",
             [
-                uuid.uuid4(), self.job["run_id"], self.unit["id"], parent and parent["id"],
+                new, self.job["run_id"], self.unit["id"], parent and parent["id"],
                 parent["version"] + 1 if parent else 1, rule.title[:200], rule.kind, rule.when, rule.target,
                 rule.expect, shown, Jsonb([c.model_dump() for c in rule.cites]), origin,
                 "cannot_test" if problem else "testable", "low" if problem else None,
                 Jsonb([problem]) if problem else None, parent["claim_id"] if parent else claim_id,
             ],
         )  # fmt: skip
+        return new
 
     def save_unexpressed(self, tx, item) -> None:
         """Behaviour the AI saw but could not write as a check. The reviewer should know about it."""
@@ -111,8 +114,8 @@ class UnitSteps:
     def repair(self) -> None:
         """Up to two corrections for each broken rule. Every version stays in the record."""
         for _ in range(MAX_REPAIRS):
-            waiting = "status = 'broken' AND NOT EXISTS (SELECT 1 FROM rule child WHERE child.parent_id = rule.id)"
-            broken = self.rules(f"{waiting} AND version <= {MAX_REPAIRS} AND confidence_why = '[]'::jsonb")
+            tried = "SELECT 1 FROM agent_step s WHERE s.rule_id = rule.id AND s.about = 'repair'"
+            broken = self.rules(f"status = 'broken' AND version <= {MAX_REPAIRS} AND NOT EXISTS ({tried})")
             for rule in broken:
                 self._repair_one(rule)
             self.attack()
@@ -126,25 +129,61 @@ class UnitSteps:
             }
             for c in failing_cases(self.db, rule)
         ]
-        try:
-            answer = repair(self.ai, self.harness, self.source, rule, cases, self.job["run_id"])
-        except AiError as error:
-            return self.note(rule, f"Not repaired: {error}")
-        if answer.drop or answer.rule is None:
-            return self.note(rule, f"The AI could not correct this rule: {answer.reason}")
-        problem = problem_with(answer.rule, self.harness, self.source)
-        if problem is None and only_dodges(answer.rule, cases, self.harness, self.source):
-            problem = "The correction only avoids the failing example, so it was refused"
+        found = correct(self.ai, self._program(), rule, cases, self.job["run_id"])
         with self.saving() as tx:
-            self.save_rule(tx, answer.rule, "ai_repair", problem, parent=rule)
-        return None
+            self._save_steps(tx, rule["id"], "repair", found)
+            if found.rule:
+                self.save_rule(tx, found.rule, "ai_repair", None, parent=rule)
+            else:
+                why = [f"Not corrected by the AI: {found.reason}"]
+                tx.execute("UPDATE rule SET confidence_why = %s WHERE id = %s", [json.dumps(why), rule["id"]])
 
-    def note(self, rule: dict, text: str) -> None:
-        with self.saving() as tx:
-            tx.execute("UPDATE rule SET confidence_why = %s WHERE id = %s", [json.dumps([text]), rule["id"]])
+    def _program(self) -> Program:
+        evidence = self.open_evidence()
+        evidence.check_stop()
+        return Program(self.harness, self.source, evidence.today, evidence.run, evidence.past())
+
+    def _save_steps(self, tx, rule_id, about: str, found: Found) -> None:
+        for step in found.steps:
+            tx.execute(
+                "INSERT INTO agent_step (rule_id, about, turn, action, why, seen) VALUES (%s, %s, %s, %s, %s, %s)",
+                [rule_id, about, step["turn"], step["action"], clean(step["why"]), clean(step["seen"])],
+            )
 
     def gaps(self) -> None:
-        """Look for behaviour that no surviving rule covers, also with inputs no rule asked for."""
+        """Look for behaviour that no rule covers, ask the AI to explain it, and keep what is still unexplained."""
+        found = self._find_gaps()
+        imported = bool(self.claims())  # the AI adds nothing of its own to the rules of another tool
+        if found and not imported and self._explain(found[:MAX_EXPLAINED]):
+            self.attack()
+            self.repair()
+            found = self._find_gaps()
+        with self.saving() as tx:
+            owner = [self.job["run_id"], self.unit["id"]]
+            tx.execute("DELETE FROM gap WHERE run_id = %s AND unit_id = %s AND resolution IS NULL", owner)
+            for gap in found:
+                tx.execute(
+                    "INSERT INTO gap (run_id, unit_id, attempt_id, description, cases) VALUES (%s, %s, %s, %s, %s)",
+                    [*owner, gap.attempt_id, gap.description, gap.cases],
+                )
+
+    def _explain(self, gaps: list) -> bool:
+        """True if there are new rules, also those saved before a restart."""
+        if not self.db.one("SELECT explained FROM job WHERE id = %s", [self.job["id"]])["explained"]:
+            answers = [
+                investigate(self.ai, self._program(), unexplained(gap.description), [], self.job["run_id"])
+                for gap in gaps
+            ]
+            known = {same_check(as_rule(r), self.harness) for r in self.rules("true")}
+            with self.saving() as tx:
+                for found in answers:
+                    if found.rule and (check := same_check(found.rule, self.harness)) not in known:
+                        known.add(check)
+                        self._save_steps(tx, self.save_rule(tx, found.rule, "ai_gap", None), "gap", found)
+                tx.execute("UPDATE job SET explained = true WHERE id = %s", [self.job["id"]])
+        return bool(self.rules("origin = 'ai_gap'"))
+
+    def _find_gaps(self) -> list:
         evidence = self.open_evidence()
         inputs = generate(self.harness, [], self.source, evidence.today, self.seed, EXPLORE)
         explored = [evidence.run(env).attempt_id for env in inputs]
@@ -158,19 +197,24 @@ class UnitSteps:
             env, day = input_of(row)
             if day == evidence.today:
                 attempts.append((env, outcome_of(row), tuple(row["blocks"] or ())))
-        whens = []
-        for rule in self.rules("status IN ('held', 'weak')"):
-            as_check = {"when": rule["when_expr"], "target": rule["target"], "expect": rule["expect_expr"]}
-            whens.append(parse_rule(as_check, self.harness).when)
-        found = find_gaps(attempts, whens, evidence.today, self.harness)
-        with self.saving() as tx:
-            owner = [self.job["run_id"], self.unit["id"]]
-            tx.execute("DELETE FROM gap WHERE run_id = %s AND unit_id = %s AND resolution IS NULL", owner)
-            for gap in found:
-                tx.execute(
-                    "INSERT INTO gap (run_id, unit_id, attempt_id, description, cases) VALUES (%s, %s, %s, %s, %s)",
-                    [*owner, gap.attempt_id, gap.description, gap.cases],
-                )
+        whens = [
+            parse_rule(as_rule(rule).model_dump(), self.harness).when
+            for rule in self.rules("status IN ('held', 'weak')")
+        ]
+        return find_gaps(attempts, whens, evidence.today, self.harness)
+
+
+def as_rule(row: dict) -> RuleOut:
+    """A row of the rule table in the shape the AI gives."""
+    return RuleOut(
+        title=row["title"], kind=row["kind"], when=row["when_expr"], target=row["target"],
+        expect=row["expect_expr"], cites=row["cites"],
+    )  # fmt: skip
+
+
+def clean(text: str) -> str:
+    """PostgreSQL cannot store a zero byte."""
+    return text.replace("\0", "")
 
 
 def actual(outcome, target: str) -> str:

@@ -1,11 +1,14 @@
-"""Ask the AI to correct a broken rule, and refuse a correction that only dodges the example (PRD 10.4)."""
+"""Ask the AI once to correct a broken rule, and refuse a correction that only dodges the example (PRD 10.4).
+
+If this is not enough, the agent in ai/investigate.py takes over.
+"""
 
 from decimal import Decimal
 
 from ai.client import AiClient
-from ai.extract import unit_text
+from ai.extract import escape, unit_text
 from ai.schemas import RepairOut, RuleOut
-from core.harness import Harness
+from core.harness import Harness, key_column
 from core.inputs import constants
 from core.language import evaluate, parse
 from core.values import show
@@ -23,10 +26,10 @@ def repair(ai: AiClient, harness: Harness, source: str, rule: dict, cases: list[
         [
             unit_text(harness, source),
             "<rule>",
-            f"title: {rule['title']}",
-            f"when: {rule['when_expr']}",
+            f"title: {escape(rule['title'])}",
+            f"when: {escape(rule['when_expr'])}",
             f"target: {rule['target']}",
-            f"expect: {rule['expect_expr']}",
+            f"expect: {escape(rule['expect_expr'])}",
             "</rule>",
             "<failing_cases>",
             "\n\n".join(shown),
@@ -37,18 +40,21 @@ def repair(ai: AiClient, harness: Harness, source: str, rule: dict, cases: list[
 
 
 def only_dodges(rule: RuleOut, cases: list[dict], harness: Harness, source: str) -> bool:
-    """True if `when` names an exact failing value that the code never mentions."""
-    known, names = constants(source), set(harness.variables) | {"today"}
-    for node in parse(rule.when, names).find_data("cmp"):
-        left, op, right = node.children
-        for side, other in ((left, right), (right, left)):
-            if side.data != "var" or str(op) not in ("==", "!=") or list(other.find_data("var")):
-                continue
-            value = evaluate(other, {})
-            name = str(side.children[0])
-            failing = any(case["input"].get(name) == value for case in cases)
-            if failing and value not in known and not _in_text(value, source) and not _is_flag(name, harness, source):
-                return True
+    """True if `when` names an exact failing value that is not in the code and is not the key of a record."""
+    keys = {row[key_column(table)] for table, rows in harness.rows.items() for row in rows}
+    known, names = {*constants(source), *keys}, set(harness.variables) | {"today"}
+    tree, pairs = parse(rule.when, names), []
+    for left, op, right in (node.children for node in tree.find_data("cmp")):
+        pairs += [(left, right), (right, left)] if str(op) in ("==", "!=") else []
+    for node in [*tree.find_data("isin"), *tree.find_data("notin")]:
+        pairs += [(node.children[0], item) for item in node.children[1:]]
+    for side, other in pairs:
+        if side.data != "var" or list(other.find_data("var")):
+            continue
+        value, name = evaluate(other, {}), str(side.children[0])
+        failing = any(case["input"].get(name) == value for case in cases)
+        if failing and value not in known and not _in_text(value, source) and not _is_flag(name, harness, source):
+            return True
     return False
 
 

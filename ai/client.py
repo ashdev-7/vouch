@@ -1,5 +1,6 @@
 """Every model call goes through ask(): budget, call, log row, checks (PRD 10.2 and 19)."""
 
+import threading
 import time
 from decimal import Decimal
 from pathlib import Path
@@ -7,11 +8,13 @@ from pathlib import Path
 import anthropic
 from pydantic import BaseModel, ValidationError
 
-from ai.claude_code import ClaudeCode
+from ai.claude_code import ClaudeCode, as_text
 from app.config import PRICES, Settings
 from app.db import Database, audit
 
-MAX_TOKENS = 16_000
+# The longest real answers so far, thinking included: extract 28,094, translate 6,776, investigate 6,335, repair 1,917.
+MAX_TOKENS = {"extract": 40_000, "investigate": 12_000, "repair": 8_000}
+OTHER_TOKENS = 16_000
 TIMEOUT_SECONDS = 180
 PROMPTS = Path(__file__).parent / "prompts"
 FAILURES_IN_A_ROW, PAUSE_MINUTES = 5, 5
@@ -38,6 +41,8 @@ class AiError(Exception):
 class AiClient:
     def __init__(self, db: Database, settings: Settings, api=None):
         self.db, self.settings = db, settings
+        self.lock = threading.Condition()
+        self.promised = Decimal(0)  # what the calls that are under way can still cost
         # The SDK waits longer after each failure, adds randomness and respects Retry-After.
         local = ClaudeCode() if settings.ai == "claude-code" else None
         self.api = (
@@ -55,38 +60,57 @@ class AiClient:
         schema: type[BaseModel],
         run_id=None,
         rule_id=None,
+        stable: str = "",
     ) -> BaseModel:
-        """A checked answer. If the shape is wrong, it is asked once more with the error."""
-        messages = [{"role": "user", "content": user}]
+        """A checked answer. If the shape is wrong, it is asked once more with the error, and to think less.
+
+        stable: the start of the message if several calls share it. It is cached, so repeating it is cheap."""
+        effort = "medium"
         for final in (False, True):
+            messages = [{"role": "user", "content": content(stable, user)}]
             try:
-                return self._once(purpose, model, prompt, messages, schema, run_id, rule_id)
+                return self._once(purpose, model, prompt, messages, schema, run_id, rule_id, effort)
             except AiError as error:
                 if final or error.kind != "invalid_output":
                     raise
                 note = f"Your last answer could not be used: {error.detail}\nAnswer again in the required form."
-                messages = [{"role": "user", "content": f"{user}\n\n{note}"}]
+                user, effort = f"{user}\n\n{note}", "low"
         raise AssertionError("unreachable")
 
-    def _once(self, purpose, model, prompt, messages, schema, run_id, rule_id) -> BaseModel:
+    def _once(self, purpose, model, prompt, messages, schema, run_id, rule_id, effort) -> BaseModel:
         system = (PROMPTS / f"{prompt}.txt").read_text(encoding="utf-8")
         row = {"run_id": run_id, "rule_id": rule_id, "purpose": purpose, "model": model, "prompt": prompt}
-        estimate = worst_cost(model, len(system) + len(messages[0]["content"]))
-        if limit := self.over_budget(estimate, run_id):
+        longest = MAX_TOKENS.get(purpose, OTHER_TOKENS)
+        estimate = worst_cost(model, len(system) + len(as_text(messages[0]["content"])), longest)
+        with self.lock:  # two units ask at the same time, and both must fit in the budget
+            while not (limit := self.over_budget(estimate, run_id)):
+                if not self.over_budget(estimate + self.promised, run_id):
+                    self.promised += estimate
+                    break
+                self.lock.wait()  # it fits if the calls under way cost less than they could, so see what they cost
+        if limit:
             self._log(row, "over_budget", 0, error=f"{limit} limit")
             audit(self.db, "vouch", "budget stop", run_id, limit=limit, purpose=purpose)
             raise AiError("over_budget", limit)
+        try:
+            return self._send(row, system, messages, schema, effort, longest)
+        finally:
+            with self.lock:
+                self.promised -= estimate
+                self.lock.notify_all()
+
+    def _send(self, row: dict, system: str, messages: list, schema, effort: str, longest: int) -> BaseModel:
         if self.paused():
             raise AiError("paused")
         start = time.perf_counter()
         try:
             reply = self.api.messages.create(
-                model=model,
-                max_tokens=MAX_TOKENS,
+                model=row["model"],
+                max_tokens=longest,
                 system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
                 messages=messages,
                 output_config={
-                    "effort": "medium",
+                    "effort": effort,
                     "format": {"type": "json_schema", "schema": anthropic.transform_schema(schema)},
                 },
             )
@@ -181,6 +205,13 @@ def cost(model: str, tokens: dict[str, int]) -> Decimal:
     return (total + tokens["cached"] * cached + tokens["written"] * written) / MILLION
 
 
-def worst_cost(model: str, characters: int) -> Decimal:
+def content(stable: str, user: str) -> str | list[dict]:
+    if not stable:
+        return user
+    first = {"type": "text", "text": stable, "cache_control": {"type": "ephemeral"}}
+    return [first, {"type": "text", "text": user}]
+
+
+def worst_cost(model: str, characters: int, longest: int) -> Decimal:
     """The most one call can cost: about 2.5 characters a token, nothing cached, the longest answer."""
-    return cost(model, {"input": 0, "written": characters * 2 // 5, "cached": 0, "output": MAX_TOKENS})
+    return cost(model, {"input": 0, "written": characters * 2 // 5, "cached": 0, "output": longest})

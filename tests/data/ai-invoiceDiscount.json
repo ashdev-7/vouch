@@ -125,5 +125,24 @@
     ]
    }
   ]
+ },
+ "investigate": {
+  "why": "The empty date is passed on",
+  "action": "answer",
+  "inputs": [],
+  "rule": {
+   "title": "No discount without a payment date",
+   "kind": "condition",
+   "when": "pay_date is null and schedule_valid == 'N'",
+   "target": "result",
+   "expect": "0",
+   "cites": [
+    {
+     "start": 67,
+     "end": 67,
+     "quote": "RETURN paymentTermDiscount (v_Amount, 0"
+    }
+   ]
+  }
  }
 }

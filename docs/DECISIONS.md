@@ -76,3 +76,8 @@ One line each, newest last.
 | 27 Dec | The first page is a dashboard. Starting a run moved to `/runs` | A person should see at once what needs them. The numbers use the same definition as the review page |
 | 27 Dec | Signing out is remembered in the database, by a hash of the session | A signed cookie alone cannot be taken back. Other people on the same demo account stay signed in |
 | 27 Dec | On Render the visitor's address comes from Cloudflare's own header | The visitor can make up `X-Forwarded-For`, and dodged the login lock with it |
+| 27 Dec | A broken rule gets one question first, then an agent that may run the old program | An agent alone was not better on the first 12 cases and cost four times as much. Together they were better on 12 new ones |
+| 27 Dec | The agent chooses values, our code runs them. This replaces "the AI has no tools" in PRD 17 | It can learn from the program without being able to do anything else |
+| 27 Dec | Up to 2 unexplained behaviours for each unit go to the agent, but not in runs with another tool's rules | Otherwise our own rules would be mixed with the ones being checked |
+| 27 Dec | An answer may be 40,000 tokens long when writing rules | 2 of 12 real answers were longer than the old limit of 16,000. The live site would have refused them |
+| 27 Dec | Version V0 in the evals reads with the stronger model | Beating the cheap model would prove little |

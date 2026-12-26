@@ -102,6 +102,9 @@ def details(db, rule: dict) -> dict:
         "scope": [limit.about for limit in harness.not_tested if limit.effect == "scope"],
         "code": numbered(unit["source_text"], rule["cites"]),
         "earlier": earlier,
+        "steps": db.all(
+            "SELECT * FROM agent_step WHERE rule_id = ANY(%s) ORDER BY id", [[rule["id"], *(e["id"] for e in earlier)]]
+        ),
     }
 
 

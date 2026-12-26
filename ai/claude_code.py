@@ -29,6 +29,10 @@ def program() -> str:
     return str(behind if behind.exists() else found)
 
 
+def as_text(content: str | list[dict]) -> str:
+    return content if isinstance(content, str) else "\n".join(part["text"] for part in content)
+
+
 class ClaudeCode:
     def __init__(self, run=subprocess.run):
         self.run = run
@@ -46,7 +50,7 @@ class ClaudeCode:
         with tempfile.TemporaryDirectory() as empty:
             try:
                 done = self.run(
-                    command, input=messages[0]["content"], env=env, cwd=empty, capture_output=True,
+                    command, input=as_text(messages[0]["content"]), env=env, cwd=empty, capture_output=True,
                     encoding="utf-8", timeout=TIMEOUT_SECONDS, check=False,
                 )  # fmt: skip
             except subprocess.TimeoutExpired as error:

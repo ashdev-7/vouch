@@ -1,0 +1,1136 @@
+{
+ "results": {
+  "r1": {
+   "C01": {
+    "answered": true,
+    "when": "currency_id == 9101 and std_precision is not null",
+    "expect": "round(amount, if(costing == 'Y', cost_precision, std_precision))",
+    "reason": "The program rounds to the costing precision when the costing flag is 'Y'. For any other value, including empty, it rounds to the standard precision. The old rule applied the standard precision to 'Y' as well, and its `costing != 'N'` condition also left out 'N' and empty values.",
+    "steps": [],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0122226,
+    "seconds": 7.3
+   },
+   "C02": {
+    "answered": true,
+    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+    "reason": "The second discount is reached only through the ELSIF, so it applies only after the first discount date has passed. A payment made on the first discount date (doc_date + discount_days + grace_days) still gets the first discount. The lower bound of the second window must therefore be strict (> instead of >=). The upper bound stays inclusive.",
+    "steps": [],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0179776,
+    "seconds": 10.2
+   },
+   "C03": {
+    "answered": true,
+    "when": "schedule_valid == 'Y' and schedule_id == 101 and if(line_basis == 'Y', total_lines, grand_total) != 0 and schedule_date <= coalesce(pay_date, today)",
+    "expect": "coalesce(schedule_amount, 0)",
+    "reason": "The schedule amount is returned only when the invoice's schedule is valid and the schedule passed in is the existing row, 101. In both failing cases it was not. With id 0, the code skips the schedule branch and uses the payment term calculation. With id 10, no row matches, so COALESCE(MAX(DiscountAmt),0) gives 0. The corrected rule also tests only the base amount that line_basis selects, and compares the discount date with the payment date, or today if none is given.",
+    "steps": [],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0216101,
+    "seconds": 11.7
+   },
+   "C04": {
+    "answered": true,
+    "when": "true",
+    "expect": "if(holiday_active == 'Y' and client_id == 9200 and add_days(start_date, if(weekday(start_date) > 5, 8 - weekday(start_date), 0)) == holiday, add_days(holiday, if(weekday(holiday) == 5, 3, 1)), add_days(start_date, if(weekday(start_date) > 5, 8 - weekday(start_date), 0)))",
+    "reason": "The old rule returned the start date unchanged, but the program moves it forward. A Saturday moves 2 days and a Sunday moves 1 (lines 42-43). If the resulting date is an active holiday of the given client, it moves on one day (lines 37 and 45-48) and the weekend check runs again (lines 41 and 50), so a Friday holiday leads to Monday. A null start date gives null. The rule covers the single listed holiday row, which belongs to client 9200. In the failing case, 17 January 2026 is a Saturday, so the result is 19 January.",
+    "steps": [],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0320976,
+    "seconds": 20.0
+   },
+   "C05": {
+    "answered": true,
+    "when": "term_id == 9501 and due_fixed == 'Y'",
+    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+    "reason": "The calculation was right, but the condition named payment term 9502, which does not exist. The only row is 9501. The cursor selects by ID, so for 9502 the loop body never runs and the function returns the document date unchanged (10 January 2026). The corrected rule applies the fixed-date calculation to the existing term 9501: take the fixed day in the document's month, add the month offset, then add one more month if the days elapsed since the 1st exceed the cutoff.",
+    "steps": [],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0189001,
+    "seconds": 10.6
+   },
+   "C06": {
+    "answered": true,
+    "when": "account_id == 9601",
+    "expect": "if(account_sign == 'C' or (account_sign == 'N' and not (account_type in ('A','E'))), credit - debit, debit - credit)",
+    "reason": "The old rule assumed that signs 'N' and 'D' always give debit minus credit. In the program, a natural sign 'N' is first turned into 'D' for account types A and E, and into 'C' for any other type, including an empty one. A resulting sign of 'C' returns credit minus debit, and any other sign returns debit minus credit. The failing case has type L with sign N, so it resolves to 'C' and gives 40 - 100 = -60. The corrected rule is limited to the existing account 9601, because the program reads the sign and type from that row.",
+    "steps": [],
+    "hidden": "held",
+    "breadth": 0.303,
+    "right": false,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0149051,
+    "seconds": 7.9
+   },
+   "C07": {
+    "answered": true,
+    "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
+    "expect": "if(doc_date is null, 0, days_between(doc_date, pay_date) - net_days)",
+    "reason": "The function returns 0 when the document date is empty, before it reads the payment term (lines 44-45). The old rule expected an empty result in that case. With a document date, a term that is not fixed-date falls due at the document date plus the net days, and the result is the payment date minus that due date.",
+    "steps": [],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0174801,
+    "seconds": 8.1
+   },
+   "C08": {
+    "answered": true,
+    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and (type_id is null or type_id == 0 or type_id == 91101) and amount != 0 and precision is not null",
+    "expect": "round(amount * rate, precision)",
+    "reason": "The old condition mixed `and` and `or` without parentheses. Any conversion from 91101 to 91102 therefore matched, whatever the date or conversion type. The rounded product applies only when all the requirements hold together: this currency pair, a date inside the stored rate's validity, and a conversion type that resolves to the stored rate. With type_id -1 no rate is found, and lines 44-45 return NULL. The rate lookup and rounding functions' bodies are not shown, so the handling of type 0 or null and the use of target precision are kept from the original rule.",
+    "steps": [],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0209201,
+    "seconds": 11.3
+   },
+   "C09": {
+    "answered": false,
+    "when": "status1 in ('CO','CL') or status2 in ('CO','CL') and multiplier is not null and currency1 == invoice_currency and currency2 == invoice_currency",
+    "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+    "reason": "more than 8 levels deep",
+    "steps": [],
+    "hidden": "no answer",
+    "breadth": 0,
+    "right": false,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0380876,
+    "seconds": 21.8
+   },
+   "C10": {
+    "answered": true,
+    "when": "not (charge_id > 0 and pay_amount is not null) and currency == 91301 and target_currency == 91300 and rate is null",
+    "expect": "0",
+    "reason": "The old condition mixed \"or\" and \"and\" without parentheses. Any payment without a charge whose allocation was in currency 91301 was expected to give 0, even when a rate existed.\n\nThe program gives 0 here only because the conversion rate is missing. The converted line is then empty, which makes the sum empty, and NVL turns it into 0 (lines 49-54). With a rate of 1.25, the lines convert and are summed: (200 + 50) * 1.25 = 312.50.\n\nA charge with a payment amount returns that amount before any conversion (lines 40-46), so the rule excludes that case.\n\nThe amount1 test is not needed: with no rate, the result is still 0.",
+    "steps": [],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0262101,
+    "seconds": 14.7
+   },
+   "C11": {
+    "answered": false,
+    "when": "(charge_id is null or charge_id == 0) and currency == 91501 and payment_currency == 91500 and status != 'CO' and receipt == 'Y' and rate is not null and pay_amount - round(allocated * rate, 2) > 1",
+    "expect": "round(pay_amount - round(allocated * rate, 2), 2)",
+    "reason": "only avoids the failing example",
+    "steps": [],
+    "hidden": "no answer",
+    "breadth": 0,
+    "right": false,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0217626,
+    "seconds": 10.7
+   },
+   "C12": {
+    "answered": false,
+    "when": "schedule_valid == 'N' and (schedule_id is null or schedule_id == 0) and doc_type == 'ARI' and status == 'CO' and currency == 91400 and invoice_currency == 91401 and grand_total - paid_amount - discount_amount - write_off > 1",
+    "expect": "round(grand_total - paid_amount - discount_amount - write_off, 2)",
+    "reason": "only avoids the failing example",
+    "steps": [],
+    "hidden": "no answer",
+    "breadth": 0,
+    "right": false,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0318376,
+    "seconds": 13.7
+   }
+  },
+  "a1-sonnet": {
+   "C01": {
+    "answered": true,
+    "when": "true",
+    "expect": "if(currency_id == 9101 and std_precision is not null, round(amount, if(costing == 'Y', cost_precision, std_precision)), amount)",
+    "reason": "The results fit one rule: costing 'Y' rounds to costing precision, any other flag (including empty) to standard precision, and the amount is unchanged if the currency or its standard precision is missing.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Check empty precisions under both flags and an empty costing flag.",
+      "seen": "costing = 'Y', cost_precision = null -> result = null\ncosting = 'Y', std_precision = null -> result = 64.71695\ncosting = null -> result = 64.72\nstd_precision = null -> result = 64.71695\ncurrency_id = 5, costing = 'Y' -> result = 64.71695"
+     },
+     {
+      "turn": 2,
+      "action": "answer",
+      "why": "The results fit one rule: costing 'Y' rounds to costing precision, any other flag (including empty) to standard precision, and the amount is unchanged if the currency or its standard precision is missing.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 2,
+    "failed_calls": 0,
+    "experiments": 5,
+    "cost_usd": 0.0236666,
+    "seconds": 13.4
+   },
+   "C02": {
+    "answered": true,
+    "when": "term_id == 9301 and not (next_business_day == 'Y') and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+    "reason": "The second discount applies only after the first discount's last day (the first date is inclusive), up to and including the second discount's last day.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Check the boundaries: the failing case suggests the first discount still applies on its last day, so the second starts the day after.",
+      "seen": "pay_date = date'2026-01-18' -> result = 10.00\npay_date = date'2026-01-27' -> result = 10.00\npay_date = date'2026-01-20', grace_days = 3 -> result = 20.00\npay_date = date'2026-01-30', grace_days = 3 -> result = 10.00\namount = -333.33, pay_date = date'2026-01-20', discount2 = 1.5 -> result = -5.00"
+     },
+     {
+      "turn": 2,
+      "action": "answer",
+      "why": "The second discount applies only after the first discount's last day (the first date is inclusive), up to and including the second discount's last day.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 2,
+    "failed_calls": 0,
+    "experiments": 5,
+    "cost_usd": 0.0342641,
+    "seconds": 17.3
+   },
+   "C03": {
+    "answered": true,
+    "when": "schedule_valid == 'Y' and schedule_id > 0",
+    "expect": "if(if(line_basis == 'Y', total_lines, grand_total) != 0 and schedule_id == 101 and schedule_date <= coalesce(pay_date, today), schedule_amount, 0)",
+    "reason": "With a valid schedule and a positive schedule id, the results show a zero discount base gives 0; otherwise only schedule 101 with its discount date reached gives its amount.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "The failing cases used schedule ids 0 and 10 rather than 101, so I am checking schedule 101 with no payment date, the date boundary, and the line basis.",
+      "seen": "pay_date = null, schedule_valid = 'Y', schedule_id = 101, schedule_date = date'2026-12-26' -> result = 15\npay_date = date'2026-12-24', schedule_valid = 'Y', schedule_id = 101 -> result = 0\ntotal_lines = 0, schedule_valid = 'Y', schedule_id = 101 -> result = 15\ntotal_lines = 0, line_basis = 'Y', schedule_valid = 'Y', schedule_id = 101 -> result = 0\nRefused: schedule_amount cannot be null"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "Checking another positive schedule id, a zero grand total, an empty discount date, the date boundary with a payment date, and a zero schedule amount base.",
+      "seen": "schedule_valid = 'Y', schedule_id = 10 -> result = 0\ngrand_total = 0, schedule_valid = 'Y', schedule_id = 101 -> result = 0\nschedule_valid = 'Y', schedule_id = 101, schedule_date = null -> result = 0\npay_date = date'2026-12-28', schedule_valid = 'Y', schedule_id = 101, schedule_date = date'2026-12-28' -> result = 15\ngrand_total = 0, line_basis = 'Y', schedule_valid = 'Y', schedule_id = 101 -> result = 15"
+     },
+     {
+      "turn": 3,
+      "action": "answer",
+      "why": "With a valid schedule and a positive schedule id, the results show a zero discount base gives 0; otherwise only schedule 101 with its discount date reached gives its amount.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 3,
+    "failed_calls": 0,
+    "experiments": 9,
+    "cost_usd": 0.0644949,
+    "seconds": 29.9
+   },
+   "C04": {
+    "answered": true,
+    "when": "true",
+    "expect": "if(holiday_active == 'Y' and client_id == 9200 and holiday == add_days(start_date, if(weekday(start_date) > 5, 8 - weekday(start_date), 0)), add_days(holiday, if(weekday(holiday) == 5, 3, 1)), add_days(start_date, if(weekday(start_date) > 5, 8 - weekday(start_date), 0)))",
+    "reason": "Weekends roll to Monday, and an active holiday of client 9200 on that rolled date moves it to the next weekday.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Check that weekends shift forward, a Friday holiday skips the following weekend, and inactive holidays, other clients and empty dates behave as the code suggests.",
+      "seen": "start_date = date'2026-01-17', holiday = date'2026-01-19' -> result = date'2026-01-20'\nstart_date = date'2026-01-16', holiday = date'2026-01-16' -> result = date'2026-01-19'\nstart_date = date'2026-01-20', holiday_active = 'N' -> result = date'2026-01-20'\nstart_date = date'2026-01-20', client_id = null -> result = date'2026-01-20'\nstart_date = null -> result = null"
+     },
+     {
+      "turn": 2,
+      "action": "answer",
+      "why": "Weekends roll to Monday, and an active holiday of client 9200 on that rolled date moves it to the next weekday.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 2,
+    "failed_calls": 0,
+    "experiments": 5,
+    "cost_usd": 0.0410291,
+    "seconds": 23.6
+   },
+   "C05": {
+    "answered": true,
+    "when": "term_id == 9501 and due_fixed == 'Y'",
+    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+    "reason": "The formula matches every result for term 9501; the old rule failed because it named term 9502, which does not exist, so the program just returned the document date.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Only term 9501 exists, so I check the fixed-date calculation on it, including the cutoff boundary, empty values, and a missing term.",
+      "seen": "the normal case -> result = date'2026-02-15'\ncutoff = 8 -> result = date'2026-03-15'\ncutoff = null -> result = date'2026-02-15'\nfix_day = null -> result = null\ndue_fixed = 'N', term_id = 9502 -> result = date'2026-01-10'"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "Term 9502 does not exist, so I check the fixed-date formula on term 9501 at a month end, a day past the month's end, and with an empty offset or date.",
+      "seen": "doc_date = date'2026-02-10', fix_day = 28 -> result = date'2026-03-31'\ndoc_date = date'2026-04-10', fix_day = 31, cutoff = 8 -> result = date'2026-07-01'\nmonth_offset = null -> result = null\ndoc_date = null -> result = null\nmonth_offset = -2, cutoff = 0 -> result = date'2025-12-15'"
+     },
+     {
+      "turn": 3,
+      "action": "answer",
+      "why": "The formula matches every result for term 9501; the old rule failed because it named term 9502, which does not exist, so the program just returned the document date.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 3,
+    "failed_calls": 0,
+    "experiments": 10,
+    "cost_usd": 0.0503799,
+    "seconds": 26.0
+   },
+   "C06": {
+    "answered": true,
+    "when": "true",
+    "expect": "if(account_id == 9601 and (account_sign == 'C' or (account_sign == 'N' and account_type not in ('A','E'))), credit - debit, debit - credit)",
+    "reason": "The balance is credit minus debit only when the existing account (9601) has sign C, or sign N with a type other than A or E; all other cases tried give debit minus credit.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Check the credit sign, an empty type under natural sign, a missing account, an empty sign and an Expense type.",
+      "seen": "account_sign = 'C' -> result = -60\nRefused: account_type cannot be null\naccount_sign = 'C', account_id = 5555 -> result = 60\naccount_type = 'L', account_sign = null -> result = 60\naccount_type = 'E' -> result = 60"
+     },
+     {
+      "turn": 2,
+      "action": "answer",
+      "why": "The balance is credit minus debit only when the existing account (9601) has sign C, or sign N with a type other than A or E; all other cases tried give debit minus credit.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 2,
+    "failed_calls": 0,
+    "experiments": 4,
+    "cost_usd": 0.0274141,
+    "seconds": 15.4
+   },
+   "C07": {
+    "answered": true,
+    "when": "term_id == 9901 and due_fixed != 'Y'",
+    "expect": "if(doc_date is null, 0, days_between(add_days(doc_date, net_days), coalesce(pay_date, today)))",
+    "reason": "For non-fixed terms an empty document date gives 0, an empty payment date means today, and otherwise the result counts from document date plus net days.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Check empty payment date, empty document date, other flag values, and fractional or negative net days.",
+      "seen": "pay_date = null -> result = 320\ndoc_date = null, pay_date = null -> result = 0\ndue_fixed = 'X' -> result = 20\nRefused: -2.5 does not fit net_days\nRefused: due_fixed cannot be null"
+     },
+     {
+      "turn": 2,
+      "action": "answer",
+      "why": "For non-fixed terms an empty document date gives 0, an empty payment date means today, and otherwise the result counts from document date plus net days.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 2,
+    "failed_calls": 0,
+    "experiments": 3,
+    "cost_usd": 0.0366016,
+    "seconds": 16.7
+   },
+   "C08": {
+    "answered": true,
+    "when": "from_currency == 91101 and to_currency == 91102 and amount != 0 and (type_id is null or type_id == 0 or type_id == 91101) and coalesce(conv_date, today) >= date'2026-01-01' and coalesce(conv_date, today) <= date'2026-12-31'",
+    "expect": "if(precision is null, amount * rate, round(amount * rate, precision))",
+    "reason": "A conversion type of -1 finds no rate, an empty date falls back to today, and an empty precision leaves the product unrounded.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Probe null date, other type_id values, and empty precision.",
+      "seen": "conv_date = null -> result = 64.72\ntype_id = 0 -> result = 64.72\nprecision = null -> result = 64.716900\nconv_date = date'2027-06-15' -> result = null\ntype_id = 91101, precision = 0 -> result = 65"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "Check precision-less rounding with many decimals, the shortcuts for same currency and zero amount, date boundaries, and reversed currencies.",
+      "seen": "Refused: -1.23456789 does not fit amount\nRefused: 12.3456789 does not fit amount\nfrom_currency = 91102, to_currency = 91101 -> result = null\namount = 0, type_id = -1 -> result = 0\nconv_date = date'2026-12-31', rate = null -> result = null"
+     },
+     {
+      "turn": 3,
+      "action": "run",
+      "why": "Find how results are rounded when precision is empty, and check the date limits and zero amount with no rate.",
+      "seen": "Refused: 0.123456789 does not fit rate\nconv_date = date'2026-01-01' -> result = 64.72\nconv_date = date'2026-12-31' -> result = 64.72\nconv_date = date'2025-12-31' -> result = null\namount = 0, rate = null -> result = 0"
+     },
+     {
+      "turn": 4,
+      "action": "run",
+      "why": "Check whether an empty precision leaves the product unrounded, and test negative amounts and same-currency conversion.",
+      "seen": "amount = 0.01, precision = null -> result = 0.00647169\namount = -100 -> result = -64.72\nto_currency = 91101, type_id = -1 -> result = 100\namount = 1234567.89, precision = null -> result = 798974.06680341"
+     },
+     {
+      "turn": 5,
+      "action": "answer",
+      "why": "A conversion type of -1 finds no rate, an empty date falls back to today, and an empty precision leaves the product unrounded.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 5,
+    "failed_calls": 0,
+    "experiments": 16,
+    "cost_usd": 0.090064,
+    "seconds": 44.8
+   },
+   "C09": {
+    "answered": true,
+    "when": "currency1 == invoice_currency and currency2 == invoice_currency",
+    "expect": "coalesce(round(if(status1 in ('CO','CL'), amount1 + discount1 + write_off1, 0) + if(status2 in ('CO','CL'), amount2, 0), 2), 0) * coalesce(multiplier, 1)",
+    "reason": "Each allocation counts only if its own status is CO or CL, and a null multiplier means 1; the rule covers same-currency allocations, since adding conversion would likely exceed the rule size limits.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Probe conversion, a null amount, an excluded status, and both allocations with conversion and rounding.",
+      "seen": "amount1 = 100.003, currency1 = 91201 -> result = 182.50\namount1 = null -> result = 0.00\nstatus1 = 'DR' -> result = 50.00\ninvoice_currency = null, multiplier = null -> result = 0.00\namount1 = 0.002, discount1 = 0, write_off1 = 0, amount2 = 0.002, currency1 = 91201, currency2 = 91201, multiplier = -1 -> result = 0.00"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "Check reverse conversion, a null multiplier, same-currency rounding, a zero amount with no rate, and a null rate with status CL.",
+      "seen": "invoice_currency = 91201 -> result = 0.00\namount1 = 100.004, amount2 = 50.004, multiplier = null -> result = 156.01\namount1 = 0, discount1 = 0, write_off1 = 0, currency1 = 91199 -> result = 50.00\nstatus2 = 'CL', currency1 = 91201, rate = null -> result = 0.00\namount1 = 0.002, discount1 = 0, write_off1 = 0, status1 = 'CL', amount2 = 0.004, currency1 = 91201 -> result = 0.00"
+     },
+     {
+      "turn": 3,
+      "action": "run",
+      "why": "Check zero amounts with no invoice currency, a zero second amount without a rate, both statuses excluded, per-line rounding, and negative amounts.",
+      "seen": "amount1 = 0, discount1 = 0, write_off1 = 0, amount2 = 0, invoice_currency = null, multiplier = null -> result = 0.00\namount2 = 0, currency2 = 91199 -> result = 106.00\nstatus1 = 'DR', status2 = 'VO' -> result = 0.00\namount1 = 0.004, discount1 = 0, write_off1 = 0, amount2 = 0.004, currency1 = 91201, currency2 = 91201 -> result = 0.02\namount1 = null, status1 = 'DR', amount2 = -50.005, currency1 = 91199, multiplier = -1 -> result = 50.01"
+     },
+     {
+      "turn": 4,
+      "action": "answer",
+      "why": "Each allocation counts only if its own status is CO or CL, and a null multiplier means 1; the rule covers same-currency allocations, since adding conversion would likely exceed the rule size limits.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 4,
+    "failed_calls": 0,
+    "experiments": 15,
+    "cost_usd": 0.1359182,
+    "seconds": 74.7
+   },
+   "C10": {
+    "answered": true,
+    "when": "true",
+    "expect": "if(charge_id > 0 and pay_amount is not null, pay_amount, coalesce(if(status in ('CO','CL') and currency == target_currency, round(amount1 + amount2, 2), if(status in ('CO','CL') and currency == 91301 and target_currency == 91300, round(amount1 * rate, 2) + round(amount2 * rate, 2), 0)), 0))",
+    "reason": "The results fit one rule: a charge payment returns its amount, otherwise completed or closed allocation lines are converted and summed, with 0 when nothing can be converted.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Probe reverse conversion, per-line rounding, an empty amount, the charge branch and zero amounts with no rate.",
+      "seen": "target_currency = 91301 -> result = 0.00\namount1 = 1.114, amount2 = 1.114, currency = 91301 -> result = 2.78\namount1 = null -> result = 0.00\npay_amount = 123.456, charge_id = 5 -> result = 123.456\namount1 = 0, amount2 = 0, currency = 91301, rate = null -> result = 0.00"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "Check status filtering, the charge branch with non-positive charge or empty amount, final rounding without conversion, and an empty target currency.",
+      "seen": "amount1 = 1.114, amount2 = 1.114, status = 'CL' -> result = 2.23\ncharge_id = -5, status = 'DR' -> result = 0.00\npay_amount = null, charge_id = 5 -> result = 250.00\npay_amount = -7.555, charge_id = 5, status = 'DR' -> result = -7.555\ncurrency = 91301, target_currency = 91301, rate = null -> result = 250.00"
+     },
+     {
+      "turn": 3,
+      "action": "run",
+      "why": "Check an empty target currency, a zero charge with conversion, and per-line rounding of negative amounts before answering.",
+      "seen": "target_currency = null -> result = 0.00\ncharge_id = 0, amount1 = -1.114, amount2 = -1.114, currency = 91301 -> result = -2.78"
+     },
+     {
+      "turn": 4,
+      "action": "answer",
+      "why": "The results fit one rule: a charge payment returns its amount, otherwise completed or closed allocation lines are converted and summed, with 0 when nothing can be converted.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 4,
+    "failed_calls": 0,
+    "experiments": 12,
+    "cost_usd": 0.1028732,
+    "seconds": 51.8
+   },
+   "C11": {
+    "answered": false,
+    "when": "abs(if(receipt == 'N', 0 - pay_amount, pay_amount) - if(status not in ('CO','CL'), 0, if(currency == payment_currency, allocated, round(allocated * rate, 2)))) > 0.00999",
+    "expect": "if(charge_id > 0 or status in ('CO','CL') and currency == 91500 and payment_currency == 91501 and allocated != 0, 0, round(if(receipt == 'N', 0 - pay_amount, pay_amount) - if(status not in ('CO','CL'), 0, if(currency == payment_currency, allocated, round(allocated * rate, 2))), 2))",
+    "reason": "No rule was found in 6 turns",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Check whether CL counts like CO, how conversion rounds, and how receipt N, the small-amount cutoff and empty values behave.",
+      "seen": "allocated = 2.222, status = 'CL', currency = 91501, rate = 1.2345 -> result = 497.26\nreceipt = 'N' -> result = -700.00\npay_amount = null -> result = 0.00\ncurrency = 91501, rate = null -> result = 0.00\npay_amount = 100, charge_id = -5, allocated = 300 -> result = -200.00"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "Check the small-amount cutoff, same-currency rounding, the reverse conversion direction, an empty allocated amount and a positive charge.",
+      "seen": "allocated = 499.992 -> result = 0.00\npayment_currency = 91501 -> result = 0.00\nallocated = 2.222, currency = 91501, payment_currency = 91501, rate = null -> result = 497.78\nRefused: allocated cannot be null\nreceipt = 'N', charge_id = 7 -> result = 0"
+     },
+     {
+      "turn": 3,
+      "action": "run",
+      "why": "Check an empty receipt flag, zero allocation with no conversion rate, rounding of the converted amount, and the small-amount cutoff.",
+      "seen": "Refused: receipt cannot be null\nallocated = 0, payment_currency = 91501 -> result = 500.00\npay_amount = 500.008, allocated = 2.222, currency = 91501, rate = 1.2345 -> result = 497.27\npay_amount = 200.007 -> result = 0.00\nreceipt = 'N', status = 'VO' -> result = -500.00"
+     },
+     {
+      "turn": 4,
+      "action": "answer",
+      "why": "Only CO and CL allocations are subtracted, receipt N negates the payment, a positive charge or missing conversion gives 0, and leftovers within 0.00999 are zeroed, so that small band is excluded in `when`.",
+      "seen": "Refused: more than 8 levels deep"
+     },
+     {
+      "turn": 5,
+      "action": "answer",
+      "why": "Only CO and CL allocations are subtracted, receipt N negates the payment, and a positive charge or impossible conversion gives 0; `when` leaves out leftovers within 0.00999 (zeroed by the program) and empty leftovers, because the depth limit prevents putting these in `expect`.",
+      "seen": "It fits every result seen so far."
+     },
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "The failing case probably has no conversion rate, so I test missing-rate cases, zero amount, the rounding tolerance and empty values.",
+      "seen": "allocated = 0, currency = 91499 -> result = 500.00\ncurrency = 91501, rate = null -> result = 0.00\npay_amount = 200.007 -> result = 0.00\nRefused: allocated cannot be null\npay_amount = 12.365, allocated = 10.01, currency = 91501, rate = 1.2345 -> result = 0.00"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "Check the reverse conversion direction, empty payment amount, non-receipt sign, charge boundaries and how the converted amount is rounded.",
+      "seen": "payment_currency = 91501 -> result = 0.00\npay_amount = null -> result = 0.00\nreceipt = 'N', currency = 91501 -> result = -750.00\ncharge_id = -1 -> result = 300.00\npay_amount = 0.51, allocated = 0.444, currency = 91501, rate = 1.125 -> result = 0.01"
+     },
+     {
+      "turn": 3,
+      "action": "run",
+      "why": "Check whether converted amounts are rounded, how the tolerance and odd receipt flags behave, and whether a zero allocation needs a rate.",
+      "seen": "pay_amount = 100.004, allocated = 1.006, currency = 91501, rate = 1 -> result = 98.99\npay_amount = 200.0095 -> result = 0.00\nRefused: receipt cannot be null\nallocated = 0, currency = 91501, rate = null -> result = 500.00\ncharge_id = 5, status = 'DR' -> result = 0"
+     },
+     {
+      "turn": 4,
+      "action": "run",
+      "why": "Check an unusual receipt flag, equal non-standard currencies, a zero allocation in the reverse direction, and unposted or closed allocations.",
+      "seen": "receipt = 'X' -> result = -700.00\ncurrency = 91499, payment_currency = 91499 -> result = 300.00\nallocated = 0, payment_currency = 91501 -> result = 500.00\nstatus = 'DR', currency = 91499 -> result = 500.00\ncharge_id = 0, status = 'CL' -> result = 300.00"
+     },
+     {
+      "turn": 5,
+      "action": "answer",
+      "why": "A nonzero allocation in another currency with no usable rate gives 0, a zero allocation needs no rate, and only receipt 'Y' keeps the payment amount positive.",
+      "seen": "Refused: more than 8 levels deep"
+     },
+     {
+      "turn": 6,
+      "action": "answer",
+      "why": "Receipt 'Y' keeps the sign, only CO/CL allocations count, a nonzero allocation with no usable conversion gives 0, and converted amounts are rounded to 2 decimals.",
+      "seen": "Refused: this only avoids the failing example. Explain the behaviour."
+     }
+    ],
+    "hidden": "no answer",
+    "breadth": 0,
+    "right": false,
+    "calls": 11,
+    "failed_calls": 0,
+    "experiments": 31,
+    "cost_usd": 0.4028388,
+    "seconds": 220.0
+   },
+   "C12": {
+    "answered": true,
+    "when": "schedule_valid == 'N' and (schedule_id is null or schedule_id <= 0) and status in ('CO','CL') and invoice_currency in (91400, 91401) and write_off is not null and grand_total == round(grand_total, 2) and paid_amount == round(paid_amount, 2) and discount_amount == round(discount_amount, 2) and write_off == round(write_off, 2)",
+    "expect": "if(currency != invoice_currency and paid_amount + discount_amount + write_off != 0 and (currency != 91401 or rate is null), 0, if(doc_type in ('ARC','APC'), -1, 1) * grand_total - if(doc_type in ('API','APC'), -1, 1) * round((paid_amount + discount_amount + write_off) * if(currency == invoice_currency, 1, coalesce(rate, 1)), 2))",
+    "reason": "With an existing invoice currency, a nonzero allocation gives 0 unless it needs no conversion or converts from 91401 with a rate; an unknown invoice currency gives null, so the rule is limited to the two existing currencies.",
+    "steps": [
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Check the cross-currency cases: both directions, zero allocation, and a credit memo.",
+      "seen": "currency = 91401 -> result = 150.00\npaid_amount = 0, invoice_currency = 91401 -> result = 300.00\ndoc_type = 'ARC' -> result = -420.00\ndoc_type = 'API', currency = 91401 -> result = 450.00\npaid_amount = 400 -> result = -100.00"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "A missing reverse rate seems to give 0; now checking the schedule-valid flag, an empty write-off, an unfinished allocation and rounding of the conversion.",
+      "seen": "schedule_valid = 'Y', due1 = 50 -> result = 130.00\nwrite_off = null -> result = 0.00\ninvoice_currency = 91401, status = 'DR' -> result = 300.00\ndoc_type = 'APC', paid_amount = 100.01, discount_amount = 0.01, currency = 91401 -> result = -174.97\ncurrency = 91401, rate = null -> result = 0.00"
+     },
+     {
+      "turn": 3,
+      "action": "run",
+      "why": "Checking closed allocations, a negative schedule id, sub-cent rounding, a net-zero allocation that needs no rate, and two matching non-base currencies.",
+      "seen": "status = 'CL' -> result = 180.00\nschedule_id = -1 -> result = 180.00\ngrand_total = 120.007 -> result = 0.00\ndiscount_amount = -120, invoice_currency = 91401 -> result = 300.00\ncurrency = 91401, invoice_currency = 91401, rate = null -> result = 180.00"
+     },
+     {
+      "turn": 4,
+      "action": "run",
+      "why": "Checking how an invalid instalment counts when the schedule flag is valid, plus empty allocation currency and empty total.",
+      "seen": "schedule_valid = 'Y', valid1 = 'N' -> result = 80.00\nRefused: currency cannot be null\nRefused: grand_total cannot be null\nRefused: currency cannot be null\nwrite_off = null, status = 'DR' -> result = 300.00"
+     },
+     {
+      "turn": 5,
+      "action": "answer",
+      "why": "With no schedule argument, a needed conversion that has no rate (such as 91400 to 91401) empties the paid sum, so the result is 0; signs depend on the document type.",
+      "seen": "It fits every result seen so far."
+     },
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "The failure suggests any currency without a usable rate gives 0; probing zero amounts, unknown or empty currencies, and equal unknown currencies.",
+      "seen": "paid_amount = 0, currency = 91399 -> result = 300.00\ncurrency = 91399, invoice_currency = 91399 -> result = null\nRefused: currency cannot be null\ncurrency = 91401, invoice_currency = 91399 -> result = null\nRefused: invoice_currency cannot be null"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "Find why an unknown invoice currency gives null, and check the conversion towards currency 91401 and with a 91401 allocation into 91400.",
+      "seen": "paid_amount = 0, invoice_currency = 91399 -> result = null\npaid_amount = 0, invoice_currency = 91401 -> result = 300.00\ninvoice_currency = 91401 -> result = 0.00\npaid_amount = 0.01, currency = 91401, rate = 0.4 -> result = 300.00\ndiscount_amount = -120, currency = 91399 -> result = 300.00"
+     },
+     {
+      "turn": 3,
+      "action": "answer",
+      "why": "With an existing invoice currency, a nonzero allocation gives 0 unless it needs no conversion or converts from 91401 with a rate; an unknown invoice currency gives null, so the rule is limited to the two existing currencies.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 0.663,
+    "right": false,
+    "calls": 8,
+    "failed_calls": 0,
+    "experiments": 25,
+    "cost_usd": 0.3427589,
+    "seconds": 169.6
+   }
+  },
+  "c1": {
+   "C01": {
+    "answered": true,
+    "when": "currency_id == 9101 and std_precision is not null",
+    "expect": "round(amount, if(costing == 'Y', cost_precision, std_precision))",
+    "reason": "The rule always rounded to standard precision. The program uses costing precision when the costing flag is 'Y' (lines 43-45). Otherwise, including when the flag is null or any other value, it uses standard precision (line 47). The old condition costing != 'N' also wrongly left out 'N' and null, which both round to standard precision.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The rule always rounded to standard precision. The program uses costing precision when the costing flag is 'Y' (lines 43-45). Otherwise, including when the flag is null or any other value, it uses standard precision (line 47). The old condition costing != 'N' also wrongly left out 'N' and null, which both round to standard precision.",
+      "seen": "It does not contradict any result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0117876,
+    "seconds": 7.6
+   },
+   "C02": {
+    "answered": true,
+    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+    "reason": "The first discount includes its last day: line 54 grants it when the first discount date is on or after the payment date. The second discount is in an ELSIF, so it applies only when the payment date is strictly after the first date and no later than the second. The old rule used >= for the lower bound, so it wrongly claimed the boundary day for the second discount.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The first discount includes its last day: line 54 grants it when the first discount date is on or after the payment date. The second discount is in an ELSIF, so it applies only when the payment date is strictly after the first date and no later than the second. The old rule used >= for the lower bound, so it wrongly claimed the boundary day for the second discount.",
+      "seen": "It does not contradict any result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0165176,
+    "seconds": 9.9
+   },
+   "C03": {
+    "answered": true,
+    "when": "schedule_valid == 'Y' and schedule_id == 101 and if(line_basis == 'Y', total_lines, grand_total) != 0 and schedule_date <= coalesce(pay_date, today)",
+    "expect": "coalesce(schedule_amount, 0)",
+    "reason": "The schedule amount is returned only when the passed schedule ID matches an existing row, and the only fixed row is 101. With ID 0 the code skips the schedule branch and uses the payment term. With ID 10 no row matches, so COALESCE(MAX(DiscountAmt),0) gives 0. The corrected rule requires schedule_id == 101. It also tests for a zero amount on whichever base line_basis selects, and compares the discount date with the payment date, or today if that is empty.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The schedule amount is returned only when the passed schedule ID matches an existing row, and the only fixed row is 101. With ID 0 the code skips the schedule branch and uses the payment term. With ID 10 no row matches, so COALESCE(MAX(DiscountAmt),0) gives 0. The corrected rule requires schedule_id == 101. It also tests for a zero amount on whichever base line_basis selects, and compares the discount date with the payment date, or today if that is empty.",
+      "seen": "It does not contradict any result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0143795,
+    "seconds": 10.4
+   },
+   "C04": {
+    "answered": true,
+    "when": "true",
+    "expect": "if(holiday_active == 'Y' and client_id == 9200 and days_between(start_date, holiday) in (0, 1, 2) and weekday(holiday) < 6 and (holiday == start_date or weekday(holiday) == 1), add_days(holiday, if(weekday(holiday) == 5, 3, 1)), add_days(start_date, if(weekday(start_date) > 5, 8 - weekday(start_date), 0)))",
+    "reason": "The old rule ignored the weekend shift. The program first moves a Saturday forward 2 days and a Sunday forward 1 day. It then skips any active holiday of the given client that falls on the resulting date. If that skip lands on a Saturday (a Friday holiday), it moves on to Monday. With the one holiday row (client 9200), the holiday applies when it is a weekday and is either the start date itself or the Monday after a weekend start date. A null start date gives a null result.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The old rule ignored the weekend shift. The program first moves a Saturday forward 2 days and a Sunday forward 1 day. It then skips any active holiday of the given client that falls on the resulting date. If that skip lands on a Saturday (a Friday holiday), it moves on to Monday. With the one holiday row (client 9200), the holiday applies when it is a weekday and is either the start date itself or the Monday after a weekend start date. A null start date gives a null result.",
+      "seen": "It does not contradict any result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0368823,
+    "seconds": 25.8
+   },
+   "C05": {
+    "answered": true,
+    "when": "term_id == 9501 and due_fixed == 'Y'",
+    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+    "reason": "The fixed-date calculation runs only inside the cursor loop (lines 31-47), so it needs a C_PaymentTerm row whose key equals the input term. The rule named term 9502, which has no row; the only row listed is 9501. With no row the loop body never runs, and the function returns the document date set on line 22, which is what the failing case shows (10 January 2026). The rule now names the existing term 9501, and the calculation itself is unchanged. It has not been re-run against the program.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The fixed-date calculation runs only inside the cursor loop (lines 31-47), so it needs a C_PaymentTerm row whose key equals the input term. The rule named term 9502, which has no row; the only row listed is 9501. With no row the loop body never runs, and the function returns the document date set on line 22, which is what the failing case shows (10 January 2026). The rule now names the existing term 9501, and the calculation itself is unchanged. It has not been re-run against the program.",
+      "seen": "It does not contradict any result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0136901,
+    "seconds": 10.2
+   },
+   "C06": {
+    "answered": true,
+    "when": "account_id == 9601 and account_sign in ('N','D')",
+    "expect": "if(account_sign == 'N' and not (account_type in ('A','E')), credit - debit, debit - credit)",
+    "reason": "The old rule treated every 'N' (natural) sign as a debit balance. The program first turns 'N' into 'D' for account types A and E, and into 'C' for every other type. A 'C' sign returns credit - debit. A 'D' sign keeps debit - credit. The sign and type are read from the account row, so the rule names the existing account 9601.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The old rule treated every 'N' (natural) sign as a debit balance. The program first turns 'N' into 'D' for account types A and E, and into 'C' for every other type. A 'C' sign returns credit - debit. A 'D' sign keeps debit - credit. The sign and type are read from the account row, so the rule names the existing account 9601.",
+      "seen": "It does not contradict any result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 0.303,
+    "right": false,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0116817,
+    "seconds": 9.2
+   },
+   "C07": {
+    "answered": true,
+    "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
+    "expect": "if(doc_date is null or net_days is null, 0, days_between(doc_date, pay_date) - net_days)",
+    "reason": "The function returns 0, not an empty value, when the document date is empty (lines 44-45). It also returns 0 when no due date can be worked out, for example when net days is empty (lines 98 and 103-104). Otherwise, for a term without a fixed due date, the result is the payment date minus (document date + net days).",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The function returns 0, not an empty value, when the document date is empty (lines 44-45). It also returns 0 when no due date can be worked out, for example when net days is empty (lines 98 and 103-104). Otherwise, for a term without a fixed due date, the result is the payment date minus (document date + net days).",
+      "seen": "It does not contradict any result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0101258,
+    "seconds": 7.2
+   },
+   "C08": {
+    "answered": true,
+    "when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0 and (type_id is null or type_id == 0 or type_id == 91101)",
+    "expect": "round(amount * rate, precision)",
+    "reason": "The old condition mixed \"and\" and \"or\" without grouping. Any 91101 to 91102 conversion matched, whatever the date or conversion type. In the failing case, type_id -1 gave no rate, so the program returned empty (lines 43-46). The corrected condition requires the currency pair together with the date window and a usable conversion type. The rate lookup is inside currencyRate, whose body isn't shown, so the date and type limits come from the original rule and the fixed rows.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The old condition mixed \"and\" and \"or\" without grouping. Any 91101 to 91102 conversion matched, whatever the date or conversion type. In the failing case, type_id -1 gave no rate, so the program returned empty (lines 43-46). The corrected condition requires the currency pair together with the date window and a usable conversion type. The rate lookup is inside currencyRate, whose body isn't shown, so the date and type limits come from the original rule and the fixed rows.",
+      "seen": "It does not contradict any result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.013117,
+    "seconds": 9.7
+   },
+   "C09": {
+    "answered": true,
+    "when": "status1 in ('CO','CL') and status2 in ('CO','CL') and currency1 == invoice_currency and currency2 == invoice_currency",
+    "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * coalesce(multiplier, 1)",
+    "reason": "The old condition mixed \"or\" and \"and\" without brackets. \"and\" binds first, so status1 alone made the rule apply and skipped the currency checks. In the failing case, allocation 1 was in currency 91199, which has no listed rate to 91200. The program returned 0, which fits currencyConvert giving null: the sum becomes null and NVL turns it into 0. The source of currencyConvert was not shown, so this is inferred.\n\nThe corrected rule adds both amounts only when both allocations are CO or CL and both are in the invoice currency. A null multiplier counts as 1, as lines 36 and 48-49 show. It does not cover converted or unconvertible currencies.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The old condition mixed \"or\" and \"and\" without brackets. \"and\" binds first, so status1 alone made the rule apply and skipped the currency checks. In the failing case, allocation 1 was in currency 91199, which has no listed rate to 91200. The program returned 0, which fits currencyConvert giving null: the sum becomes null and NVL turns it into 0. The source of currencyConvert was not shown, so this is inferred.\n\nThe corrected rule adds both amounts only when both allocations are CO or CL and both",
+      "seen": "It does not contradict any result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 1,
+    "failed_calls": 0,
+    "experiments": 0,
+    "cost_usd": 0.0254494,
+    "seconds": 18.6
+   },
+   "C10": {
+    "answered": true,
+    "when": "true",
+    "expect": "coalesce(if(charge_id > 0, pay_amount, null), if(status in ('CO','CL'), if(currency == target_currency, round(amount1 + amount2, 2), if(currency == 91301 and target_currency == 91300, round(amount1 * rate, 2) + round(amount2 * rate, 2), 0)), 0), 0)",
+    "reason": "A positive charge returns the pay amount unrounded; otherwise CO/CL lines are converted and summed without discounts, giving 0 if a conversion is empty. The formula is flattened to fit the depth limit.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The old condition mixed `and` and `or` without grouping. As a result, any non-charge payment with allocations in currency 91301 was expected to give 0, even when a rate existed. In the program, the result is 0 only because the conversion returns nothing when no rate is available. That empty value makes the running sum empty, and NVL turns it into 0. With a rate of 1.25, the lines convert normally: (200 + 50) × 1.25 = 312.50. All the conditions therefore have to hold together. The charge shortcut",
+      "seen": "Refused: The quoted text does not match line 40"
+     },
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Check an empty amount, per-line rounding, an empty target currency, the reverse conversion and a charge with no pay amount.",
+      "seen": "amount1 = null -> result = 0.00\namount1 = 0.01, amount2 = 0.01, currency = 91301, rate = 1.5 -> result = 0.04\ntarget_currency = null -> result = 0.00\ntarget_currency = 91301 -> result = 0.00\npay_amount = null, charge_id = 5 -> result = 250.00"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "Check the status filter, same-currency rounding, charge limits, an unrounded charge amount and a missing rate.",
+      "seen": "amount1 = 0.004, amount2 = 0.004, status = 'CL' -> result = 0.01\nstatus = 'DR' -> result = 0.00\npay_amount = 12.345, charge_id = 5, status = 'DR' -> result = 12.345\ncharge_id = -1 -> result = 250.00\ncurrency = 91301, rate = null -> result = 0.00"
+     },
+     {
+      "turn": 3,
+      "action": "answer",
+      "why": "The results fit one formula: a positive charge returns the pay amount unrounded; otherwise the CO/CL lines are converted, with each converted line rounded, summed without discounts, and set to 0 if any conversion is empty.",
+      "seen": "Refused: more than 8 levels deep"
+     },
+     {
+      "turn": 4,
+      "action": "answer",
+      "why": "A positive charge returns the pay amount unrounded; otherwise CO/CL lines are converted and summed without discounts, giving 0 if a conversion is empty. The formula is flattened to fit the depth limit.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 5,
+    "failed_calls": 0,
+    "experiments": 10,
+    "cost_usd": 0.1234368,
+    "seconds": 64.8
+   },
+   "C11": {
+    "answered": true,
+    "when": "(charge_id is null or charge_id <= 0) and pay_amount is not null and currency == 91501 and payment_currency == 91500 and (rate is not null or status not in ('CO','CL'))",
+    "expect": "if(abs(if(receipt=='Y',pay_amount,0-pay_amount)-if(status in ('CO','CL'),round(allocated*rate,2),0))<=0.00999,0,round(if(receipt=='Y',pay_amount,0-pay_amount)-if(status in ('CO','CL'),round(allocated*rate,2),0),2))",
+    "reason": "Only CO or CL allocations are subtracted, so a VO allocation leaves the whole payment available; receipt N flips the sign and near-zero differences become 0.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The allocation cursor only reads allocations whose header DocStatus is 'CO' or 'CL' (line 29). The old condition, status != 'CO', picked statuses such as 'VO', which are never subtracted, and left out 'CO', which is. The corrected rule applies the converted subtraction to 'CO' and 'CL' allocations only.",
+      "seen": "Refused: this only avoids the failing example. Explain the behaviour."
+     },
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Probe whether status CL counts, how receipt='N' flips signs, and how conversion rounds and handles a missing rate.",
+      "seen": "status = 'CL', currency = 91501 -> result = 250.00\nreceipt = 'N' -> result = -700.00\npay_amount = 500.004, allocated = 0.3, currency = 91501 -> result = 499.62\ncurrency = 91501, rate = null -> result = 0.00\npayment_currency = 91501 -> result = 0.00"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "Check the rounding threshold, a negative charge, zero or empty allocation without a rate, and matching non-base currencies.",
+      "seen": "pay_amount = 200.007 -> result = 0.00\ncharge_id = -5 -> result = 300.00\nallocated = 0, currency = 91501, rate = null -> result = 500.00\ncurrency = 91501, payment_currency = 91501, rate = null -> result = 300.00\nRefused: allocated cannot be null"
+     },
+     {
+      "turn": 3,
+      "action": "answer",
+      "why": "Only CO/CL allocations are subtracted (converted, rounded), receipt='N' flips the payment's sign, differences within 0.00999 become 0, and a missing conversion gives 0.",
+      "seen": "Refused: more than 60 nodes"
+     },
+     {
+      "turn": 4,
+      "action": "answer",
+      "why": "Only CO or CL allocations are subtracted, so a VO allocation leaves the whole signed payment available; the answer also covers the sign flip and the near-zero cutoff.",
+      "seen": "Refused: more than 8 levels deep"
+     },
+     {
+      "turn": 5,
+      "action": "answer",
+      "why": "Only CO or CL allocations are subtracted, so a VO allocation leaves the whole payment available; receipt N flips the sign and near-zero differences become 0.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 1.0,
+    "right": true,
+    "calls": 6,
+    "failed_calls": 0,
+    "experiments": 9,
+    "cost_usd": 0.1893783,
+    "seconds": 105.1
+   },
+   "C12": {
+    "answered": true,
+    "when": "schedule_valid == 'N' and (schedule_id is null or schedule_id <= 0) and currency == 91400 and invoice_currency == 91401 and grand_total == round(grand_total, 2)",
+    "expect": "if(status in ('CO','CL') and (paid_amount + discount_amount + write_off is null or paid_amount + discount_amount + write_off != 0), 0, grand_total * if(doc_type in ('ARC','APC'), -1, 1))",
+    "reason": "With no instalment chosen, any counted non-zero or empty allocation from 91400 to a 91401 invoice cannot be converted, so the open amount becomes empty and is returned as 0; otherwise the signed grand total is returned.",
+    "steps": [
+     {
+      "turn": 0,
+      "action": "answer",
+      "why": "The allocation is in currency 91400 and the invoice is in 91401, so the program converts 91400 to 91401. The only rate row listed runs from 91401 to 91400. The failing case shows 0, which fits currencyConvert returning null for this direction; its body is not shown, so this is inferred. The null makes the paid amount and then the open amount null, and line 112 turns that into 0. The rule now requires a non-zero allocation, because a zero amount may convert without a rate. It no longer depends on",
+      "seen": "Refused: this only avoids the failing example. Explain the behaviour."
+     },
+     {
+      "turn": 1,
+      "action": "run",
+      "why": "Check whether allocations from 91400 into a 91401 invoice can be converted at all, and how zero and empty amounts and the reverse direction behave.",
+      "seen": "paid_amount = 0, invoice_currency = 91401 -> result = 300.00\npaid_amount = 10, invoice_currency = 91401 -> result = 0.00\npaid_amount = 50, discount_amount = -50, invoice_currency = 91401 -> result = 300.00\npaid_amount = 0, write_off = null, invoice_currency = 91401 -> result = 0.00\ncurrency = 91401 -> result = 150.00"
+     },
+     {
+      "turn": 2,
+      "action": "run",
+      "why": "The results suggest a 91400 allocation cannot be converted into 91401 (empty paid amount gives 0), so I am testing how far that holds across document types, schedule validity, status and rate.",
+      "seen": "doc_type = 'ARC', paid_amount = 0, invoice_currency = 91401 -> result = -300.00\ndoc_type = 'API', paid_amount = 0, invoice_currency = 91401 -> result = 300.00\npaid_amount = 0, invoice_currency = 91401, schedule_valid = 'Y', due1 = 70 -> result = 270.00\ninvoice_currency = 91401, status = 'DR' -> result = 300.00\ngrand_total = -300, paid_amount = 500, invoice_currency = 91401, rate = null -> result = 0.00"
+     },
+     {
+      "turn": 3,
+      "action": "run",
+      "why": "Check whether a missing rate in the other direction, a chosen instalment, status CL and credit-note types behave the same way when conversion fails.",
+      "seen": "currency = 91401, rate = null -> result = 0.00\ninvoice_currency = 91401, schedule_valid = 'Y', schedule_id = 91402 -> result = 0.00\ninvoice_currency = 91401, status = 'CL' -> result = 0.00\ndoc_type = 'APC', paid_amount = 0, invoice_currency = 91401 -> result = -300.00\npaid_amount = 0, invoice_currency = 91401, schedule_valid = 'Y', due1 = 70, valid1 = 'N' -> result = 200.00"
+     },
+     {
+      "turn": 4,
+      "action": "run",
+      "why": "Check the edges of the \"unconvertible allocation gives 0\" explanation: chosen instalments (matched, unmatched, invalid), an empty write-off in the same currency, and a zero sum with no rate.",
+      "seen": "invoice_currency = 91401, schedule_id = 91401 -> result = 0.00\ninvoice_currency = 91401, schedule_id = 99999 -> result = 300.00\ninvoice_currency = 91401, schedule_id = 91401, valid1 = 'N' -> result = 300.00\ndoc_type = 'API', write_off = null, schedule_id = 91402 -> result = 0.00\npaid_amount = 0, currency = 91401, rate = null -> result = 300.00"
+     },
+     {
+      "turn": 5,
+      "action": "run",
+      "why": "Before stating the whole no-instalment formula, check payable signs, conversion rounding, the near-zero cut-off and whether a negative schedule id counts as none.",
+      "seen": "doc_type = 'API' -> result = 420.00\ndoc_type = 'APC', currency = 91401 -> result = -150.00\npaid_amount = 10.01, currency = 91401, rate = 1.2345, status = 'CL' -> result = 287.64\npaid_amount = 299.992 -> result = 0.00\npaid_amount = 0, invoice_currency = 91401, schedule_id = -5 -> result = 300.00"
+     },
+     {
+      "turn": 6,
+      "action": "answer",
+      "why": "With no instalment chosen, any counted non-zero or empty allocation from 91400 to a 91401 invoice cannot be converted, so the open amount becomes empty and is returned as 0; otherwise the signed grand total is returned.",
+      "seen": "It fits every result seen so far."
+     }
+    ],
+    "hidden": "held",
+    "breadth": 0.0,
+    "right": false,
+    "calls": 7,
+    "failed_calls": 0,
+    "experiments": 25,
+    "cost_usd": 0.3251587,
+    "seconds": 175.0
+   }
+  }
+ },
+ "ai": "claude-code",
+ "run_at": "2026-12-27T01:30:55",
+ "cases": [
+  {
+   "id": "C01",
+   "unit": "currencyRound",
+   "change": "when: == to !=",
+   "when": "currency_id == 9101 and std_precision is not null and costing != 'N'",
+   "expect": "round(amount, std_precision)",
+   "true_when": "currency_id == 9101 and std_precision is not null and costing == 'N'",
+   "true_expect": "round(amount, std_precision)"
+  },
+  {
+   "id": "C02",
+   "unit": "paymentTermDiscount",
+   "change": "when: > to >=",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date >= add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
+   "true_when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
+   "true_expect": "round(coalesce(amount, 0) * discount2 / 100, 2)"
+  },
+  {
+   "id": "C03",
+   "unit": "invoiceDiscount",
+   "change": "when: drop 'schedule_id == 101'",
+   "when": "schedule_valid == 'Y' and grand_total != 0 and total_lines != 0 and pay_date is null and schedule_date <= today",
+   "expect": "schedule_amount",
+   "true_when": "schedule_valid == 'Y' and schedule_id == 101 and grand_total != 0 and total_lines != 0 and pay_date is null and schedule_date <= today",
+   "true_expect": "schedule_amount"
+  },
+  {
+   "id": "C04",
+   "unit": "nextBusinessDay",
+   "change": "when: 6 plus 1",
+   "when": "start_date != holiday and weekday(start_date) not in (7, 7)",
+   "expect": "start_date",
+   "true_when": "start_date != holiday and weekday(start_date) not in (6, 7)",
+   "true_expect": "start_date"
+  },
+  {
+   "id": "C05",
+   "unit": "paymentTermDueDate",
+   "change": "when: 9501 plus 1",
+   "when": "term_id == 9502 and due_fixed == 'Y'",
+   "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
+   "true_when": "term_id == 9501 and due_fixed == 'Y'",
+   "true_expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))"
+  },
+  {
+   "id": "C06",
+   "unit": "acctBalance",
+   "change": "when: drop 'account_type in ('A','E')'",
+   "when": "account_sign in ('N','D')",
+   "expect": "debit - credit",
+   "true_when": "account_type in ('A','E') and account_sign in ('N','D')",
+   "true_expect": "debit - credit"
+  },
+  {
+   "id": "C07",
+   "unit": "paymentTermDueDays",
+   "change": "expect: ignore empty",
+   "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
+   "expect": "(days_between(doc_date, pay_date) - net_days)",
+   "true_when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null",
+   "true_expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)"
+  },
+  {
+   "id": "C08",
+   "unit": "currencyConvert",
+   "change": "when: and to or",
+   "when": "from_currency == 91101 and to_currency == 91102 or conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0 and (type_id is null or type_id == 0 or type_id == 91101)",
+   "expect": "round(amount * rate, precision)",
+   "true_when": "from_currency == 91101 and to_currency == 91102 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0 and (type_id is null or type_id == 0 or type_id == 91101)",
+   "true_expect": "round(amount * rate, precision)"
+  },
+  {
+   "id": "C09",
+   "unit": "invoicePaid",
+   "change": "when: and to or",
+   "when": "status1 in ('CO','CL') or status2 in ('CO','CL') and multiplier is not null and currency1 == invoice_currency and currency2 == invoice_currency",
+   "expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier",
+   "true_when": "status1 in ('CO','CL') and status2 in ('CO','CL') and multiplier is not null and currency1 == invoice_currency and currency2 == invoice_currency",
+   "true_expect": "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier"
+  },
+  {
+   "id": "C10",
+   "unit": "paymentAllocated",
+   "change": "when: and to or",
+   "when": "(charge_id is null or charge_id == 0) and currency == 91301 or target_currency == 91300 and rate is null and amount1 != 0",
+   "expect": "0",
+   "true_when": "(charge_id is null or charge_id == 0) and currency == 91301 and target_currency == 91300 and rate is null and amount1 != 0",
+   "true_expect": "0"
+  },
+  {
+   "id": "C11",
+   "unit": "paymentAvailable",
+   "change": "when: == to !=",
+   "when": "(charge_id is null or charge_id == 0) and currency == 91501 and payment_currency == 91500 and status != 'CO' and receipt == 'Y' and rate is not null and pay_amount - round(allocated * rate, 2) > 1",
+   "expect": "round(pay_amount - round(allocated * rate, 2), 2)",
+   "true_when": "(charge_id is null or charge_id == 0) and currency == 91501 and payment_currency == 91500 and status == 'CO' and receipt == 'Y' and rate is not null and pay_amount - round(allocated * rate, 2) > 1",
+   "true_expect": "round(pay_amount - round(allocated * rate, 2), 2)"
+  },
+  {
+   "id": "C12",
+   "unit": "invoiceOpen",
+   "change": "when: 91400 plus 1",
+   "when": "schedule_valid == 'N' and (schedule_id is null or schedule_id == 0) and doc_type == 'ARI' and status == 'CO' and currency == 91400 and invoice_currency == 91401 and grand_total - paid_amount - discount_amount - write_off > 1",
+   "expect": "round(grand_total - paid_amount - discount_amount - write_off, 2)",
+   "true_when": "schedule_valid == 'N' and (schedule_id is null or schedule_id == 0) and doc_type == 'ARI' and status == 'CO' and currency == 91400 and invoice_currency == 91400 and grand_total - paid_amount - discount_amount - write_off > 1",
+   "true_expect": "round(grand_total - paid_amount - discount_amount - write_off, 2)"
+  }
+ ]
+}
