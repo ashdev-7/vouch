@@ -13,7 +13,7 @@ says so in a note.
 | Does it support wrong rules it was not improved with? | `held_out.py` | 0 of 19, all disproved, [file](results/held-out-postgres.json) | Written by us, so not independent |
 | Does the loop work outside ADempiere? | `connector_trial.py` | All 3 false comments found, [file](results/connector-shop-1.json) | One run, one small function, made by us |
 | Do known answers come out right on Oracle? | `golden.py` | 6 of 6 inputs, 9 of 9 rules, [file](results/golden-oracle.json) | |
-| Do Oracle and PostgreSQL agree? | `compare_databases.py` | 4,133 of 4,200 inputs, [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591) | The live site names the differences |
+| Do Oracle and PostgreSQL agree? | `compare_databases.py` | 5,196 of 5,281 inputs, [CI run](https://github.com/ashdev-7/vouch/actions/runs/52142757949) | The live site names the differences |
 
 ## The main set
 

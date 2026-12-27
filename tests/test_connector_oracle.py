@@ -2,9 +2,14 @@
 
 The same path against a real Oracle is in test_oracle.py and runs in CI."""
 
+import re
+from datetime import date, datetime
+from decimal import Decimal
+
 import pytest
 
-from connector.oracle_target import Dictionary, address, describe
+from connector.oracle_target import ARGUMENTS, DEPENDENCIES, SOURCES, Dictionary, TargetSandbox, address, describe
+from connector.target import as_harness
 
 FEE = "FUNCTION late_fee(p_days NUMBER) RETURN NUMBER IS\nBEGIN\n  RETURN LEAST(p_days, 45);\nEND;"
 
@@ -82,3 +87,55 @@ def test_the_address_is_split_without_showing_the_password():
     assert address("oracle://me:p%40ss@db.local:1521/FREEPDB1") == {
         "user": "me", "password": "p@ss", "dsn": "db.local:1521/FREEPDB1",
     }  # fmt: skip
+
+
+@pytest.mark.parametrize("query", [ARGUMENTS, SOURCES, DEPENDENCIES])
+def test_a_list_is_a_query_or_values_but_never_both(query):
+    """Oracle refused IN (SELECT ..., 'PUBLIC') with ORA-00907 in the first CI run."""
+    for inner in re.findall(r"IN \((SELECT[^)]*)\)", query):
+        assert not re.search(r"'\s*,", inner), inner
+
+
+class FakeOracle:
+    """Notes the order of what is sent. Every query gives the same row."""
+
+    def __init__(self):
+        self.sent, self.bound = [], None
+
+    def cursor(self):
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return None
+
+    def setinputsizes(self, *kinds):
+        self.sent.append(f"{len(kinds)} types")
+
+    def execute(self, sql, values=None):
+        self.sent.append(sql)
+        self.bound = values
+        return self
+
+    def fetchone(self):
+        now = datetime(2026, 12, 27)
+        return (Decimal(3), now) if self.bound else (now,)
+
+    def rollback(self):
+        self.sent.append("rollback")
+
+
+def test_a_call_is_read_only_and_starts_after_a_rollback():
+    """SET TRANSACTION must be the first statement of a transaction, also after we asked for the date."""
+    target, db = described(), FakeOracle()
+    env = {"p_days": Decimal(3)}
+    sandbox = TargetSandbox(db, target, as_harness(target, env))
+    outcome = sandbox.run(env, sandbox.today())
+    assert outcome.kind == "ok" and outcome.values == {"result": Decimal(3)}
+    assert db.sent == [
+        "SELECT TRUNC(SYSDATE) FROM dual", "rollback", "SET TRANSACTION READ ONLY", "1 types",
+        'SELECT "SHOP"."LATE_FEE"(:1), TRUNC(SYSDATE) FROM dual', "rollback",
+    ]  # fmt: skip
+    assert sandbox.today() == date(2026, 12, 27)

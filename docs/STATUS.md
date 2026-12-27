@@ -10,7 +10,7 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 |---|---|---|
 | `core/`: language, sentences, inputs, judging, gaps, verdicts | `tests/test_language.py`, `test_render.py`, `test_judge.py`, `test_blind.py` | |
 | Oracle sandbox and preflight | Error sorting in `tests/test_oracle.py` | All Oracle steps passed in the [CI run of 26 December](https://github.com/ashdev-7/vouch/actions/runs/51839362770). No Oracle Cloud: it needs a credit card |
-| PostgreSQL test database for the public site | `tests/test_postgres.py`, local golden checks | [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591): within Render's free limits the first page came after 84 s, with 158 of 512 MB used. 4,133 of 4,200 inputs gave the same result as Oracle |
+| PostgreSQL test database for the public site | `tests/test_postgres.py`, local golden checks | [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591): within Render's free limits the first page came after 84 s, with 158 of 512 MB used. In a [later run](https://github.com/ashdev-7/vouch/actions/runs/52142757949), 5,196 of 5,281 inputs gave the same result as Oracle |
 | AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers | A real call |
 | Agent that corrects rules by experiment and explains uncovered behaviour | `tests/test_investigate.py`, and correcting was measured with real AI ([results](../evals/OPTIMISATION.md)) | Explaining behaviour with real AI |
 | Connector for Claude Code, on any PostgreSQL or Oracle database | `tests/test_connector.py`, `test_connector_oracle.py`, `test_mcp.py`, and [a real run](../evals/results/connector-shop-1.json) | Use by somebody else. The first run on a real Oracle, in CI |
@@ -48,7 +48,8 @@ the reviews said is answered in [REVIEWS.md](REVIEWS.md). The Oracle numbers abo
 
 All its P0 and P1 points are fixed except two that need a person: labels, and a real run with a key and a token. "Confidence" is
 replaced by five verdicts, a PostgreSQL result never counts as an Oracle one, and approvals end when their evidence changes.
-Details and numbers: [REVIEWS.md](REVIEWS.md). **Not yet seen on Oracle:** the next CI run decides that.
+Details and numbers: [REVIEWS.md](REVIEWS.md). On a real Oracle all of it passed
+([CI run](https://github.com/ashdev-7/vouch/actions/runs/52142757949)) except the connector, whose first query had a mistake. That is fixed and waits for the next run.
 
 ## Live since 27 December
 

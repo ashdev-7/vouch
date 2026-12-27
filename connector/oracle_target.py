@@ -44,7 +44,7 @@ WHERE data_level = 0 AND owner IN ({OWNERS}) ORDER BY owner, package_name, objec
 SOURCES = f"SELECT owner, name, type, text FROM all_source WHERE owner IN ({OWNERS}) ORDER BY owner, name, type, line"  # noqa: S608, E501
 DEPENDENCIES = f"""
 SELECT owner, name, referenced_type, referenced_owner, referenced_name, referenced_link_name FROM all_dependencies
-WHERE owner IN ({OWNERS}, 'PUBLIC')
+WHERE owner = 'PUBLIC' OR owner IN ({OWNERS})
 """  # noqa: S608 (constants)
 
 
@@ -89,6 +89,7 @@ def functions(db: oracledb.Connection) -> dict[str, Target]:
         for row in cursor:
             row = dict(zip(columns, row, strict=True))
             grouped[row["owner"], row["package_name"], row["object_name"], row["overload"]].append(row)
+    db.rollback()
     # Of a package we need the body. Its head alone does not show what it does.
     sources = {key: "\n".join(p.values()) for key, p in parts.items() if "PACKAGE" not in p or "PACKAGE BODY" in p}
     known = Dictionary(sources, uses)
@@ -176,8 +177,11 @@ class TargetSandbox:
         db.call_timeout = CALL_LIMIT_MS
 
     def today(self) -> date:
-        with self.db.cursor() as cursor:
-            return cursor.execute("SELECT TRUNC(SYSDATE) FROM dual").fetchone()[0].date()
+        try:
+            with self.db.cursor() as cursor:
+                return cursor.execute("SELECT TRUNC(SYSDATE) FROM dual").fetchone()[0].date()
+        finally:
+            self.db.rollback()  # the next call must start a transaction of its own
 
     def run(self, env: dict, today: date) -> Outcome:
         """A timeout is tried once more."""
