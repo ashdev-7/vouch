@@ -220,29 +220,23 @@
    "when": "term_id == 9301 and pay_date <= add_days(doc_date, discount_days)",
    "target": "result",
    "expect": "round(coalesce(amount, 0) * discount / 100, 2)",
-   "status": "held",
+   "status": "broken",
    "reason": "",
-   "tries": 300,
-   "applicable": 223,
-   "database_runs": 218,
+   "tries": 203,
+   "applicable": 126,
+   "database_runs": 123,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
-   "domain": {
-    "amount": "-1000 to 1000000, or empty",
-    "document date": "2026-01-07 to 2026-02-28, no time of day",
-    "payment date": "2026-01-05 to 2026-11-27, no time of day",
-    "first discount days": "-1 to 30000",
-    "first discount percent": "-50 to 100000",
-    "second discount days": "-1 to 45000",
-    "second discount percent": "-1 to 1500.0",
-    "grace days": "-1 to 5000",
-    "next-business-day flag": "N, Y",
-    "holiday date": "2026-01-17 to 2026-06-01, no time of day",
-    "payment term": "only 9301"
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When payment term is 9301 and payment date is on or before document date plus first discount days, the discount is (amount (or 0 if that is empty)) × first discount percent ÷ 100, rounded to 2 places.",
+   "changed": {
+    "pay_date": "2026-01-17",
+    "grace_days": "-1"
    },
-   "sentence": "When payment term is 9301 and payment date is on or before document date plus first discount days, the discount is (amount (or 0 if that is empty)) × first discount percent ÷ 100, rounded to 2 places."
+   "expected": "20.00",
+   "actual": "10.00"
   },
   {
    "wrong": "a cap that depends on another amount",
@@ -273,9 +267,9 @@
    "expect": "max(schedule_amount, 0)",
    "status": "broken",
    "reason": "",
-   "tries": 235,
-   "applicable": 25,
-   "database_runs": 27,
+   "tries": 219,
+   "applicable": 9,
+   "database_runs": 13,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide"
    ],
@@ -285,10 +279,10 @@
    "changed": {
     "schedule_valid": "Y",
     "schedule_id": "101",
-    "schedule_amount": "-1"
+    "schedule_amount": "-0.010000"
    },
    "expected": "0",
-   "actual": "-1"
+   "actual": "-0.010000"
   },
   {
    "wrong": "adds the discount",

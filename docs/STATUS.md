@@ -8,12 +8,12 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 
 | What | Evidence | Still missing |
 |---|---|---|
-| `core/`: language, sentences, inputs, judging, gaps, confidence | `tests/test_language.py`, `test_render.py`, `test_judge.py`, `test_blind.py` | |
+| `core/`: language, sentences, inputs, judging, gaps, verdicts | `tests/test_language.py`, `test_render.py`, `test_judge.py`, `test_blind.py` | |
 | Oracle sandbox and preflight | Error sorting in `tests/test_oracle.py` | All Oracle steps passed in the [CI run of 26 December](https://github.com/ashdev-7/vouch/actions/runs/51839362770). No Oracle Cloud: it needs a credit card |
 | PostgreSQL test database for the public site | `tests/test_postgres.py`, local golden checks | [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591): within Render's free limits the first page came after 84 s, with 158 of 512 MB used. 4,133 of 4,200 inputs gave the same result as Oracle |
 | AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers | A real call |
 | Agent that corrects rules by experiment and explains uncovered behaviour | `tests/test_investigate.py`, and correcting was measured with real AI ([results](../evals/OPTIMISATION.md)) | Explaining behaviour with real AI |
-| Connector for Claude Code, on any PostgreSQL database | `tests/test_connector.py`, and [a real run](../evals/results/connector-shop-1.json) | Use by somebody else |
+| Connector for Claude Code, on any PostgreSQL or Oracle database | `tests/test_connector.py`, `test_connector_oracle.py`, `test_mcp.py`, and [a real run](../evals/results/connector-shop-1.json) | Use by somebody else. The first run on a real Oracle, in CI |
 | Import of rules from Anthropic's plugin | `tests/test_claims.py`, with a real file of 19 rules | A real AI translation |
 | Dashboard: what needs a person, state of each unit, system, cost, activity | `tests/test_home.py` | Use with a real run |
 | A hostile test of our own app, 27 December: 16 bugs found and fixed | `tests/test_hostile.py` | |
@@ -42,7 +42,13 @@ rules and new language cases passed on a real Oracle in CI
 ## Changed after three more reviews, 27 December
 
 Wrong rules could hold with high confidence when no input passed a limit in the rule or in the code. Both are fixed, and what
-the reviews said is answered in [REVIEWS.md](REVIEWS.md). On PostgreSQL the trial now breaks 278 of 317. The Oracle numbers above are from before.
+the reviews said is answered in [REVIEWS.md](REVIEWS.md). The Oracle numbers above are from before.
+
+## Changed after an audit of the code, 27 December
+
+All its P0 and P1 points are fixed except two that need a person: labels, and a real run with a key and a token. "Confidence" is
+replaced by five verdicts, a PostgreSQL result never counts as an Oracle one, and approvals end when their evidence changes.
+Details and numbers: [REVIEWS.md](REVIEWS.md). **Not yet seen on Oracle:** the next CI run decides that.
 
 ## Live since 27 December
 

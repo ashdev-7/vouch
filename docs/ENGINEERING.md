@@ -8,9 +8,11 @@ What exists, where it is, and the test that checks it. **Not proven** means that
 |---|---|---|
 | A person approves every rule. Nothing reaches GitHub without it | `app/web/review.py`, `github/publish.py` | `test_app.py`: `test_one_unit_from_start_to_pull_request` |
 | Broken rules cannot be approved | `app/web/review.py` | `test_these_rules_cannot_be_approved` |
-| Low confidence needs an extra confirmation | `core/confidence.py` | `test_low_confidence_needs_the_tick` |
+| Every verdict except `SUPPORTED_WITHIN_TESTED_DOMAIN` needs an extra confirmation | `core/confidence.py` | `test_a_weak_rule_needs_the_tick` |
 | What was not tested is found by a program, shown, confirmed by the approver and written in the pull request | `core/blind.py` | `test_nothing_is_left_unexplained`, `test_what_was_not_tested_is_shown_and_must_be_confirmed` |
-| A rule with such a gap never has high confidence | `core/confidence.py` | `test_confidence_is_never_high_with_something_untested` |
+| A rule with such a gap is never `SUPPORTED` | `core/confidence.py` | `test_what_was_not_tested_is_shown_and_must_be_confirmed` |
+| Every request to the AI counts against the budget, one that timed out at its highest possible cost | `ai/client.py` | `test_a_timeout_counts_against_the_budget` |
+| Text from an AI cannot add links, images or mentions to a pull request | `github/files.py`, `core/language.py` | `test_a_text_value_cannot_write_markdown` |
 | The AI's answer must fit a schema, then our own parser | `ai/client.py`, `core/language.py` | `test_ai.py`: `test_a_bad_answer_is_asked_for_once_more` |
 | The AI cannot act on its own. The agent may only ask us to run the old program with values for variables that a person declared, at most 5 inputs in each of 6 turns. It never writes SQL | `ai/investigate.py` | `test_values_that_are_not_allowed_never_reach_the_database`, `test_it_stops_after_the_last_turn` |
 | The agent does not judge itself. Its answer must fit every known result, then the normal attack tests it | `ai/investigate.py`, `jobs/steps.py` | `test_an_answer_that_a_known_result_contradicts_is_sent_back`, `test_behaviour_without_a_rule_is_explained_tested_and_shown` |

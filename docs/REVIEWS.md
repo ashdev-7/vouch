@@ -7,14 +7,39 @@ These are not users. This is what we checked and changed.
 
 | What they said | What we found | Fix |
 |---|---|---|
-| Wrong rules get high confidence. Example: "the discount is capped at 100%" | **True.** We wrote 8 wrong rules. 3 held with high confidence and no warning, because no input went past the limit in the rule | Inputs aim past every limit in a rule. A part that no input reached is named and prevents high confidence. All 8 now break (`tests/test_unreached.py`) |
+| Wrong rules get high confidence. Example: "the discount is capped at 100%" | **True.** We wrote 8 wrong rules. 3 held with high confidence and no warning, because no input went past the limit in the rule | Inputs aim past every limit in a rule. A part that no input reached is named and prevents support. All 8 now break (`tests/test_unreached.py`) |
 | The same for limits in the old code | **True.** We tried 45 where the code caps at 45, but never 46 | One step past each number in the code is tried too |
-| It is only a demo around ADempiere, and each function needs a file written by hand | **True until now** | The [connector](../connector/README.md) works on any PostgreSQL database without a setup file, with the limits listed there |
+| It is only a demo around ADempiere, and each function needs a file written by hand | **True until now** | The [connector](../connector/README.md) works on your own database without a setup file, with the limits listed there |
 | It should live in Claude Code, not only on a website | Agreed | The same connector. Claude Code is the only agent, and Vouch never approves |
 
-Effect on the engine trial (PostgreSQL): 278 of 317 changed rules broken, before 277. All 35 rules believed true still held
-([result](../evals/results/engine-trial-postgres.json)). Two wrong rules with high confidence are now caught, and one that was caught before now holds
-with high confidence. **So high confidence can still be wrong.** The trial on Oracle has not been repeated with this change yet.
+After these fixes 278 of 317 changed rules broke, before 277. An audit of the code later that day found more.
+
+## The audit of the code
+
+It read the code and ran it. Its strongest point was that wrong rules still got high confidence.
+
+| What it found | Fix | Test |
+|---|---|---|
+| Wrong rules with high confidence, for amounts below zero, far above the usual, or with other codes | Extreme values are tried. "High, medium, low" is gone. There are five verdicts, and each rule lists the range that was tested | `test_false_confidence.py`, `test_verdicts.py` |
+| A result from PostgreSQL looked like one from Oracle | Each rule and each attempt names its database. `oracle_verified` is true only if all of them ran on Oracle | `test_app.py` |
+| Our replacements for Oracle functions were not named | The approver sees them | `test_postgres.py` |
+| A rule that says nothing could hide unexplained behaviour | A gap closes only through a rule about that value | `test_judge.py` |
+| A time of day was cut off silently | It is kept, or the rule is refused | `test_judge.py` |
+| A translation that dropped a condition or turned a comparison around went unnoticed | Both raise a doubt for the approver | `test_claims.py` |
+| An approval survived a change of our tests | It ends when the code, tests, engine or database change | `test_impact.py` |
+| Three requests that timed out were logged as one, for $0 | Each has a row, at its highest possible cost | `test_ai.py` |
+| Text from an AI could add links and mentions to a pull request | Escaped | `test_github.py` |
+| Nobody can bring their own Oracle code | The connector now opens Oracle too | `test_connector_oracle.py` |
+
+Effect ([trial](../evals/results/engine-trial-postgres.json), [new wrong rules](../evals/results/held-out-postgres.json)), on PostgreSQL:
+
+- All 35 rules believed true still hold. 22 are supported, and 13 lack evidence because something named was not tested.
+- **275 of 317 changed rules are disproved, 3 fewer than before.** Extreme values use up some of the tries: 6 rules were lost
+  and 3 gained. All 6 are marked as not enough evidence.
+- 8 changed rules are supported. We read each one: they are narrower than the original and still true.
+- None of 19 new wrong rules is supported. All are disproved. We wrote them ourselves, so this is not an independent score.
+
+The Oracle side of these fixes has not run yet. It runs in CI.
 
 ## They are right, and it is still open
 

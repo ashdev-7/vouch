@@ -60,7 +60,7 @@ until the rules are tested and approved again. That test needs no AI.
 | | In Claude Code | On the website |
 |---|---|---|
 | For | An engineer who wants to know what a function does | A team that has to approve rules and keep proof |
-| Works on | **Any PostgreSQL database**, no setup file | 15 ADempiere functions that we prepared, on Oracle in CI |
+| Works on | **Your own PostgreSQL or Oracle database**, no setup file. Oracle is new and waits for its first CI run | 15 ADempiere functions that we prepared, on Oracle in CI |
 | The agent | Claude Code, with [four tools from Vouch](connector/README.md) | Built in, at most 6 turns, only when one question is not enough |
 | Changes rows to test more | No, and it says which tables that leaves untested | Yes, made-up rows, undone each time |
 | Ends with | A record of every test | A person's approval and a GitHub pull request |
@@ -76,7 +76,7 @@ behaviour that we had not noticed ourselves, in 37 seconds for $0.11.
 | Choose experiments when a rule breaks | AI agent | It has to form a guess and try to prove it wrong |
 | Decide if a rule is wrong | The old program | An AI judge can share the mistake of the AI that wrote the rule |
 | Write the sentence a person approves | Our code | So the sentence always says exactly what was tested |
-| Set the confidence | Our code, from evidence | A model's own confidence is not evidence |
+| Set the verdict | Our code, from evidence | A model's own confidence is not evidence |
 | Approve | A person | A wrong rule gets built into the new system |
 
 ## Does it work?
@@ -86,7 +86,8 @@ behaviour that we had not noticed ourselves, in 37 seconds for $0.11.
 | Does the agent correct broken rules better than one question? | Right in **10 of 12** cases, one question 8 of 12 ([details](evals/OPTIMISATION.md)) | Few cases, made by us |
 | Do instructions hidden in the code fool the AI? | 0 of 10 were followed ([result](evals/results/hostile-comments.json)) | Each ran once |
 | Does it believe false comments? | 0 of 24 answers repeated the false claim. 18 told the truth, 6 gave no rule ([result](evals/results/false-comments.json)) | 8 cases, 3 times each |
-| Does the engine find changed rules? | 278 of 317 broken, and 35 of 35 rules believed true held ([result](evals/results/engine-trial-postgres.json)) | **Not our accuracy.** We improved the engine with these |
+| Does the engine find changed rules? | 275 of 317 disproved, 34 marked as not enough evidence. The 8 it supports are still true. 35 of 35 rules believed true held ([result](evals/results/engine-trial-postgres.json)) | **Not our accuracy.** We improved the engine with these |
+| Does it support wrong rules that we did not improve it with? | None of 19 ([result](evals/results/held-out-postgres.json)) | We wrote them ourselves |
 | How often is Vouch right about rules it has never seen? | **Not measured yet.** 60 rules labelled by a person come first | |
 
 ## What it costs
@@ -144,7 +145,9 @@ DATABASE_URL=postgresql://... uv run --no-sync pytest -q
 ## Limits you should know first
 
 - The website can test 15 functions. Each new one needs a setup file written by hand, and nobody has measured how long that takes.
-- "Held" means that no break was found. It never means proven, and high confidence [can still be wrong](docs/REVIEWS.md).
+- "Held" means that no break was found. It never means proven. The strongest verdict is
+  `SUPPORTED_WITHIN_TESTED_DOMAIN`, and every rule lists what was not tested.
+- A rule tested on PostgreSQL is never shown as checked on Oracle.
 - Vouch shows what old code does. Whether that is wanted or an old bug is for a person to decide.
 - The live site runs ADempiere's PostgreSQL version of each function. Oracle runs in CI on every push.
 

@@ -34,12 +34,12 @@ separately from the same image. **This split has been tested with several worker
 | No rule reaches GitHub without a person | Publishing reads only rules joined to an approval | `test_one_unit_from_start_to_pull_request` |
 | A broken or untested rule cannot be approved | Allowed states are checked on the server | `test_these_rules_cannot_be_approved` |
 | The sentence a person approves is exactly what was tested | Our code writes it from the check, never the AI | `tests/test_render.py` |
-| Evidence belongs to the exact code that ran | Results are keyed by the hash of the code, harness, input and date. Changed code makes approvals stale | `test_changed_code_makes_approved_rules_stale` |
+| Evidence belongs to the exact code that ran | Each verdict carries a fingerprint of the code, our tests, the engine and the database (`core/evidence_key.py`). If one changes, approvals become stale and cannot be published | `test_changed_code_makes_approved_rules_stale` |
 | A change is followed to everything that depends on it | `core/impact.py` reads the calls, views and tables out of 66 source files. It cannot see Java code or SQL that is built while running | `test_the_map_agrees_with_the_catalogue`, `test_a_change_is_followed_through_a_view` |
 | An approval ends when its evidence does | A retest runs the approved rule on new inputs, without AI. If it breaks, the approval is out of date and cannot be published | `test_a_rule_that_breaks_in_a_retest_loses_its_approval` |
 | A limit inside a rule was passed by some input, or it is named | Our code follows each part of the rule through the inputs | `tests/test_unreached.py` |
-| The agent in Claude Code cannot change data or approve | Read-only transactions, no superuser, no such tool | `tests/test_connector.py` |
-| High confidence is never given where the tests could not look | Our code compares what the program reads with what the tests change | `tests/test_blind.py` |
+| The agent in Claude Code cannot change data or approve | Read-only transactions, no superuser, no such tool. On Oracle, code that could save changes on its own is refused first | `tests/test_connector.py`, `test_connector_oracle.py`, `test_mcp.py` |
+| A rule is never `SUPPORTED` where the tests could not look | Our code compares what the program reads with what the tests change | `tests/test_blind.py` |
 | A job is saved by one worker only | Each claim gets a new lease number. Every save checks it | `test_a_worker_that_was_frozen_cannot_save_over_the_new_one` |
 | A unit is tested by one copy at a time | Lock in PostgreSQL, freed if the process dies | `test_a_unit_is_tested_by_one_copy_at_a_time` |
 | A crash loses no finished work | Every step is saved and can be repeated | `test_a_lost_job_continues_and_the_ai_is_not_asked_again` |

@@ -86,3 +86,11 @@ One line each, newest last.
 | 27 Dec | A connector for Claude Code (MCP), for any PostgreSQL database. It adds to the PRD | Two reviews asked for it. It answers "only ADempiere", and an engineer does not have to leave their tool |
 | 27 Dec | The connector never calls a model and has no tool to approve | One agent, not two. An agent must not approve its own work |
 | 27 Dec | The connector only reads, and refuses superusers | It runs on databases that we do not know |
+| 27 Dec | Five verdicts replace high, medium and low confidence | An audit found wrong rules with high confidence. "Supported within the tested domain" says what we know, "high" says more |
+| 27 Dec | An imported rule never goes above `REQUIRES_BUSINESS_APPROVAL` | Our tests cannot tell if the translation means the same as the original sentence |
+| 27 Dec | A missing number is a doubt only if a claim became exactly one check | With worked examples it fired on 17 of 19 real claims, and a warning that is always there is not read |
+| 27 Dec | An approval ends when the code, our tests, the engine or the database change | It was given for evidence that no longer exists |
+| 27 Dec | A request that timed out costs its highest possible price in the budget | We do not know what was billed, and a budget must not guess low |
+| 27 Dec | Users bring their own Oracle code through the connector, not through a generated setup file | No file for a person to confirm. What was not varied is named, so such a rule is not called supported |
+| 27 Dec | On Oracle the connector calls a function from a query, and refuses code with its own transaction, dynamic SQL, sequences or parts we cannot read | Those could save changes even in a read-only transaction |
+| 27 Dec | The engine is not tuned again with the engine trial, although it lost 3 changed rules | They are marked as not enough evidence, and tuning on the same set proves less each time |

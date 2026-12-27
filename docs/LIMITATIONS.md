@@ -18,7 +18,7 @@ each function, names it on every run and in every pull request, and shows the Or
 of 4,200 inputs gave the same result ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591)). The other 67 were in
 `invoiceOpen` and `paymentTermDueDays`.
 
-- `invoiceOpen` differs: Oracle rounds to 2 places, PostgreSQL to the currency's precision. Every rule of it says so and cannot get high confidence.
+- `invoiceOpen` differs: Oracle rounds to 2 places, PostgreSQL to the currency's precision. Every rule of it says so and cannot be `SUPPORTED`.
 - `paymentTermDueDays` differs for fixed-day terms. From reading both versions: Oracle stops with an error when the day,
   offset or cutoff is empty, PostgreSQL gives 0, and month ends move differently. Its rules say so too.
 - `add_months` differs at month ends. PostgreSQL uses our own version that follows Oracle.
@@ -29,7 +29,7 @@ of 4,200 inputs gave the same result ([CI run](https://github.com/ashdev-7/vouch
 
 - "Held" means no break was found in a stated number of tries. It never means proven.
 - Only the values a harness may change are tested. A rule that is wrong elsewhere will hold, but with a named gap and
-  at most medium confidence. The search for gaps (`core/blind.py`) compares names in the code. It cannot find what
+  at most `INSUFFICIENT_EVIDENCE`. The search for gaps (`core/blind.py`) compares names in the code. It cannot find what
   depends on the number of rows, on database settings, or on code outside the database.
 - "Rules here are about an invoice that exists" is a chosen scope. What happens to missing documents is not tested.
 - Our inputs were improved after the engine trial missed wrong rules, on 25 and 26 December. The trial is therefore a
@@ -37,13 +37,16 @@ of 4,200 inputs gave the same result ([CI run](https://github.com/ashdev-7/vouch
 - `not (x == 1)` is true when `x` is empty, because only `true` counts as true. In Oracle it would be unknown.
 - Vouch reports what the old code does. It does not say whether that is right.
 
-- High confidence can still be wrong. In the engine trial, some changed rules hold with it ([details](REVIEWS.md)). A limit that
-  depends on several values together, in the old code, is not aimed at.
+- `SUPPORTED_WITHIN_TESTED_DOMAIN` can still be wrong. A limit in the old code that depends on several values together
+  is not aimed at. In the engine trial 42 changed rules held: 34 marked as not enough evidence, and 8 that are
+  still true ([details](REVIEWS.md)).
 
 ## What a review cannot see
 
 - It is not measured whether the cited lines ran. The review page says so.
 - Gaps come from a limited search. "None found" does not mean that there are none.
+- A doubt about a translated rule comes from words and numbers. On 19 real claims the check for a reversed comparison gave
+  no false alarm, and the one that counts conditions fired on 6. No doubt shown does not mean a right translation.
 - A saved rule is compared on the day of the run. Rules that use `today` were tested for that day only.
 
 ## The site
