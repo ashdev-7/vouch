@@ -29,7 +29,8 @@ TYPES = {
     "VARCHAR2": "character varying", "CHAR": "character",
 }  # fmt: skip
 BINDS = {"number": oracledb.DB_TYPE_NUMBER, "date": oracledb.DB_TYPE_DATE, "text": oracledb.DB_TYPE_VARCHAR}
-HARMLESS = {"STANDARD", "DBMS_STANDARD", "DBMS_OUTPUT"}  # the only packages of Oracle that tested code may use
+# The only packages of Oracle that tested code may use. The last one is empty. Oracle adds it when it compiles.
+HARMLESS = {"STANDARD", "DBMS_STANDARD", "DBMS_OUTPUT", "SYS_STUB_FOR_PURITY_ANALYSIS"}
 READABLE = ("TABLE", "VIEW", "MATERIALIZED VIEW", "SYNONYM")
 CAN_SAVE = re.compile(
     r"(?i)\b(autonomous_transaction|execute\s+immediate|dbms_sql|open\s+[\w.]+\s+for(?!\s+(?:select|with)\b))"

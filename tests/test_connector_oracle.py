@@ -89,6 +89,12 @@ def test_the_address_is_split_without_showing_the_password():
     }  # fmt: skip
 
 
+def test_what_oracle_adds_when_it_compiles_does_not_block_a_function():
+    """The second CI run refused every function because of this empty package. Other SYS packages stay refused."""
+    assert described(uses=[("PACKAGE", "SYS", "SYS_STUB_FOR_PURITY_ANALYSIS", None)]).problem is None
+    assert described(uses=[("PACKAGE", "SHOP", "SYS_STUB_FOR_PURITY_ANALYSIS", None)]).problem  # only Oracle's own
+
+
 @pytest.mark.parametrize("query", [ARGUMENTS, SOURCES, DEPENDENCIES])
 def test_a_list_is_a_query_or_values_but_never_both(query):
     """Oracle refused IN (SELECT ..., 'PUBLIC') with ORA-00907 in the first CI run."""
