@@ -59,7 +59,8 @@ We had fixed the examples and not the kind of mistake.
 | A lost connection stopped the connector | It connects again |
 
 After this, 281 of 317 changed rules are disproved, 29 lack evidence and 7 are supported and still true. **We know these examples now, so
-passing them proves little.** The next set of wrong rules has to come from somebody else. Not run on Oracle yet.
+passing them proves little.** The next set of wrong rules has to come from somebody else. On a real Oracle none of the
+five wrong rules for the website is supported either ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52152398066)).
 Still open from this audit: a record that shows if it was edited, stricter checks of the database user, and separate roles for starting,
 approving and publishing.
 

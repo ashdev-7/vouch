@@ -54,8 +54,8 @@ corrections, and now [all five CI jobs are green](https://github.com/ashdev-7/vo
 
 ## Changed after a second audit, 27 December
 
-It found 12 wrong or unproven rules that were called supported. All were real and are fixed, on PostgreSQL. CI has not run this on
-Oracle yet. What is still open is listed in [REVIEWS.md](REVIEWS.md).
+It found 12 wrong or unproven rules that were called supported. All were real and are fixed. The tests pass on PostgreSQL and on a
+real Oracle ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52152398066)). What is still open is listed in [REVIEWS.md](REVIEWS.md).
 
 ## Live since 27 December
 
