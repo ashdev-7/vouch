@@ -18,14 +18,14 @@ rows:
   C_ALLOCATIONLINE: [{C_ALLOCATIONLINE_ID: 91401, AD_CLIENT_ID: 91400, C_ALLOCATIONHDR_ID: 91401, C_INVOICE_ID: 91400, AMOUNT: 120, DISCOUNTAMT: 0, WRITEOFFAMT: 0}]
 variables:
   grand_total:     {label: grand total, type: number, step: 0.01, base: 300, values: [0, 120, 120.005, 100], set: C_INVOICE.GRANDTOTAL@91400}
-  doc_type:        {label: document base type, type: text, base: ARI, values: [ARI, ARC, API, APC], set: C_DOCTYPE.DOCBASETYPE@91400}
+  doc_type:        {label: document base type, type: text, codes: [ARI, ARC, ARF, API, APC], base: ARI, values: [ARI, ARC, API, APC], set: C_DOCTYPE.DOCBASETYPE@91400}
   paid_amount:     {label: allocated amount, type: number, step: 0.01, base: 120, values: [0, 100, 299.995, 300, 400], set: C_ALLOCATIONLINE.AMOUNT@91401}
   discount_amount: {label: allocated discount, type: number, step: 0.01, base: 0, values: [10], set: C_ALLOCATIONLINE.DISCOUNTAMT@91401}
   write_off:       {label: allocated write-off, type: number, step: 0.01, base: 0, nullable: true, values: [4], set: C_ALLOCATIONLINE.WRITEOFFAMT@91401}
   currency:        {label: allocation currency, type: number, base: 91400, values: [91401], set: C_ALLOCATIONHDR.C_CURRENCY_ID@91401}
   invoice_currency: {label: invoice currency, type: number, base: 91400, values: [91401], set: C_INVOICE.C_CURRENCY_ID@91400}
   rate:            {label: rate from currency 91401 to 91400, type: number, base: 1.25, nullable: true, values: [0, 1, 0.3333], set: C_CONVERSION_RATE.MULTIPLYRATE@91400}
-  status:          {label: allocation status, type: text, base: CO, values: [CO, CL, DR], set: C_ALLOCATIONHDR.DOCSTATUS@91401}
+  status:          {label: allocation status, type: text, codes: [DR, CO, AP, NA, VO, IN, RE, CL, '??', IP, WC, WP], base: CO, values: [CO, CL, DR], set: C_ALLOCATIONHDR.DOCSTATUS@91401}
   schedule_valid:  {label: payment schedule valid flag, type: text, base: N, values: [Y, N], set: C_INVOICE.ISPAYSCHEDULEVALID@91400}
   schedule_id:     {label: payment schedule, type: number, base: 0, nullable: true, values: [91401, 91402, 999999], arg: P_C_INVOICEPAYSCHEDULE_ID}
   due1:            {label: first instalment, type: number, step: 0.01, base: 100, values: [120, 150], set: C_INVOICEPAYSCHEDULE.DUEAMT@91401}
@@ -39,6 +39,9 @@ observe:
   result: {label: the open amount, type: number, from: return, tolerance: 0.0000001}
 smoke: {result: 180}
 not_tested:
+  - about: Dates with a time of day. The code compares them as they are, so the hour can decide
+    covers: [time of day]
+    matters_if: "schedule_valid == 'Y' or schedule_id > 0"
   - about: Rules here are about an invoice that exists, with one allocation and two instalments. The first is due on 1 February 2026
     covers: [argument P_C_INVOICE_ID]
     effect: scope

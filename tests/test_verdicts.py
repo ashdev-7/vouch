@@ -7,7 +7,8 @@ from core.confidence import NOT_ORACLE, VERDICTS, verdict_of
 from core.judge import Verdict
 from tests.test_app import decide, finished, rules, site  # noqa: F401 (fixtures)
 
-SOLID = Verdict("held", tries=300, applicable=150, varied=True)
+D = {"amount": "0 to 1000"}
+SOLID = Verdict("held", tries=300, applicable=150, varied=True, domain=D)
 
 
 @pytest.mark.parametrize(
@@ -17,9 +18,14 @@ SOLID = Verdict("held", tries=300, applicable=150, varied=True)
         (Verdict("broken", tries=5, applicable=3), {"translation": ["A number is missing"]}, "DISPROVED"),
         (SOLID, {}, "SUPPORTED_WITHIN_TESTED_DOMAIN"),
         (Verdict("weak", "Few inputs", 300, 4), {}, "INSUFFICIENT_EVIDENCE"),
-        (Verdict("held", tries=300, applicable=60, varied=True), {}, "INSUFFICIENT_EVIDENCE"),
-        (Verdict("held", tries=300, applicable=150, varied=False), {}, "INSUFFICIENT_EVIDENCE"),
-        (Verdict("held", tries=300, applicable=150, varied=True, unmoved=["x"]), {}, "INSUFFICIENT_EVIDENCE"),
+        (Verdict("held", tries=300, applicable=60, varied=True, domain=D), {}, "INSUFFICIENT_EVIDENCE"),
+        (Verdict("held", tries=300, applicable=150, varied=False, domain=D), {}, "INSUFFICIENT_EVIDENCE"),
+        (
+            Verdict("held", tries=300, applicable=150, varied=True, unmoved=["x"], domain=D),
+            {},
+            "INSUFFICIENT_EVIDENCE",
+        ),
+        (Verdict("held", tries=300, applicable=150, varied=True), {}, "INSUFFICIENT_EVIDENCE"),
         (SOLID, {"not_tested": ["Holidays"]}, "INSUFFICIENT_EVIDENCE"),
         (SOLID, {"not_tested": ["Holidays"], "translation": []}, "INSUFFICIENT_EVIDENCE"),
         (SOLID, {"cites_ran": False}, "INSUFFICIENT_EVIDENCE"),

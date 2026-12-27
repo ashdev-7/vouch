@@ -32,6 +32,9 @@ observe:
   result: {label: the discount, type: number, from: return, tolerance: 0}
 smoke: {result: 20.00}
 not_tested:
+  - about: Dates with a time of day. The code compares them as they are, so the hour can decide
+    covers: [time of day]
+    matters_if: "schedule_valid == 'Y' and schedule_id > 0"
   - about: Rules here are about an invoice that exists. For a missing invoice the code returns an empty value
     covers: [argument P_C_INVOICE_ID]
     effect: scope

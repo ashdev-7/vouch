@@ -7,8 +7,8 @@ rows:
 variables:
   debit:        {label: debit amount, type: number, step: 0.01, base: 100, nullable: true, values: [0, 40, -5], arg: P_AMTDR}
   credit:       {label: credit amount, type: number, step: 0.01, base: 40, nullable: true, values: [0, 100, 0.01], arg: P_AMTCR}
-  account_type: {label: account type, type: text, base: A, values: [A, E, L, O, R, M], set: C_ELEMENTVALUE.ACCOUNTTYPE@9601}
-  account_sign: {label: account sign, type: text, base: N, nullable: true, values: [N, D, C], set: C_ELEMENTVALUE.ACCOUNTSIGN@9601}
+  account_type: {label: account type, type: text, codes: [A, E, L, M, O, R], base: A, values: [A, E, L, O, R, M], set: C_ELEMENTVALUE.ACCOUNTTYPE@9601}
+  account_sign: {label: account sign, type: text, codes: [N, D, C], base: N, nullable: true, values: [N, D, C], set: C_ELEMENTVALUE.ACCOUNTSIGN@9601}
   account_id:   {label: account, type: number, base: 9601, nullable: true, values: [0, 999999], arg: P_ACCOUNT_ID}
 call:
   function: acctBalance

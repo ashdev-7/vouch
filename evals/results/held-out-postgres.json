@@ -1,0 +1,432 @@
+{
+ "database": "postgres",
+ "rules": [
+  {
+   "wrong": "large amounts lose their cents",
+   "unit": "currencyRound",
+   "when": "currency_id == 9101 and std_precision is not null and costing == 'N'",
+   "target": "result",
+   "expect": "if(amount > 100000, floor(amount), round(amount, std_precision))",
+   "status": "broken",
+   "reason": "",
+   "tries": 6,
+   "applicable": 4,
+   "database_runs": 6,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When currency is 9101 and standard precision is not empty and costing flag is “N”, the rounded amount is amount rounded down if amount is more than 100000, otherwise amount, rounded to standard precision places.",
+   "changed": {
+    "amount": "100000.01"
+   },
+   "expected": "100000",
+   "actual": "100000.01"
+  },
+  {
+   "wrong": "at most 4 decimals",
+   "unit": "currencyRound",
+   "when": "currency_id == 9101 and std_precision is not null and costing == 'N'",
+   "target": "result",
+   "expect": "round(amount, min(std_precision, 4))",
+   "status": "broken",
+   "reason": "",
+   "tries": 6,
+   "applicable": 4,
+   "database_runs": 5,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When currency is 9101 and standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to the smallest of standard precision and 4 places.",
+   "changed": {
+    "std_precision": "5.000000"
+   },
+   "expected": "64.7170",
+   "actual": "64.71695"
+  },
+  {
+   "wrong": "no standard precision, no rounding",
+   "unit": "currencyRound",
+   "when": "currency_id == 9101 and costing == 'Y'",
+   "target": "result",
+   "expect": "round(amount, cost_precision)",
+   "status": "broken",
+   "reason": "",
+   "tries": 65,
+   "applicable": 14,
+   "database_runs": 16,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When currency is 9101 and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places.",
+   "changed": {
+    "costing": "Y",
+    "std_precision": null
+   },
+   "expected": "64.7170",
+   "actual": "64.71695"
+  },
+  {
+   "wrong": "a floor for the balance",
+   "unit": "acctBalance",
+   "when": "account_type in ('A','E') and account_sign in ('N','D')",
+   "target": "result",
+   "expect": "max(debit - credit, -10000)",
+   "status": "broken",
+   "reason": "",
+   "tries": 6,
+   "applicable": 6,
+   "database_runs": 8,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When account type is “A” or “E” and account sign is “N” or “D”, the balance is the largest of (debit amount − credit amount) and (−10000).",
+   "changed": {
+    "credit": "10100.010000"
+   },
+   "expected": "-10000",
+   "actual": "-10000.010000"
+  },
+  {
+   "wrong": "expense accounts count as debit too",
+   "unit": "acctBalance",
+   "when": "account_id == 9601 and account_sign == 'N' and account_type != 'A'",
+   "target": "result",
+   "expect": "credit - debit",
+   "status": "broken",
+   "reason": "",
+   "tries": 55,
+   "applicable": 1,
+   "database_runs": 2,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When account is 9601 and account sign is “N” and account type is not “A”, the balance is credit amount − debit amount.",
+   "changed": {
+    "account_type": "E"
+   },
+   "expected": "-60",
+   "actual": "60"
+  },
+  {
+   "wrong": "at most a year",
+   "unit": "paymentTermDueDate",
+   "when": "term_id == 9501 and due_fixed == 'N'",
+   "target": "result",
+   "expect": "add_days(doc_date, min(net_days, 365))",
+   "status": "broken",
+   "reason": "",
+   "tries": 61,
+   "applicable": 11,
+   "database_runs": 13,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When payment term is 9501 and fixed due date flag is “N”, the due date is document date plus (the smallest of net days and 365).",
+   "changed": {
+    "due_fixed": "N",
+    "net_days": "366.000000"
+   },
+   "expected": "2027-01-10",
+   "actual": "2027-01-11"
+  },
+  {
+   "wrong": "Sundays move to Monday",
+   "unit": "paymentTermDueDate",
+   "when": "term_id == 9501 and due_fixed == 'N'",
+   "target": "result",
+   "expect": "if(weekday(add_days(doc_date, net_days)) == 7, add_days(doc_date, net_days + 1), add_days(doc_date, net_days))",
+   "status": "broken",
+   "reason": "",
+   "tries": 56,
+   "applicable": 9,
+   "database_runs": 3,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When payment term is 9501 and fixed due date flag is “N”, the due date is document date plus (net days + 1) if (document date plus net days) is a Sunday, otherwise document date plus net days.",
+   "changed": {
+    "due_fixed": "N",
+    "net_days": "1030.000000"
+   },
+   "expected": "2028-11-06",
+   "actual": "2028-11-05"
+  },
+  {
+   "wrong": "never negative",
+   "unit": "paymentTermDueDays",
+   "when": "term_id == 9901 and due_fixed == 'N' and pay_date is not null and doc_date is not null",
+   "target": "result",
+   "expect": "max(days_between(doc_date, pay_date) - net_days, 0)",
+   "status": "broken",
+   "reason": "",
+   "tries": 6,
+   "applicable": 4,
+   "database_runs": 6,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When payment term is 9901 and fixed due date flag is “N” and payment date is not empty and document date is not empty, the number of days overdue is the largest of ((the number of days from document date to payment date) − net days) and 0.",
+   "changed": {
+    "net_days": "51.000000"
+   },
+   "expected": "0",
+   "actual": "-1"
+  },
+  {
+   "wrong": "whole numbers",
+   "unit": "paymentTermDiscount",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days) and amount > 0",
+   "target": "result",
+   "expect": "round(amount * discount / 100, 0)",
+   "status": "broken",
+   "reason": "",
+   "tries": 15,
+   "applicable": 5,
+   "database_runs": 7,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days) and amount is more than 0, the discount is amount × first discount percent ÷ 100, rounded to 0 places.",
+   "changed": {
+    "amount": "1"
+   },
+   "expected": "0",
+   "actual": "0.02"
+  },
+  {
+   "wrong": "forgets the second discount",
+   "unit": "paymentTermDiscount",
+   "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days)",
+   "target": "result",
+   "expect": "0",
+   "status": "broken",
+   "reason": "",
+   "tries": 6,
+   "applicable": 1,
+   "database_runs": 3,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days), the discount is 0.",
+   "changed": {
+    "pay_date": "2026-01-18"
+   },
+   "expected": "0",
+   "actual": "10.00"
+  },
+  {
+   "wrong": "forgets that grace days can be negative",
+   "unit": "paymentTermDiscount",
+   "when": "term_id == 9301 and pay_date <= add_days(doc_date, discount_days)",
+   "target": "result",
+   "expect": "round(coalesce(amount, 0) * discount / 100, 2)",
+   "status": "held",
+   "reason": "",
+   "tries": 300,
+   "applicable": 223,
+   "database_runs": 218,
+   "not_tested": [
+    "Several holidays, holidays that were switched off, and holidays of another client"
+   ],
+   "verdict": "INSUFFICIENT_EVIDENCE",
+   "domain": {
+    "amount": "-1000 to 1000000, or empty",
+    "document date": "2026-01-07 to 2026-02-28, no time of day",
+    "payment date": "2026-01-05 to 2026-11-27, no time of day",
+    "first discount days": "-1 to 30000",
+    "first discount percent": "-50 to 100000",
+    "second discount days": "-1 to 45000",
+    "second discount percent": "-1 to 1500.0",
+    "grace days": "-1 to 5000",
+    "next-business-day flag": "N, Y",
+    "holiday date": "2026-01-17 to 2026-06-01, no time of day",
+    "payment term": "only 9301"
+   },
+   "sentence": "When payment term is 9301 and payment date is on or before document date plus first discount days, the discount is (amount (or 0 if that is empty)) × first discount percent ÷ 100, rounded to 2 places."
+  },
+  {
+   "wrong": "a cap that depends on another amount",
+   "unit": "invoiceDiscount",
+   "when": "line_basis == 'N' and schedule_valid == 'N' and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
+   "target": "result",
+   "expect": "round(min(grand_total, total_lines * 100) * discount / 100, 2)",
+   "status": "broken",
+   "reason": "",
+   "tries": 9,
+   "applicable": 8,
+   "database_runs": 10,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is (the smallest of grand total and (lines total × 100)) × discount percent ÷ 100, rounded to 2 places.",
+   "changed": {
+    "total_lines": "9.990000"
+   },
+   "expected": "19.98",
+   "actual": "20.00"
+  },
+  {
+   "wrong": "a negative amount counts as 0",
+   "unit": "invoiceDiscount",
+   "when": "schedule_valid == 'Y' and schedule_id == 101 and grand_total != 0 and total_lines != 0 and pay_date >= schedule_date",
+   "target": "result",
+   "expect": "max(schedule_amount, 0)",
+   "status": "broken",
+   "reason": "",
+   "tries": 235,
+   "applicable": 25,
+   "database_runs": 27,
+   "not_tested": [
+    "Dates with a time of day. The code compares them as they are, so the hour can decide"
+   ],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is on or after discount date of payment schedule 101, the discount is the largest of discount amount of payment schedule 101 and 0.",
+   "changed": {
+    "schedule_valid": "Y",
+    "schedule_id": "101",
+    "schedule_amount": "-1"
+   },
+   "expected": "0",
+   "actual": "-1"
+  },
+  {
+   "wrong": "adds the discount",
+   "unit": "paymentAllocated",
+   "when": "status in ('CO','CL') and (charge_id is null or charge_id == 0) and currency == target_currency",
+   "target": "result",
+   "expect": "round(coalesce(amount1 + discount1 + amount2, 0), 2)",
+   "status": "broken",
+   "reason": "",
+   "tries": 1,
+   "applicable": 1,
+   "database_runs": 3,
+   "not_tested": [
+    "Another number of allocations, such as none or more than two. The code adds them all up"
+   ],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When allocation status is “CO” or “CL” and (charge is empty or charge is 0) and allocation currency is currency asked for, the allocated amount is (first allocated amount + first discount amount + second allocated amount) (or 0 if that is empty), rounded to 2 places.",
+   "changed": {},
+   "expected": "253.00",
+   "actual": "250.00"
+  },
+  {
+   "wrong": "charge 0 is no charge",
+   "unit": "paymentAllocated",
+   "when": "charge_id is not null and pay_amount is not null",
+   "target": "result",
+   "expect": "pay_amount",
+   "status": "broken",
+   "reason": "",
+   "tries": 14,
+   "applicable": 1,
+   "database_runs": 3,
+   "not_tested": [
+    "Another number of allocations, such as none or more than two. The code adds them all up"
+   ],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When charge is not empty and payment amount is not empty, the allocated amount is payment amount.",
+   "changed": {
+    "charge_id": "0"
+   },
+   "expected": "500",
+   "actual": "250.00"
+  },
+  {
+   "wrong": "forgets the write-off",
+   "unit": "invoicePaid",
+   "when": "status1 in ('CO','CL') and status2 in ('DR','VO','RE') and multiplier is not null and currency1 == invoice_currency",
+   "target": "result",
+   "expect": "round(coalesce(amount1 + discount1, 0), 2) * multiplier",
+   "status": "broken",
+   "reason": "",
+   "tries": 3,
+   "applicable": 1,
+   "database_runs": 3,
+   "not_tested": [
+    "Another number of allocations, such as none or more than two. The code adds them all up"
+   ],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “DR”, “VO” or “RE” and payables multiplier is not empty and first allocation currency is invoice currency, the amount paid is ((first allocated amount + first discount amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
+   "changed": {
+    "status2": "DR"
+   },
+   "expected": "105.00",
+   "actual": "106.00"
+  },
+  {
+   "wrong": "never negative",
+   "unit": "paymentAvailable",
+   "when": "(charge_id is null or charge_id == 0) and receipt == 'Y' and currency == 91500 and payment_currency == 91500 and status in ('CO','CL') and pay_amount > 0",
+   "target": "result",
+   "expect": "max(pay_amount - allocated, 0)",
+   "status": "broken",
+   "reason": "",
+   "tries": 12,
+   "applicable": 4,
+   "database_runs": 6,
+   "not_tested": [
+    "Another number of allocations, such as none or more than one. The code adds them all up"
+   ],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When (charge is empty or charge is 0) and receipt flag is “Y” and allocation currency is 91500 and payment currency is 91500 and allocation status is “CO” or “CL” and payment amount is more than 0, the available amount is the largest of (payment amount − allocated amount) and 0.",
+   "changed": {
+    "pay_amount": "0.01"
+   },
+   "expected": "0",
+   "actual": "-199.99"
+  },
+  {
+   "wrong": "reversed allocations do not count",
+   "unit": "invoiceOpen",
+   "when": "schedule_valid == 'N' and (schedule_id is null or schedule_id == 0) and currency == 91400 and invoice_currency == 91400 and doc_type == 'ARI' and status not in ('DR','VO','IP') and grand_total > 1000",
+   "target": "result",
+   "expect": "round(grand_total - paid_amount - discount_amount - write_off, 2)",
+   "status": "broken",
+   "reason": "",
+   "tries": 283,
+   "applicable": 18,
+   "database_runs": 20,
+   "not_tested": [
+    "Another number of allocations, such as none or more than one. The code adds them all up"
+   ],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and allocation currency is 91400 and invoice currency is 91400 and document base type is “ARI” and allocation status is not “DR”, “VO” or “IP” and grand total is more than 1000, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
+   "changed": {
+    "grand_total": "1000.01",
+    "status": "AP"
+   },
+   "expected": "880.01",
+   "actual": "1000.01"
+  },
+  {
+   "wrong": "an empty date means today",
+   "unit": "currencyConvert",
+   "when": "from_currency == 91101 and to_currency == 91102 and conv_date is null",
+   "target": "result",
+   "expect": "null",
+   "status": "broken",
+   "reason": "",
+   "tries": 104,
+   "applicable": 1,
+   "database_runs": 3,
+   "not_tested": [
+    "Dates with a time of day. The code compares them as they are, so the hour can decide",
+    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+   ],
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When source currency is 91101 and target currency is 91102 and conversion date is empty, the converted amount is empty.",
+   "changed": {
+    "conv_date": null
+   },
+   "expected": null,
+   "actual": "64.72"
+  }
+ ]
+}

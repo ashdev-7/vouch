@@ -23,7 +23,8 @@ KINDS = {
     "text": "text", "character varying": "text", "character": "text",
 }  # fmt: skip
 RETURNS = KINDS | {"boolean": "text"}  # seen as 'true' or 'false'
-WHOLE = ("smallint", "integer", "bigint")
+INTEGERS = {k: (-(2**b), 2**b - 1) for k, b in (("smallint", 15), ("integer", 31), ("bigint", 63))}
+WHOLE = tuple(INTEGERS)
 RESERVED = {"today", "date", "null", "true", "false", "and", "or", "not", "is", "in"}
 FUNCTIONS = """
 SELECT p.oid, p.oid::regprocedure::text AS name, p.prosrc, p.proargnames,
@@ -124,9 +125,11 @@ def as_harness(target: Target, example: dict) -> Harness:
     variables = {}
     for name, kind in zip(target.names, target.types, strict=True):
         value = example[name]
+        low, high = INTEGERS.get(kind, (None, None))
         variables[name] = {
             "label": name.replace("_", " "), "type": KINDS[kind], "base": value, "nullable": True, "arg": name,
             "values": nearby(value, KINDS[kind], target.source), "whole": kind in WHOLE,
+            "low": low, "high": high, "why_limits": f"The type is {kind}" if high else "",
             "step": 1 if kind in WHOLE or KINDS[kind] != "number" else "0.01",
         }  # fmt: skip
     return Harness.model_validate({

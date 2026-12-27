@@ -17,5 +17,8 @@ observe:
   result: {label: the next business day, type: date, from: return}
 smoke: {result: 2026-01-13}
 not_tested:
+  - about: A time of day. The Oracle code cuts it off every date before it compares them
+    covers: [time of day]
+    effect: none
   - about: More than one holiday, for example two holidays in a row
     matters_if: "client_id == 9200"

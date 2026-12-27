@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from lark import Tree
 
+from core.domain import domain_of
 from core.harness import Harness, base_case
 from core.inputs import LIMIT, generate
 from core.language import CannotTest, evaluate, parse, variables
@@ -67,6 +68,7 @@ class Verdict:
     varied: bool = False  # every variable in `when` took more than one value among the inputs tried
     unmoved: list[str] = field(default_factory=list)  # not in `when`, but had one value in all matching inputs
     timeouts: int = 0  # inputs that ran out of time, so they say nothing about the rule
+    domain: dict[str, str] = field(default_factory=dict)  # core/domain.py: where the rule was tested
     blocked: bool = False  # the test database is the reason that there is no answer
 
 
@@ -154,6 +156,7 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
     except CannotTest as error:
         return Verdict("cannot_test", reason=str(error), blocked=isinstance(error, NoAnswer))
     verdict.varied = all(len({env[n] for env in inputs}) > 1 for n in variables(rule.when) - {"today"})
+    verdict.domain = domain_of(harness, [check.env for check in verdict.checks])
     free = [name for name in harness.variables if name not in variables(rule.when)]
     verdict.unmoved = [n for n in free if len({c.env[n] for c in verdict.checks}) == 1]
     if verdict.applicable < ENOUGH:

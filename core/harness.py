@@ -48,6 +48,15 @@ class Variable(Strict):
     whole: bool = False  # an argument that takes whole numbers only
     set: str | None = None
     arg: str | None = None
+    codes: list[str] = []  # every code that the old system knows, tried as well as `values`
+    low: Decimal | None = None  # nothing outside low and high is tried, and why_limits says why that is right
+    high: Decimal | None = None
+    why_limits: str = ""
+
+    @property
+    def is_id(self) -> bool:
+        """A number that names a row. More or less of it has no meaning."""
+        return self.type == "number" and (self.set or self.arg or "").split("@")[0].upper().endswith("_ID")
 
 
 class Observed(Strict):
@@ -106,6 +115,8 @@ class Harness(Strict):
                 raise ValueError(f"{name}: arg and call.args disagree")
             if variable.base is None and not variable.nullable:
                 raise ValueError(f"{name}: the base value is empty but nullable is not set")
+            if (variable.low is not None or variable.high is not None) and not variable.why_limits:
+                raise ValueError(f"{name}: low or high needs why_limits")
         if unknown := used - set(self.variables):
             raise ValueError(f"call uses unknown variables {sorted(unknown)}")
         if set(self.smoke) != set(self.observe):
@@ -207,6 +218,8 @@ def fits_column(variable: Variable, value) -> bool:
     """A value the column would silently round or refuse would make a true rule look broken."""
     if value is None or (variable.whole and value != value.to_integral_value()):
         return value is None
+    if (variable.low is not None and value < variable.low) or (variable.high is not None and value > variable.high):
+        return False
     if variable.set is None:
         return True
     column = place(variable.set)[1]

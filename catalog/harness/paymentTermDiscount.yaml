@@ -24,6 +24,9 @@ observe:
   result: {label: the discount, type: number, from: return, tolerance: 0}
 smoke: {result: 20.00}
 not_tested:
+  - about: A time of day. The Oracle code cuts it off every date before it compares them
+    covers: [time of day]
+    effect: none
   - about: The currency argument. The code never uses it
     covers: [argument CURRENCY_ID]
     effect: none

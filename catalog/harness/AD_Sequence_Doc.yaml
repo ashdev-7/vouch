@@ -31,6 +31,8 @@ observe:
   other_sys_after:    {label: the other client's next system number afterwards, type: number, from: AD_SEQUENCE.CURRENTNEXTSYS@9002}
 smoke: {document_no: INV-5001, own_no_after: 700, own_sys_after: 5002, other_no_after: 300, other_sys_after: 8002}
 not_tested:
+  - about: Other prefixes and suffixes. The code has room for 30 characters
+    covers: [other codes of prefix, other codes of suffix]
   - about: Database triggers on the sequence table. The test database has none, but a real one may
     covers: [triggers]
   - about: More than two sequences with the same name

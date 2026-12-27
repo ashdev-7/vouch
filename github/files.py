@@ -50,6 +50,8 @@ def rule_file(rule: dict) -> str:
         front["written_by"], front["original_name"] = rule["tool"], rule["claim_name"]
     if rule["scope"]:
         front["scope"] = rule["scope"]
+    if rule["domain"]:
+        front["tested_domain"] = rule["domain"]
     if rule["not_tested"]:
         front["not_tested"] = rule["not_tested"]
     here = "" if oracle_verified(rule) else ", not checked on Oracle"

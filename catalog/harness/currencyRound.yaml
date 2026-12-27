@@ -8,8 +8,8 @@ variables:
   amount:         {label: amount, type: number, step: 0.01, base: 64.71695, nullable: true, values: [0, 0.005, 1234.5, -64.715, -0.005], arg: P_AMOUNT}
   currency_id:    {label: currency, type: number, base: 9101, nullable: true, values: [999999], arg: P_CURTO_ID}
   costing:        {label: costing flag, type: text, base: N, nullable: true, values: [Y, N], arg: P_COSTING}
-  std_precision:  {label: standard precision, type: number, base: 2, nullable: true, values: [0, 1, 3], set: C_CURRENCY.STDPRECISION@9101}
-  cost_precision: {label: costing precision, type: number, base: 4, nullable: true, values: [0, 2, 3], set: C_CURRENCY.COSTINGPRECISION@9101}
+  std_precision:  {label: standard precision, type: number, low: 0, high: 10, why_limits: It is a number of decimals, base: 2, nullable: true, values: [0, 1, 3], set: C_CURRENCY.STDPRECISION@9101}
+  cost_precision: {label: costing precision, type: number, low: 0, high: 10, why_limits: It is a number of decimals, base: 4, nullable: true, values: [0, 2, 3], set: C_CURRENCY.COSTINGPRECISION@9101}
 call:
   function: currencyRound
   args: {P_AMOUNT: $amount, P_CURTO_ID: $currency_id, P_COSTING: $costing}

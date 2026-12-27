@@ -31,6 +31,9 @@ observe:
   result: {label: the rate, type: number, from: return, tolerance: 0.0000001}
 smoke: {result: 1.25}
 not_tested:
+  - about: Dates with a time of day. The code compares them as they are, so the hour can decide
+    covers: [time of day]
+    matters_if: "from_currency != to_currency"
   - about: Several stored rates for the same two currencies. The code prefers the client's own rate, then the newest
     covers: [argument P_CLIENT_ID, argument P_ORG_ID]
     matters_if: "from_currency != to_currency"

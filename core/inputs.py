@@ -10,7 +10,7 @@ from itertools import combinations, product
 from lark import Tree
 
 from core.decisions import turning_points
-from core.harness import Harness, base_case, fits_column, resolve
+from core.harness import Harness, Variable, base_case, fits_column, resolve
 from core.language import CannotTest, evaluate, variables
 from core.sources import blank_comments
 
@@ -70,12 +70,24 @@ def _near(edge, variable) -> list:
     return [edge]
 
 
+def extremes(variable: Variable) -> list:
+    """Values far from the listed ones, because a limit can be anywhere: below nothing, 10 times and 1,000 times the
+    largest one. For codes, every code that the old system knows."""
+    if variable.type == "text":
+        return list(variable.codes)
+    if variable.type != "number" or variable.is_id:
+        return []
+    top = max([abs(Decimal(v)) for v in [variable.base, *variable.values] if v is not None] or [Decimal(1)]) or 1
+    return [Decimal(-1), Decimal(0), Decimal(top * 10), Decimal(top * 1000)]
+
+
 def choices(harness: Harness, source: str, today: date, use_constants: bool = True) -> dict[str, list]:
-    """Other values to try for each variable, without its base value."""
+    """Other values to try for each variable, without its base value. use_constants=False is V1 in the evals."""
     base, extra, found = base_case(harness, today), constants(source) if use_constants else [], {}
     for name, variable in harness.variables.items():
         options = [resolve(v, today) for v in variable.values]
         options += [None] if variable.nullable else []
+        options += extremes(variable) if use_constants else []
         # At a limit in the code, both sides often give the same result. One step past it shows the difference.
         options += [near for c in extra for near in _near(c, variable)]
         found[name] = [v for v in dict.fromkeys(options) if v != base[name] and fits_column(variable, v)]
@@ -146,6 +158,11 @@ def aimed(
     env = reach(when, harness, options, base, today)
     if env is None:
         return
+    for name, variable in harness.variables.items():  # each extreme once for certain, not only by luck
+        for value in extremes(variable):
+            far = env | {name: value}
+            if fits_column(variable, value) and evaluate_safely(when, far, today):
+                yield far
     for _ in range(count):
         for name in rng.sample(list(options), len(options)):
             declared = [resolve(v, today) for v in harness.variables[name].values]

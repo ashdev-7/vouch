@@ -66,6 +66,8 @@
       <dt>Expect</dt><dd><code>{{ rule.target or "–" }} = {{ rule.expect_expr or "–" }}</code></dd>
       <dt>AI title</dt><dd class="small">{{ rule.title }}</dd>
     </dl>
+    {% if rule.domain %}<h3>Tested domain</h3>
+    <dl class="check">{% for name, tried in rule.domain.items() %}<dt>{{ name }}</dt><dd>{{ tried }}</dd>{% endfor %}</dl>{% endif %}
     {% if cases %}<h3>Failing inputs</h3>
     {% for case in cases %}<p class="small">On {{ case.today }}: {% for name, value in case.input.items() %}{{ name }} {{ value }}{{ ", " if not loop.last }}{% endfor %}.
       Expected {{ case.expected }}, got {{ case.actual }}.</p>{% endfor %}{% endif %}

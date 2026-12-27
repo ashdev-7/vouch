@@ -50,6 +50,8 @@ def verdict_of(
         missing.append(f"Always the same while the condition was true: {', '.join(verdict.unmoved)}")
     if not_tested:
         missing.append(f"{len(not_tested)} thing{'s' if len(not_tested) > 1 else ''} that could matter not tested")
+    if not verdict.domain:
+        missing.append("It is not known which inputs were tried")
     if cites_ran is False:
         missing.append("Some cited lines never ran")
     if translation is not None:

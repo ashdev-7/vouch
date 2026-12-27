@@ -113,6 +113,7 @@ class Session:
             "inputs_tried": verdict.tries, "inputs_that_met_the_condition": verdict.applicable,
             "inputs_that_gave_an_error": errors, "inputs_out_of_time": verdict.timeouts,
             "verdict": name, "why": why, "not_tested": gaps,
+            "tested_domain": verdict.domain,
         }  # fmt: skip
         if smallest := next((check for check in verdict.checks if check.minimal), None):
             answer["counterexample"] = {

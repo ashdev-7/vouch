@@ -116,7 +116,7 @@ def save_verdict(
             )  # fmt: skip
         tx.execute(
             "UPDATE rule SET status = %s, verdict = %s, verdict_why = %s, tries = %s, applicable = %s, "
-            "not_tested = %s, database = %s, scope = %s "
+            "not_tested = %s, database = %s, scope = %s, domain = %s "
             "WHERE id = %s AND status IN ('draft', 'testable')",
             [
                 verdict.status,
@@ -127,6 +127,7 @@ def save_verdict(
                 Jsonb(not_tested),
                 database,
                 Jsonb(scope_of(harness)),
+                Jsonb(verdict.domain),
                 rule["id"],
             ],
         )

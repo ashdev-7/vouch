@@ -8,6 +8,7 @@ import re
 from datetime import date
 from fnmatch import fnmatch
 
+from core.domain import missing_rows
 from core.harness import Harness, catalogue, everything_called, harnesses, model, place, source_text, units
 from core.judge import ParsedRule, Verdict
 from core.language import evaluate, parse
@@ -42,7 +43,7 @@ def gaps_of(rule: ParsedRule, harness: Harness, verdict: Verdict, today: date) -
     """Everything that could still make this rule wrong: what our tests never change, and parts of the rule that no
     input reached. A broken rule was stopped at its first break, so its unreached parts say nothing."""
     matching = [check.env for check in verdict.checks]
-    gaps = blind_spots(harness, matching)
+    gaps = blind_spots(harness, matching) + missing_rows(harness, matching)
     if verdict.status == "held":
         gaps += unreached(rule.when, rule.expect, harness, [env | {"today": today} for env in matching])
     return gaps
@@ -68,6 +69,11 @@ def found(harness: Harness) -> list[str]:
         required = variable.set and place(variable.set)[1].required and not variable.arg
         if not variable.nullable and not required:
             spots.append(f"empty {name}")
+    if any(variable.type == "date" for variable in harness.variables.values()):
+        spots.append("time of day")
+    for name, variable in harness.variables.items():
+        if variable.type == "text" and not variable.codes and not set(variable.values) <= {"Y", "N"}:
+            spots.append(f"other codes of {name}")
     if any(WRITES.search(blank_comments(source_text(path), strings=True)) for path in everything_called(harness.unit)):
         spots.append("triggers")
     return spots

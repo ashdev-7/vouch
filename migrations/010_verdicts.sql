@@ -11,3 +11,5 @@ ALTER TABLE rule ADD COLUMN database text CHECK (database IN ('oracle', 'postgre
 ALTER TABLE attempt ADD COLUMN database text CHECK (database IN ('oracle', 'postgres'));
 -- Which cases the rule is about at all. Like not_tested, the approver confirms it and the file repeats it.
 ALTER TABLE rule ADD COLUMN scope jsonb NOT NULL DEFAULT '[]';
+-- What the matching inputs contained, by variable. Support means support inside this domain, and nothing more.
+ALTER TABLE rule ADD COLUMN domain jsonb NOT NULL DEFAULT '{}';

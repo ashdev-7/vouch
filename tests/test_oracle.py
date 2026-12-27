@@ -8,8 +8,11 @@ import oracledb
 import pytest
 from fastapi.testclient import TestClient
 
+from core.confidence import INSUFFICIENT, SUPPORTED
 from core.harness import base_case, harnesses
 from core.judge import SandboxFault
+from evals.engine_trial import TRUE_RULES
+from evals.tester import Tester
 from oracle.access import OracleAccess
 from oracle.preflight import preflight
 from oracle.sandbox import ResetMismatch, Sandbox, sort_error
@@ -17,6 +20,7 @@ from scripts.migrate import migrate
 from tests.conftest import SAVED
 from tests.fake_site import Site
 from tests.test_app import decide, rules, start
+from tests.test_false_confidence import AUDIT, report_on
 
 needs_oracle = pytest.mark.skipif(not os.environ.get("ORACLE_DSN"), reason="needs ORACLE_DSN")
 
@@ -136,3 +140,24 @@ def test_an_oracle_result_is_marked_oracle_verified(access, empty_database):
         [text] = [t for name, t in site.hub.files.items() if name.startswith("rules/")]
         assert "oracle_verified: true" in text and "not checked on Oracle" not in text
         assert "tested against the original Oracle program" in site.hub.pulls[0]["body"]
+
+
+@pytest.fixture(scope="module")
+def tester(access):
+    made = Tester(access.open, access.is_valid, "oracle")
+    yield made
+    for sandbox, _ in made.sandboxes.values():
+        sandbox.close()
+
+
+@needs_oracle
+@pytest.mark.parametrize("name", AUDIT)
+def test_a_wrong_rule_is_never_supported_on_oracle(tester, name):
+    unit, when, expect, allowed = AUDIT[name]
+    assert report_on(tester, unit, when, expect)["verdict"] in allowed
+
+
+@needs_oracle
+@pytest.mark.parametrize("number", range(len(TRUE_RULES)))
+def test_true_rules_survive_on_oracle(tester, number):
+    assert report_on(tester, *TRUE_RULES[number])["verdict"] in (SUPPORTED, INSUFFICIENT)
