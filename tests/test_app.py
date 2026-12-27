@@ -298,3 +298,30 @@ def test_the_audit_trail_can_be_downloaded_and_is_safe_in_a_spreadsheet(site):
     assert "engineer,run started," in reply.text and '""units"": [""invoiceDiscount""]' in reply.text
     assert plain("=1+1") == "'=1+1" and plain("login") == "login"
     assert "No problems found" in site.browser("engineer").get("/ops").text
+
+
+def test_a_postgres_result_is_never_called_oracle_verified(finished):
+    """The live site runs ADempiere's PostgreSQL port. That is other code than the Oracle program."""
+    site, address = finished
+    rule, approver = rules(site)["Discount on the lines total"], site.browser("approver")
+    page = approver.get(f"{address}/review?rule={rule['id']}").text
+    assert "not checked on Oracle" in page
+    decide(approver, rule, checked="yes")
+    approver.post(f"{address}/publish")
+    [text] = [t for name, t in site.hub.files.items() if name.startswith("rules/")]
+    body = site.hub.pulls[0]["body"]
+    assert "oracle_verified: false" in text and "not checked on Oracle" in text
+    assert "tested against the original program" not in body and "not on the original Oracle code" in body
+
+
+def test_one_postgres_attempt_is_enough_to_lose_oracle_verified(finished):
+    site, address = finished
+    rule, approver = rules(site)["Discount on the lines total"], site.browser("approver")
+    decide(approver, rule, checked="yes")
+    site.db.run("UPDATE rule SET database = 'oracle'")
+    site.db.run("UPDATE attempt SET database = 'oracle' WHERE id > (SELECT min(id) FROM attempt)")
+    linked = site.db.one("SELECT min(attempt_id) AS id FROM rule_attempt WHERE rule_id = %s", [rule["id"]])["id"]
+    site.db.run("UPDATE attempt SET database = 'postgres' WHERE id = %s", [linked])
+    approver.post(f"{address}/publish")
+    [text] = [t for name, t in site.hub.files.items() if name.startswith("rules/")]
+    assert "oracle_verified: false" in text

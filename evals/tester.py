@@ -81,7 +81,7 @@ class Tester:
         if verdict.status != "cannot_test":
             harness = harnesses()[rule["unit"]]
             found["not_tested"] = gaps_of(parse_rule(rule, harness), harness, verdict, self.sandbox(rule["unit"])[1])
-            found["verdict"] = verdict_of(verdict, 0, not_tested=found["not_tested"])[0]
+            found["verdict"] = verdict_of(verdict, 0, self.name, not_tested=found["not_tested"])[0]
             found["sentence"] = sentence(parse_rule(rule, harness), harness)
         for check in verdict.checks:
             if check.minimal:

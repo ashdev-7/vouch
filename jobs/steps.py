@@ -113,8 +113,19 @@ class UnitSteps:
             translation = None
             if rule["origin"] == "imported":
                 translation = doubts(wording[rule["claim_id"]], rule["when_expr"], rule["expect_expr"])
-            differs, today = evidence.sandbox.differs, evidence.today
-            save_verdict(self.db, self.job, self.harness, rule, parsed, today, verdict, translation, differs)
+            sandbox, today = evidence.sandbox, evidence.today
+            save_verdict(
+                self.db,
+                self.job,
+                self.harness,
+                rule,
+                parsed,
+                today,
+                verdict,
+                sandbox.name,
+                translation,
+                sandbox.differs,
+            )
 
     def repair(self) -> None:
         """Up to two corrections for each broken rule. Every version stays in the record."""

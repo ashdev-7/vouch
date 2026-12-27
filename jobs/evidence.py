@@ -50,13 +50,13 @@ class Evidence:
         if fresh or outcome.kind == "timeout":
             return outcome  # a timeout may be bad luck, so it is never reused
         row = self.db.one(
-            "INSERT INTO attempt (unit_id, cache_key, input, outcome, result, duration_ms) "
-            "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (cache_key) "
+            "INSERT INTO attempt (unit_id, cache_key, input, outcome, result, duration_ms, database) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (cache_key) "
             "DO UPDATE SET cache_key = excluded.cache_key RETURNING id",
             [
                 self.unit["id"], key, Jsonb(pack(env | {"today": self.today})), outcome.kind,
                 Jsonb({"values": pack(outcome.values), "error": outcome.error, "detail": outcome.detail}),
-                outcome.duration_ms,
+                outcome.duration_ms, self.sandbox.name,
             ],
         )  # fmt: skip
         outcome.attempt_id = row["id"]
@@ -90,12 +90,13 @@ def save_verdict(
     parsed: ParsedRule,
     today: date,
     verdict: Verdict,
+    database: str,
     translation: list[str] | None = None,
     differs: Iterable[str] = (),
 ) -> None:
     """The rule's status, verdict and evidence, in one transaction. differs: how the tested code differs."""
     not_tested = [*differs, *gaps_of(parsed, harness, verdict, today)]
-    name, why = verdict_of(verdict, rule["version"] - 1, translation=translation, not_tested=not_tested)
+    name, why = verdict_of(verdict, rule["version"] - 1, database, translation=translation, not_tested=not_tested)
     if verdict.timeouts:
         why = [*why, f"{verdict.timeouts} inputs ran out of time and were left out"]
     if verdict.status in ("unstable", "cannot_test") and verdict.reason not in why:
@@ -115,9 +116,18 @@ def save_verdict(
             )  # fmt: skip
         tx.execute(
             "UPDATE rule SET status = %s, verdict = %s, verdict_why = %s, tries = %s, applicable = %s, "
-            "not_tested = %s "
+            "not_tested = %s, database = %s "
             "WHERE id = %s AND status IN ('draft', 'testable')",
-            [verdict.status, name, json.dumps(why), verdict.tries, verdict.applicable, Jsonb(not_tested), rule["id"]],
+            [
+                verdict.status,
+                name,
+                json.dumps(why),
+                verdict.tries,
+                verdict.applicable,
+                Jsonb(not_tested),
+                database,
+                rule["id"],
+            ],
         )
         if rule["retest_of"] and verdict.status == "broken":  # the approval no longer holds
             sql = "UPDATE rule SET status = 'stale' WHERE id = %s AND status = 'approved'"

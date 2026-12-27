@@ -106,7 +106,7 @@ class Session:
         if verdict.status == "held":
             gaps += unreached(rule.when, rule.expect, harness, [c.env | {"today": today} for c in verdict.checks])
         errors = sum(outcome.kind == "app_error" for outcome in known.values())
-        name, why = verdict_of(verdict, 0, not_tested=gaps)
+        name, why = verdict_of(verdict, 0, "target", not_tested=gaps)
         answer = {
             "rule": sentence(rule, harness), "status": verdict.status,
             "meaning": MEANING.get(verdict.status, verdict.reason),

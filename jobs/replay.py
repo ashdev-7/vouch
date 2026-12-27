@@ -16,6 +16,7 @@ FILE = ROOT / "evals" / "recorded" / "run.json"
 RULE = (
     "id", "parent_id", "version", "title", "kind", "when_expr", "target", "expect_expr", "sentence", "cites",
     "origin", "status", "verdict", "verdict_why", "tries", "applicable", "not_tested", "created_at", "claim_id",
+    "database",
 )  # fmt: skip
 CLAIM = ("id", "position", "tool", "name", "wording", "line_start", "line_end", "their_confidence")
 STEP = ("rule_id", "about", "turn", "action", "why", "seen", "created_at")
@@ -111,11 +112,13 @@ def load_run(db: Database, data: dict, unit_ids: dict[str, int], user_id: int) -
         ids = {}
         for attempt in data["attempts"]:
             row = tx.execute(
-                "INSERT INTO attempt (unit_id, cache_key, input, outcome, result, blocks, duration_ms, created_at) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (cache_key) "
+                "INSERT INTO attempt (unit_id, cache_key, input, outcome, result, blocks, duration_ms, "
+                "created_at, database) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (cache_key) "
                 "DO UPDATE SET cache_key = excluded.cache_key RETURNING id",
                 [unit_ids[attempt["unit"]], attempt["cache_key"], Jsonb(attempt["input"]), attempt["outcome"],
-                 Jsonb(attempt["result"]), attempt["blocks"], attempt["duration_ms"], attempt["created_at"]],
+                 Jsonb(attempt["result"]), attempt["blocks"], attempt["duration_ms"], attempt["created_at"],
+                 attempt["database"]],
             ).fetchone()  # fmt: skip
             ids[attempt["id"]] = row["id"]
         for link in data["links"]:

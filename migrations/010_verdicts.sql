@@ -6,3 +6,6 @@ UPDATE rule SET verdict = CASE WHEN status = 'broken' THEN 'DISPROVED' ELSE 'INS
   WHERE status NOT IN ('draft', 'testable');
 ALTER TABLE rule DROP COLUMN confidence;
 ALTER TABLE rule RENAME COLUMN confidence_why TO verdict_why;
+-- Which database gave the result. Empty for older results, which therefore never count as checked on Oracle.
+ALTER TABLE rule ADD COLUMN database text CHECK (database IN ('oracle', 'postgres'));
+ALTER TABLE attempt ADD COLUMN database text CHECK (database IN ('oracle', 'postgres'));

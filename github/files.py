@@ -17,6 +17,11 @@ def slug(title: str, rule_id) -> str:
     return f"{words or 'rule'}-{str(rule_id)[:8]}"
 
 
+def oracle_verified(rule: dict) -> bool:
+    """True only if the rule and every single result behind it came from Oracle."""
+    return rule["database"] == "oracle" and rule["all_oracle"]
+
+
 def rule_file(rule: dict) -> str:
     """rule: a row with its unit and decision. The AI title is only used for the file name."""
     front = {
@@ -31,6 +36,7 @@ def rule_file(rule: dict) -> str:
         "lines": [[c["start"], c["end"]] for c in rule["cites"]],
         "evidence": {
             "tested_on": rule["tested_on"],
+            "oracle_verified": oracle_verified(rule),
             "matching_inputs": rule["applicable"],
             "inputs_tried": rule["tries"],
             "verdict": rule["verdict"],
@@ -44,6 +50,7 @@ def rule_file(rule: dict) -> str:
         front["written_by"], front["original_name"] = rule["tool"], rule["claim_name"]
     if rule["not_tested"]:
         front["not_tested"] = rule["not_tested"]
+    here = "" if oracle_verified(rule) else ", not checked on Oracle"
     limits = [f"- {one_line(text)}" for text in rule["not_tested"]]
     quoted = quote(rule["source_text"], rule["cites"])
     return "\n".join(
@@ -55,7 +62,7 @@ def rule_file(rule: dict) -> str:
             rule["sentence"],
             "",
             f"**Evidence:** no break found in {rule['applicable']} matching inputs, out of {rule['tries']} tried. "
-            f"Tested on {rule['tested_on']}. This is not a proof.",
+            f"Tested on {rule['tested_on']}{here}. This is not a proof.",
             "",
             *(["**Not tested, so the rule could still be wrong here:**", "", *limits, ""] if limits else []),
             f"**Reason for approval:** {one_line(rule['reason'])}",
@@ -97,7 +104,7 @@ def test_file(rule: dict, cases: list[tuple[dict, object]]) -> str:
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
-def readme(run: dict, counts: dict[str, int], gaps: list[dict]) -> str:
+def readme(run: dict, counts: dict[str, int], gaps: list[dict], on_oracle: bool) -> str:
     open_gaps = [g for g in gaps if g["resolution"] is None]
     unresolved = sum(n for status, n in counts.items() if status not in ("approved", "rejected"))
     explained = [
@@ -107,10 +114,13 @@ def readme(run: dict, counts: dict[str, int], gaps: list[dict]) -> str:
     ]
     if "retest" in run["config"]:
         explained = ["Approved rules, tested again. This run did not look for behaviour that no rule explains."]
+    where = "against the original Oracle program"
+    if not on_oracle:
+        where = "on ADempiere's PostgreSQL port, **not on the original Oracle code**,"
     lines = [
         f"# Rules from run {str(run['id'])[:8]}",
         "",
-        "Each rule was tested against the original program and approved by a person.",
+        f"Each rule was tested {where} and approved by a person.",
         "",
         f"Tested on {run['config'].get('tested_on', 'an unnamed database')}.",
         "",

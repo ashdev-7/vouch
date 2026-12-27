@@ -6,12 +6,17 @@ from types import SimpleNamespace
 
 import oracledb
 import pytest
+from fastapi.testclient import TestClient
 
 from core.harness import base_case, harnesses
 from core.judge import SandboxFault
 from oracle.access import OracleAccess
 from oracle.preflight import preflight
 from oracle.sandbox import ResetMismatch, Sandbox, sort_error
+from scripts.migrate import migrate
+from tests.conftest import SAVED
+from tests.fake_site import Site
+from tests.test_app import decide, rules, start
 
 needs_oracle = pytest.mark.skipif(not os.environ.get("ORACLE_DSN"), reason="needs ORACLE_DSN")
 
@@ -114,3 +119,20 @@ def test_a_missing_row_is_our_fault(open_sandbox):
         cursor.execute("DELETE FROM C_ELEMENTVALUE")
     with pytest.raises(SandboxFault):
         sandbox.run(base_case(harnesses()["acctBalance"], date(2026, 1, 1)), sandbox.today())
+
+
+@needs_oracle
+def test_an_oracle_result_is_marked_oracle_verified(access, empty_database):
+    """The same path as on the site, with the real Oracle code behind it."""
+    migrate(empty_database)
+    site = Site(empty_database, access, SAVED["extract"], SAVED["repair"])
+    with TestClient(site.app):
+        address = start(site, site.browser("engineer")).headers["location"]
+        site.worker.step()
+        rule = next(r for r in rules(site).values() if r["status"] == "held")
+        assert rule["database"] == "oracle"
+        decide(site.browser("approver"), rule, checked="yes")
+        site.browser("approver").post(f"{address}/publish")
+        [text] = [t for name, t in site.hub.files.items() if name.startswith("rules/")]
+        assert "oracle_verified: true" in text and "not checked on Oracle" not in text
+        assert "tested against the original Oracle program" in site.hub.pulls[0]["body"]

@@ -3,7 +3,7 @@
 from app.db import Database, audit
 from core.values import from_json
 from github.api import GitHub
-from github.files import readme, rule_file, slug, test_file
+from github.files import oracle_verified, readme, rule_file, slug, test_file
 from jobs.evidence import input_of
 
 
@@ -23,6 +23,8 @@ def publish(db: Database, github: GitHub, run_id, user: dict) -> str:
         rules = tx.execute(
             "SELECT r.*, u.name AS unit, u.source_path, u.commit_sha, u.source_text, d.reason, d.decided_at, "
             "coalesce(w.config->>'tested_on', 'an unnamed database') AS tested_on, "
+            "NOT EXISTS (SELECT 1 FROM rule_attempt ra JOIN attempt t ON t.id = ra.attempt_id "
+            "  WHERE ra.rule_id = r.id AND t.database IS DISTINCT FROM 'oracle') AS all_oracle, "
             "a.username, a.role, c.tool, c.name AS claim_name "
             "FROM rule r JOIN run w ON w.id = r.run_id LEFT JOIN claim c ON c.id = r.claim_id "
             "JOIN code_unit u ON u.id = r.unit_id "
@@ -55,7 +57,9 @@ def build_files(tx, run: dict, rules: list[dict]) -> dict[str, str]:
         "SELECT g.*, u.name FROM gap g JOIN code_unit u ON u.id = g.unit_id WHERE g.run_id = %s ORDER BY g.id",
         [run["id"]],
     ).fetchall()
-    files = {"README.md": readme(run, {c["status"]: c["n"] for c in counts}, gaps)}
+    files = {
+        "README.md": readme(run, {c["status"]: c["n"] for c in counts}, gaps, all(oracle_verified(r) for r in rules))
+    }
     for rule in rules:
         name = f"{rule['unit']}/{slug(rule['title'], rule['id'])}"
         files[f"rules/{name}.md"] = rule_file(rule)

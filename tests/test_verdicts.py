@@ -3,7 +3,7 @@
 import psycopg
 import pytest
 
-from core.confidence import VERDICTS, verdict_of
+from core.confidence import NOT_ORACLE, VERDICTS, verdict_of
 from core.judge import Verdict
 from tests.test_app import decide, finished, rules, site  # noqa: F401 (fixtures)
 
@@ -30,11 +30,18 @@ SOLID = Verdict("held", tries=300, applicable=150, varied=True)
         (SOLID, {"translation": []}, "REQUIRES_BUSINESS_APPROVAL"),
         (SOLID, {"translation": ["A number is missing"]}, "REQUIRES_BUSINESS_APPROVAL"),
         (SOLID, {"repairs": 1}, "REQUIRES_BUSINESS_APPROVAL"),
+        (SOLID, {"database": "postgres"}, "SUPPORTED_WITHIN_TESTED_DOMAIN"),
     ],
 )
 def test_each_verdict_has_its_reason(verdict, more, value):
-    found, why = verdict_of(verdict, **{"repairs": 0} | more)
+    found, why = verdict_of(verdict, **{"repairs": 0, "database": "oracle"} | more)
     assert found == value and why
+
+
+def test_a_verdict_from_the_port_always_says_so():
+    for verdict in (SOLID, Verdict("broken"), Verdict("weak", "Few inputs", 300, 4)):
+        assert NOT_ORACLE in verdict_of(verdict, 0, "postgres")[1]
+        assert NOT_ORACLE not in verdict_of(verdict, 0, "oracle")[1]
 
 
 def test_only_the_five_verdicts_exist(finished):  # noqa: F811

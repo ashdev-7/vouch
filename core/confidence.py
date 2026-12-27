@@ -3,7 +3,12 @@
 No verdict says that a rule is right. The best one says that it survived inside the inputs that were tried.
 """
 
+from typing import Literal
+
 from core.judge import Verdict
+
+Database = Literal["oracle", "postgres", "target"]
+NOT_ORACLE = "Tested on ADempiere's PostgreSQL port, not checked on Oracle"
 
 DISPROVED = "DISPROVED"  # a counterexample was found, and it came back when repeated
 SUPPORTED = "SUPPORTED_WITHIN_TESTED_DOMAIN"
@@ -17,21 +22,25 @@ ENOUGH_TO_SUPPORT = 100
 def verdict_of(
     verdict: Verdict,
     repairs: int,
+    database: Database,
     cites_ran: bool | None = None,
     translation: list[str] | None = None,
     not_tested: list[str] | None = None,
 ) -> tuple[str, list[str]]:
     """(one of VERDICTS, the reasons). cites_ran is None when coverage is not available.
 
+    database: which code ran. postgres is a port, written by other people than the Oracle code, so no verdict from
+    it speaks for Oracle. target is the user's own database, where the tested function is the original.
     translation: None for our own rules, else the doubts about turning another tool's wording into this check.
     not_tested: everything that could still make the rule wrong. One such thing is enough to refuse support.
     """
+    port = [NOT_ORACLE] if database == "postgres" else []
     if verdict.status == "broken":
-        return DISPROVED, ["The old program gave another result, three times in a row"]
+        return DISPROVED, ["The old program gave another result, three times in a row", *port]
     if verdict.blocked:
         return BLOCKED, [verdict.reason]
     if verdict.status != "held":
-        return INSUFFICIENT, [verdict.reason]
+        return INSUFFICIENT, [verdict.reason, *port]
     missing, changed = [], list(translation or [])
     if verdict.applicable < ENOUGH_TO_SUPPORT:
         missing.append(f"Fewer than {ENOUGH_TO_SUPPORT} matching inputs")
@@ -47,7 +56,7 @@ def verdict_of(
         changed.append("An AI turned the original wording into this check. Compare the two")
     if repairs:
         changed.append(f"Repaired {repairs} time{'s' if repairs > 1 else ''} after an earlier version broke")
-    why = [*changed, f"{verdict.applicable} matching inputs, no break", *missing]
+    why = [*changed, *port, f"{verdict.applicable} matching inputs, no break", *missing]
     if cites_ran is None:
         why.append("It was not measured whether the cited lines ran")
     return INSUFFICIENT if missing else NEEDS_APPROVAL if changed else SUPPORTED, why
