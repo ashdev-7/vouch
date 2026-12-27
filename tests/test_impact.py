@@ -125,3 +125,27 @@ def test_the_page_refuses_unknown_names_and_code_without_rules(approved):
     assert browser.post("/impact", part="acctBalance", key="k" * 20).status_code == 409
     assert "No approved rule depends on this yet" in browser.get("/impact?part=acctBalance").text
     assert approved.browser().get("/impact").headers["location"] == "/login"
+
+
+def test_a_changed_harness_makes_approved_rules_stale(approved, monkeypatch):
+    """The audit's ORA-5: an approval rests on its evidence, and other tests are other evidence."""
+    site, old = approved, rules(approved)[TITLE]
+    publish = f"/runs/{old['run_id']}/publish"
+    changed = harnesses()["invoiceDiscount"].model_copy(update={"notes": "One more holiday"})
+    monkeypatch.setitem(harnesses(), "invoiceDiscount", changed)
+    refused = site.browser("engineer").post(publish)  # even before the next start of the app notices
+    assert refused.status_code == 409 and "test" in refused.text.lower() and not site.hub.pulls
+    sync_units(site.db)
+    assert site.db.one("SELECT status FROM rule WHERE id = %s", [old["id"]])["status"] == "stale"
+    assert site.browser("engineer").post(publish).status_code == 409
+
+
+def test_a_changed_engine_makes_approved_rules_stale(approved, monkeypatch):
+    monkeypatch.setattr("core.evidence_key.engine_version", lambda: "another engine")
+    sync_units(approved.db)
+    assert rules(approved)[TITLE]["status"] == "stale"
+
+
+def test_the_same_evidence_keeps_the_approval(approved):
+    sync_units(approved.db)
+    assert rules(approved)[TITLE]["status"] == "approved"

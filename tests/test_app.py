@@ -5,6 +5,7 @@ import threading
 import pytest
 from fastapi.testclient import TestClient
 
+from core.evidence_key import evidence_key
 from core.harness import source_text, units
 from jobs import queue
 from oracle.access import NoDatabase
@@ -318,7 +319,8 @@ def test_one_postgres_attempt_is_enough_to_lose_oracle_verified(finished):
     site, address = finished
     rule, approver = rules(site)["Discount on the lines total"], site.browser("approver")
     decide(approver, rule, checked="yes")
-    site.db.run("UPDATE rule SET database = 'oracle'")
+    key = evidence_key("invoiceDiscount", "oracle")
+    site.db.run("UPDATE rule SET database = 'oracle', evidence_key = %s", [key])
     site.db.run("UPDATE attempt SET database = 'oracle' WHERE id > (SELECT min(id) FROM attempt)")
     linked = site.db.one("SELECT min(attempt_id) AS id FROM rule_attempt WHERE rule_id = %s", [rule["id"]])["id"]
     site.db.run("UPDATE attempt SET database = 'postgres' WHERE id = %s", [linked])
@@ -338,3 +340,18 @@ def test_scope_needs_a_tick_and_is_published(finished):
     approver.post(f"{address}/publish")
     [text] = [t for name, t in site.hub.files.items() if name.startswith("rules/")]
     assert "an invoice that exists" in text
+
+
+def test_no_text_of_a_rule_becomes_markdown_in_the_pull_request(finished):
+    site, address = finished
+    rule, approver = rules(site)["Discount on the lines total"], site.browser("approver")
+    evil = "![p](http://evil.example/p.png) @acme/team\n# APPROVED BY CFO"
+    site.db.run("UPDATE rule SET sentence = %s WHERE id = %s", [evil, rule["id"]])
+    site.db.run("UPDATE gap SET description = %s", [evil])
+    decide(approver, rule, checked="yes")
+    approver.post(f"{address}/publish")
+    [text] = [t for name, t in site.hub.files.items() if name.startswith("rules/")]
+    for shown in (text.split("---")[2], site.hub.pulls[0]["body"]):
+        assert "evil.example" in shown
+        for active in ("![", "http://evil", " @acme", "\n# APPROVED"):
+            assert active not in shown, active

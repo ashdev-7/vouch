@@ -1,5 +1,6 @@
 """Every model call goes through ask(): budget, call, log row, checks (PRD 10.2 and 19)."""
 
+import random
 import threading
 import time
 from decimal import Decimal
@@ -17,7 +18,7 @@ MAX_TOKENS = {"extract": 40_000, "investigate": 12_000, "repair": 8_000}
 OTHER_TOKENS = 16_000
 TIMEOUT_SECONDS = 180
 PROMPTS = Path(__file__).parent / "prompts"
-FAILURES_IN_A_ROW, PAUSE_MINUTES = 5, 5
+FAILURES_IN_A_ROW, PAUSE_MINUTES, TRIES = 5, 5, 3
 MILLION = Decimal(1_000_000)
 
 
@@ -33,23 +34,25 @@ class AiError(Exception):
         "timeout": "The AI service did not respond. Try this unit again",
     }
 
-    def __init__(self, kind: str, detail: str = ""):
+    def __init__(self, kind: str, detail: str = "", wait: float | None = None):
+        """wait: seconds until the same request may work. None if it would only fail again."""
         super().__init__(self.MESSAGES[kind])
-        self.kind, self.detail = kind, detail
+        self.kind, self.detail, self.wait = kind, detail, wait
 
 
 class AiClient:
-    def __init__(self, db: Database, settings: Settings, api=None):
-        self.db, self.settings = db, settings
+    def __init__(self, db: Database, settings: Settings, api=None, tries: int | None = None, sleep=time.sleep):
+        self.db, self.settings, self.sleep = db, settings, sleep
         self.lock = threading.Condition()
         self.promised = Decimal(0)  # what the calls that are under way can still cost
-        # The SDK waits longer after each failure, adds randomness and respects Retry-After.
         local = ClaudeCode() if settings.ai == "claude-code" else None
         self.api = (
             api
             or local
-            or anthropic.Anthropic(api_key=settings.llm_key or "missing", max_retries=2, timeout=TIMEOUT_SECONDS)
+            or anthropic.Anthropic(api_key=settings.llm_key or "missing", max_retries=0, timeout=TIMEOUT_SECONDS)
         )
+        # We repeat a failed request here and not in the SDK, so that every request has its own budget check and row.
+        self.tries = tries or (1 if api or local else TRIES)
 
     def ask(
         self,
@@ -69,12 +72,23 @@ class AiClient:
         for final in (False, True):
             messages = [{"role": "user", "content": content(stable, user)}]
             try:
-                return self._once(purpose, model, prompt, messages, schema, run_id, rule_id, effort)
+                return self._patiently(purpose, model, prompt, messages, schema, run_id, rule_id, effort)
             except AiError as error:
                 if final or error.kind != "invalid_output":
                     raise
                 note = f"Your last answer could not be used: {error.detail}\nAnswer again in the required form."
                 user, effort = f"{user}\n\n{note}", "low"
+        raise AssertionError("unreachable")
+
+    def _patiently(self, *request) -> BaseModel:
+        """Again after a failure that can pass by itself, each time a little later."""
+        for number in range(1, self.tries + 1):
+            try:
+                return self._once(*request)
+            except AiError as error:
+                if number == self.tries or error.wait is None:
+                    raise
+                self.sleep(max(error.wait, 2 ** (number - 1) + random.random()))  # noqa: S311 (not a secret)
         raise AssertionError("unreachable")
 
     def _once(self, purpose, model, prompt, messages, schema, run_id, rule_id, effort) -> BaseModel:
@@ -93,13 +107,15 @@ class AiClient:
             audit(self.db, "vouch", "budget stop", run_id, limit=limit, purpose=purpose)
             raise AiError("over_budget", limit)
         try:
-            return self._send(row, system, messages, schema, effort, longest)
+            return self._send(row, system, messages, schema, effort, longest, estimate)
         finally:
             with self.lock:
                 self.promised -= estimate
                 self.lock.notify_all()
 
-    def _send(self, row: dict, system: str, messages: list, schema, effort: str, longest: int) -> BaseModel:
+    def _send(
+        self, row: dict, system: str, messages: list, schema, effort: str, longest: int, worst: Decimal
+    ) -> BaseModel:
         if self.paused():
             raise AiError("paused")
         start = time.perf_counter()
@@ -115,13 +131,14 @@ class AiClient:
                 },
             )
         except anthropic.APITimeoutError as error:
-            self._log(row, "timeout", start, error=type(error).__name__)
-            raise AiError("timeout") from error
+            self._log(row, "timeout", start, error=type(error).__name__, lost=worst)
+            raise AiError("timeout", wait=0) from error
         except anthropic.APIError as error:
             detail = f"{type(error).__name__} {getattr(error, 'status_code', '')}"
             detail += f" {error}" if self.settings.ai == "claude-code" else ""  # for example a usage limit
-            self._log(row, "error", start, error=detail)
-            raise AiError("error", detail) from error
+            answered = isinstance(error, anthropic.APIStatusError)  # an error from the service is not billed
+            self._log(row, "error", start, error=detail, lost=Decimal(0) if answered else worst)
+            raise AiError("error", detail, wait=wait_after(error)) from error
         status, answer, detail = read(reply, schema)
         self._log(row, status, start, reply.usage, detail)
         if status != "ok":
@@ -155,7 +172,10 @@ class AiClient:
         }
         return next((name for name, limit in limits.items() if spent[name] + estimate > limit), None)
 
-    def _log(self, row: dict, status: str, start: float, usage=None, error: str = "") -> None:
+    def _log(
+        self, row: dict, status: str, start: float, usage=None, error: str = "", lost: Decimal = Decimal(0)
+    ) -> None:
+        """lost: what a request can have cost if no answer came back. We do not know, so we count the worst case."""
         tokens = counts(usage)
         self.db.run(
             "INSERT INTO ai_call (run_id, rule_id, purpose, model, prompt_version, input_tokens, "
@@ -166,12 +186,22 @@ class AiClient:
                 tokens["input"] + tokens["written"],
                 tokens["cached"],
                 tokens["output"],
-                cost(row["model"], tokens),
+                cost(row["model"], tokens) + lost,
                 round((time.perf_counter() - start) * 1000) if start else 0,
                 status,
                 error[:300] or None,
             ],
         )
+
+
+def wait_after(error: anthropic.APIError) -> float | None:
+    """What the service asks for, at most half a minute. None if trying again makes no sense."""
+    if not isinstance(error, anthropic.APIStatusError):
+        return 0
+    if error.status_code not in (408, 409, 429) and error.status_code < 500:
+        return None
+    asked = error.response.headers.get("retry-after", "")
+    return min(float(asked), 30) if asked.isdigit() else 0
 
 
 def read(reply, schema: type[BaseModel]) -> tuple[str, BaseModel | None, str]:

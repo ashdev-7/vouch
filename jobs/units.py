@@ -1,8 +1,9 @@
-"""Keep the code_unit table in step with the catalogue, and mark rules of changed code as stale."""
+"""Keep the code_unit table in step with the catalogue, and end approvals whose evidence no longer counts."""
 
 from collections.abc import Callable
 
 from app.db import Database, audit
+from core.evidence_key import is_current
 from core.harness import content_hash, harnesses, load_harnesses, source_text, units
 from scripts.fetch_adempiere import COMMIT
 
@@ -26,13 +27,14 @@ def sync_units(db: Database) -> dict[str, int]:
         for name, unit in units().items():
             for callee in unit.get("needs", []):
                 tx.execute("INSERT INTO unit_call VALUES (%s, %s) ON CONFLICT DO NOTHING", [ids[name], ids[callee]])
-        stale = tx.execute(
-            "UPDATE rule SET status = 'stale' FROM code_unit u WHERE u.id = rule.unit_id "
-            "AND rule.status = 'approved' AND NOT (u.id = ANY(%s)) RETURNING rule.id",
-            [list(ids.values())],
+        approved = tx.execute(
+            "SELECT r.id, r.unit_id, r.database, r.evidence_key, u.name AS unit FROM rule r "
+            "JOIN code_unit u ON u.id = r.unit_id WHERE r.status = 'approved' FOR UPDATE OF r"
         ).fetchall()
-        for row in stale:
-            audit(tx, "vouch", "rule stale", rule_id=row["id"])
+        for rule in approved:
+            if rule["unit_id"] not in ids.values() or not is_current(rule):
+                tx.execute("UPDATE rule SET status = 'stale' WHERE id = %s", [rule["id"]])
+                audit(tx, "vouch", "rule stale", rule_id=rule["id"])
     return ids
 
 

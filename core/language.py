@@ -32,7 +32,7 @@ STRING: /'[^']*'/
 NUMBER: /\d+(\.\d+)?/
 %ignore /\s+/
 """  # noqa: E501
-MAX_CHARS, MAX_NODES, MAX_DEPTH = 500, 60, 8
+MAX_CHARS, MAX_NODES, MAX_DEPTH, MAX_TEXT = 500, 60, 8, 100
 ARGS = {  # name: (fewest, most) arguments
     "round": (1, 2), "abs": (1, 1), "min": (2, 9), "max": (2, 9), "floor": (1, 1), "coalesce": (2, 9),
     "if": (3, 3), "trunc_date": (1, 1), "add_days": (2, 2), "add_months": (2, 2), "days_between": (2, 2),
@@ -55,6 +55,9 @@ def parse(text: str, names: set[str]) -> Tree:
         tree = PARSER.parse(text)
     except LarkError as error:
         raise CannotTest(f"not valid in the rule language: {str(error).splitlines()[0]}") from error
+    for text_value in tree.scan_values(lambda v: getattr(v, "type", "") == "STRING"):
+        if not text_value.isprintable() or len(text_value) > MAX_TEXT + 2:
+            raise CannotTest(f"a text with line breaks, control characters or more than {MAX_TEXT} characters")
     nodes = list(tree.iter_subtrees())
     if len(nodes) > MAX_NODES:
         raise CannotTest(f"more than {MAX_NODES} nodes")

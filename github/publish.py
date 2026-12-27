@@ -1,6 +1,7 @@
 """Put approved rules into one pull request (PRD 15). Only a click by a logged-in person starts this."""
 
 from app.db import Database, audit
+from core.evidence_key import is_current
 from core.values import from_json
 from github.api import GitHub
 from github.files import oracle_verified, readme, rule_file, slug, test_file
@@ -34,6 +35,8 @@ def publish(db: Database, github: GitHub, run_id, user: dict) -> str:
         ).fetchall()
         if not rules:
             raise NothingApproved("No rule is approved yet, so there is nothing to publish")
+        if old := sum(not is_current(rule) for rule in rules):
+            raise NothingApproved(f"The program or our tests changed after {old} of these approvals. Test them again")
         audit(db, user["username"], "publish started", run_id, rules=len(rules))
         branch = f"vouch/run-{str(run_id)[:8]}"
         url = github.find_pull(branch)

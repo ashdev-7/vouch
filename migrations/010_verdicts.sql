@@ -13,3 +13,6 @@ ALTER TABLE attempt ADD COLUMN database text CHECK (database IN ('oracle', 'post
 ALTER TABLE rule ADD COLUMN scope jsonb NOT NULL DEFAULT '[]';
 -- What the matching inputs contained, by variable. Support means support inside this domain, and nothing more.
 ALTER TABLE rule ADD COLUMN domain jsonb NOT NULL DEFAULT '{}';
+-- A fingerprint of the program, our tests, the engine and the database (core/evidence_key.py). An approval ends when it
+-- changes. Rules approved before today have none, so they have to be tested again.
+ALTER TABLE rule ADD COLUMN evidence_key text;

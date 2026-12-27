@@ -4,6 +4,7 @@ from decimal import Decimal
 
 import anthropic
 import httpx
+import httpx2
 import pytest
 
 from ai.client import AiClient, AiError, cost, counts
@@ -150,3 +151,55 @@ def test_repairs_that_only_avoid_the_example_are_refused(when, dodges):
     rule = RuleOut.model_validate(SAVED["extract"]["rules"][1] | {"when": when})
     cases = [{"input": {"grand_total": Decimal("12.34"), "total_lines": Decimal(900), "line_basis": "Y"}}]
     assert only_dodges(rule, cases, harnesses()[UNIT], source()) == dodges
+
+
+def real_client(db, answer, **limits):
+    """The real SDK, with a made-up network under it. Gives the client and the requests that left."""
+    sent = []
+
+    def network(request):
+        sent.append(request)
+        return answer(request)
+
+    api = anthropic.Anthropic(
+        api_key="test", max_retries=0, timeout=5, http_client=httpx2.Client(transport=httpx2.MockTransport(network))
+    )
+    client = AiClient(db, Settings("dev", "x", "", **limits), api, tries=3, sleep=lambda _: None)
+    return sent, lambda: extract(client, harnesses()[UNIT], source(), None)
+
+
+def test_a_timeout_counts_against_the_budget(db):
+    """The audit's SEC-1: three requests ran out of time, one row was written, and it said $0."""
+
+    def too_slow(request):
+        raise httpx2.ReadTimeout("too slow", request=request)
+
+    sent, call = real_client(db, too_slow)
+    with pytest.raises(AiError):
+        call()
+    rows = db.all("SELECT status, cost_usd FROM ai_call")
+    assert len(sent) == len(rows) == 3
+    assert all(row["status"] == "timeout" and row["cost_usd"] > 0 for row in rows)
+
+    one = rows[0]["cost_usd"]
+    db.run("DELETE FROM ai_call")
+    sent, call = real_client(db, too_slow, budget_run=one * 5, budget_day=one * 5 / 2)
+    with pytest.raises(AiError) as stopped:
+        call()
+    assert stopped.value.kind == "over_budget" and len(sent) == 2  # a third could pass the limit
+
+
+def test_an_answer_that_is_not_billed_costs_nothing_and_is_tried_again(db):
+    sent, call = real_client(db, lambda _: httpx2.Response(529, json={"error": {"type": "overloaded_error"}}))
+    with pytest.raises(AiError):
+        call()
+    rows = db.all("SELECT status, cost_usd FROM ai_call")
+    assert len(sent) == len(rows) == 3 and all(row["cost_usd"] == 0 for row in rows)
+    sent, call = real_client(db, lambda _: httpx2.Response(400, json={"error": {"type": "invalid_request_error"}}))
+    with pytest.raises(AiError):
+        call()
+    assert len(sent) == 1  # the same request would fail again
+
+
+def test_the_sdk_does_not_retry_on_its_own(db):
+    assert AiClient(db, Settings("dev", "x", "", llm_key="k")).api.max_retries == 0

@@ -63,7 +63,7 @@ def rule_file(rule: dict) -> str:
             yaml.safe_dump(front, sort_keys=False, allow_unicode=True).rstrip(),
             "---",
             "",
-            rule["sentence"],
+            one_line(rule["sentence"]),
             "",
             f"**Evidence:** no break found in {rule['applicable']} matching inputs, out of {rule['tries']} tried. "
             f"Tested on {rule['tested_on']}{here}. This is not a proof.",
@@ -83,8 +83,9 @@ def rule_file(rule: dict) -> str:
 
 
 def one_line(text: str) -> str:
-    """A reason is typed by a person, so it must not be able to add headings, links or mentions."""
-    return re.sub(r"([\\`*_\[\]<>#@|])", r"\\\1", " ".join(text.split()))
+    """Text from a person, an AI or another tool must not add headings, images, links or mentions."""
+    text = re.sub(r"([\\`*_\[\]<>#@|])", r"\\\1", " ".join(text.split()))
+    return re.sub(r"(?i)\bwww\.", r"www\\.", text.replace("://", "\\://"))  # GitHub links bare addresses too
 
 
 def quote(source: str, cites: list[dict]) -> str:
@@ -115,7 +116,7 @@ def readme(run: dict, counts: dict[str, int], gaps: list[dict], on_oracle: bool)
     explained = [
         f"## Behaviour that no rule explains: {len(open_gaps)}",
         "",
-        *[f"- `{g['name']}`: {g['description']} ({g['cases']} similar cases)" for g in open_gaps],
+        *[f"- `{g['name']}`: {one_line(g['description'])} ({g['cases']} similar cases)" for g in open_gaps],
     ]
     if "retest" in run["config"]:
         explained = ["Approved rules, tested again. This run did not look for behaviour that no rule explains."]

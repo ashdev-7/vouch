@@ -10,6 +10,7 @@ from psycopg.types.json import Jsonb
 from app.db import Database, audit
 from core.blind import gaps_of, scope_of
 from core.confidence import coverage_limits, verdict_of
+from core.evidence_key import evidence_key
 from core.harness import Harness
 from core.judge import Outcome, ParsedRule, Verdict
 from core.values import cache_key, from_json, pack, to_json, unpack
@@ -117,7 +118,7 @@ def save_verdict(
             )  # fmt: skip
         tx.execute(
             "UPDATE rule SET status = %s, verdict = %s, verdict_why = %s, tries = %s, applicable = %s, "
-            "not_tested = %s, database = %s, scope = %s, domain = %s "
+            "not_tested = %s, database = %s, scope = %s, domain = %s, evidence_key = %s "
             "WHERE id = %s AND status IN ('draft', 'testable')",
             [
                 verdict.status,
@@ -129,6 +130,7 @@ def save_verdict(
                 database,
                 Jsonb([*scope_of(harness), *notes, *coverage_limits(None)]),
                 Jsonb(verdict.domain),
+                evidence_key(harness.unit, database),
                 rule["id"],
             ],
         )

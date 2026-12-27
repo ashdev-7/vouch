@@ -1,8 +1,14 @@
 """Retries and files, against a fake GitHub."""
 
+import re
+
 import httpx
 import pytest
 
+from core.harness import harnesses
+from core.judge import parse_rule
+from core.language import CannotTest, parse
+from core.render import sentence
 from github.api import GitHub, GitHubError
 from github.files import one_line, quote, slug
 
@@ -58,3 +64,17 @@ def test_file_details():
     assert slug("Discount: when *no* date?", "12345678-aaaa") == "discount-when-no-date-12345678"
     assert quote("a\nb\nc\nd\ne\nf\ng", [{"start": 1, "end": 7}]).count("\n") == 4
     assert one_line("hi\n# title @someone [x](y)") == r"hi \# title \@someone \[x\](y)"
+
+
+def test_a_text_value_cannot_write_markdown():
+    """The audit's SEC-2: a rule from an AI or a file wrote an image, a link, a mention and a heading."""
+    harness = harnesses()["invoiceDiscount"]
+    evil = "line_basis == '![p](http://evil.example) @acme/team <img src=x> www.evil.example'"
+    shown = sentence(parse_rule({"when": evil, "target": "result", "expect": "0"}, harness), harness)
+    text = one_line(shown)
+    assert not re.search(r"(?<!\\)[\[\]<>@]", text), text
+    for active in ("![", "http://", " @acme", " www."):
+        assert active not in text, active
+    for bad in ("a\nb", "a\x07b", "a\u2028b", "x" * 101):
+        with pytest.raises(CannotTest):
+            parse(f"line_basis == '{bad}'", {"line_basis"})
