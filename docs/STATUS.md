@@ -13,7 +13,7 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | PostgreSQL test database for the public site | `tests/test_postgres.py`, local golden checks | [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591): within Render's free limits the first page came after 84 s, with 158 of 512 MB used. In a [later run](https://github.com/ashdev-7/vouch/actions/runs/52142757949), 5,196 of 5,281 inputs gave the same result as Oracle |
 | AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers | A real call |
 | Agent that corrects rules by experiment and explains uncovered behaviour | `tests/test_investigate.py`, and correcting was measured with real AI ([results](../evals/OPTIMISATION.md)) | Explaining behaviour with real AI |
-| Connector for Claude Code, on any PostgreSQL or Oracle database | `tests/test_connector.py`, `test_connector_oracle.py`, `test_mcp.py`, and [a real run](../evals/results/connector-shop-1.json) | Use by somebody else. The first run on a real Oracle, in CI |
+| Connector for Claude Code, on any PostgreSQL or Oracle database | `tests/test_connector.py`, `test_connector_oracle.py`, `test_mcp.py`, and [a real run](../evals/results/connector-shop-1.json) | Use by somebody else, and on a real company's Oracle code |
 | Import of rules from Anthropic's plugin | `tests/test_claims.py`, with a real file of 19 rules | A real AI translation |
 | Dashboard: what needs a person, state of each unit, system, cost, activity | `tests/test_home.py` | Use with a real run |
 | A hostile test of our own app, 27 December: 16 bugs found and fixed | `tests/test_hostile.py` | |
@@ -49,7 +49,8 @@ the reviews said is answered in [REVIEWS.md](REVIEWS.md). The Oracle numbers abo
 All its P0 and P1 points are fixed except two that need a person: labels, and a real run with a key and a token. "Confidence" is
 replaced by five verdicts, a PostgreSQL result never counts as an Oracle one, and approvals end when their evidence changes.
 Details and numbers: [REVIEWS.md](REVIEWS.md). On a real Oracle all of it passed
-([CI run](https://github.com/ashdev-7/vouch/actions/runs/52142757949)) except the connector, whose first query had a mistake. That is fixed and waits for the next run.
+([CI run](https://github.com/ashdev-7/vouch/actions/runs/52142757949)) except the connector. That took two
+corrections, and now [all five CI jobs are green](https://github.com/ashdev-7/vouch/actions/runs/52144918241).
 
 ## Live since 27 December
 

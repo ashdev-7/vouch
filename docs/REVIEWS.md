@@ -39,8 +39,8 @@ Effect ([trial](../evals/results/engine-trial-postgres.json), [new wrong rules](
 - 8 changed rules are supported. We read each one: they are narrower than the original and still true.
 - None of 19 new wrong rules is supported. All are disproved. We wrote them ourselves, so this is not an independent score.
 
-On a real Oracle these fixes passed too ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52142757949)), except the connector. Its first query had a mistake, which
-is fixed and waits for the next run.
+On a real Oracle these fixes passed too ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52142757949)), except the connector. It needed two
+corrections and passes [since the third run](https://github.com/ashdev-7/vouch/actions/runs/52144918241), on four small functions that we wrote.
 
 ## They are right, and it is still open
 

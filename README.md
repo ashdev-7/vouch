@@ -60,7 +60,7 @@ until the rules are tested and approved again. That test needs no AI.
 | | In Claude Code | On the website |
 |---|---|---|
 | For | An engineer who wants to know what a function does | A team that has to approve rules and keep proof |
-| Works on | **Your own PostgreSQL or Oracle database**, no setup file. Oracle is new and waits for its first CI run | 15 ADempiere functions that we prepared, on Oracle in CI |
+| Works on | **Your own PostgreSQL or Oracle database**, no setup file. On Oracle it was tried only on [small functions of our own](https://github.com/ashdev-7/vouch/actions/runs/52144918241) | 15 ADempiere functions that we prepared, on Oracle in CI |
 | The agent | Claude Code, with [four tools from Vouch](connector/README.md) | Built in, at most 6 turns, only when one question is not enough |
 | Changes rows to test more | No, and it says which tables that leaves untested | Yes, made-up rows, undone each time |
 | Ends with | A record of every test | A person's approval and a GitHub pull request |
