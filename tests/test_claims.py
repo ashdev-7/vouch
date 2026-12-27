@@ -8,7 +8,9 @@ from fastapi.testclient import TestClient
 
 from ai.translate import MISSING, as_rules, claims_text
 from core.claims import MAX_PER_UNIT, PLUGIN, BadFile, doubts, read_claims
+from core.drift import directions
 from core.harness import harnesses, source_text, units
+from evals.score import EVALS
 from scripts.migrate import migrate
 from tests.conftest import SAVED
 from tests.fake_site import Site
@@ -67,8 +69,46 @@ def test_limits():
 
 def test_numbers_that_the_wording_never_mentions_are_reported():
     assert doubts("a discount of 2 percent after 10 days", "days > 10", "round(total * 0.02, 2)") == []
-    assert len(doubts("a discount after 10 days", "days > 14", "total * 0.05")) == 2
+    assert len(doubts("a discount after 10 days", "days > 14", "total * 0.05")) == 3  # 14, 0.05, and no 10
     assert doubts("on 1 May", "d == date'2026-05-01'", "0") == []
+
+
+def test_a_dropped_condition_and_a_reversed_comparison_raise_doubts():
+    """The audit's ORA-4: "approved sales" was lost and "after" became "until", and nobody was told."""
+    wording = (
+        "Given an approved sales invoice, when paid AFTER 10 days, then the discount is 2 percent of the grand total"
+    )
+    found = doubts(wording, "pay_date <= add_days(doc_date, 10)", "grand_total * 0.02")
+    assert len(found) == 2 and "conditions" in found[0] and "after" in found[1]
+    whole = "status == 'CO' and pay_date > add_days(doc_date, 10)"
+    assert doubts(wording, whole, "grand_total * 0.02") == []
+    assert len(doubts(wording, whole, "grand_total")) == 1  # the 2 percent is gone
+
+
+@pytest.mark.parametrize(
+    ("wording", "sign"),
+    [("paid on or after the date", ">="), ("at least 5", ">="), ("no later than 5", "<="), ("before 5", "<"),
+     ("more than 5", ">"), ("a day", None)],
+)  # fmt: skip
+def test_words_of_order(wording, sign):
+    assert list(directions(wording)) == ([sign] if sign else [])
+
+
+def test_real_translations_raise_few_false_alarms():
+    """19 rules of another tool, translated by the AI. Counted on 27 December: no reversed comparison was reported, and
+    6 rules had fewer conditions than the wording seems to name."""
+    rows = [json.loads(line) for line in (EVALS / "to_label.jsonl").read_text(encoding="utf-8").splitlines()]
+    checks = {}
+    for row in rows:
+        if row["source"] == "plugin":
+            checks.setdefault((row["unit"], row["claim"]), []).append((row["when"], row["expect"]))
+    found = [
+        doubts(claim.wording, *checks[claim.unit, claim.name][0], checks[claim.unit, claim.name][1:])
+        for claim in read_claims((EVALS / "plugin_rules.json").read_bytes()).claims
+    ]
+    assert len(found) == 19
+    assert sum("runs the other way" in text for texts in found for text in texts) == 0
+    assert sum(any("conditions" in text for text in texts) for texts in found) <= 6
 
 
 def test_the_translator_never_sees_the_code():

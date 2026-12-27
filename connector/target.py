@@ -157,6 +157,7 @@ class TargetSandbox(PostgresSandbox):
 
     def __init__(self, db: psycopg.Connection, target: Target, harness: Harness):
         self.db, self.target, self.harness, self.differs = db, target, harness, []
+        self.notes = []
 
     def today(self) -> date:
         try:
@@ -172,4 +173,5 @@ class TargetSandbox(PostgresSandbox):
         except errors.ReadOnlySqlTransaction as error:
             raise SandboxFault("This function changes data. Vouch only runs functions that read") from error
         value = row["result"]
-        return Outcome("ok", {"result": str(value).lower() if isinstance(value, bool) else tidy(value)}), row["day"]
+        value = str(value).lower() if isinstance(value, bool) else tidy(value, self.target.returns == "character")
+        return Outcome("ok", {"result": value}), row["day"]

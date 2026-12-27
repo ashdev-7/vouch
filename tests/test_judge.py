@@ -1,15 +1,18 @@
 """Input generation, judging, shrinking, and gaps, on a small program written here."""
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
 
+from core.blind import blind_spots
 from core.gaps import find_gaps
-from core.harness import Harness
+from core.harness import Harness, base_case, harnesses
 from core.inputs import generate
-from core.judge import Outcome, Verdict, attack, parse_rule
-from core.language import parse
+from core.judge import Outcome, Verdict, agrees, attack, parse_rule
+from core.language import CannotTest, parse
+from core.sources import CACHE
+from core.values import from_json, show, tidy, to_json
 
 TODAY = date(2026, 3, 1)
 SOURCE = "-- 777\nIF amount > 42 THEN RETURN 1; END IF;"
@@ -33,6 +36,7 @@ def make_harness(**changes) -> Harness:
 
 
 HARNESS = make_harness()
+DATES = make_harness(observe={"due": {"label": "the due date", "type": "date", "from": "return"}}, smoke={"due": None})
 
 
 def program(env, _fresh=False):
@@ -128,7 +132,8 @@ def test_gaps_group_what_no_rule_covers():
         outcome = program(env)
         outcome.attempt_id = number
         attempts.append((env, outcome, ()))
-    gaps = find_gaps(attempts, [parse("paid is not null", {"paid"})], TODAY, HARNESS)
+    rule = parse_rule({"when": "paid is not null", "target": "result", "expect": "0"}, HARNESS)
+    gaps = find_gaps(attempts, [rule], TODAY, HARNESS)
     assert [g.description for g in gaps] == ["When payment date is empty, the result is 5."]
     assert gaps[0].cases == sum(e["paid"] is None for e in inputs)
 
@@ -190,3 +195,38 @@ def test_amounts_close_to_zero_are_tried():
 def test_bad_harness_files_are_refused(change):
     with pytest.raises(ValueError):
         make_harness(**change)
+
+
+@pytest.mark.skipif(not CACHE.exists(), reason="run scripts/fetch_adempiere.py first")
+def test_a_no_error_rule_does_not_cover_other_values():
+    """The audit's SND-4: "Always, no error" is true and says nothing. It once hid every gap of a unit."""
+    unit = harnesses()["AD_Sequence_Doc"]
+    values = {name: Decimal(1) for name in unit.observe} | {"document_no": "INV-1"}
+    tried = [
+        (base_case(unit, TODAY) | {"client_id": Decimal(i)}, Outcome("ok", values, attempt_id=i), ())
+        for i in range(1, 30)
+    ]
+    always = parse_rule({"when": "true", "target": "error", "expect": "null"}, unit)
+    assert find_gaps(tried, [always], TODAY, unit)
+    assert unit.observe["document_no"].label in find_gaps(tried, [always], TODAY, unit)[0].description
+    one = parse_rule({"when": "true", "target": "document_no", "expect": "'INV-1'"}, unit)
+    [left] = find_gaps(tried, [always, one], TODAY, unit)
+    assert unit.observe["document_no"].label not in left.description
+    failed = [(env, Outcome("app_error", error=20100, attempt_id=1), ()) for env, _, _ in tried]
+    assert find_gaps(failed, [one], TODAY, unit) and not find_gaps(failed, [always], TODAY, unit)
+
+
+def test_time_of_day_is_never_lost_silently():
+    late = tidy(datetime(2026, 1, 17, 23, 59))
+    assert late != date(2026, 1, 17) and tidy(datetime(2026, 1, 17)) == date(2026, 1, 17)
+    assert from_json(to_json(late)) == late and "23:59" in show(late)
+    with pytest.raises(CannotTest, match="time of day"):
+        agrees(date(2026, 1, 17), Outcome("ok", {"due": late}), "due", DATES)
+    assert tidy("CO  ") == "CO  " and tidy("CO  ", padded=True) == "CO"
+
+
+@pytest.mark.skipif(not CACHE.exists(), reason="run scripts/fetch_adempiere.py first")
+def test_untested_times_are_named():
+    unit = harnesses()["invoiceDiscount"]
+    env = base_case(unit, TODAY) | {"schedule_valid": "Y", "schedule_id": Decimal(101)}
+    assert any("time of day" in text for text in blind_spots(unit, [env]))

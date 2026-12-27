@@ -4,14 +4,17 @@ Used where there is no Oracle, such as the public site. It is other code than th
 result names the database, and evals/compare_databases.py compares the two.
 """
 
+import re
 import time
 from datetime import date
+from functools import cache
 
 import psycopg
 from psycopg import errors
 
-from core.harness import Harness, place
+from core.harness import Harness, everything_called, place, source_text
 from core.judge import NO_NUMBER, DayChanged, Outcome, SandboxFault
+from core.sources import blank_comments
 from core.values import tidy
 
 TIME_LIMIT_MS = 5000
@@ -22,7 +25,20 @@ DIFFERS = {
     "with an error when a value is empty, and it moves month ends differently",
     "nextidfunc": "Tested on PostgreSQL. The Oracle code also saves the new number at once, so it cannot be undone",
 }
+# What Vouch itself put in the place of something else. Not a known difference, but the approver has to know it.
+STAND_INS = {
+    "add_months": "The Oracle code uses ADD_MONTHS. On PostgreSQL Vouch's own version stands in for it, because "
+    "ADempiere's does not move a month end to a month end",
+    "sysdate": "The code asks for today. Here that is the day in UTC, and on Oracle the day of the server",
+}
 CASTS = {"number": "numeric", "date": "timestamptz", "text": "varchar"}
+
+
+@cache
+def calls(unit: str, name: str) -> bool:
+    """Does the Oracle code of this unit, or code that it reaches, use this built-in function?"""
+    texts = [blank_comments(source_text(path), strings=True) for path in everything_called(unit)]
+    return any(re.search(rf"(?i)\b{name}\b", text) for text in texts)
 
 
 class PostgresSandbox:
@@ -33,6 +49,7 @@ class PostgresSandbox:
     def __init__(self, url: str, harness: Harness):
         self.harness = harness
         self.differs = [DIFFERS[harness.unit]] if harness.unit in DIFFERS else []
+        self.notes = [note for name, note in STAND_INS.items() if calls(harness.unit, name)]
         # A whole number must arrive as an integer here, because this one function declares it so.
         self.casts = CASTS | ({"number": "integer"} if harness.unit == "nextidfunc" else {})
         try:
@@ -101,5 +118,5 @@ class PostgresSandbox:
             else:
                 table, column, key_name, key = place(spec.from_)
                 sql = f"SELECT {column.name} FROM {table} WHERE {key_name} = %s"  # noqa: S608
-                seen[target] = tidy(self.db.execute(sql, [key]).fetchone()[0])
+                seen[target] = tidy(self.db.execute(sql, [key]).fetchone()[0], padded=column.type == "CHAR")
         return Outcome("ok", seen), day

@@ -112,20 +112,13 @@ class UnitSteps:
             verdict = attack(parsed, self.harness, self.source, evidence.today, evidence.run, self.seed)
             translation = None
             if rule["origin"] == "imported":
-                translation = doubts(wording[rule["claim_id"]], rule["when_expr"], rule["expect_expr"])
-            sandbox, today = evidence.sandbox, evidence.today
-            save_verdict(
-                self.db,
-                self.job,
-                self.harness,
-                rule,
-                parsed,
-                today,
-                verdict,
-                sandbox.name,
-                translation,
-                sandbox.differs,
-            )
+                others = [
+                    (r["when_expr"], r["expect_expr"])
+                    for r in self.rules("origin = 'imported' AND expect_expr <> ''")
+                    if r["claim_id"] == rule["claim_id"] and r["id"] != rule["id"]
+                ]
+                translation = doubts(wording[rule["claim_id"]], rule["when_expr"], rule["expect_expr"], others)
+            save_verdict(self.db, self.job, self.harness, rule, parsed, evidence, verdict, translation)
 
     def repair(self) -> None:
         """Up to two corrections for each broken rule. Every version stays in the record."""
@@ -216,11 +209,10 @@ class UnitSteps:
             env, day = input_of(row)
             if day == evidence.today:
                 attempts.append((env, outcome_of(row), tuple(row["blocks"] or ())))
-        whens = [
-            parse_rule(as_rule(rule).model_dump(), self.harness).when
-            for rule in self.rules("status IN ('held', 'weak')")
+        rules = [
+            parse_rule(as_rule(rule).model_dump(), self.harness) for rule in self.rules("status IN ('held', 'weak')")
         ]
-        return find_gaps(attempts, whens, evidence.today, self.harness)
+        return find_gaps(attempts, rules, evidence.today, self.harness)
 
 
 def side_by_side(work: Iterable[Callable[[], Found]]) -> Iterator[Found]:

@@ -3,7 +3,7 @@
 import psycopg
 import pytest
 
-from core.confidence import NOT_ORACLE, VERDICTS, verdict_of
+from core.confidence import NOT_ORACLE, VERDICTS, coverage_limits, verdict_of
 from core.judge import Verdict
 from tests.test_app import decide, finished, rules, site  # noqa: F401 (fixtures)
 
@@ -50,6 +50,13 @@ def test_a_verdict_from_the_port_always_says_so():
         assert NOT_ORACLE not in verdict_of(verdict, 0, "oracle")[1]
 
 
+def test_unmeasured_coverage_is_a_limit():
+    """Nobody measures yet which lines ran. The approver has to know that."""
+    assert coverage_limits(None) and not coverage_limits(True)
+    assert "not measured" in " ".join(verdict_of(SOLID, 0, "oracle", cites_ran=None)[1])
+    assert verdict_of(SOLID, 0, "oracle", cites_ran=False)[0] == "INSUFFICIENT_EVIDENCE"
+
+
 def test_only_the_five_verdicts_exist(finished):  # noqa: F811
     site, _ = finished  # noqa: F811
     assert len(VERDICTS) == 5
@@ -70,3 +77,9 @@ def test_no_page_and_no_file_grades_confidence(finished):  # noqa: F811
     approver.post(f"{address}/publish")
     file = next(text for name, text in site.hub.files.items() if name.startswith("rules/"))
     assert "verdict: INSUFFICIENT_EVIDENCE" in file and "confidence" not in file
+
+
+def test_the_approver_confirms_that_coverage_was_not_measured(finished):  # noqa: F811
+    site, address = finished  # noqa: F811
+    held = next(rule for rule in rules(site).values() if rule["status"] == "held")
+    assert any("lines of the code ran" in text for text in held["scope"])

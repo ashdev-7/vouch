@@ -7,12 +7,13 @@ Writes evals/results/compare-databases.json. Exits 1 if a unit differs and postg
 """
 
 import sys
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from core.harness import Harness, harnesses, source_text, units
+from core.harness import Harness, base_case, fits_column, harnesses, source_text, units
 from core.inputs import generate
 from core.judge import Outcome
 from core.values import show
@@ -43,11 +44,33 @@ def words(outcome: Outcome) -> str:
     return ", ".join(f"{name} is {show(value)}" for name, value in outcome.values.items())
 
 
+def edges(harness: Harness, today: date) -> list[dict]:
+    """Values that neither side was built for: month ends, below zero, three decimals, and nothing at all."""
+    odd = {
+        "date": [date(2026, 1, 31), date(2026, 2, 28), date(2026, 4, 30), date(2028, 2, 29)],
+        "number": [Decimal("-1"), Decimal("-0.005"), Decimal("10.125"), Decimal("1234.555")],
+        "text": [],
+    }
+    flags = [(n, v) for n, variable in harness.variables.items() if variable.type == "text" for v in variable.values]
+    starts = [base_case(harness, today)]
+    starts += [starts[0] | {name: value} for name, value in flags]
+    found = {}
+    for start in starts:
+        for name, variable in harness.variables.items():
+            values = [] if variable.is_id else odd[variable.type]
+            for value in [*values, *([None] if variable.nullable else [])]:
+                if fits_column(variable, value):
+                    env = start | {name: value}
+                    found[tuple(env.values())] = env
+    return list(found.values())
+
+
 def compare(harness: Harness, oracle, postgres, count: int) -> dict:
     (left, today), (right, other_day) = oracle.sandbox(harness.unit), postgres.sandbox(harness.unit)
     if today != other_day:
         sys.exit("The two databases are on different days. Run it again")
     inputs = generate(harness, [], source_text(units()[harness.unit]["path"]), today, 1, count)
+    inputs = list({tuple(env.values()): env for env in [*inputs, *edges(harness, today)]}.values())
     different = []
     for env in inputs:
         a, b = left.run(env, today), right.run(env, today)

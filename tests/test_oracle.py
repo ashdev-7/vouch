@@ -11,11 +11,14 @@ from fastapi.testclient import TestClient
 from core.confidence import INSUFFICIENT, SUPPORTED
 from core.harness import base_case, harnesses
 from core.judge import SandboxFault
+from evals.compare_databases import compare
 from evals.engine_trial import TRUE_RULES
 from evals.tester import Tester
 from oracle.access import OracleAccess
 from oracle.preflight import preflight
 from oracle.sandbox import ResetMismatch, Sandbox, sort_error
+from postgres.build import FILES
+from postgres.sandbox import DIFFERS
 from scripts.migrate import migrate
 from tests.conftest import SAVED
 from tests.fake_site import Site
@@ -161,3 +164,11 @@ def test_a_wrong_rule_is_never_supported_on_oracle(tester, name):
 @pytest.mark.parametrize("number", range(len(TRUE_RULES)))
 def test_true_rules_survive_on_oracle(tester, number):
     assert report_on(tester, *TRUE_RULES[number])["verdict"] in (SUPPORTED, INSUFFICIENT)
+
+
+@needs_oracle
+@pytest.mark.parametrize("name", sorted(set(FILES) & set(harnesses())))
+def test_every_difference_is_declared(tester, trial, name):
+    """Month ends, negative numbers, empty values and three decimals too, not only the values of the harness file."""
+    found = compare(harnesses()[name], tester, Tester(trial.open, trial.is_valid, "postgres"), 40)
+    assert not found["different"] or name in DIFFERS, found["examples"][:1]

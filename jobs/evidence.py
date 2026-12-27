@@ -2,14 +2,14 @@
 
 import json
 import threading
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from datetime import date
 
 from psycopg.types.json import Jsonb
 
 from app.db import Database, audit
 from core.blind import gaps_of, scope_of
-from core.confidence import verdict_of
+from core.confidence import coverage_limits, verdict_of
 from core.harness import Harness
 from core.judge import Outcome, ParsedRule, Verdict
 from core.values import cache_key, from_json, pack, to_json, unpack
@@ -88,13 +88,14 @@ def save_verdict(
     harness: Harness,
     rule: dict,
     parsed: ParsedRule,
-    today: date,
+    evidence: Evidence,
     verdict: Verdict,
-    database: str,
     translation: list[str] | None = None,
-    differs: Iterable[str] = (),
 ) -> None:
-    """The rule's status, verdict and evidence, in one transaction. differs: how the tested code differs."""
+    """The rule's status, verdict and evidence, in one transaction."""
+    # differs: where the tested code gives other results. notes: what stands in for a part of the original.
+    sandbox, today = evidence.sandbox, evidence.today
+    database, differs, notes = sandbox.name, sandbox.differs, sandbox.notes
     not_tested = [*differs, *gaps_of(parsed, harness, verdict, today)]
     name, why = verdict_of(verdict, rule["version"] - 1, database, translation=translation, not_tested=not_tested)
     if verdict.timeouts:
@@ -126,7 +127,7 @@ def save_verdict(
                 verdict.applicable,
                 Jsonb(not_tested),
                 database,
-                Jsonb(scope_of(harness)),
+                Jsonb([*scope_of(harness), *notes, *coverage_limits(None)]),
                 Jsonb(verdict.domain),
                 rule["id"],
             ],

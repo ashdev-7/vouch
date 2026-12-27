@@ -34,7 +34,7 @@ class Sandbox:
     """One unit's use of the test database. Not shared between threads."""
 
     name = "oracle"
-    differs = ()  # it runs the code that is shown
+    differs = notes = ()  # it runs the code that is shown
 
     def __init__(self, pool: OraclePool, harness: Harness):
         self.pool, self.harness = pool, harness
@@ -131,7 +131,7 @@ class Sandbox:
             else:
                 table, column, key_name, key = place(spec.from_)
                 cursor.execute(f"SELECT {column.name} FROM {table} WHERE {key_name} = :1", [key])  # noqa: S608
-                seen[target] = tidy(cursor.fetchone()[0])
+                seen[target] = tidy(cursor.fetchone()[0], padded=column.type == "CHAR")
         return Outcome("ok", seen)
 
     def _undo(self, restoring: bool, timed_out: bool) -> None:

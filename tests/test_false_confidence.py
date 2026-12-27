@@ -42,6 +42,13 @@ AUDIT = {  # what is wrong with it: (unit, when, expect, the verdicts that are a
         "round(coalesce(amount1 + discount1 + write_off1 + amount2, 0), 2) * multiplier", {INSUFFICIENT}),
     "S8 the day decides, not the time": (
         "invoiceDiscount", SCHEDULE.format(101) + "pay_date >= schedule_date", "schedule_amount", {INSUFFICIENT}),
+    "T1 grace days are taken off": (  # found in the engine trial, not in the audit
+        "paymentTermDiscount", TERM.replace("+ grace_days", "- grace_days"),
+        "coalesce(round(amount * discount / 100, 2), 0)", {DISPROVED}),
+    "T2 grace days are taken off the second deadline": (
+        "paymentTermDiscount",
+        TERM.replace("<=", ">") + " and pay_date <= add_days(doc_date, discount_days2 - grace_days)",
+        "round(coalesce(amount, 0) * discount2 / 100, 2)", {DISPROVED}),
     "S9 a schedule that is not in our tests gives 0": (
         "invoiceDiscount", SCHEDULE.format(102) + "(schedule_date is null or pay_date < schedule_date)", "0",
         {INSUFFICIENT}),

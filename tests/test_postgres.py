@@ -11,6 +11,7 @@ from core.judge import NO_NUMBER, CannotTest, DayChanged, Outcome, SandboxFault,
 from oracle.preflight import preflight
 from postgres.access import PostgresAccess
 from postgres.build import FILES
+from postgres.sandbox import calls
 
 MUST_FAIL = (
     "CREATE TABLE x1 (a int)", "DROP TABLE c_currency", "DELETE FROM c_currency",
@@ -78,3 +79,18 @@ def test_the_comparison_of_the_databases_sees_a_difference():
     assert not same(ten, Outcome("ok", {"result": None}), harness)
     assert not same(ten, Outcome("app_error", error=NO_NUMBER), harness)
     assert same(Outcome("app_error", error=1476), Outcome("app_error", error=NO_NUMBER), harness)
+
+
+def test_units_that_use_add_months_declare_it(trial):
+    """Vouch replaces this function of the port, so the approver has to know that it is not ADempiere's code."""
+    using = {name for name in harnesses() if name in FILES and calls(name, "add_months")}
+    assert using == {"paymentTermDueDate", "paymentTermDueDays", "invoiceOpen"}  # the last one through a view
+    for name in using:
+        assert any("ADD_MONTHS" in note for note in trial.open(harnesses()[name]).notes), name
+
+
+def test_units_that_ask_for_today_declare_whose_day_it_is(trial):
+    using = {name for name in harnesses() if name in FILES and calls(name, "sysdate")}
+    assert "invoiceDiscount" in using
+    for name in using:
+        assert any("UTC" in note for note in trial.open(harnesses()[name]).notes), name

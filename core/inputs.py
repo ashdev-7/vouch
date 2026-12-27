@@ -158,11 +158,13 @@ def aimed(
     env = reach(when, harness, options, base, today)
     if env is None:
         return
-    for name, variable in harness.variables.items():  # each extreme once for certain, not only by luck
+    for name, variable in harness.variables.items():  # each extreme for certain, and once at a limit of the rule
         for value in extremes(variable):
             far = env | {name: value}
             if fits_column(variable, value) and evaluate_safely(when, far, today):
                 yield far
+                edges = [e for e in boundaries(trees, harness, far, today) if evaluate_safely(when, e, today)]
+                yield from edges if value == -1 else rng.sample(edges, min(1, len(edges)))
     for _ in range(count):
         for name in rng.sample(list(options), len(options)):
             declared = [resolve(v, today) for v in harness.variables[name].values]

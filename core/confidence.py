@@ -19,6 +19,11 @@ VERDICTS = (DISPROVED, SUPPORTED, INSUFFICIENT, BLOCKED, NEEDS_APPROVAL)
 ENOUGH_TO_SUPPORT = 100
 
 
+def coverage_limits(cites_ran: bool | None) -> list[str]:
+    """Not measured is not the same as fine. The approver confirms it, and the published file repeats it."""
+    return ["It was not measured which lines of the code ran"] if cites_ran is None else []
+
+
 def verdict_of(
     verdict: Verdict,
     repairs: int,

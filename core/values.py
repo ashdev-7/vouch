@@ -2,16 +2,17 @@
 
 import hashlib
 import json
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 
 
-def tidy(value):
-    """One Python type per kind of value, whatever the database driver returned."""
+def tidy(value, padded: bool = False):
+    """One Python type per kind of value, whatever the database driver returned. Midnight is a plain date. Any other
+    time of day is kept, because it can matter. padded: the database filled the text up with spaces (CHAR)."""
     if isinstance(value, datetime):
-        return value.date()
+        return value.date() if value.time() == time(0) else value.replace(tzinfo=None)
     if isinstance(value, bool) or not isinstance(value, int | float | Decimal):
-        return (value.rstrip(" ") or None) if isinstance(value, str) else value
+        return ((value.rstrip(" ") if padded else value) or None) if isinstance(value, str) else value
     return Decimal(str(value))
 
 
@@ -22,6 +23,8 @@ def to_json(value) -> dict:
         return {"type": "boolean", "value": value}
     if isinstance(value, Decimal):
         return {"type": "number", "value": f"{value:f}"}
+    if isinstance(value, datetime):
+        return {"type": "moment", "value": value.isoformat()}
     if isinstance(value, date):
         return {"type": "date", "value": value.isoformat()}
     return {"type": "text", "value": value}
@@ -30,6 +33,8 @@ def to_json(value) -> dict:
 def from_json(data: dict):
     if data["type"] == "number":
         return Decimal(data["value"])
+    if data["type"] == "moment":
+        return datetime.fromisoformat(data["value"])
     if data["type"] == "date":
         return date.fromisoformat(data["value"])
     return data["value"]
@@ -49,6 +54,8 @@ def show(value) -> str:
         return "empty"
     if isinstance(value, bool):
         return "true" if value else "false"
+    if isinstance(value, datetime):
+        return f"{value.day} {value:%B %Y, %H:%M:%S}"
     if isinstance(value, date):
         return f"{value.day} {value:%B %Y}"
     if isinstance(value, Decimal):

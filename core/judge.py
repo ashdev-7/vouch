@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from lark import Tree
@@ -102,6 +102,8 @@ def agrees(expected, outcome: Outcome, target: str, harness: Harness) -> bool:
     actual = outcome.values[target]
     if expected is None or actual is None:
         return expected is None and actual is None
+    if isinstance(actual, datetime):
+        raise CannotTest("the result has a time of day, and rules can only name a day")
     kind = harness.observe[target].type
     wanted = {"number": Decimal, "date": date, "text": str}[kind]
     if isinstance(expected, bool) or not isinstance(expected, wanted):

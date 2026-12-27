@@ -6,11 +6,13 @@ fields under "rules".
 
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from core.drift import OPPOSITE, conditions, directions, signs, tests_in
 from core.harness import units
 
 PLUGIN = "Claude Code's code-modernization plugin"
@@ -111,13 +113,32 @@ def read_one(number: int, raw, by_file: dict[str, str]) -> Claim | str:
     return Claim(by_file[file.lower()], name, card.wording(), start, end, tidy(card.confidence, 20))
 
 
-def doubts(wording: str, when: str, expect: str) -> list[str]:
-    """Numbers in our check that the original wording never mentions. The translation may have added them."""
-    check = re.sub(r"date'[^']*'", "", f"{when} {expect}")
-    known = {plain(n) for n in NUMBER.findall(wording)} | FREE
-    known |= {plain(str(float(n) / 100)) for n in known}  # "2 percent" may become 0.02
-    extra = sorted({n for n in NUMBER.findall(check) if plain(n) not in known})
-    return [f"The check uses {n}, which the original wording does not mention" for n in extra]
+def doubts(wording: str, when: str, expect: str, others: Sequence[tuple[str, str]] = ()) -> list[str]:
+    """Where our check may not say what the original wording says. others: the other checks made from the same wording,
+    because a condition or a direction can be in any of them."""
+    told = "\n".join(re.findall(r"(?m)^(?:Given|When|Then|And) .*$", wording)) or wording
+    texts = [text for pair in ((when, expect), *others) for text in pair]
+    check = [re.sub(r"date'[^']*'", "", text) for text in texts]
+    used = {plain(n) for text in check for n in NUMBER.findall(text)}
+    used |= {plain(part) for text in texts for day in re.findall(r"date'([\d-]+)'", text) for part in day.split("-")}
+    known = {plain(n) for n in NUMBER.findall(wording)}
+    known |= FREE | {plain(str(float(n) / 100)) for n in known}  # "2 percent" may become 0.02
+    extra = sorted({n for n in NUMBER.findall(" ".join(check[:2])) if plain(n) not in known})
+    found = [f"The check uses {n}, which the original wording does not mention" for n in extra]
+    named, tested = conditions(told), max(tests_in(w) for w in texts[::2])
+    if tested < named:
+        found.append(f"The original seems to name {named} conditions, and the check has {tested}")
+    if not others:  # several checks usually mean a worked example, whose numbers do not belong in a check
+        asked = {plain(n) for n in NUMBER.findall(re.sub(r"\d{4}-\d\d-\d\d", "", told))}
+        missing = sorted(n for n in asked if n not in used and plain(str(float(n) / 100)) not in used)
+        found += [f"The original says {n}, and the check does not" for n in missing]
+    has = signs(texts)
+    found += [
+        f"The original says “{words}”, and the check runs the other way"
+        for sign, words in directions(told).items()
+        if has & set(OPPOSITE) and sign not in has
+    ]
+    return found
 
 
 def plain(number: str) -> str:
