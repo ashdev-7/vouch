@@ -37,6 +37,9 @@ of 4,200 inputs gave the same result ([CI run](https://github.com/ashdev-7/vouch
 - `not (x == 1)` is true when `x` is empty, because only `true` counts as true. In Oracle it would be unknown.
 - Vouch reports what the old code does. It does not say whether that is right.
 
+- High confidence can still be wrong. In the engine trial, some changed rules hold with it ([details](REVIEWS.md)). A limit that
+  depends on several values together, in the old code, is not aimed at.
+
 ## What a review cannot see
 
 - It is not measured whether the cited lines ran. The review page says so.
@@ -65,4 +68,4 @@ of 4,200 inputs gave the same result ([CI run](https://github.com/ashdev-7/vouch
 - Only files of the catalogue can be tested, and triggers are not covered.
 - A real file from the plugin loads (`evals/plugin_rules.json`). Its rules are now checks (`evals/results/draft.json`), but have not been run yet, because labelling comes first.
 - AI calls made through Claude Code show the price of the same tokens at API rates. Nothing was billed, and their time includes starting Claude Code.
-- 15 of ADempiere's 64 cleaned files can be tested. Each new function needs a harness file written by hand, and nobody has measured how long that takes. This is the main limit to growth.
+- 15 of ADempiere's 64 cleaned files can be tested. Each new function needs a harness file written by hand, and nobody has measured how long that takes. This is the main limit to growth on the website. The [connector](../connector/README.md) needs no file, but tests less.

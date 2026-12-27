@@ -37,6 +37,8 @@ separately from the same image. **This split has been tested with several worker
 | Evidence belongs to the exact code that ran | Results are keyed by the hash of the code, harness, input and date. Changed code makes approvals stale | `test_changed_code_makes_approved_rules_stale` |
 | A change is followed to everything that depends on it | `core/impact.py` reads the calls, views and tables out of 66 source files. It cannot see Java code or SQL that is built while running | `test_the_map_agrees_with_the_catalogue`, `test_a_change_is_followed_through_a_view` |
 | An approval ends when its evidence does | A retest runs the approved rule on new inputs, without AI. If it breaks, the approval is out of date and cannot be published | `test_a_rule_that_breaks_in_a_retest_loses_its_approval` |
+| A limit inside a rule was passed by some input, or it is named | Our code follows each part of the rule through the inputs | `tests/test_unreached.py` |
+| The agent in Claude Code cannot change data or approve | Read-only transactions, no superuser, no such tool | `tests/test_connector.py` |
 | High confidence is never given where the tests could not look | Our code compares what the program reads with what the tests change | `tests/test_blind.py` |
 | A job is saved by one worker only | Each claim gets a new lease number. Every save checks it | `test_a_worker_that_was_frozen_cannot_save_over_the_new_one` |
 | A unit is tested by one copy at a time | Lock in PostgreSQL, freed if the process dies | `test_a_unit_is_tested_by_one_copy_at_a_time` |
@@ -74,7 +76,7 @@ twice. The test above failed first and passes now. It matters because an ordinar
 | Oracle in the customer's own network | **Missing.** The worker needs only outgoing connections, so it can run there |
 | Triggers and logic spread over packages | **Missing.** The largest functional gap. A database professional named it as a risk |
 | Load test with several workers | **Missing** |
-| A new function in minutes, not by hand | **Missing.** Each one needs a harness file. The search for gaps already lists what the file must cover, so drafting it is the next step |
+| A new function in minutes, not by hand | Partly. The connector needs no file but does not change rows. On the website each one needs a harness file. The search for gaps already lists what the file must cover, so drafting it is the next step |
 
 **Proposed targets, not results:** 99.5% of page requests succeed in a month, 95% of runs finish without help, no rule is
 ever published without approval, and a restore takes under an hour.

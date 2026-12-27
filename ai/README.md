@@ -3,6 +3,9 @@
 A model alone gives text. What makes it useful here is the program around it: what the model may see, what it may do, how it learns
 that it is wrong, and when it must stop. This page explains that program.
 
+There are two agent loops. On the website it is ours, described here. In Claude Code the loop is Claude's, and Vouch is
+[the harness](../connector/README.md).
+
 ## The agent
 
 ```mermaid

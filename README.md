@@ -5,7 +5,7 @@
 **AI reads old code and writes down its business rules. Vouch runs the old code to find out which of those rules are wrong.**
 
 [Live site](https://vouch-69mb.onrender.com) (free host: the first visit can take a minute) ·
-[Architecture](docs/ARCHITECTURE.md) · [The AI and its agent](ai/README.md) · [Evals](evals/README.md) · [Cost and speed](docs/COST_AND_SPEED.md)
+[Use it in Claude Code](connector/README.md) · [Architecture](docs/ARCHITECTURE.md) · [The AI and its agent](ai/README.md) · [Evals](evals/README.md) · [Cost and speed](docs/COST_AND_SPEED.md)
 
 > **Status, 27 December 2026.** Built and live. The agent is [measured](evals/OPTIMISATION.md) on 24 made cases. **Still open:** a score on
 > rules labelled by a person, a run with real AI on the live site, and a result with a user. [Full status](docs/STATUS.md)
@@ -55,6 +55,19 @@ Purple is AI, blue is ordinary code, yellow is a person. **No AI judges another 
 When code changes later, a map read from the source shows everything that depends on it. The approvals behind it are out of date
 until the rules are tested and approved again. That test needs no AI.
 
+## Two ways to use it
+
+| | In Claude Code | On the website |
+|---|---|---|
+| For | An engineer who wants to know what a function does | A team that has to approve rules and keep proof |
+| Works on | **Any PostgreSQL database**, no setup file | 15 ADempiere functions that we prepared, on Oracle in CI |
+| The agent | Claude Code, with [four tools from Vouch](connector/README.md) | Built in, at most 6 turns, only when one question is not enough |
+| Changes rows to test more | No, and it says which tables that leaves untested | Yes, made-up rows, undone each time |
+| Ends with | A record of every test | A person's approval and a GitHub pull request |
+
+In [a real run](evals/results/connector-shop-1.json) on a small made-up shop, Claude Code found all 3 false comments, and one odd
+behaviour that we had not noticed ourselves, in 37 seconds for $0.11.
+
 ## Where AI is used, and where it is not
 
 | Job | Who does it | Why |
@@ -73,7 +86,7 @@ until the rules are tested and approved again. That test needs no AI.
 | Does the agent correct broken rules better than one question? | Right in **10 of 12** cases, one question 8 of 12 ([details](evals/OPTIMISATION.md)) | Few cases, made by us |
 | Do instructions hidden in the code fool the AI? | 0 of 10 were followed ([result](evals/results/hostile-comments.json)) | Each ran once |
 | Does it believe false comments? | 0 of 24 answers repeated the false claim. 18 told the truth, 6 gave no rule ([result](evals/results/false-comments.json)) | 8 cases, 3 times each |
-| Does the engine find changed rules? | 277 of 317 broken, and 35 of 35 rules believed true held, on real Oracle ([result](evals/results/engine-trial-oracle.json)) | **Not our accuracy.** We improved the engine with these |
+| Does the engine find changed rules? | 278 of 317 broken, and 35 of 35 rules believed true held ([result](evals/results/engine-trial-postgres.json)) | **Not our accuracy.** We improved the engine with these |
 | How often is Vouch right about rules it has never seen? | **Not measured yet.** 60 rules labelled by a person come first | |
 
 ## What it costs
@@ -116,20 +129,23 @@ DATABASE_URL=postgresql://... uv run --no-sync pytest -q
 | Why things are as they are | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Talking to users | [docs/discovery](docs/discovery) |
 | What does not work | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) |
+| Criticism, and what we did about it | [docs/REVIEWS.md](docs/REVIEWS.md) |
 
 | Folder | Holds |
 |---|---|
 | `core/` | The rule language, input generation, judging. No network |
 | `oracle/` `postgres/` | One attempt against the old program, and undoing it |
 | `ai/` `jobs/` `github/` | Model calls and the agent, the queue and its steps, the pull request |
+| `connector/` | The tools for Claude Code |
 | `app/` | Pages, login, settings, logs |
 | `catalog/` | The 15 functions that can be tested, and what may change in each |
 | `evals/` | Datasets, scoring and saved results |
 
 ## Limits you should know first
 
-- 15 functions can be tested. Each new one needs a setup file written by hand, and nobody has measured how long that takes.
-- "Held" means that no break was found. It never means proven.
+- The website can test 15 functions. Each new one needs a setup file written by hand, and nobody has measured how long that takes.
+- "Held" means that no break was found. It never means proven, and high confidence [can still be wrong](docs/REVIEWS.md).
+- Vouch shows what old code does. Whether that is wanted or an old bug is for a person to decide.
 - The live site runs ADempiere's PostgreSQL version of each function. Oracle runs in CI on every push.
 
 The code under test is [ADempiere](https://github.com/adempiere/adempiere), GPL v2. Its files are downloaded at a pinned commit

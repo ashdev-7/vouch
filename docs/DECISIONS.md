@@ -82,3 +82,7 @@ One line each, newest last.
 | 27 Dec | An answer may be 40,000 tokens long when writing rules | 2 of 12 real answers were longer than the old limit of 16,000. The live site would have refused them |
 | 27 Dec | Version V0 in the evals reads with the stronger model | Beating the cheap model would prove little |
 | 27 Dec | Up to 3 broken rules of a function wait for the AI at the same time. The old program still runs one input at a time | Waiting for the AI is most of the time. One connection to the old program keeps undoing simple |
+| 27 Dec | A part of a rule that no input reached is a gap, and prevents high confidence | An outside review: "capped at 100%" held with high confidence, because no input went above 100 |
+| 27 Dec | A connector for Claude Code (MCP), for any PostgreSQL database. It adds to the PRD | Two reviews asked for it. It answers "only ADempiere", and an engineer does not have to leave their tool |
+| 27 Dec | The connector never calls a model and has no tool to approve | One agent, not two. An agent must not approve its own work |
+| 27 Dec | The connector only reads, and refuses superusers | It runs on databases that we do not know |

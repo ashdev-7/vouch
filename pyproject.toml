@@ -20,6 +20,9 @@ dependencies = [
 ]
 
 [dependency-groups]
+connector = [
+    "mcp>=2.4,<3",
+]
 dev = ["pytest", "ruff"]
 
 [tool.ruff]

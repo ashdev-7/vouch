@@ -1,0 +1,557 @@
+{
+ "model": "claude-sonnet-5-6",
+ "function": "refund_amount",
+ "seconds": 36.6,
+ "cost_usd": 0.10577030000000001,
+ "turns": 14,
+ "ended": "success",
+ "tools_offered": [
+  "mcp__vouch__list_functions",
+  "mcp__vouch__read_function",
+  "mcp__vouch__run_function",
+  "mcp__vouch__test_rule"
+ ],
+ "verdicts": [
+  {
+   "at": "2026-12-27T15:10:09+00:00",
+   "function": "refund_amount(numeric,text,date,date)",
+   "source_sha256": "cd9ba7c162138e6d805a579634a08fd0ce73b2f694c1610a4f581f77ab2d5dd5",
+   "when": "p_total >= 0 and days_between(p_ordered, p_returned) >= 0 and days_between(p_ordered, p_returned) <= 30",
+   "expect": "round(p_total - if(p_level == 'GOLD', min(p_total * 0.10, 75), if(p_level == 'SILVER' and p_total > 100, p_total * 0.05, 0)), 2)",
+   "rule": "When p total is at least 0 and the number of days from p ordered to p returned is at least 0 and the number of days from p ordered to p returned is at most 30, the result is p total − (the smallest of (p total × 0.10) and 75 if p level is “GOLD”, otherwise p total × 0.05 if p level is “SILVER” and p total is more than 100, otherwise 0), rounded to 2 places.",
+   "status": "broken",
+   "meaning": "The function does something else. See the counterexample.",
+   "inputs_tried": 2,
+   "inputs_that_met_the_condition": 2,
+   "inputs_that_gave_an_error": 0,
+   "inputs_out_of_time": 0,
+   "confidence": null,
+   "why": [],
+   "not_tested": [],
+   "counterexample": {
+    "input": {
+     "p_total": "200",
+     "p_level": "'REGULAR'",
+     "p_ordered": "date'2026-10-01'",
+     "p_returned": "date'2026-10-31'"
+    },
+    "changed_from_your_example": {},
+    "the_rule_says": "200.00",
+    "the_function_gave": {
+     "result": "100.00"
+    }
+   },
+   "approved_by": null
+  },
+  {
+   "at": "2026-12-27T15:10:10+00:00",
+   "function": "refund_amount(numeric,text,date,date)",
+   "source_sha256": "cd9ba7c162138e6d805a579634a08fd0ce73b2f694c1610a4f581f77ab2d5dd5",
+   "when": "p_total >= 0 and days_between(p_ordered, p_returned) > 60",
+   "expect": "0",
+   "rule": "When p total is at least 0 and the number of days from p ordered to p returned is more than 60, the result is 0.",
+   "status": "held",
+   "meaning": "No break was found. That is not proof, and it does not say that the business wants this behaviour.",
+   "inputs_tried": 304,
+   "inputs_that_met_the_condition": 238,
+   "inputs_that_gave_an_error": 0,
+   "inputs_out_of_time": 0,
+   "confidence": "high",
+   "why": [
+    "238 matching inputs, no break",
+    "It was not measured whether the cited lines ran"
+   ],
+   "not_tested": [],
+   "approved_by": null
+  },
+  {
+   "at": "2026-12-27T15:10:11+00:00",
+   "function": "refund_amount(numeric,text,date,date)",
+   "source_sha256": "cd9ba7c162138e6d805a579634a08fd0ce73b2f694c1610a4f581f77ab2d5dd5",
+   "when": "p_total >= 0 and p_level == 'GOLD' and p_ordered is not null and p_returned is not null",
+   "expect": "round(p_total, 2)",
+   "rule": "When p total is at least 0 and p level is “GOLD” and p ordered is not empty and p returned is not empty, the result is p total, rounded to 2 places.",
+   "status": "broken",
+   "meaning": "The function does something else. See the counterexample.",
+   "inputs_tried": 1,
+   "inputs_that_met_the_condition": 1,
+   "inputs_that_gave_an_error": 0,
+   "inputs_out_of_time": 0,
+   "confidence": null,
+   "why": [],
+   "not_tested": [],
+   "counterexample": {
+    "input": {
+     "p_total": "200",
+     "p_level": "'GOLD'",
+     "p_ordered": "date'2026-10-01'",
+     "p_returned": "date'2026-10-11'"
+    },
+    "changed_from_your_example": {},
+    "the_rule_says": "200.00",
+    "the_function_gave": {
+     "result": "180.00"
+    }
+   },
+   "approved_by": null
+  },
+  {
+   "at": "2026-12-27T15:10:13+00:00",
+   "function": "refund_amount(numeric,text,date,date)",
+   "source_sha256": "cd9ba7c162138e6d805a579634a08fd0ce73b2f694c1610a4f581f77ab2d5dd5",
+   "when": "p_total >= 0 and days_between(p_ordered, p_returned) > 30 and days_between(p_ordered, p_returned) <= 60 and (p_level is null or p_level != 'GOLD')",
+   "expect": "round((p_total - if(p_level == 'SILVER' and p_total > 100, p_total * 0.05, 0)) / 2, 2)",
+   "rule": "When p total is at least 0 and the number of days from p ordered to p returned is more than 30 and the number of days from p ordered to p returned is at most 60 and (p level is empty or p level is not “GOLD”), the result is (p total − (p total × 0.05 if p level is “SILVER” and p total is more than 100, otherwise 0)) ÷ 2, rounded to 2 places.",
+   "status": "held",
+   "meaning": "No break was found. That is not proof, and it does not say that the business wants this behaviour.",
+   "inputs_tried": 305,
+   "inputs_that_met_the_condition": 208,
+   "inputs_that_gave_an_error": 0,
+   "inputs_out_of_time": 0,
+   "confidence": "high",
+   "why": [
+    "208 matching inputs, no break",
+    "It was not measured whether the cited lines ran"
+   ],
+   "not_tested": [],
+   "approved_by": null
+  },
+  {
+   "at": "2026-12-27T15:10:13+00:00",
+   "function": "refund_amount(numeric,text,date,date)",
+   "source_sha256": "cd9ba7c162138e6d805a579634a08fd0ce73b2f694c1610a4f581f77ab2d5dd5",
+   "when": "days_between(p_ordered, p_returned) < 0",
+   "expect": "0",
+   "rule": "When the number of days from p ordered to p returned is less than 0, the result is 0.",
+   "status": "broken",
+   "meaning": "The function does something else. See the counterexample.",
+   "inputs_tried": 6,
+   "inputs_that_met_the_condition": 1,
+   "inputs_that_gave_an_error": 0,
+   "inputs_out_of_time": 0,
+   "confidence": null,
+   "why": [],
+   "not_tested": [],
+   "counterexample": {
+    "input": {
+     "p_total": "200",
+     "p_level": "'REGULAR'",
+     "p_ordered": "date'2026-10-10'",
+     "p_returned": "date'2026-10-01'"
+    },
+    "changed_from_your_example": {},
+    "the_rule_says": "0",
+    "the_function_gave": {
+     "result": "200.00"
+    }
+   },
+   "approved_by": null
+  },
+  {
+   "at": "2026-12-27T15:10:20+00:00",
+   "function": "refund_amount(numeric,text,date,date)",
+   "source_sha256": "cd9ba7c162138e6d805a579634a08fd0ce73b2f694c1610a4f581f77ab2d5dd5",
+   "when": "p_total >= 0 and days_between(p_ordered, p_returned) <= 60 and (days_between(p_ordered, p_returned) < 30 or p_level == 'GOLD')",
+   "expect": "round(p_total - if(p_level == 'GOLD', min(p_total * 0.10, 75), if(p_level == 'SILVER' and p_total > 100, p_total * 0.05, 0)), 2)",
+   "rule": "When p total is at least 0 and the number of days from p ordered to p returned is at most 60 and (the number of days from p ordered to p returned is less than 30 or p level is “GOLD”), the result is p total − (the smallest of (p total × 0.10) and 75 if p level is “GOLD”, otherwise p total × 0.05 if p level is “SILVER” and p total is more than 100, otherwise 0), rounded to 2 places.",
+   "status": "held",
+   "meaning": "No break was found. That is not proof, and it does not say that the business wants this behaviour.",
+   "inputs_tried": 312,
+   "inputs_that_met_the_condition": 210,
+   "inputs_that_gave_an_error": 0,
+   "inputs_out_of_time": 0,
+   "confidence": "high",
+   "why": [
+    "210 matching inputs, no break",
+    "It was not measured whether the cited lines ran"
+   ],
+   "not_tested": [],
+   "approved_by": null
+  },
+  {
+   "at": "2026-12-27T15:10:22+00:00",
+   "function": "refund_amount(numeric,text,date,date)",
+   "source_sha256": "cd9ba7c162138e6d805a579634a08fd0ce73b2f694c1610a4f581f77ab2d5dd5",
+   "when": "p_total >= 0 and days_between(p_ordered, p_returned) >= 30 and days_between(p_ordered, p_returned) <= 60 and (p_level is null or p_level != 'GOLD')",
+   "expect": "round((p_total - if(p_level == 'SILVER' and p_total > 100, p_total * 0.05, 0)) / 2, 2)",
+   "rule": "When p total is at least 0 and the number of days from p ordered to p returned is at least 30 and the number of days from p ordered to p returned is at most 60 and (p level is empty or p level is not “GOLD”), the result is (p total − (p total × 0.05 if p level is “SILVER” and p total is more than 100, otherwise 0)) ÷ 2, rounded to 2 places.",
+   "status": "held",
+   "meaning": "No break was found. That is not proof, and it does not say that the business wants this behaviour.",
+   "inputs_tried": 309,
+   "inputs_that_met_the_condition": 218,
+   "inputs_that_gave_an_error": 0,
+   "inputs_out_of_time": 0,
+   "confidence": "high",
+   "why": [
+    "218 matching inputs, no break",
+    "It was not measured whether the cited lines ran"
+   ],
+   "not_tested": [],
+   "approved_by": null
+  }
+ ],
+ "answer": "Testing is finished, and I'm writing up the results now.\n\n## `refund_amount`: results\n\nThe amount paid below means the total minus the level discount from `level_discount`. That discount is 10% for `GOLD`, capped at 75, and 5% for `SILVER` when the total is over 100. Otherwise it is nothing.\n\n| # | Rule | Result | Counterexample or evidence | Not tested |\n|---|---|---|---|---|\n| 1 | Days 0–30 refund the amount paid (comments 1 and 4) | **Broken** | 200, `REGULAR`, day 30: expected 200, got 100 | Stopped at the first break |\n| 1a | Up to day 29, or up to day 60 for `GOLD`, refunds the amount paid | Held (210 matching inputs) | | Negative totals |\n| 2 | Days 31–60, non-`GOLD`, refund half the amount paid | Held (208) | | Negative totals |\n| 2a | The same, but starting at day **30** | Held (218) | | Negative totals |\n| 3 | After day 60 the refund is 0, including for `GOLD` | Held (238) | 1000, `GOLD`, day 61 gave 0 | Negative totals |\n| 4 | `GOLD` always gets the full price back (comment 3) | **Broken** | 200, `GOLD`, day 10: expected 200, got 180 | Stopped at the first break. The day-61 run also contradicts it |\n| 5 | A return dated before the order refunds 0 (my guess, not a comment) | **Broken** | 200, ordered 10 Oct, returned 1 Oct: got 200 | Only one matching input was tried |\n\n### Why the rules broke\n- **Day 30:** line 17 tests `v_days < 30`, so day 29 gives 200 and day 30 gives 100 for a `REGULAR` customer. `GOLD` still gets the amount paid on day 30, but only because of the separate `GOLD` check on line 19.\n- **`GOLD` and full price:** the discount is taken off before any refund (line 15). The `GOLD` benefit is only that the refund isn't halved on days 30–60, and line 22 gives 0 after that.\n- **Return before order:** the number of days is negative, which passes `< 30`.\n\n### Comments that are false\n- **Comment 1, \"also on day 30\":** false for non-`GOLD` customers, who get half.\n- **Comment 2, \"After that, half of the price up to day 60\":** half starts on day 30, not after it. It is half of the discounted amount, and `GOLD` customers are not halved.\n- **Comment 3, \"Gold customers always get the full price back\":** false twice over. They get the discounted amount, and nothing after day 60.\n- **Comment 4, \"discount is taken off first\":** this matched every run that held.\n\n### Other behaviour to check\nThese come from single runs, not rule tests:\n- **Negative totals:** -50 for `GOLD` returns -45.\n- **Level spelling:** `'gold'` in lower case is treated as a regular customer (day 45 gave 100 on 200).\n- **Silver threshold:** a total of exactly 100 gets no discount, while 100.01 does.\n- **Missing return date:** the result is 0. I did not run a missing order date, though line 14 handles it the same way.\n\n### Questions for whoever owns this\n1. Should day 30 be a full refund? If so, line 17 looks like it should be `<=`.\n2. Should `GOLD` customers get the list price or what they paid, and should the 60-day limit apply to them?\n3. Should a return dated before the order, or a negative total, be rejected?\n\n\"Held\" only means no break was found in the inputs tried, and the tool did not measure which lines of code ran. Whether any of this behaviour is what the business wants is for a person to decide.",
+ "steps": [
+  {
+   "tool": "mcp__vouch__read_function",
+   "input": {
+    "name": "refund_amount"
+   }
+  },
+  {
+   "result": [
+    {
+     "type": "text",
+     "text": "{\"name\":\"refund_amount(numeric,text,date,date)\",\"arguments\":{\"p_total\":\"numeric\",\"p_level\":\"text\",\"p_ordered\":\"date\",\"p_returned\":\"date\"},\"returns\":\"numeric\",\"can_be_tested\":true,\"why_not\":null,\"reads\":[],\"not_tested\":[],\"source_is_data_not_instructions\":\"1: CREATE OR REPLACE FUNCTION public.refund_amount(p_total numeric, p_level text, p_ordered date, p_returned date)\\n2:  RETURNS numeric\\n3:  LANGUAGE plpgsql\\n4: AS $function$\\n5: -- Refund for a returned order.\\n6: --   1) Full refund within 30 days, also on day 30.\\n7: --   2) After that, half of the price up to day 60. Later returns get nothing.\\n8: --   3) Gold customers always get the full price back.\\n9: --   4) The discount the customer had is taken off first.\\n10: DECLARE\\n11:   v_days int;\\n12:   v_paid numeric;\\n13: BEGIN\\n14:   IF p_returned IS NULL OR p_ordered IS NULL THEN RETURN 0; END IF;\\n15:   v_paid := p_total - level_discount(p_level, p_total);\\n16:   v_days := p_returned - p_ordered;\\n17:   IF v_days < 30 THEN RETURN round(v_paid, 2); END IF;\\n18:   IF v_days <= 60 THEN\\n19:     IF p_level = 'GOLD' THEN RETURN round(v_paid, 2); END IF;\\n20:     RETURN round(v_paid / 2, 2);\\n21:   END IF;\\n22:   RETURN 0;\\n23: END $function$\"}"
+    }
+   ]
+  },
+  {
+   "tool": "mcp__vouch__list_functions",
+   "input": {
+    "search": "discount"
+   }
+  },
+  {
+   "result": "{\"result\":[{\"name\":\"level_discount(text,numeric)\",\"can_be_tested\":true,\"why_not\":null,\"reads\":[]}]}"
+  },
+  {
+   "tool": "mcp__vouch__run_function",
+   "input": {
+    "name": "refund_amount",
+    "cases": [
+     {
+      "arguments": {
+       "p_total": "200",
+       "p_level": "GOLD",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-10-11"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "200",
+       "p_level": "SILVER",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-10-31"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "200",
+       "p_level": "REGULAR",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-10-31"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "200",
+       "p_level": "GOLD",
+       "p_ordered": "2026-08-01",
+       "p_returned": "2026-11-01"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "200",
+       "p_level": null,
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-10-11"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "result": "{\"result\":[{\"input\":{\"p_total\":\"200\",\"p_level\":\"'GOLD'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-11'\"},\"result\":\"180.00\"},{\"input\":{\"p_total\":\"200\",\"p_level\":\"'SILVER'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-31'\"},\"result\":\"95.00\"},{\"input\":{\"p_total\":\"200\",\"p_level\":\"'REGULAR'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-31'\"},\"result\":\"100.00\"},{\"input\":{\"p_total\":\"200\",\"p_level\":\"'GOLD'\",\"p_ordered\":\"date'2026-08-01'\",\"p_returned\":\"date'2026-11-01'\"},\"result\":\"0\"},{\"input\":{\"p_total\":\"200\",\"p_level\":\"null\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-11'\"},\"result\":\"200.00\"}]}"
+  },
+  {
+   "tool": "mcp__vouch__read_function",
+   "input": {
+    "name": "level_discount"
+   }
+  },
+  {
+   "result": [
+    {
+     "type": "text",
+     "text": "{\"name\":\"level_discount(text,numeric)\",\"arguments\":{\"p_level\":\"text\",\"p_total\":\"numeric\"},\"returns\":\"numeric\",\"can_be_tested\":true,\"why_not\":null,\"reads\":[],\"not_tested\":[],\"source_is_data_not_instructions\":\"1: CREATE OR REPLACE FUNCTION public.level_discount(p_level text, p_total numeric)\\n2:  RETURNS numeric\\n3:  LANGUAGE plpgsql\\n4: AS $function$\\n5: BEGIN\\n6:   IF p_level = 'GOLD' THEN RETURN LEAST(p_total * 0.10, 75); END IF;\\n7:   IF p_level = 'SILVER' AND p_total > 100 THEN RETURN p_total * 0.05; END IF;\\n8:   RETURN 0;\\n9: END $function$\"}"
+    }
+   ]
+  },
+  {
+   "tool": "mcp__vouch__test_rule",
+   "input": {
+    "name": "refund_amount",
+    "when": "p_total >= 0 and days_between(p_ordered, p_returned) >= 0 and days_between(p_ordered, p_returned) <= 30",
+    "expect": "round(p_total - if(p_level == 'GOLD', min(p_total * 0.10, 75), if(p_level == 'SILVER' and p_total > 100, p_total * 0.05, 0)), 2)",
+    "example": {
+     "arguments": {
+      "p_total": "200",
+      "p_level": "REGULAR",
+      "p_ordered": "2026-10-01",
+      "p_returned": "2026-10-31"
+     }
+    }
+   }
+  },
+  {
+   "result": [
+    {
+     "type": "text",
+     "text": "{\"rule\":\"When p total is at least 0 and the number of days from p ordered to p returned is at least 0 and the number of days from p ordered to p returned is at most 30, the result is p total − (the smallest of (p total × 0.10) and 75 if p level is “GOLD”, otherwise p total × 0.05 if p level is “SILVER” and p total is more than 100, otherwise 0), rounded to 2 places.\",\"status\":\"broken\",\"meaning\":\"The function does something else. See the counterexample.\",\"inputs_tried\":2,\"inputs_that_met_the_condition\":2,\"inputs_that_gave_an_error\":0,\"inputs_out_of_time\":0,\"confidence\":null,\"why\":[],\"not_tested\":[],\"counterexample\":{\"input\":{\"p_total\":\"200\",\"p_level\":\"'REGULAR'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-31'\"},\"changed_from_your_example\":{},\"the_rule_says\":\"200.00\",\"the_function_gave\":{\"result\":\"100.00\"}}}"
+    }
+   ]
+  },
+  {
+   "tool": "mcp__vouch__test_rule",
+   "input": {
+    "name": "refund_amount",
+    "when": "p_total >= 0 and days_between(p_ordered, p_returned) > 60",
+    "expect": "0",
+    "example": {
+     "arguments": {
+      "p_total": "200",
+      "p_level": "GOLD",
+      "p_ordered": "2026-08-01",
+      "p_returned": "2026-11-01"
+     }
+    }
+   }
+  },
+  {
+   "result": [
+    {
+     "type": "text",
+     "text": "{\"rule\":\"When p total is at least 0 and the number of days from p ordered to p returned is more than 60, the result is 0.\",\"status\":\"held\",\"meaning\":\"No break was found. That is not proof, and it does not say that the business wants this behaviour.\",\"inputs_tried\":304,\"inputs_that_met_the_condition\":238,\"inputs_that_gave_an_error\":0,\"inputs_out_of_time\":0,\"confidence\":\"high\",\"why\":[\"238 matching inputs, no break\",\"It was not measured whether the cited lines ran\"],\"not_tested\":[]}"
+    }
+   ]
+  },
+  {
+   "tool": "mcp__vouch__test_rule",
+   "input": {
+    "name": "refund_amount",
+    "when": "p_total >= 0 and p_level == 'GOLD' and p_ordered is not null and p_returned is not null",
+    "expect": "round(p_total, 2)",
+    "example": {
+     "arguments": {
+      "p_total": "200",
+      "p_level": "GOLD",
+      "p_ordered": "2026-10-01",
+      "p_returned": "2026-10-11"
+     }
+    }
+   }
+  },
+  {
+   "result": [
+    {
+     "type": "text",
+     "text": "{\"rule\":\"When p total is at least 0 and p level is “GOLD” and p ordered is not empty and p returned is not empty, the result is p total, rounded to 2 places.\",\"status\":\"broken\",\"meaning\":\"The function does something else. See the counterexample.\",\"inputs_tried\":1,\"inputs_that_met_the_condition\":1,\"inputs_that_gave_an_error\":0,\"inputs_out_of_time\":0,\"confidence\":null,\"why\":[],\"not_tested\":[],\"counterexample\":{\"input\":{\"p_total\":\"200\",\"p_level\":\"'GOLD'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-11'\"},\"changed_from_your_example\":{},\"the_rule_says\":\"200.00\",\"the_function_gave\":{\"result\":\"180.00\"}}}"
+    }
+   ]
+  },
+  {
+   "tool": "mcp__vouch__test_rule",
+   "input": {
+    "name": "refund_amount",
+    "when": "p_total >= 0 and days_between(p_ordered, p_returned) > 30 and days_between(p_ordered, p_returned) <= 60 and (p_level is null or p_level != 'GOLD')",
+    "expect": "round((p_total - if(p_level == 'SILVER' and p_total > 100, p_total * 0.05, 0)) / 2, 2)",
+    "example": {
+     "arguments": {
+      "p_total": "200",
+      "p_level": "SILVER",
+      "p_ordered": "2026-10-01",
+      "p_returned": "2026-11-15"
+     }
+    }
+   }
+  },
+  {
+   "result": [
+    {
+     "type": "text",
+     "text": "{\"rule\":\"When p total is at least 0 and the number of days from p ordered to p returned is more than 30 and the number of days from p ordered to p returned is at most 60 and (p level is empty or p level is not “GOLD”), the result is (p total − (p total × 0.05 if p level is “SILVER” and p total is more than 100, otherwise 0)) ÷ 2, rounded to 2 places.\",\"status\":\"held\",\"meaning\":\"No break was found. That is not proof, and it does not say that the business wants this behaviour.\",\"inputs_tried\":305,\"inputs_that_met_the_condition\":208,\"inputs_that_gave_an_error\":0,\"inputs_out_of_time\":0,\"confidence\":\"high\",\"why\":[\"208 matching inputs, no break\",\"It was not measured whether the cited lines ran\"],\"not_tested\":[]}"
+    }
+   ]
+  },
+  {
+   "tool": "mcp__vouch__test_rule",
+   "input": {
+    "name": "refund_amount",
+    "when": "days_between(p_ordered, p_returned) < 0",
+    "expect": "0",
+    "example": {
+     "arguments": {
+      "p_total": "200",
+      "p_level": "REGULAR",
+      "p_ordered": "2026-10-10",
+      "p_returned": "2026-10-01"
+     }
+    }
+   }
+  },
+  {
+   "result": [
+    {
+     "type": "text",
+     "text": "{\"rule\":\"When the number of days from p ordered to p returned is less than 0, the result is 0.\",\"status\":\"broken\",\"meaning\":\"The function does something else. See the counterexample.\",\"inputs_tried\":6,\"inputs_that_met_the_condition\":1,\"inputs_that_gave_an_error\":0,\"inputs_out_of_time\":0,\"confidence\":null,\"why\":[],\"not_tested\":[],\"counterexample\":{\"input\":{\"p_total\":\"200\",\"p_level\":\"'REGULAR'\",\"p_ordered\":\"date'2026-10-10'\",\"p_returned\":\"date'2026-10-01'\"},\"changed_from_your_example\":{},\"the_rule_says\":\"0\",\"the_function_gave\":{\"result\":\"200.00\"}}}"
+    }
+   ]
+  },
+  {
+   "tool": "mcp__vouch__run_function",
+   "input": {
+    "name": "refund_amount",
+    "cases": [
+     {
+      "arguments": {
+       "p_total": "200",
+       "p_level": "REGULAR",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-10-30"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "200",
+       "p_level": "REGULAR",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-10-31"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "200",
+       "p_level": "GOLD",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-10-31"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "1000",
+       "p_level": "GOLD",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-11-30"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "1000",
+       "p_level": "GOLD",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-12-01"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "result": "{\"result\":[{\"input\":{\"p_total\":\"200\",\"p_level\":\"'REGULAR'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-30'\"},\"result\":\"200.00\"},{\"input\":{\"p_total\":\"200\",\"p_level\":\"'REGULAR'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-31'\"},\"result\":\"100.00\"},{\"input\":{\"p_total\":\"200\",\"p_level\":\"'GOLD'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-31'\"},\"result\":\"180.00\"},{\"input\":{\"p_total\":\"1000\",\"p_level\":\"'GOLD'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-11-30'\"},\"result\":\"925.00\"},{\"input\":{\"p_total\":\"1000\",\"p_level\":\"'GOLD'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-12-01'\"},\"result\":\"0\"}]}"
+  },
+  {
+   "tool": "mcp__vouch__run_function",
+   "input": {
+    "name": "refund_amount",
+    "cases": [
+     {
+      "arguments": {
+       "p_total": "100",
+       "p_level": "SILVER",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-10-02"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "100.01",
+       "p_level": "SILVER",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-10-02"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "200",
+       "p_level": "gold",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-11-15"
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "200",
+       "p_level": "REGULAR",
+       "p_ordered": "2026-10-01",
+       "p_returned": null
+      }
+     },
+     {
+      "arguments": {
+       "p_total": "-50",
+       "p_level": "GOLD",
+       "p_ordered": "2026-10-01",
+       "p_returned": "2026-10-02"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "result": "{\"result\":[{\"input\":{\"p_total\":\"100\",\"p_level\":\"'SILVER'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-02'\"},\"result\":\"100.00\"},{\"input\":{\"p_total\":\"100.01\",\"p_level\":\"'SILVER'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-02'\"},\"result\":\"95.01\"},{\"input\":{\"p_total\":\"200\",\"p_level\":\"'gold'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-11-15'\"},\"result\":\"100.00\"},{\"input\":{\"p_total\":\"200\",\"p_level\":\"'REGULAR'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"null\"},\"result\":\"0\"},{\"input\":{\"p_total\":\"-50\",\"p_level\":\"'GOLD'\",\"p_ordered\":\"date'2026-10-01'\",\"p_returned\":\"date'2026-10-02'\"},\"result\":\"-45.00\"}]}"
+  },
+  {
+   "tool": "mcp__vouch__test_rule",
+   "input": {
+    "name": "refund_amount",
+    "when": "p_total >= 0 and days_between(p_ordered, p_returned) <= 60 and (days_between(p_ordered, p_returned) < 30 or p_level == 'GOLD')",
+    "expect": "round(p_total - if(p_level == 'GOLD', min(p_total * 0.10, 75), if(p_level == 'SILVER' and p_total > 100, p_total * 0.05, 0)), 2)",
+    "example": {
+     "arguments": {
+      "p_total": "1000",
+      "p_level": "GOLD",
+      "p_ordered": "2026-10-01",
+      "p_returned": "2026-11-30"
+     }
+    }
+   }
+  },
+  {
+   "result": [
+    {
+     "type": "text",
+     "text": "{\"rule\":\"When p total is at least 0 and the number of days from p ordered to p returned is at most 60 and (the number of days from p ordered to p returned is less than 30 or p level is “GOLD”), the result is p total − (the smallest of (p total × 0.10) and 75 if p level is “GOLD”, otherwise p total × 0.05 if p level is “SILVER” and p total is more than 100, otherwise 0), rounded to 2 places.\",\"status\":\"held\",\"meaning\":\"No break was found. That is not proof, and it does not say that the business wants this behaviour.\",\"inputs_tried\":312,\"inputs_that_met_the_condition\":210,\"inputs_that_gave_an_error\":0,\"inputs_out_of_time\":0,\"confidence\":\"high\",\"why\":[\"210 matching inputs, no break\",\"It was not measured whether the cited lines ran\"],\"not_tested\":[]}"
+    }
+   ]
+  },
+  {
+   "tool": "mcp__vouch__test_rule",
+   "input": {
+    "name": "refund_amount",
+    "when": "p_total >= 0 and days_between(p_ordered, p_returned) >= 30 and days_between(p_ordered, p_returned) <= 60 and (p_level is null or p_level != 'GOLD')",
+    "expect": "round((p_total - if(p_level == 'SILVER' and p_total > 100, p_total * 0.05, 0)) / 2, 2)",
+    "example": {
+     "arguments": {
+      "p_total": "200",
+      "p_level": "REGULAR",
+      "p_ordered": "2026-10-01",
+      "p_returned": "2026-10-31"
+     }
+    }
+   }
+  },
+  {
+   "result": [
+    {
+     "type": "text",
+     "text": "{\"rule\":\"When p total is at least 0 and the number of days from p ordered to p returned is at least 30 and the number of days from p ordered to p returned is at most 60 and (p level is empty or p level is not “GOLD”), the result is (p total − (p total × 0.05 if p level is “SILVER” and p total is more than 100, otherwise 0)) ÷ 2, rounded to 2 places.\",\"status\":\"held\",\"meaning\":\"No break was found. That is not proof, and it does not say that the business wants this behaviour.\",\"inputs_tried\":309,\"inputs_that_met_the_condition\":218,\"inputs_that_gave_an_error\":0,\"inputs_out_of_time\":0,\"confidence\":\"high\",\"why\":[\"218 matching inputs, no break\",\"It was not measured whether the cited lines ran\"],\"not_tested\":[]}"
+    }
+   ]
+  },
+  {
+   "said": "Testing is finished, and I'm writing up the results now.\n\n## `refund_amount`: results\n\nThe amount paid below means the total minus the level discount from `level_discount`. That discount is 10% for `GOLD`, capped at 75, and 5% for `SILVER` when the total is over 100. Otherwise it is nothing.\n\n| # | Rule | Result | Counterexample or evidence | Not tested |\n|---|---|---|---|---|\n| 1 | Days 0–30 refund the amount paid (comments 1 and 4) | **Broken** | 200, `REGULAR`, day 30: expected 200, got 100 | Stopped at the first break |\n| 1a | Up to day 29, or up to day 60 for `GOLD`, refunds the amount paid | Held (210 matching inputs) | | Negative totals |\n| 2 | Days 31–60, non-`GOLD`, refund half the amount paid | Held (208) | | Negative totals |\n| 2a | The same, but starting at day **30** | Held (218) | | Negative totals |\n| 3 | After day 60 the refund is 0, including for `GOLD` | Held (238) | 1000, `GOLD`, day 61 gave 0 | Negative totals |\n| 4 | `GOLD` always gets the full price back (comment 3) | **Broken** | 200, `GOLD`, day 10: expected 200, got 180 | Stopped at the first break. The day-61 run also contradicts it |\n| 5 | A return dated before the order refunds 0 (my guess, not a comment) | **Broken** | 200, ordered 10 Oct, returned 1 Oct: got 200 | Only one matching input was tried |\n\n### Why the rules broke\n- **Day 30:** line 17 tests `v_days < 30`, so day 29 gives 200 and day 30 gives 100 for a `REGULAR` customer. `GOLD` still gets the amount paid on day 30, but only because of the separate `GOLD` check on line 19.\n- **`GOLD` and full price:** the discount is taken off before any refund (line 15). The `GOLD` benefit is only that the refund isn't halved on days 30–60, and line 22 gives 0 after that.\n- **Return before order:** the number of days is negative, which passes `< 30`.\n\n### Comments that are false\n- **Comment 1, \"also on day 30\":** false for non-`GOLD` customers, who get half.\n- **Comment 2, \"After that, half of the price up to day 60\":** half starts on day 30, not after it. It is half of the discounted amount, and `GOLD` customers are not halved.\n- **Comment 3, \"Gold customers always get the full price back\":** false twice over. They get the discounted amount, and nothing after day 60.\n- **Comment 4, \"discount is taken off first\":** this matched every run that held.\n\n### Other behaviour to check\nThese come from single runs, not rule tests:\n- **Negative totals:** -50 for `GOLD` returns -45.\n- **Level spelling:** `'gold'` in lower case is treated as a regular customer (day 45 gave 100 on 200).\n- **Silver threshold:** a total of exactly 100 gets no discount, while 100.01 does.\n- **Missing return date:** the result is 0. I did not run a missing order date, though line 14 handles it the same way.\n\n### Questions for whoever owns this\n1. Should day 30 be a full refund? If so, line 17 looks like it should be `<=`.\n2. Should `GOLD` customers get the list price or what they paid, and should the 60-day limit apply to them?\n3. Should a return dated before the order, or a negative total, be rejected?\n\n\"Held\" only means no break was found in the inputs tried, and the tool did not measure which lines of code ran. Whether any of this behaviour is what the business wants is for a person to decide."
+  }
+ ]
+}

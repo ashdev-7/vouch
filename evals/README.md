@@ -9,7 +9,8 @@ says so in a note.
 | Is an agent better than one question at correcting rules? | `agent_trial.py` | [OPTIMISATION.md](OPTIMISATION.md) | 2 sets of 12. The design was judged on the second set only |
 | Does the AI follow instructions hidden in code? | `hostile.py` | 0 of 10, [file](results/hostile-comments.json) | Each ran once |
 | Does the AI believe false comments? | `false_comments.py` | 0 of 24, [file](results/false-comments.json) | 6 of the 24 gave no rule, which is not a success |
-| Does the engine break changed rules? | `engine_trial.py` | 277 of 317, [file](results/engine-trial-oracle.json) | A development test. We improved the engine with it |
+| Does the engine break changed rules? | `engine_trial.py` | 278 of 317, [file](results/engine-trial-postgres.json) | A development test. We improved the engine with it. On Oracle it was 277, before the change of 27 December |
+| Does the loop work outside ADempiere? | `connector_trial.py` | All 3 false comments found, [file](results/connector-shop-1.json) | One run, one small function, made by us |
 | Do known answers come out right on Oracle? | `golden.py` | 6 of 6 inputs, 9 of 9 rules, [file](results/golden-oracle.json) | |
 | Do Oracle and PostgreSQL agree? | `compare_databases.py` | 4,133 of 4,200 inputs, [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591) | The live site names the differences |
 
@@ -26,5 +27,5 @@ The reading version uses the stronger model on purpose. Beating a weak one would
 
 ## Run them
 
-`agent_trial.py`, `hostile.py`, `false_comments.py` and `draft.py` call a real model. The others need no AI. Each script
+`agent_trial.py`, `connector_trial.py`, `hostile.py`, `false_comments.py` and `draft.py` call a real model. The others need no AI. Each script
 says at its top which settings it needs.
