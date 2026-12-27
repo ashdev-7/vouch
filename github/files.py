@@ -48,6 +48,8 @@ def rule_file(rule: dict) -> str:
     }
     if rule.get("tool"):
         front["written_by"], front["original_name"] = rule["tool"], rule["claim_name"]
+    if rule["scope"]:
+        front["scope"] = rule["scope"]
     if rule["not_tested"]:
         front["not_tested"] = rule["not_tested"]
     here = "" if oracle_verified(rule) else ", not checked on Oracle"
@@ -64,6 +66,7 @@ def rule_file(rule: dict) -> str:
             f"**Evidence:** no break found in {rule['applicable']} matching inputs, out of {rule['tries']} tried. "
             f"Tested on {rule['tested_on']}{here}. This is not a proof.",
             "",
+            *([f"**Scope:** {one_line('. '.join(rule['scope']))}.", ""] if rule["scope"] else []),
             *(["**Not tested, so the rule could still be wrong here:**", "", *limits, ""] if limits else []),
             f"**Reason for approval:** {one_line(rule['reason'])}",
             "",

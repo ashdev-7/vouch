@@ -1,9 +1,11 @@
 """Everything that the code reads is either changed by our tests or named as not tested."""
 
+from datetime import date
+
 import pytest
 
-from core.blind import blind_spots, found, problems, unexplained
-from core.harness import Limit, harnesses
+from core.blind import blind_spots, found, problems, scope_of, unexplained
+from core.harness import Limit, base_case, harnesses
 from core.language import parse
 from core.sources import CACHE
 
@@ -43,3 +45,17 @@ def test_limits_are_well_written(name):
         assert isinstance(limit, Limit) and not limit.about.endswith(".")
         parse(limit.matters_if, set(harness.variables))
         assert limit.effect == "unknown" or limit.matters_if == "true"
+
+
+def test_scope_limits_reach_the_rule():
+    """The audit's S7: "paid = the two allocations" passed every test, and nobody was told that there were only two."""
+    harness = harnesses()["invoicePaid"]
+    assert any("exactly two allocations" in text for text in scope_of(harness))
+    assert any("more than two" in text for text in blind_spots(harness, [base_case(harness, date(2026, 12, 27))]))
+
+
+@pytest.mark.parametrize("name", ["invoicePaid", "paymentAllocated", "invoiceOpen", "paymentAvailable"])
+def test_a_unit_that_adds_up_rows_says_how_many_were_tried(name):
+    harness = harnesses()[name]
+    env = base_case(harness, date(2026, 12, 27))
+    assert any("allocation" in text and "Another number of" in text for text in blind_spots(harness, [env]))

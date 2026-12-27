@@ -325,3 +325,16 @@ def test_one_postgres_attempt_is_enough_to_lose_oracle_verified(finished):
     approver.post(f"{address}/publish")
     [text] = [t for name, t in site.hub.files.items() if name.startswith("rules/")]
     assert "oracle_verified: false" in text
+
+
+def test_scope_needs_a_tick_and_is_published(finished):
+    site, address = finished
+    rule, approver = rules(site)["Discount on the lines total"], site.browser("approver")
+    assert "an invoice that exists" in rule["scope"][0]
+    site.db.run("UPDATE rule SET not_tested = '[]', verdict = 'SUPPORTED_WITHIN_TESTED_DOMAIN'")
+    refused = decide(approver, rule)
+    assert refused.status_code == 422 and "what was not tested" in refused.text
+    assert decide(approver, rule, checked="yes").status_code == 303
+    approver.post(f"{address}/publish")
+    [text] = [t for name, t in site.hub.files.items() if name.startswith("rules/")]
+    assert "an invoice that exists" in text

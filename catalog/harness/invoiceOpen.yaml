@@ -42,6 +42,7 @@ not_tested:
   - about: Rules here are about an invoice that exists, with one allocation and two instalments. The first is due on 1 February 2026
     covers: [argument P_C_INVOICE_ID]
     effect: scope
+  - about: Another number of allocations, such as none or more than one. The code adds them all up
   - about: Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals
     covers: [C_CURRENCY.ISEURO, C_CURRENCY.*EMU*, C_CURRENCY.STDPRECISION, C_CONVERSION*, C_ALLOCATIONHDR.DATETRX]
     matters_if: "currency != invoice_currency"

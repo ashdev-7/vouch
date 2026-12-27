@@ -16,7 +16,7 @@ FILE = ROOT / "evals" / "recorded" / "run.json"
 RULE = (
     "id", "parent_id", "version", "title", "kind", "when_expr", "target", "expect_expr", "sentence", "cites",
     "origin", "status", "verdict", "verdict_why", "tries", "applicable", "not_tested", "created_at", "claim_id",
-    "database",
+    "database", "scope",
 )  # fmt: skip
 CLAIM = ("id", "position", "tool", "name", "wording", "line_start", "line_end", "their_confidence")
 STEP = ("rule_id", "about", "turn", "action", "why", "seen", "created_at")

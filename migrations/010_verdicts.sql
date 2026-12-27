@@ -9,3 +9,5 @@ ALTER TABLE rule RENAME COLUMN confidence_why TO verdict_why;
 -- Which database gave the result. Empty for older results, which therefore never count as checked on Oracle.
 ALTER TABLE rule ADD COLUMN database text CHECK (database IN ('oracle', 'postgres'));
 ALTER TABLE attempt ADD COLUMN database text CHECK (database IN ('oracle', 'postgres'));
+-- Which cases the rule is about at all. Like not_tested, the approver confirms it and the file repeats it.
+ALTER TABLE rule ADD COLUMN scope jsonb NOT NULL DEFAULT '[]';

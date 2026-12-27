@@ -33,6 +33,11 @@ def blind_spots(harness: Harness, matching: list[dict]) -> list[str]:
     return known + [f"Never changed in our tests: {spot}" for spot in unexplained(harness)]
 
 
+def scope_of(harness: Harness) -> list[str]:
+    """Which cases the rules of this unit are about at all, for example an invoice that exists."""
+    return [limit.about for limit in harness.not_tested if limit.effect == "scope"]
+
+
 def gaps_of(rule: ParsedRule, harness: Harness, verdict: Verdict, today: date) -> list[str]:
     """Everything that could still make this rule wrong: what our tests never change, and parts of the rule that no
     input reached. A broken rule was stopped at its first break, so its unreached parts say nothing."""

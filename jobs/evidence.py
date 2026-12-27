@@ -8,7 +8,7 @@ from datetime import date
 from psycopg.types.json import Jsonb
 
 from app.db import Database, audit
-from core.blind import gaps_of
+from core.blind import gaps_of, scope_of
 from core.confidence import verdict_of
 from core.harness import Harness
 from core.judge import Outcome, ParsedRule, Verdict
@@ -116,7 +116,7 @@ def save_verdict(
             )  # fmt: skip
         tx.execute(
             "UPDATE rule SET status = %s, verdict = %s, verdict_why = %s, tries = %s, applicable = %s, "
-            "not_tested = %s, database = %s "
+            "not_tested = %s, database = %s, scope = %s "
             "WHERE id = %s AND status IN ('draft', 'testable')",
             [
                 verdict.status,
@@ -126,6 +126,7 @@ def save_verdict(
                 verdict.applicable,
                 Jsonb(not_tested),
                 database,
+                Jsonb(scope_of(harness)),
                 rule["id"],
             ],
         )
