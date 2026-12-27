@@ -8,10 +8,10 @@ from datetime import date
 from psycopg.types.json import Jsonb
 
 from app.db import Database, audit
-from core.blind import blind_spots
+from core.blind import gaps_of
 from core.confidence import confidence
 from core.harness import Harness
-from core.judge import Outcome, Verdict
+from core.judge import Outcome, ParsedRule, Verdict
 from core.values import cache_key, from_json, pack, to_json, unpack
 from jobs.queue import hold
 
@@ -87,12 +87,14 @@ def save_verdict(
     job: dict,
     harness: Harness,
     rule: dict,
+    parsed: ParsedRule,
+    today: date,
     verdict: Verdict,
     translation: list[str] | None = None,
     differs: Iterable[str] = (),
 ) -> None:
     """The rule's status, confidence and evidence, in one transaction. differs: how the tested code differs."""
-    not_tested = [*differs, *blind_spots(harness, [check.env for check in verdict.checks])]
+    not_tested = [*differs, *gaps_of(parsed, harness, verdict, today)]
     level, why = confidence(verdict, rule["version"] - 1, translation=translation, not_tested=not_tested)
     if verdict.timeouts:
         why = [*why, f"{verdict.timeouts} inputs ran out of time and were left out"]

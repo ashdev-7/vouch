@@ -8,7 +8,7 @@ It does not judge itself: an answer must fit every result seen so far, and is th
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import InvalidOperation
 
 from ai.client import AiClient, AiError
 from ai.extract import escape, problem_with, unit_text
@@ -17,7 +17,7 @@ from ai.schemas import Change, RuleOut, StepOut
 from core.harness import Harness, base_case, fits_column
 from core.judge import NO_NUMBER, Outcome, agrees, differences, parse_rule
 from core.language import CannotTest, evaluate
-from core.values import show
+from core.values import plain, read_text, show
 
 MODEL, PROMPT = "claude-sonnet-5-6", "investigate-v1"
 MAX_TURNS, MAX_INPUTS, MAX_SHOWN = 6, 5, 3
@@ -148,15 +148,10 @@ def read_value(harness: Harness, change: Change):
             raise ValueError(f"{change.name} cannot be null")
         return None
     try:
-        value = {"number": Decimal, "date": date.fromisoformat, "text": str}[variable.type](text)
+        value = read_text(text, variable.type)
     except (InvalidOperation, ValueError):
-        raise ValueError(f"{text[:40]} is not a {variable.type}") from None
-    sensible = {
-        "number": lambda v: v.is_finite() and abs(v) < 10**9 and v == round(v, 6),
-        "date": lambda v: 1950 <= v.year <= 2100,
-        "text": lambda v: 0 < len(v) <= 40 and v.isprintable() and v == v.rstrip(),
-    }[variable.type]
-    if not sensible(value) or not fits_column(variable, value):
+        raise ValueError(f"{text[:40]} is not a sensible {variable.type}") from None
+    if not fits_column(variable, value):
         raise ValueError(f"{text[:40]} does not fit {change.name}")
     return value
 
@@ -203,12 +198,3 @@ def result(outcome: Outcome) -> str:
     if outcome.kind == "app_error":
         return "an error" if outcome.error == NO_NUMBER else f"error {outcome.error}"
     return ", ".join(f"{name} = {plain(value)}" for name, value in outcome.values.items())
-
-
-def plain(value) -> str:
-    """As in the rule language, so that the agent can copy it."""
-    if isinstance(value, date):
-        return f"date'{value}'"
-    if isinstance(value, str):
-        return f"'{value}'"
-    return "null" if value is None else f"{value:f}" if isinstance(value, Decimal) else str(value)

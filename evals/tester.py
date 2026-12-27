@@ -5,7 +5,7 @@ import os
 import sys
 from datetime import date
 
-from core.blind import blind_spots
+from core.blind import gaps_of
 from core.confidence import confidence
 from core.harness import Harness, base_case, harnesses, source_text, units
 from core.inputs import LIMIT
@@ -80,7 +80,7 @@ class Tester:
         found |= {"applicable": verdict.applicable, "database_runs": self.runs - runs}
         if verdict.status != "cannot_test":
             harness = harnesses()[rule["unit"]]
-            found["not_tested"] = blind_spots(harness, [check.env for check in verdict.checks])
+            found["not_tested"] = gaps_of(parse_rule(rule, harness), harness, verdict, self.sandbox(rule["unit"])[1])
             found["confidence"] = confidence(verdict, 0, not_tested=found["not_tested"])[0]
             found["sentence"] = sentence(parse_rule(rule, harness), harness)
         for check in verdict.checks:

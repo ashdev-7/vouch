@@ -45,6 +45,7 @@ class Variable(Strict):
     values: list[Any]
     nullable: bool = False
     step: Decimal = Decimal(1)
+    whole: bool = False  # an argument that takes whole numbers only
     set: str | None = None
     arg: str | None = None
 
@@ -204,7 +205,9 @@ def place(text: str) -> tuple[str, Column, str, int]:
 
 def fits_column(variable: Variable, value) -> bool:
     """A value the column would silently round or refuse would make a true rule look broken."""
-    if variable.set is None or value is None:
+    if value is None or (variable.whole and value != value.to_integral_value()):
+        return value is None
+    if variable.set is None:
         return True
     column = place(variable.set)[1]
     if isinstance(value, Decimal) and column.size:

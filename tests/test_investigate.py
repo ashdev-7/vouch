@@ -78,7 +78,7 @@ def test_values_that_are_not_allowed_never_reach_the_database(db):
 
 @pytest.mark.parametrize(("name", "value"), [("doc_date", "0001-01-01"), ("line_basis", ""), ("line_basis", "\0")])
 def test_strange_values_are_refused(name, value):
-    with pytest.raises(ValueError, match="does not fit"):
+    with pytest.raises(ValueError, match="does not fit|not a sensible"):
         read_value(harnesses()[UNIT], Change(name=name, value=value))
 
 

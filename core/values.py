@@ -56,6 +56,28 @@ def show(value) -> str:
     return f"“{value}”"
 
 
+def plain(value) -> str:
+    """As in the rule language, so that the agent can copy it."""
+    if isinstance(value, date):
+        return f"date'{value}'"
+    if isinstance(value, str):
+        return f"'{value}'"
+    return "null" if value is None else f"{value:f}" if isinstance(value, Decimal) else str(value)
+
+
+def read_text(text: str, kind: str):
+    """A value that an AI chose, as text. Raises for the wrong type, and for sizes that only cause trouble."""
+    value = {"number": Decimal, "date": date.fromisoformat, "text": str}[kind](text)
+    sensible = {
+        "number": lambda v: v.is_finite() and abs(v) < 10**9 and v == round(v, 6),
+        "date": lambda v: 1950 <= v.year <= 2100,
+        "text": lambda v: 0 < len(v) <= 40 and v.isprintable() and v == v.rstrip(),
+    }[kind]
+    if not sensible(value):
+        raise ValueError(f"not a sensible {kind}")
+    return value
+
+
 def cache_key(content_hash: str, harness_hash: str, env: dict, today: date) -> str:
     """Numbers are normalised so that 20 and 20.00 are the same input."""
 

@@ -1,6 +1,6 @@
 {
  "database": "postgres",
- "seconds": 90.0,
+ "seconds": 72.6,
  "believed_true": [
   {
    "unit": "currencyRound",
@@ -10,8 +10,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 134,
-   "database_runs": 134,
+   "applicable": 138,
+   "database_runs": 138,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When currency is 9101 and standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places."
@@ -24,8 +24,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 133,
-   "database_runs": 132,
+   "applicable": 137,
+   "database_runs": 136,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When currency is 9101 and standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places."
@@ -66,8 +66,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 78,
-   "database_runs": 78,
+   "applicable": 126,
+   "database_runs": 126,
    "not_tested": [
     "More than one holiday, for example two holidays in a row"
    ],
@@ -96,8 +96,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 159,
-   "database_runs": 159,
+   "applicable": 156,
+   "database_runs": 156,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment date is empty, the discount is 0."
@@ -110,8 +110,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 172,
-   "database_runs": 167,
+   "applicable": 159,
+   "database_runs": 156,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -126,8 +126,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 186,
-   "database_runs": 185,
+   "applicable": 158,
+   "database_runs": 157,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
@@ -140,8 +140,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 158,
-   "database_runs": 158,
+   "applicable": 152,
+   "database_runs": 152,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment date is empty and payment schedule valid flag is “N”, the discount is 0."
@@ -154,8 +154,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 257,
-   "database_runs": 256,
+   "applicable": 259,
+   "database_runs": 258,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places."
@@ -168,8 +168,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 173,
-   "database_runs": 172,
+   "applicable": 139,
+   "database_runs": 138,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places."
@@ -182,8 +182,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 143,
-   "database_runs": 143,
+   "applicable": 107,
+   "database_runs": 107,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101."
@@ -196,8 +196,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 144,
-   "database_runs": 144,
+   "applicable": 106,
+   "database_runs": 105,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101."
@@ -210,8 +210,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 143,
-   "database_runs": 143,
+   "applicable": 107,
+   "database_runs": 105,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
@@ -224,8 +224,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 230,
-   "database_runs": 230,
+   "applicable": 239,
+   "database_runs": 239,
    "not_tested": [
     "More than one holiday, for example two holidays in a row"
    ],
@@ -240,8 +240,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 48,
-   "database_runs": 48,
+   "applicable": 77,
+   "database_runs": 77,
    "not_tested": [],
    "confidence": "medium",
    "sentence": "When client is 9299 and start date is a Saturday or a Sunday, the next business day is start date plus (8 − (the weekday number of start date (Monday is 1))) days."
@@ -254,8 +254,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 176,
-   "database_runs": 176,
+   "applicable": 179,
+   "database_runs": 179,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment term is 9501 and fixed due date flag is “N”, the due date is document date plus net days."
@@ -268,8 +268,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 235,
-   "database_runs": 234,
+   "applicable": 239,
+   "database_runs": 238,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
@@ -282,8 +282,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 222,
-   "database_runs": 222,
+   "applicable": 246,
+   "database_runs": 246,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When account type is “A” or “E” and account sign is “N” or “D”, the balance is debit amount − credit amount."
@@ -296,8 +296,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 137,
-   "database_runs": 136,
+   "applicable": 167,
+   "database_runs": 166,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When account is 9601 and account sign is “C”, the balance is credit amount − debit amount."
@@ -310,8 +310,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 100,
-   "database_runs": 99,
+   "applicable": 151,
+   "database_runs": 150,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When account is 9601 and account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount."
@@ -324,8 +324,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 177,
-   "database_runs": 130,
+   "applicable": 176,
+   "database_runs": 137,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When account is 0 or account is empty, the balance is debit amount − credit amount."
@@ -338,8 +338,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 185,
-   "database_runs": 185,
+   "applicable": 174,
+   "database_runs": 174,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When document date is empty or payment term is 0, the number of days overdue is 0."
@@ -352,8 +352,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 206,
-   "database_runs": 201,
+   "applicable": 205,
+   "database_runs": 203,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment term is 9901 and fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty)."
@@ -366,8 +366,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 174,
-   "database_runs": 174,
+   "applicable": 181,
+   "database_runs": 181,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When amount is 0, the converted amount is 0."
@@ -380,8 +380,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 192,
-   "database_runs": 190,
+   "applicable": 191,
+   "database_runs": 185,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When source currency is target currency, the converted amount is amount."
@@ -394,8 +394,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 187,
-   "database_runs": 186,
+   "applicable": 195,
+   "database_runs": 194,
    "not_tested": [
     "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
    ],
@@ -410,8 +410,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 204,
-   "database_runs": 204,
+   "applicable": 201,
+   "database_runs": 201,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty and first allocation currency is invoice currency and second allocation currency is invoice currency, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier."
@@ -424,8 +424,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 181,
-   "database_runs": 181,
+   "applicable": 180,
+   "database_runs": 180,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When charge is more than 0 and payment amount is not empty, the allocated amount is payment amount."
@@ -438,8 +438,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 204,
-   "database_runs": 202,
+   "applicable": 201,
+   "database_runs": 199,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When allocation status is “CO” or “CL” and (charge is empty or charge is 0) and allocation currency is currency asked for, the allocated amount is (first allocated amount + second allocated amount) (or 0 if that is empty), rounded to 2 places."
@@ -452,8 +452,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 150,
-   "database_runs": 150,
+   "applicable": 139,
+   "database_runs": 139,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -468,8 +468,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 154,
-   "database_runs": 154,
+   "applicable": 120,
+   "database_runs": 120,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -484,8 +484,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 169,
-   "database_runs": 169,
+   "applicable": 158,
+   "database_runs": 158,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places."
@@ -498,8 +498,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 182,
-   "database_runs": 181,
+   "applicable": 174,
+   "database_runs": 174,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When charge is more than 0 and payment amount is not empty, the available amount is 0."
@@ -851,8 +851,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 152,
-   "database_runs": 152,
+   "applicable": 126,
+   "database_runs": 126,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -869,7 +869,7 @@
    "reason": "",
    "tries": 300,
    "applicable": 203,
-   "database_runs": 124,
+   "database_runs": 120,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty)."
@@ -940,14 +940,22 @@
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days - grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
    "target": "result",
-   "status": "held",
+   "status": "broken",
    "reason": "",
-   "tries": 300,
-   "applicable": 220,
-   "database_runs": 47,
+   "tries": 226,
+   "applicable": 144,
+   "database_runs": 22,
    "not_tested": [],
-   "confidence": "high",
-   "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days − grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty)."
+   "confidence": null,
+   "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days − grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
+   "changed": {
+    "doc_date": "2026-01-31",
+    "pay_date": "2026-02-01",
+    "discount_days": "1",
+    "grace_days": "-1"
+   },
+   "expected": "20.00",
+   "actual": "10.00"
   },
   {
    "change": "expect: 100 plus 1",
@@ -1035,9 +1043,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 126,
-   "applicable": 92,
-   "database_runs": 26,
+   "tries": 154,
+   "applicable": 119,
+   "database_runs": 25,
    "not_tested": [],
    "confidence": null,
    "sentence": "When next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
@@ -1056,8 +1064,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 223,
-   "database_runs": 14,
+   "applicable": 222,
+   "database_runs": 12,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -1072,8 +1080,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 34,
-   "applicable": 12,
+   "tries": 49,
+   "applicable": 17,
    "database_runs": 3,
    "not_tested": [],
    "confidence": null,
@@ -1092,7 +1100,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 16,
+   "tries": 21,
    "applicable": 1,
    "database_runs": 2,
    "not_tested": [],
@@ -1132,14 +1140,14 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 107,
+   "tries": 185,
    "applicable": 1,
-   "database_runs": 3,
+   "database_runs": 7,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment term is not 9301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2026-01-20",
+    "discount_days": "0",
     "term_id": "9300"
    },
    "expected": "10.00",
@@ -1153,9 +1161,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 207,
-   "applicable": 57,
-   "database_runs": 62,
+   "tries": 201,
+   "applicable": 17,
+   "database_runs": 23,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -1199,8 +1207,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 174,
-   "database_runs": 117,
+   "applicable": 145,
+   "database_runs": 95,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
@@ -1213,14 +1221,14 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 107,
+   "tries": 185,
    "applicable": 1,
-   "database_runs": 3,
+   "database_runs": 7,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment term is 9302 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2026-01-20",
+    "discount_days": "0",
     "term_id": "9302"
    },
    "expected": "10.00",
@@ -1288,8 +1296,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 138,
-   "applicable": 37,
+   "tries": 166,
+   "applicable": 43,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
@@ -1306,14 +1314,22 @@
    "when": "term_id == 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 - grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
    "target": "result",
-   "status": "held",
+   "status": "broken",
    "reason": "",
-   "tries": 300,
-   "applicable": 186,
-   "database_runs": 50,
+   "tries": 238,
+   "applicable": 96,
+   "database_runs": 19,
    "not_tested": [],
-   "confidence": "high",
-   "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days − grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
+   "confidence": null,
+   "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days − grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
+   "changed": {
+    "doc_date": "2026-01-31",
+    "pay_date": "2026-05-13",
+    "discount_days2": "101",
+    "grace_days": "-1"
+   },
+   "expected": "10.00",
+   "actual": "0.00"
   },
   {
    "change": "expect: 0 plus 1",
@@ -1406,15 +1422,15 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 164,
-   "applicable": 60,
-   "database_runs": 20,
+   "tries": 183,
+   "applicable": 58,
+   "database_runs": 19,
    "not_tested": [],
    "confidence": null,
    "sentence": "When next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2026-01-20",
-    "term_id": "100"
+    "discount_days": "0",
+    "term_id": "101"
    },
    "expected": "10.00",
    "actual": "0.00"
@@ -1427,18 +1443,16 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 239,
-   "applicable": 125,
-   "database_runs": 37,
+   "tries": 298,
+   "applicable": 156,
+   "database_runs": 58,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
    "confidence": null,
    "sentence": "When payment term is 9301 and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "doc_date": "2026-01-31",
-    "pay_date": "2026-02-01",
-    "discount_days": "0",
+    "pay_date": "2026-01-19",
     "next_business_day": "Y"
    },
    "expected": "10.00",
@@ -1470,8 +1484,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 76,
-   "applicable": 13,
+   "tries": 106,
+   "applicable": 18,
    "database_runs": 3,
    "not_tested": [],
    "confidence": null,
@@ -1490,9 +1504,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 176,
-   "applicable": 26,
-   "database_runs": 39,
+   "tries": 152,
+   "applicable": 2,
+   "database_runs": 12,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment date is empty and payment schedule valid flag is not “N”, the discount is 0.",
@@ -1530,7 +1544,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 18,
+   "tries": 30,
    "applicable": 1,
    "database_runs": 2,
    "not_tested": [],
@@ -1568,9 +1582,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 239,
-   "applicable": 97,
-   "database_runs": 89,
+   "tries": 193,
+   "applicable": 45,
+   "database_runs": 53,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment date is empty, the discount is 0.",
@@ -1590,7 +1604,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 41,
+   "tries": 89,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [],
@@ -1610,18 +1624,18 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 151,
-   "applicable": 2,
-   "database_runs": 10,
+   "tries": 181,
+   "applicable": 4,
+   "database_runs": 11,
    "not_tested": [],
    "confidence": null,
    "sentence": "When line basis flag is “N” and payment schedule valid flag is not “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "schedule_valid": "Y",
-    "schedule_id": "10"
+    "schedule_id": "101"
    },
    "expected": "20.00",
-   "actual": "0"
+   "actual": "15"
   },
   {
    "change": "when: == to !=",
@@ -1632,8 +1646,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 151,
-   "database_runs": 151,
+   "applicable": 123,
+   "database_runs": 123,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -1649,8 +1663,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 228,
-   "database_runs": 115,
+   "applicable": 230,
+   "database_runs": 66,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places."
@@ -1670,7 +1684,7 @@
    "confidence": null,
    "sentence": "When line basis flag is “N” or payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-03"
+    "pay_date": "2027-01-04"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -1690,7 +1704,7 @@
    "confidence": null,
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” or next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-03"
+    "pay_date": "2027-01-04"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -1710,7 +1724,7 @@
    "confidence": null,
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” or payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-03"
+    "pay_date": "2027-01-04"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -1724,8 +1738,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 254,
-   "database_runs": 58,
+   "applicable": 256,
+   "database_runs": 42,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days − grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places."
@@ -1776,8 +1790,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 41,
-   "applicable": 31,
+   "tries": 89,
+   "applicable": 67,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
@@ -1796,18 +1810,18 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 156,
-   "applicable": 114,
-   "database_runs": 15,
+   "tries": 186,
+   "applicable": 146,
+   "database_runs": 13,
    "not_tested": [],
    "confidence": null,
    "sentence": "When line basis flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "schedule_valid": "Y",
-    "schedule_id": "999999"
+    "schedule_id": "101"
    },
    "expected": "20.00",
-   "actual": "0"
+   "actual": "15"
   },
   {
    "change": "when: drop 'next_business_day == 'N''",
@@ -1818,8 +1832,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 258,
-   "database_runs": 14,
+   "applicable": 260,
+   "database_runs": 16,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -1834,14 +1848,14 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 12,
-   "applicable": 11,
+   "tries": 24,
+   "applicable": 23,
    "database_runs": 3,
    "not_tested": [],
    "confidence": null,
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N”, the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "doc_date": "2026-10-27"
+    "doc_date": "2026-10-28"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -1872,19 +1886,19 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 151,
-   "applicable": 1,
-   "database_runs": 10,
+   "tries": 189,
+   "applicable": 3,
+   "database_runs": 11,
    "not_tested": [],
    "confidence": null,
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is not “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "line_basis": "Y",
     "schedule_valid": "Y",
-    "schedule_id": "10"
+    "schedule_id": "101"
    },
    "expected": "18.00",
-   "actual": "0"
+   "actual": "15"
   },
   {
    "change": "when: == to !=",
@@ -1895,8 +1909,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 150,
-   "database_runs": 150,
+   "applicable": 114,
+   "database_runs": 114,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -1912,8 +1926,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 171,
-   "database_runs": 110,
+   "applicable": 137,
+   "database_runs": 107,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places."
@@ -1981,8 +1995,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 173,
-   "database_runs": 65,
+   "applicable": 139,
+   "database_runs": 37,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days − grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places."
@@ -2015,8 +2029,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 37,
-   "applicable": 8,
+   "tries": 67,
+   "applicable": 14,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
@@ -2054,9 +2068,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 156,
-   "applicable": 29,
-   "database_runs": 16,
+   "tries": 205,
+   "applicable": 44,
+   "database_runs": 18,
    "not_tested": [],
    "confidence": null,
    "sentence": "When line basis flag is “Y” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
@@ -2077,8 +2091,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 173,
-   "database_runs": 16,
+   "applicable": 139,
+   "database_runs": 22,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -2093,15 +2107,15 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 22,
-   "applicable": 11,
+   "tries": 46,
+   "applicable": 23,
    "database_runs": 3,
    "not_tested": [],
    "confidence": null,
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is “N”, the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "line_basis": "Y",
-    "doc_date": "2026-10-27"
+    "doc_date": "2026-10-28"
    },
    "expected": "18.00",
    "actual": "0.00"
@@ -2154,9 +2168,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 158,
-   "applicable": 1,
-   "database_runs": 8,
+   "tries": 196,
+   "applicable": 3,
+   "database_runs": 11,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is 0 and lines total is not 0 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101.",
@@ -2176,9 +2190,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 162,
-   "applicable": 5,
-   "database_runs": 17,
+   "tries": 194,
+   "applicable": 1,
+   "database_runs": 13,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is 0 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101.",
@@ -2200,8 +2214,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 143,
-   "database_runs": 134,
+   "applicable": 107,
+   "database_runs": 84,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is after discount date of payment schedule 101, the discount is discount amount of payment schedule 101."
@@ -2214,9 +2228,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 158,
+   "tries": 194,
    "applicable": 1,
-   "database_runs": 9,
+   "database_runs": 12,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 102 and grand total is not 0 and lines total is not 0 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101.",
@@ -2235,9 +2249,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 165,
-   "applicable": 8,
-   "database_runs": 9,
+   "tries": 232,
+   "applicable": 37,
+   "database_runs": 24,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 1 and lines total is not 0 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101.",
@@ -2255,22 +2269,14 @@
    "when": "schedule_valid == 'Y' and schedule_id == 101 and grand_total != 0 and total_lines != 1 and pay_date >= schedule_date",
    "expect": "schedule_amount",
    "target": "result",
-   "status": "broken",
+   "status": "held",
    "reason": "",
-   "tries": 197,
-   "applicable": 40,
-   "database_runs": 27,
+   "tries": 300,
+   "applicable": 107,
+   "database_runs": 33,
    "not_tested": [],
-   "confidence": null,
-   "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 1 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101.",
-   "changed": {
-    "total_lines": "0",
-    "line_basis": "Y",
-    "schedule_valid": "Y",
-    "schedule_id": "101"
-   },
-   "expected": "15",
-   "actual": "0"
+   "confidence": "high",
+   "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 1 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101."
   },
   {
    "change": "when: and to or",
@@ -2394,9 +2400,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 163,
-   "applicable": 8,
-   "database_runs": 5,
+   "tries": 227,
+   "applicable": 32,
+   "database_runs": 21,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and lines total is not 0 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101.",
@@ -2416,9 +2422,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 184,
-   "applicable": 29,
-   "database_runs": 18,
+   "tries": 236,
+   "applicable": 41,
+   "database_runs": 22,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101.",
@@ -2439,16 +2445,16 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 156,
-   "applicable": 1,
-   "database_runs": 10,
+   "tries": 204,
+   "applicable": 12,
+   "database_runs": 16,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0, the discount is discount amount of payment schedule 101.",
    "changed": {
     "schedule_valid": "Y",
     "schedule_id": "101",
-    "schedule_date": "2027-01-02"
+    "schedule_date": "2027-01-03"
    },
    "expected": "15",
    "actual": "0"
@@ -2461,9 +2467,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 157,
+   "tries": 195,
    "applicable": 1,
-   "database_runs": 8,
+   "database_runs": 10,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is not “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101.",
@@ -2482,9 +2488,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 157,
+   "tries": 195,
    "applicable": 1,
-   "database_runs": 9,
+   "database_runs": 11,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is not 101 and grand total is not 0 and lines total is not 0 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101.",
@@ -2503,9 +2509,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 157,
-   "applicable": 1,
-   "database_runs": 8,
+   "tries": 200,
+   "applicable": 6,
+   "database_runs": 16,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is 0 and lines total is not 0 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101.",
@@ -2526,9 +2532,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 160,
-   "applicable": 4,
-   "database_runs": 13,
+   "tries": 195,
+   "applicable": 1,
+   "database_runs": 12,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is 0 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101.",
@@ -2551,8 +2557,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 144,
-   "database_runs": 136,
+   "applicable": 106,
+   "database_runs": 66,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is empty and discount date of payment schedule 101 is before today, the discount is discount amount of payment schedule 101."
@@ -2565,9 +2571,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 157,
+   "tries": 195,
    "applicable": 1,
-   "database_runs": 9,
+   "database_runs": 11,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 102 and grand total is not 0 and lines total is not 0 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101.",
@@ -2587,9 +2593,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 164,
-   "applicable": 8,
-   "database_runs": 11,
+   "tries": 227,
+   "applicable": 33,
+   "database_runs": 23,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 1 and lines total is not 0 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101.",
@@ -2610,9 +2616,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 186,
-   "applicable": 30,
-   "database_runs": 24,
+   "tries": 237,
+   "applicable": 43,
+   "database_runs": 21,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 1 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101.",
@@ -2654,7 +2660,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 126,
+   "tries": 135,
    "applicable": 1,
    "database_runs": 2,
    "not_tested": [],
@@ -2674,7 +2680,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 126,
+   "tries": 135,
    "applicable": 1,
    "database_runs": 2,
    "not_tested": [],
@@ -2694,7 +2700,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 126,
+   "tries": 135,
    "applicable": 1,
    "database_runs": 2,
    "not_tested": [],
@@ -2732,7 +2738,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 157,
+   "tries": 195,
    "applicable": 1,
    "database_runs": 2,
    "not_tested": [],
@@ -2753,7 +2759,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 155,
+   "tries": 191,
    "applicable": 1,
    "database_runs": 2,
    "not_tested": [],
@@ -2774,9 +2780,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 192,
-   "applicable": 38,
-   "database_runs": 40,
+   "tries": 227,
+   "applicable": 33,
+   "database_runs": 22,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and lines total is not 0 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101.",
@@ -2797,9 +2803,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 189,
-   "applicable": 35,
-   "database_runs": 28,
+   "tries": 223,
+   "applicable": 30,
+   "database_runs": 17,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101.",
@@ -2821,17 +2827,17 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 186,
-   "applicable": 30,
+   "tries": 233,
+   "applicable": 39,
    "database_runs": 17,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101.",
    "changed": {
-    "pay_date": "2026-12-25",
+    "pay_date": "2026-12-26",
     "schedule_valid": "Y",
     "schedule_id": "101",
-    "schedule_date": "2026-12-26"
+    "schedule_date": "2026-12-27"
    },
    "expected": "15",
    "actual": "0"
@@ -2844,9 +2850,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 156,
+   "tries": 193,
    "applicable": 1,
-   "database_runs": 9,
+   "database_runs": 12,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is empty, the discount is discount amount of payment schedule 101.",
@@ -2854,7 +2860,7 @@
     "pay_date": null,
     "schedule_valid": "Y",
     "schedule_id": "101",
-    "schedule_date": "2027-01-02"
+    "schedule_date": "2027-01-03"
    },
    "expected": "15",
    "actual": "0"
@@ -2867,15 +2873,18 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 162,
-   "applicable": 5,
+   "tries": 197,
+   "applicable": 4,
    "database_runs": 13,
-   "not_tested": [],
+   "not_tested": [
+    "Several holidays, holidays that were switched off, and holidays of another client"
+   ],
    "confidence": null,
    "sentence": "When payment schedule valid flag is not “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0.",
    "changed": {
+    "pay_date": "2026-12-26",
     "schedule_id": "101",
-    "schedule_date": "2027-01-02"
+    "schedule_date": "2026-12-27"
    },
    "expected": "0",
    "actual": "20.00"
@@ -2888,15 +2897,15 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 160,
-   "applicable": 3,
-   "database_runs": 11,
+   "tries": 209,
+   "applicable": 16,
+   "database_runs": 27,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is not 101 and grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0.",
    "changed": {
     "schedule_valid": "Y",
-    "schedule_date": "2027-01-02"
+    "schedule_date": "2027-01-03"
    },
    "expected": "0",
    "actual": "20.00"
@@ -2910,8 +2919,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 143,
-   "database_runs": 143,
+   "applicable": 107,
+   "database_runs": 107,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
@@ -2925,8 +2934,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 143,
-   "database_runs": 143,
+   "applicable": 107,
+   "database_runs": 107,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
@@ -2939,16 +2948,17 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 162,
-   "applicable": 5,
+   "tries": 196,
+   "applicable": 3,
    "database_runs": 11,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is on or before discount date of payment schedule 101), the discount is 0.",
    "changed": {
+    "pay_date": "2027-01-03",
     "schedule_valid": "Y",
     "schedule_id": "101",
-    "schedule_date": "2026-12-26"
+    "schedule_date": "2027-01-03"
    },
    "expected": "0",
    "actual": "15"
@@ -2962,8 +2972,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 143,
-   "database_runs": 143,
+   "applicable": 107,
+   "database_runs": 107,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 102 and grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
@@ -2977,8 +2987,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 143,
-   "database_runs": 73,
+   "applicable": 105,
+   "database_runs": 45,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 1 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
@@ -2992,8 +3002,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 143,
-   "database_runs": 57,
+   "applicable": 107,
+   "database_runs": 28,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 1 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
@@ -3033,7 +3043,7 @@
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 or grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-24"
+    "pay_date": "2026-12-25"
    },
    "expected": "0",
    "actual": "20.00"
@@ -3053,7 +3063,7 @@
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 or lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-24"
+    "pay_date": "2026-12-25"
    },
    "expected": "0",
    "actual": "20.00"
@@ -3073,7 +3083,7 @@
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 or discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101, the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-24"
+    "pay_date": "2026-12-25"
    },
    "expected": "0",
    "actual": "20.00"
@@ -3086,16 +3096,16 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 158,
+   "tries": 194,
    "applicable": 1,
-   "database_runs": 4,
+   "database_runs": 10,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 1.",
    "changed": {
     "schedule_valid": "Y",
     "schedule_id": "101",
-    "schedule_date": "2027-01-02"
+    "schedule_date": "2027-01-03"
    },
    "expected": "1",
    "actual": "0"
@@ -3196,16 +3206,16 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 159,
-   "applicable": 47,
-   "database_runs": 47,
+   "tries": 127,
+   "applicable": 29,
+   "database_runs": 29,
    "not_tested": [
     "More than one holiday, for example two holidays in a row"
    ],
    "confidence": null,
    "sentence": "When client is not 9299 and start date is a Saturday or a Sunday, the next business day is start date plus (8 − (the weekday number of start date (Monday is 1))) days.",
    "changed": {
-    "start_date": "2026-01-17",
+    "start_date": "2026-01-18",
     "holiday": "2026-01-19"
    },
    "expected": "2026-01-19",
@@ -3220,8 +3230,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 48,
-   "database_runs": 41,
+   "applicable": 77,
+   "database_runs": 72,
    "not_tested": [],
    "confidence": "medium",
    "sentence": "When client is 9300 and start date is a Saturday or a Sunday, the next business day is start date plus (8 − (the weekday number of start date (Monday is 1))) days."
@@ -3232,13 +3242,13 @@
    "when": "client_id == 9299 and weekday(start_date) in (7, 7)",
    "expect": "add_days(start_date, 8 - weekday(start_date))",
    "target": "result",
-   "status": "weak",
-   "reason": "Only 12 of 300 inputs matched the rule's condition",
+   "status": "held",
+   "reason": "",
    "tries": 300,
-   "applicable": 12,
-   "database_runs": 0,
+   "applicable": 32,
+   "database_runs": 1,
    "not_tested": [],
-   "confidence": "low",
+   "confidence": "medium",
    "sentence": "When client is 9299 and start date is a Sunday or a Sunday, the next business day is start date plus (8 − (the weekday number of start date (Monday is 1))) days."
   },
   {
@@ -3250,8 +3260,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 36,
-   "database_runs": 0,
+   "applicable": 47,
+   "database_runs": 1,
    "not_tested": [],
    "confidence": "medium",
    "sentence": "When client is 9299 and (the weekday number of start date (Monday is 1)) is 6 or 8, the next business day is start date plus (8 − (the weekday number of start date (Monday is 1))) days."
@@ -3404,9 +3414,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 54,
-   "applicable": 27,
-   "database_runs": 3,
+   "tries": 68,
+   "applicable": 34,
+   "database_runs": 7,
    "not_tested": [],
    "confidence": null,
    "sentence": "When fixed due date flag is “N”, the due date is document date plus net days.",
@@ -3675,9 +3685,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 76,
-   "applicable": 73,
-   "database_runs": 3,
+   "tries": 93,
+   "applicable": 90,
+   "database_runs": 11,
    "not_tested": [],
    "confidence": null,
    "sentence": "When fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
@@ -3715,8 +3725,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 29,
-   "applicable": 29,
+   "tries": 38,
+   "applicable": 38,
    "database_runs": 3,
    "not_tested": [],
    "confidence": null,
@@ -3753,8 +3763,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 21,
-   "applicable": 21,
+   "tries": 27,
+   "applicable": 27,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
@@ -3773,8 +3783,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 25,
-   "applicable": 21,
+   "tries": 31,
+   "applicable": 27,
    "database_runs": 3,
    "not_tested": [],
    "confidence": null,
@@ -3793,7 +3803,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 60,
+   "tries": 72,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [],
@@ -3832,7 +3842,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 60,
+   "tries": 72,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [],
@@ -3891,8 +3901,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 32,
-   "applicable": 15,
+   "tries": 38,
+   "applicable": 18,
    "database_runs": 3,
    "not_tested": [],
    "confidence": null,
@@ -3930,7 +3940,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 67,
+   "tries": 88,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [],
@@ -3951,7 +3961,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 76,
+   "tries": 97,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [],
@@ -3972,7 +3982,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 67,
+   "tries": 88,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [],
@@ -4049,8 +4059,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 63,
-   "applicable": 37,
+   "tries": 78,
+   "applicable": 49,
    "database_runs": 3,
    "not_tested": [],
    "confidence": null,
@@ -4070,8 +4080,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 76,
-   "applicable": 37,
+   "tries": 97,
+   "applicable": 49,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
@@ -4109,9 +4119,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 41,
-   "applicable": 31,
-   "database_runs": 22,
+   "tries": 53,
+   "applicable": 40,
+   "database_runs": 8,
    "not_tested": [],
    "confidence": null,
    "sentence": "When account is not 0 or account is empty, the balance is debit amount − credit amount.",
@@ -4130,8 +4140,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 177,
-   "database_runs": 133,
+   "applicable": 176,
+   "database_runs": 138,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When account is 1 or account is empty, the balance is debit amount − credit amount."
@@ -4183,8 +4193,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 186,
-   "database_runs": 178,
+   "applicable": 174,
+   "database_runs": 163,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When document date is empty or payment term is 1, the number of days overdue is 0."
@@ -4375,8 +4385,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 38,
-   "applicable": 36,
+   "tries": 60,
+   "applicable": 58,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
@@ -4425,7 +4435,7 @@
     "pay_date": null
    },
    "expected": "0",
-   "actual": "320"
+   "actual": "321"
   },
   {
    "change": "when: == to !=",
@@ -4560,8 +4570,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 182,
-   "database_runs": 96,
+   "applicable": 190,
+   "database_runs": 109,
    "not_tested": [
     "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
    ],
@@ -4577,8 +4587,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 183,
-   "database_runs": 58,
+   "applicable": 190,
+   "database_runs": 98,
    "not_tested": [
     "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
    ],
@@ -4593,9 +4603,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 182,
-   "applicable": 39,
-   "database_runs": 33,
+   "tries": 170,
+   "applicable": 27,
+   "database_runs": 25,
    "not_tested": [],
    "confidence": null,
    "sentence": "When source currency is 91101 and target currency is 91102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is 0 and (conversion type is empty or conversion type is 0 or conversion type is 91101), the converted amount is amount × stored rate, rounded to target currency precision places.",
@@ -4701,8 +4711,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 195,
-   "database_runs": 80,
+   "applicable": 203,
+   "database_runs": 89,
    "not_tested": [
     "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
    ],
@@ -5139,8 +5149,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 121,
-   "applicable": 31,
+   "tries": 139,
+   "applicable": 49,
    "database_runs": 4,
    "not_tested": [],
    "confidence": null,
@@ -5159,9 +5169,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 128,
-   "applicable": 34,
-   "database_runs": 3,
+   "tries": 151,
+   "applicable": 58,
+   "database_runs": 4,
    "not_tested": [],
    "confidence": null,
    "sentence": "When first allocation status is “CO” or “CL” and payables multiplier is not empty and first allocation currency is invoice currency and second allocation currency is invoice currency, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
@@ -5179,8 +5189,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 146,
-   "applicable": 54,
+   "tries": 177,
+   "applicable": 79,
    "database_runs": 3,
    "not_tested": [],
    "confidence": null,
@@ -5199,9 +5209,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 126,
-   "applicable": 48,
-   "database_runs": 3,
+   "tries": 148,
+   "applicable": 76,
+   "database_runs": 7,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5221,8 +5231,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 129,
-   "applicable": 48,
+   "tries": 153,
+   "applicable": 76,
    "database_runs": 3,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
@@ -5264,8 +5274,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 180,
-   "database_runs": 156,
+   "applicable": 179,
+   "database_runs": 162,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When charge is more than 1 and payment amount is not empty, the allocated amount is payment amount."
@@ -5437,8 +5447,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 98,
-   "applicable": 29,
+   "tries": 123,
+   "applicable": 37,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
@@ -5457,8 +5467,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 80,
-   "applicable": 23,
+   "tries": 121,
+   "applicable": 35,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
@@ -5495,8 +5505,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 98,
-   "applicable": 29,
+   "tries": 123,
+   "applicable": 37,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
@@ -5515,12 +5525,10 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 153,
-   "applicable": 3,
+   "tries": 162,
+   "applicable": 1,
    "database_runs": 9,
-   "not_tested": [
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
-   ],
+   "not_tested": [],
    "confidence": null,
    "sentence": "When (charge is empty or charge is not 0) and allocation currency is 91301 and currency asked for is 91300 and rate from currency 91301 to 91300 is empty and first allocated amount is not 0, the allocated amount is 0.",
    "changed": {
@@ -5539,7 +5547,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 137,
+   "tries": 158,
    "applicable": 1,
    "database_runs": 2,
    "not_tested": [],
@@ -5559,9 +5567,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 153,
-   "applicable": 3,
-   "database_runs": 9,
+   "tries": 168,
+   "applicable": 7,
+   "database_runs": 13,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5584,8 +5592,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 150,
-   "database_runs": 150,
+   "applicable": 139,
+   "database_runs": 139,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5600,12 +5608,10 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 153,
-   "applicable": 3,
-   "database_runs": 6,
-   "not_tested": [
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
-   ],
+   "tries": 162,
+   "applicable": 1,
+   "database_runs": 2,
+   "not_tested": [],
    "confidence": null,
    "sentence": "When (charge is empty or charge is 1) and allocation currency is 91301 and currency asked for is 91300 and rate from currency 91301 to 91300 is empty and first allocated amount is not 0, the allocated amount is 0.",
    "changed": {
@@ -5625,8 +5631,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 150,
-   "database_runs": 150,
+   "applicable": 139,
+   "database_runs": 139,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5641,9 +5647,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 152,
-   "applicable": 2,
-   "database_runs": 2,
+   "tries": 164,
+   "applicable": 3,
+   "database_runs": 8,
    "not_tested": [],
    "confidence": null,
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91301 and currency asked for is 91301 and rate from currency 91301 to 91300 is empty and first allocated amount is not 0, the allocated amount is 0.",
@@ -5664,8 +5670,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 150,
-   "database_runs": 46,
+   "applicable": 136,
+   "database_runs": 53,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5760,9 +5766,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 151,
+   "tries": 162,
    "applicable": 1,
-   "database_runs": 5,
+   "database_runs": 4,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5783,16 +5789,16 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 85,
+   "tries": 182,
    "applicable": 2,
-   "database_runs": 3,
+   "database_runs": 5,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
    "confidence": null,
    "sentence": "When (charge is empty or charge is not 0) and allocation currency is 91501 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places.",
    "changed": {
-    "charge_id": "1",
+    "charge_id": "9",
     "currency": "91501"
    },
    "expected": "250.00",
@@ -5824,9 +5830,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 151,
-   "applicable": 1,
-   "database_runs": 5,
+   "tries": 184,
+   "applicable": 3,
+   "database_runs": 7,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5834,10 +5840,10 @@
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is not 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places.",
    "changed": {
     "currency": "91501",
-    "payment_currency": "2"
+    "payment_currency": "91501"
    },
    "expected": "250.00",
-   "actual": "0.00"
+   "actual": "300.00"
   },
   {
    "change": "when: == to !=",
@@ -5847,9 +5853,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 151,
-   "applicable": 1,
-   "database_runs": 5,
+   "tries": 183,
+   "applicable": 2,
+   "database_runs": 6,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5870,9 +5876,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 77,
+   "tries": 182,
    "applicable": 1,
-   "database_runs": 3,
+   "database_runs": 5,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5894,8 +5900,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 154,
-   "database_runs": 0,
+   "applicable": 120,
+   "database_runs": 86,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5910,9 +5916,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 85,
-   "applicable": 2,
-   "database_runs": 2,
+   "tries": 185,
+   "applicable": 5,
+   "database_runs": 5,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5955,9 +5961,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 152,
+   "tries": 183,
    "applicable": 2,
-   "database_runs": 7,
+   "database_runs": 2,
    "not_tested": [],
    "confidence": null,
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is 91501 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places.",
@@ -5977,8 +5983,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 154,
-   "database_runs": 0,
+   "applicable": 120,
+   "database_runs": 7,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -5994,8 +6000,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 154,
-   "database_runs": 11,
+   "applicable": 120,
+   "database_runs": 29,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -6118,21 +6124,20 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 161,
-   "applicable": 22,
-   "database_runs": 21,
+   "tries": 191,
+   "applicable": 17,
+   "database_runs": 15,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
    "confidence": null,
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount + (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places.",
    "changed": {
-    "pay_amount": "4999.945",
+    "pay_amount": "624.99500",
     "allocated": "499.995",
-    "currency": "91501",
-    "rate": "10"
+    "currency": "91501"
    },
-   "expected": "-0.01",
+   "expected": "0.01",
    "actual": "0.00"
   },
   {
@@ -6143,21 +6148,21 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 152,
-   "applicable": 6,
-   "database_runs": 4,
+   "tries": 222,
+   "applicable": 42,
+   "database_runs": 3,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
    "confidence": null,
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 3 places), rounded to 2 places.",
    "changed": {
-    "allocated": "0.005",
-    "currency": "91501",
-    "rate": "1"
+    "pay_amount": "200.005",
+    "allocated": "159.203990",
+    "currency": "91501"
    },
-   "expected": "500.00",
-   "actual": "499.99"
+   "expected": "1.00",
+   "actual": "1.01"
   },
   {
    "change": "expect: 2 plus 1",
@@ -6167,9 +6172,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 178,
-   "applicable": 32,
-   "database_runs": 4,
+   "tries": 211,
+   "applicable": 31,
+   "database_runs": 2,
    "not_tested": [
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
@@ -6178,10 +6183,10 @@
    "changed": {
     "pay_amount": "200.005",
     "currency": "91501",
-    "rate": "0.3333"
+    "rate": "0"
    },
-   "expected": "133.345",
-   "actual": "133.35"
+   "expected": "200.005",
+   "actual": "200.01"
   },
   {
    "change": "expect: - to +",
@@ -6213,9 +6218,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 167,
+   "tries": 246,
    "applicable": 2,
-   "database_runs": 8,
+   "database_runs": 10,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is not “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
@@ -6254,7 +6259,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 57,
+   "tries": 129,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [],
@@ -6274,7 +6279,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 144,
+   "tries": 202,
    "applicable": 2,
    "database_runs": 4,
    "not_tested": [],
@@ -6339,8 +6344,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 169,
-   "database_runs": 0,
+   "applicable": 180,
+   "database_runs": 71,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount − allocated write-off is at least 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places."
@@ -6418,8 +6423,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 169,
-   "database_runs": 0,
+   "applicable": 158,
+   "database_runs": 37,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount − allocated write-off is more than 2, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places."
@@ -6552,9 +6557,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 22,
-   "applicable": 4,
-   "database_runs": 5,
+   "tries": 52,
+   "applicable": 14,
+   "database_runs": 15,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total + allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
@@ -6572,16 +6577,16 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 168,
-   "applicable": 37,
-   "database_runs": 11,
+   "tries": 247,
+   "applicable": 105,
+   "database_runs": 19,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount + allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
-    "grand_total": "100",
-    "paid_amount": "0",
-    "discount_amount": "100.005"
+    "paid_amount": "-0.01",
+    "discount_amount": "290.025",
+    "write_off": "9.99"
    },
    "expected": "-0.01",
    "actual": "0.00"
@@ -6594,16 +6599,16 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 168,
-   "applicable": 37,
-   "database_runs": 10,
+   "tries": 247,
+   "applicable": 105,
+   "database_runs": 9,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount + allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
-    "grand_total": "100",
-    "paid_amount": "0",
-    "write_off": "100.005"
+    "paid_amount": "-0.01",
+    "discount_amount": "290.025",
+    "write_off": "9.99"
    },
    "expected": "-0.01",
    "actual": "0.00"
@@ -6616,18 +6621,18 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 185,
-   "applicable": 54,
-   "database_runs": 9,
+   "tries": 253,
+   "applicable": 111,
+   "database_runs": 7,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 3 places.",
    "changed": {
     "grand_total": "120.005",
-    "paid_amount": "0.00999"
+    "paid_amount": "100"
    },
-   "expected": "119.995",
-   "actual": "120.00"
+   "expected": "20.005",
+   "actual": "20.01"
   },
   {
    "change": "expect: - to +",
@@ -6655,17 +6660,17 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 122,
-   "applicable": 7,
+   "tries": 9,
+   "applicable": 2,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount + allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
-    "discount_amount": "10"
+    "discount_amount": "178.990000"
    },
-   "expected": "190.00",
-   "actual": "170.00"
+   "expected": "358.99",
+   "actual": "1.01"
   },
   {
    "change": "expect: - to +",
@@ -6675,17 +6680,17 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 125,
-   "applicable": 10,
+   "tries": 18,
+   "applicable": 5,
    "database_runs": 2,
    "not_tested": [],
    "confidence": null,
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount + allocated write-off, rounded to 2 places.",
    "changed": {
-    "write_off": "4"
+    "write_off": "178.990000"
    },
-   "expected": "184.00",
-   "actual": "176.00"
+   "expected": "358.99",
+   "actual": "1.01"
   },
   {
    "change": "when: > to >=",
@@ -6716,8 +6721,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 180,
-   "database_runs": 159,
+   "applicable": 173,
+   "database_runs": 137,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When charge is more than 1 and payment amount is not empty, the available amount is 0."
@@ -6787,8 +6792,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 183,
-   "database_runs": 8,
+   "applicable": 175,
+   "database_runs": 5,
    "not_tested": [],
    "confidence": "high",
    "sentence": "When charge is more than 0, the available amount is 0."

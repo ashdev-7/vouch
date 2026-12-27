@@ -9,12 +9,14 @@ from itertools import combinations, product
 
 from lark import Tree
 
+from core.decisions import turning_points
 from core.harness import Harness, base_case, fits_column, resolve
 from core.language import CannotTest, evaluate, variables
 from core.sources import blank_comments
 
 LIMIT, PAIR_SHARE = 300, 0.7
 EDGE_SHARE, AIMED_PAIR_SHARE = 0.4, 0.5  # the rest are mixtures of many changes that all meet the rule's condition
+SENSIBLE = 10**9  # a larger number would fail for its size, not for the rule
 HALF_CENT = Decimal("0.005")
 PYTHON_TYPES = {"number": Decimal, "date": date, "text": str}
 
@@ -51,6 +53,11 @@ def boundaries(trees: list[Tree], harness: Harness, env: dict, today: date) -> I
                 for value in values:
                     if fits_column(variable, value):
                         yield env | {name: value}
+    for name, point in turning_points(trees, harness, env | {"today": today}):
+        variable = harness.variables[name]
+        for value in _near(point, variable) if abs(point) < SENSIBLE else []:
+            if fits_column(variable, value):
+                yield env | {name: value}
 
 
 def _near(edge, variable) -> list:
@@ -69,7 +76,8 @@ def choices(harness: Harness, source: str, today: date, use_constants: bool = Tr
     for name, variable in harness.variables.items():
         options = [resolve(v, today) for v in variable.values]
         options += [None] if variable.nullable else []
-        options += [c for c in extra if isinstance(c, PYTHON_TYPES[variable.type])]
+        # At a limit in the code, both sides often give the same result. One step past it shows the difference.
+        options += [near for c in extra for near in _near(c, variable)]
         found[name] = [v for v in dict.fromkeys(options) if v != base[name] and fits_column(variable, v)]
     return found
 

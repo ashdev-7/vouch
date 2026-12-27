@@ -5,11 +5,14 @@ how many rows there are, or logic outside the database. A harness file adds thos
 """
 
 import re
+from datetime import date
 from fnmatch import fnmatch
 
 from core.harness import Harness, catalogue, everything_called, harnesses, model, place, source_text, units
+from core.judge import ParsedRule, Verdict
 from core.language import evaluate, parse
 from core.sources import blank_comments
+from core.unreached import unreached
 
 WRITES = re.compile(r"(?i)\b(update|insert\s+into|delete\s+from|merge\s+into)\s+\w+")
 NOT_LINKS = ("C_CURRENCY_ID", "C_CONVERSIONTYPE_ID")  # these change the result, not only which row is read
@@ -28,6 +31,16 @@ def blind_spots(harness: Harness, matching: list[dict]) -> list[str]:
         if limit.effect == "unknown" and any(evaluate(condition, env) is True for env in matching):
             known.append(limit.about)
     return known + [f"Never changed in our tests: {spot}" for spot in unexplained(harness)]
+
+
+def gaps_of(rule: ParsedRule, harness: Harness, verdict: Verdict, today: date) -> list[str]:
+    """Everything that could still make this rule wrong: what our tests never change, and parts of the rule that no
+    input reached. A broken rule was stopped at its first break, so its unreached parts say nothing."""
+    matching = [check.env for check in verdict.checks]
+    gaps = blind_spots(harness, matching)
+    if verdict.status == "held":
+        gaps += unreached(rule.when, rule.expect, harness, [env | {"today": today} for env in matching])
+    return gaps
 
 
 def unexplained(harness: Harness) -> list[str]:
