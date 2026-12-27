@@ -98,3 +98,5 @@ One line each, newest last.
 | 27 Dec | The sentence says what happens to empty values. The check does not change | The same formula read differently by a person and by our code |
 | 27 Dec | On PostgreSQL a function with a text argument is never supported in the connector | `''` is a value there, and our language follows Oracle, where it is empty |
 | 27 Dec | Vouch wipes only an empty database or one with its own marker | One wrong address was enough to lose somebody's tables |
+| 28 Dec | The record of the connector is a chain of hashes, without a signature | The agent runs as the same user and could read any key of ours. We say that it shows changes and does not prevent them |
+| 28 Dec | Each saved result names its engine, and a test fails if the engine has changed since | Numbers of an old engine stood next to the new ones |

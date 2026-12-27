@@ -57,12 +57,14 @@ We had fixed the examples and not the kind of mistake.
 | An approval survived a change of the PostgreSQL function that really ran | That code is part of the fingerprint |
 | A wrong address could wipe somebody else's database | Only an empty database, or one that Vouch marked, is wiped |
 | A lost connection stopped the connector | It connects again |
+| The record was a plain file, without single runs and refusals | Every call has a line that holds the hash of the line before. A changed line shows. A file written again as a whole does not |
+| A database user could write files from a read-only transaction | Users with such rights and functions that could do it are refused |
 
 After this, 281 of 317 changed rules are disproved, 29 lack evidence and 7 are supported and still true. **We know these examples now, so
 passing them proves little.** The next set of wrong rules has to come from somebody else. On a real Oracle none of the
 five wrong rules for the website is supported either ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52152398066)).
-Still open from this audit: a record that shows if it was edited, stricter checks of the database user, and separate roles for starting,
-approving and publishing.
+Still open from this audit: newer saved results from Oracle (ours are from 26 December), and separate roles for starting, approving
+and publishing.
 
 ## They are right, and it is still open
 

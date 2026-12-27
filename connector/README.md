@@ -39,7 +39,8 @@ One run, on a small function written by us. It shows that the loop works, not ho
 
 ## Set it up
 
-Use a copy of your database, and a user that may only read. Vouch refuses an administrator. For Oracle the address is
+Use a copy of your database, and a user that may only read. Vouch refuses an administrator, and on PostgreSQL also a user
+who may write files on the server, run programs, or create users or databases. For Oracle the address is
 `oracle://reader:password@host:1521/service`.
 
 ```bash
@@ -65,11 +66,15 @@ There is no tool to approve a rule. A model that says "the user approves" is not
 
 | Risk | What stops it |
 |---|---|
-| The function changes data | Every transaction is read-only. Such a function is refused |
+| The function changes data | Every transaction is read-only. Functions that could get around that are refused, such as those with `COPY`, `dblink`, large objects or tables in another database |
 | The agent sends SQL | It can only send argument values and rules in our small language |
 | A call never ends | 5 seconds for each call |
 | Comments in the code give the agent orders | They cannot change a verdict. They could still mislead its report, so compare it with the record |
-| The agent leaves out a failure | Vouch writes each test to `vouch-record.jsonl`, with the hash of the source. It is a plain file that the agent could edit, and `run_function` is not recorded |
+| The agent leaves out a failure | Vouch writes a line for every call, refused ones too, to a new file in `.vouch` in your home folder, or to the file in `VOUCH_RECORD` |
+
+Each line of the record holds the hash of the line before. `python -m connector.record <file>` finds lines that were changed, moved or
+removed. **This shows changes, it does not prevent them**, because the agent runs as you. It does not notice a file that was cut off at
+the end or written again as a whole.
 
 ## What it cannot do
 

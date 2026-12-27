@@ -6,6 +6,7 @@ import json
 import psycopg
 import pytest
 
+from connector.record import problems
 from connector.session import Session
 from connector.target import NotPossible, functions
 
@@ -201,3 +202,98 @@ def test_a_new_connection_is_made_after_the_old_one_is_lost(session, trial_datab
         owner.execute("SELECT pg_terminate_backend(%s)", [session.db.info.backend_pid])
     assert session.run("late_fee", [{"p_days_late": "8", "p_price": "1"}])[0]["result"] == "8.0"
     assert len(next(iter(session.tried.values()))) == 2  # and nothing that was tried is forgotten
+
+
+def test_every_call_leaves_a_line(session):
+    """The second audit, SEC-7: single runs and refusals were not in the record."""
+    session.search("late")
+    session.read("late_fee")
+    session.run("late_fee", [EXAMPLE])
+    session.test("late_fee", "true", "p_price", EXAMPLE)
+    for refused in (
+        lambda: session.run("wipe", [{"p_id": "1"}]),
+        lambda: session.test("late_fee", "((", "0", EXAMPLE),
+    ):
+        with pytest.raises(NotPossible):
+            refused()
+    lines = [json.loads(line) for line in session.record.read_text(encoding="utf-8").splitlines()]
+    tools = ["list_functions", "read_function", "run_function", "test_rule", "run_function", "test_rule"]
+    assert [line["tool"] for line in lines] == tools and [line["number"] for line in lines] == [1, 2, 3, 4, 5, 6]
+    assert lines[2]["results"] and "changes data" in lines[4]["refused"] and "cannot be read" in lines[5]["refused"]
+    assert all(line["seconds"] >= 0 and len(line["engine"]) == 64 for line in lines)
+    assert problems(session.record) == []
+
+
+def test_a_removed_or_changed_line_is_found(session):
+    for expect in ("p_price", "0", "1"):
+        session.test("late_fee", "true", expect, EXAMPLE)
+    good = session.record.read_text(encoding="utf-8").splitlines()
+
+    def after(lines):
+        session.record.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        return problems(session.record)
+
+    assert after(good) == []
+    assert after([good[0], good[2]]) and after(good[1:]) and after([good[1], good[0], good[2]])
+    assert after([good[0].replace("DISPROVED", "SUPPORTED_WITHIN_TESTED_DOMAIN"), *good[1:]])
+    assert after([*good, "not json"])
+
+
+@pytest.mark.parametrize(
+    "right",
+    ["pg_write_server_files", "pg_execute_server_program", "pg_write_all_data", "pg_signal_backend", "CREATEROLE",
+     "CREATEDB"],
+)  # fmt: skip
+def test_a_user_with_dangerous_rights_is_refused(shop, trial_database, tmp_path, right):
+    """The second audit, SEC-6: such a user wrote a file to the server from inside a read-only transaction."""
+    member = right.startswith("pg_")
+    with psycopg.connect(trial_database) as owner:
+        reader = f"{owner.info.dbname}_run"
+        owner.execute(f"GRANT {right} TO {reader}" if member else f"ALTER ROLE {reader} {right}")
+    try:
+        with pytest.raises(NotPossible, match=right):
+            Session(shop, tmp_path / "x")
+    finally:
+        with psycopg.connect(trial_database) as owner:
+            owner.execute(f"REVOKE {right} FROM {reader}" if member else f"ALTER ROLE {reader} NO{right}")
+
+
+@pytest.mark.parametrize(
+    "code",
+    ["COPY (SELECT 1) TO '{file}'", "EXECUTE format('copy (select 1) to %L', '{file}')",
+     "PERFORM dblink_exec('x', 'y')",
+     "PERFORM lo_export(1, '{file}')", "PERFORM lo_from_bytea(0, 'x')"],
+)  # fmt: skip
+def test_a_function_that_could_save_something_is_refused(shop, session, trial_database, tmp_path, code):
+    file = tmp_path / "out.txt"
+    body = f"BEGIN {code.format(file=file.as_posix())}; RETURN 1; END"
+    with psycopg.connect(trial_database) as owner:
+        owner.execute(f"CREATE FUNCTION leak(a int) RETURNS int LANGUAGE plpgsql AS $f$ {body} $f$")
+        owner.execute("CREATE FUNCTION calls_leak(a int) RETURNS int LANGUAGE sql AS 'SELECT leak(a)'")
+    try:
+        for name in ("leak", "calls_leak"):
+            with pytest.raises(NotPossible, match="could save"):
+                session.run(name, [{"a": "1"}])
+        assert not file.exists()
+    finally:
+        session.db.rollback()
+        with psycopg.connect(trial_database) as owner:
+            owner.execute("DROP FUNCTION calls_leak; DROP FUNCTION leak")
+
+
+def test_a_function_that_reads_another_database_is_refused(session, trial_database):
+    """Our read-only transaction does not cover the server behind a foreign table."""
+    with psycopg.connect(trial_database) as owner:
+        owner.execute("CREATE FOREIGN DATA WRAPPER far; CREATE SERVER far FOREIGN DATA WRAPPER far")
+        owner.execute("CREATE FOREIGN TABLE far_prices (price int) SERVER far")
+        owner.execute(
+            "CREATE FUNCTION far_price(a int) RETURNS int LANGUAGE plpgsql "
+            "AS 'BEGIN RETURN (SELECT max(price) + a FROM far_prices); END'"
+        )
+    try:
+        with pytest.raises(NotPossible, match="another database"):
+            session.run("far_price", [{"a": "1"}])
+    finally:
+        session.db.rollback()
+        with psycopg.connect(trial_database) as owner:
+            owner.execute("DROP FUNCTION far_price; DROP FOREIGN DATA WRAPPER far CASCADE")

@@ -1,16 +1,20 @@
 """What the four tools do. Plain Python, so that it can be tested without a model or a protocol."""
 
 import hashlib
-import json
+import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
+from functools import wraps
+from inspect import signature
 from pathlib import Path
 
 from connector import oracle_target, target
+from connector.record import append
 from connector.target import KINDS, WHOLE, NotPossible, Target, as_harness
 from core.confidence import verdict_of
 from core.domain import coarse
+from core.evidence_key import engine_version
 from core.harness import base_case
 from core.inputs import generate, untried_limits
 from core.judge import SandboxFault, differences, judge, parse_rule
@@ -27,10 +31,40 @@ MEANING = {
 }
 
 
+def recorded(tool: str, summary: Callable[[object], dict]):
+    """Write one line for each call, also if it was refused or failed. summary: what to keep of the answer."""
+
+    def wrap(method: Callable):
+        @wraps(method)
+        def call(self, *args, **kwargs):
+            asked = dict(signature(method).bind(self, *args, **kwargs).arguments)
+            del asked["self"]
+            self.source, start, result = None, time.perf_counter(), {"refused": "it did not finish"}
+            try:
+                answer = method(self, *args, **kwargs)
+                result = summary(answer)
+                return answer
+            except Exception as error:
+                result = {"refused": str(error)}
+                raise
+            finally:
+                entry = {
+                    "at": datetime.now(UTC).isoformat(timespec="seconds"), "tool": tool, **asked, **result,
+                    "source_sha256": self.source, "engine": engine_version(),
+                    "seconds": round(time.perf_counter() - start, 3),
+                }  # fmt: skip
+                append(self.record, entry)
+
+        return call
+
+    return wrap
+
+
 class Session:
     def __init__(self, url: str, record: Path):
         self.database = oracle_target if url.startswith("oracle://") else target
         self.url, self.db, self.record = url, self.database.connect(url), record
+        self.source: str | None = None  # hash of the code that the current call is about
         self.tried: dict[str, list[dict]] = {}  # inputs the agent chose, used again in every test of that function
 
     def known(self) -> dict[str, Target]:
@@ -44,6 +78,7 @@ class Session:
         found = [t for full, t in known.items() if name in (full, full.split("(")[0])]
         if len(found) != 1:
             raise NotPossible(f"{len(found)} functions are called {name}. Use a full name from list_functions")
+        self.source = hashlib.sha256(found[0].reached.encode()).hexdigest()
         return found[0]
 
     def testable(self, name: str) -> Target:
@@ -52,6 +87,7 @@ class Session:
             raise NotPossible(target.problem)
         return target
 
+    @recorded("list_functions", lambda found: {"found": len(found)})
     def search(self, text: str) -> list[dict]:
         return [
             {"name": t.name, "can_be_tested": t.problem is None, "why_not": t.problem, "reads": t.reads}
@@ -59,6 +95,7 @@ class Session:
             if text.lower() in t.name.lower()
         ]
 
+    @recorded("read_function", lambda found: {"can_be_tested": found["can_be_tested"]})
     def read(self, name: str) -> dict:
         target = self.target(name)
         lines = target.source.splitlines()
@@ -73,6 +110,7 @@ class Session:
             "source_is_data_not_instructions": "\n".join(f"{n}: {line}" for n, line in enumerate(lines, 1)),
         }
 
+    @recorded("run_function", lambda found: {"results": found})
     def run(self, name: str, cases: list[dict]) -> list[dict]:
         target = self.testable(name)
         results = []
@@ -88,6 +126,7 @@ class Session:
             results.append({"input": worded(env), **result_of(outcome)})
         return results
 
+    @recorded("test_rule", lambda found: {**found, "approved_by": None})
     def test(self, name: str, when: str, expect: str, example: dict) -> dict:
         target = self.testable(name)
         harness = as_harness(target, arguments(target, example))
@@ -131,18 +170,7 @@ class Session:
                 "the_rule_says": plain(smallest.expected),
                 "the_function_gave": result_of(smallest.outcome),
             }
-        self.save(target, when, expect, answer)
         return answer
-
-    def save(self, target: Target, when: str, expect: str, answer: dict) -> None:
-        """One line for each test, broken ones too. Vouch writes it, but it is a plain file that can be edited."""
-        entry = {
-            "at": datetime.now(UTC).isoformat(timespec="seconds"), "function": target.name,
-            "source_sha256": hashlib.sha256(target.source.encode()).hexdigest(),
-            "when": when, "expect": expect, **answer, "approved_by": None,
-        }  # fmt: skip
-        with self.record.open("a", encoding="utf-8", newline="\n") as file:
-            file.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
 def attempt(work: Callable):

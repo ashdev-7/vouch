@@ -88,6 +88,9 @@ jobs:
         run: |
           uv run --no-sync python evals/engine_trial.py oracle 2>&1 | tee out.txt \
             || { tail -n 3 out.txt | sed 's/^/::error::/'; exit 1; }
+      - name: Wrong rules that the engine was not improved with
+        if: ${{ !cancelled() }}
+        run: uv run --no-sync python evals/held_out.py oracle
       - name: The same inputs on Oracle and on PostgreSQL
         if: ${{ !cancelled() }}
         shell: bash

@@ -27,6 +27,15 @@ RETURNS = KINDS | {"boolean": "text"}  # seen as 'true' or 'false'
 INTEGERS = {k: (-(2**b), 2**b - 1) for k, b in (("smallint", 15), ("integer", 31), ("bigint", 63))}
 WHOLE = tuple(INTEGERS)
 READABLE = ("sql", "plpgsql")
+RIGHTS = """
+SELECT array_remove(ARRAY[CASE WHEN rolsuper THEN 'superuser' END, CASE WHEN rolcreaterole THEN 'CREATEROLE' END,
+  CASE WHEN rolcreatedb THEN 'CREATEDB' END, CASE WHEN rolreplication THEN 'REPLICATION' END], NULL)
+  || ARRAY(SELECT rolname::text FROM pg_roles WHERE pg_has_role(current_user, oid, 'MEMBER') AND rolname IN
+  ('pg_write_server_files', 'pg_execute_server_program', 'pg_write_all_data', 'pg_signal_backend')) AS rights
+FROM pg_roles WHERE rolname = current_user
+"""
+# A read-only transaction does not stop these: files on the server, a second connection, and old large objects.
+CAN_SAVE = re.compile(r"\bcopy\b[^;]*\b(to|from)\b|\bdblink\w*|\blo_\w+|\blowrite\b")
 CLOCK = re.compile(
     r"\b(now|(transaction|statement|clock)_timestamp|current_(date|time|timestamp)|localtime(stamp)?|timeofday|getdate)\b"
     r"|\bage\s*\(|'\s*(now|today|tomorrow|yesterday)\s*'"  # age() with one argument counts from today
@@ -36,13 +45,14 @@ FUNCTIONS = """
 SELECT p.oid, p.oid::regprocedure::text AS name, p.prosrc, p.proargnames,
   ARRAY(SELECT format_type(t, NULL) FROM unnest(p.proargtypes::oid[]) WITH ORDINALITY AS a(t, n) ORDER BY n) AS types,
   format_type(p.prorettype, NULL) AS returns, p.proretset, p.prokind, l.lanname, quote_ident(n.nspname) || '.' ||
-  quote_ident(p.proname) AS call, p.proname, pg_get_functiondef(p.oid) AS source
+  quote_ident(p.proname) AS call, p.proname, l.lanpltrusted, pg_get_functiondef(p.oid) AS source
 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace JOIN pg_language l ON l.oid = p.prolang
 WHERE p.prokind = 'f' AND n.nspname NOT IN ('pg_catalog', 'information_schema')
   AND n.nspname NOT LIKE 'pg_toast%' ORDER BY 2
 """
 TABLES = """
-SELECT c.relname, c.oid::regclass::text AS name FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+SELECT c.relname, c.relkind = 'f' AS far, c.oid::regclass::text AS name
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f') AND n.nspname NOT IN ('pg_catalog', 'information_schema')
 """
 
@@ -55,9 +65,9 @@ def connect(url: str) -> psycopg.Connection:
     """Every transaction is read-only, and a user who could get around that is refused."""
     options = f"-c timezone=UTC -c statement_timeout={TIME_LIMIT_MS} -c default_transaction_read_only=on"
     db = psycopg.connect(url, connect_timeout=15, options=options, row_factory=psycopg.rows.dict_row)
-    if db.execute("SELECT rolsuper FROM pg_roles WHERE rolname = current_user").fetchone()["rolsuper"]:
+    if rights := db.execute(RIGHTS).fetchone()["rights"]:
         db.close()
-        raise NotPossible("This database user is a superuser. Use one that may only read, on a copy of the database")
+        raise NotPossible(f"This database user has too many rights: {', '.join(rights)}. Use one that may only read")
     db.rollback()
     return db
 
@@ -125,6 +135,13 @@ def describe(row: dict, rows: list[dict], tables: list[dict]) -> Target:
         problem = f"Arguments of type {', '.join(unknown)} are not supported"
     elif not row["types"]:
         problem = "It has no arguments, so there is nothing to vary"
+    unsafe = [r["proname"] for r in called if r["lanname"] not in ("c", "internal") and not r["lanpltrusted"]]
+    if far := [t["name"] for t in tables if t["far"] and t["name"] in reads]:
+        problem = f"It reads {far[0]} in another database, where our read-only transaction does not count"
+    elif found := CAN_SAVE.search(code):
+        problem = f"Its code uses {found.group().split()[0]}, which could save something outside this transaction"
+    elif unsafe or ("execute" in code and any(r["proname"].startswith("dblink") for r in rows)):
+        problem = "It runs code that we cannot check, and that could save something outside this transaction"
     names = argument_names(row["proargnames"] or [], len(row["types"]))
     return Target(
         row["name"], row["call"], row["source"], row["types"], names, row["returns"], problem, reads, gaps, texts

@@ -78,7 +78,7 @@ def main(name: str) -> None:
         "model": MODEL, "function": FUNCTION, "seconds": seconds, "cost_usd": end.get("total_cost_usd"),
         "turns": end.get("num_turns"), "ended": end.get("subtype"),
         "tools_offered": next((line.get("tools") for line in lines if line.get("subtype") == "init"), None),
-        "verdicts": [json.loads(line) for line in verdicts], "answer": end.get("result"), "steps": steps,
+        "verdicts": [v for v in map(json.loads, verdicts) if v["tool"] == "test_rule"], "answer": end.get("result"), "steps": steps,
     }  # fmt: skip
     save(f"connector-{name}", result)
     print({key: result[key] for key in ("seconds", "cost_usd", "turns", "ended", "tools_offered")})

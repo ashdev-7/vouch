@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from core.evidence_key import engine_version
 from core.sources import CACHE
 from evals.engine_trial import mutants
 from evals.hostile import plant
@@ -97,3 +98,23 @@ def test_the_rules_to_label_have_no_verdict_and_can_all_be_tested():
     for rule in chosen:
         assert "status" not in rule and rule["label"] == ""
         parse_rule(rule, harnesses()[rule["unit"]])
+
+
+OLD_RESULTS = {  # file: why it may be older than the engine
+    "engine-trial-oracle.json": "from 26 December. The next green CI run replaces it",
+    "engine-trial-postgres-deep.json": "a record of one miss that led to a fix",
+}
+
+
+def test_saved_results_belong_to_this_engine():
+    """The second audit, ORA-6: an Oracle result still said "high", from an engine that no longer exists."""
+    results = EVALS / "results"
+    for name in ("engine-trial-postgres.json", "held-out-postgres.json"):
+        made = json.loads((results / name).read_text(encoding="utf-8"))["made"]
+        assert made["engine"] == engine_version(), f"{name}: run it again, the engine has changed"
+    for path in [*results.glob("engine-trial-*.json"), *results.glob("held-out-*.json")]:
+        text = path.read_text(encoding="utf-8")
+        old = any(
+            f'"verdict": "{word}"' in text or f'"confidence": "{word}"' in text for word in ("high", "medium", "low")
+        )
+        assert path.name in OLD_RESULTS or ('"made"' in text and not old), path.name

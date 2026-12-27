@@ -3,10 +3,11 @@
 import json
 import os
 import sys
-from datetime import date
+from datetime import UTC, date, datetime
 
 from core.blind import gaps_of, reached_source
 from core.confidence import verdict_of
+from core.evidence_key import engine_version
 from core.harness import Harness, base_case, harnesses
 from core.inputs import LIMIT
 from core.judge import Outcome, Verdict, attack, differences, parse_rule
@@ -104,7 +105,21 @@ def connect(kind: str) -> Tester:
     return Tester(access.open, access.is_valid, kind)
 
 
+def made() -> dict:
+    """Which engine gave a result, and where. A number without this cannot be checked later."""
+    env = os.environ
+    run = (
+        f"https://github.com/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}"
+        if "GITHUB_RUN_ID" in env
+        else None
+    )
+    at = datetime.now(UTC).isoformat(timespec="seconds")
+    return {"at": at, "engine": engine_version(), "commit": env.get("GITHUB_SHA"), "run": run}
+
+
 def save(name: str, data) -> None:
+    if isinstance(data, dict):
+        data = {"made": made()} | data
     target = ROOT / "evals" / "results" / f"{name}.json"
     text = json.dumps(data, indent=1, default=str, ensure_ascii=False)
     target.write_text(text + "\n", encoding="utf-8", newline="\n")

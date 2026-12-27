@@ -13,6 +13,7 @@ from pathlib import Path
 from mcp.server import MCPServer
 from pydantic import BaseModel, Field
 
+from connector.record import new_file
 from connector.session import Session
 
 INSTRUCTIONS = """Vouch runs a function of an old database to find out if a business rule about it is wrong.
@@ -40,9 +41,8 @@ class Case(BaseModel):
 
 def session() -> Session:
     if not opened:
-        opened.append(
-            Session(os.environ["VOUCH_TARGET_URL"], Path(os.environ.get("VOUCH_RECORD", "vouch-record.jsonl")))
-        )
+        record = os.environ.get("VOUCH_RECORD")
+        opened.append(Session(os.environ["VOUCH_TARGET_URL"], Path(record) if record else new_file()))
     return opened[0]
 
 
