@@ -1,6 +1,6 @@
 # Vouch inside Claude Code
 
-Point Claude Code at your own PostgreSQL database and ask it about a function. It reads the code, guesses a rule, and Vouch tries
+Point Claude Code at your own PostgreSQL or Oracle database and ask it about a function. It reads the code, guesses a rule, and Vouch tries
 to break that rule on the real function. No setup file, no website, no API key for Vouch.
 
 ```mermaid
@@ -39,7 +39,8 @@ One run, on a small function written by us. It shows that the loop works, not ho
 
 ## Set it up
 
-Use a copy of your database, and a user that may only read. Vouch refuses a superuser.
+Use a copy of your database, and a user that may only read. Vouch refuses an administrator. For Oracle the address is
+`oracle://reader:password@host:1521/service`.
 
 ```bash
 uv sync --no-install-project --group connector
@@ -72,7 +73,9 @@ There is no tool to approve a rule. A model that says "the user approves" is not
 
 ## What it cannot do
 
-- PostgreSQL only. Functions with simple arguments that return one value. No procedures, no triggers.
-- **It never changes rows.** Each table that a function reads is named as untested, and such a rule never gets high confidence.
+- PostgreSQL and Oracle. Functions with simple arguments that return one value. No procedures, no triggers.
+- On Oracle, also functions inside packages, if your user can read the package body. Code that uses a sequence, a
+  database link, its own transaction or SQL built while it runs is refused, because it could save changes.
+- **It never changes rows.** Each table that a function reads is named as untested, and such a rule stays at `INSUFFICIENT_EVIDENCE`.
   The website's setup files do change rows. That is what they are for.
 - Whole dates only.

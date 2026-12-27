@@ -17,6 +17,7 @@ from core.sources import blank_comments
 from core.values import tidy
 from postgres.sandbox import TIME_LIMIT_MS, PostgresSandbox
 
+DRIVER_ERROR = psycopg.Error
 KINDS = {
     "smallint": "number", "integer": "number", "bigint": "number", "numeric": "number",
     "date": "date", "timestamp without time zone": "date", "timestamp with time zone": "date",

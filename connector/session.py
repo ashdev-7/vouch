@@ -7,9 +7,8 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-import psycopg
-
-from connector.target import KINDS, WHOLE, NotPossible, Target, TargetSandbox, as_harness, connect, functions
+from connector import oracle_target, target
+from connector.target import KINDS, WHOLE, NotPossible, Target, as_harness
 from core.confidence import verdict_of
 from core.harness import base_case
 from core.inputs import generate
@@ -29,11 +28,12 @@ MEANING = {
 
 class Session:
     def __init__(self, url: str, record: Path):
-        self.db, self.record = connect(url), record
+        self.database = oracle_target if url.startswith("oracle://") else target
+        self.db, self.record = self.database.connect(url), record
         self.tried: dict[str, list[dict]] = {}  # inputs the agent chose, used again in every test of that function
 
     def target(self, name: str) -> Target:
-        known = functions(self.db)
+        known = self.database.functions(self.db)
         found = [t for full, t in known.items() if name in (full, full.split("(")[0])]
         if len(found) != 1:
             raise NotPossible(f"{len(found)} functions are called {name}. Use a full name from list_functions")
@@ -48,7 +48,7 @@ class Session:
     def search(self, text: str) -> list[dict]:
         return [
             {"name": t.name, "can_be_tested": t.problem is None, "why_not": t.problem, "reads": t.reads}
-            for t in functions(self.db).values()
+            for t in self.database.functions(self.db).values()
             if text.lower() in t.name.lower()
         ]
 
@@ -75,7 +75,7 @@ class Session:
             except ValueError as error:
                 results.append({"input": given, "refused": str(error)})
                 continue
-            sandbox = TargetSandbox(self.db, target, as_harness(target, env))
+            sandbox = self.database.TargetSandbox(self.db, target, as_harness(target, env))
             outcome = attempt(lambda env=env, sandbox=sandbox: sandbox.run(env, sandbox.today()))
             self.tried.setdefault(target.name, []).append(env)
             results.append({"input": worded(env), **result_of(outcome)})
@@ -84,7 +84,7 @@ class Session:
     def test(self, name: str, when: str, expect: str, example: dict) -> dict:
         target = self.testable(name)
         harness = as_harness(target, arguments(target, example))
-        sandbox = TargetSandbox(self.db, target, harness)
+        sandbox = self.database.TargetSandbox(self.db, target, harness)
         today = sandbox.today()
         try:
             rule = parse_rule({"when": when, "target": "result", "expect": expect}, harness)
@@ -141,7 +141,7 @@ def attempt(work: Callable):
         return work()
     except SandboxFault as error:
         raise NotPossible(str(error)) from error
-    except psycopg.Error as error:
+    except (target.DRIVER_ERROR, oracle_target.DRIVER_ERROR) as error:
         raise NotPossible(f"The database refused: {str(error).splitlines()[0]}") from error
 
 

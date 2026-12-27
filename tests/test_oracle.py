@@ -1,6 +1,7 @@
 """Against a real Oracle sandbox. Runs in CI after scripts/build_sandbox.py (PRD 24)."""
 
 import os
+from contextlib import suppress
 from datetime import date
 from types import SimpleNamespace
 
@@ -8,6 +9,8 @@ import oracledb
 import pytest
 from fastapi.testclient import TestClient
 
+from connector.session import Session
+from connector.target import NotPossible
 from core.confidence import INSUFFICIENT, SUPPORTED
 from core.harness import base_case, harnesses
 from core.judge import SandboxFault
@@ -172,3 +175,59 @@ def test_every_difference_is_declared(tester, trial, name):
     """Month ends, negative numbers, empty values and three decimals too, not only the values of the harness file."""
     found = compare(harnesses()[name], tester, Tester(trial.open, trial.is_valid, "postgres"), 40)
     assert not found["different"] or name in DIFFERS, found["examples"][:1]
+
+
+SHOP = [
+    "CREATE TABLE shop_parcel (id NUMBER PRIMARY KEY, weight NUMBER)",
+    "INSERT INTO shop_parcel VALUES (1, 3)",
+    """CREATE FUNCTION shop_fee(p_days NUMBER, p_price NUMBER) RETURN NUMBER IS
+    BEGIN -- After 30 days the full price is charged as well.
+      IF p_days IS NULL OR p_days <= 0 THEN RETURN 0; END IF;
+      RETURN LEAST(p_days, 45);
+    END;""",
+    """CREATE FUNCTION shop_weight(p_id NUMBER) RETURN NUMBER IS w NUMBER;
+    BEGIN SELECT weight INTO w FROM shop_parcel WHERE id = p_id; RETURN w; END;""",
+    """CREATE FUNCTION shop_wipe(p_id NUMBER) RETURN NUMBER IS
+    BEGIN UPDATE shop_parcel SET weight = 0 WHERE id = p_id; RETURN 1; END;""",
+    """CREATE FUNCTION shop_sneak(p_id NUMBER) RETURN NUMBER IS PRAGMA AUTONOMOUS_TRANSACTION;
+    BEGIN UPDATE shop_parcel SET weight = 0 WHERE id = p_id; COMMIT; RETURN 1; END;""",
+]
+MADE = ("FUNCTION shop_fee", "FUNCTION shop_weight", "FUNCTION shop_wipe", "FUNCTION shop_sneak", "TABLE shop_parcel")
+
+
+@pytest.fixture
+def shop(tmp_path):
+    """Code that has nothing to do with ADempiere, in the owner's schema, seen by the limited user."""
+    env = os.environ
+    owner = oracledb.connect(user="VOUCH_OWNER", password=env["ORACLE_OWNER_PASSWORD"], dsn=env["ORACLE_DSN"])
+    with owner, owner.cursor() as cursor:
+        try:
+            for statement in SHOP:
+                cursor.execute(statement)
+            owner.commit()
+            for name in ("shop_fee", "shop_weight", "shop_wipe", "shop_sneak"):
+                cursor.execute(f"GRANT EXECUTE ON {name} TO VOUCH_RUN")
+            session = Session(f"oracle://VOUCH_RUN:{env['ORACLE_PASSWORD']}@{env['ORACLE_DSN']}", tmp_path / "r.jsonl")
+            yield session, cursor
+            session.db.close()
+        finally:
+            for made in MADE:
+                with suppress(oracledb.Error):
+                    cursor.execute(f"DROP {made}")
+
+
+@needs_oracle
+def test_a_project_outside_adempiere_works(shop):
+    """The audit's ORA-2: from a function nobody prepared to a verdict, without a setup file."""
+    session, cursor = shop
+    example = {"p_days": "3", "p_price": "20"}
+    false_comment = session.test("VOUCH_OWNER.SHOP_FEE", "p_days > 30", "p_days + p_price", example)
+    assert false_comment["verdict"] == "DISPROVED" and false_comment["counterexample"]
+    right = session.test("VOUCH_OWNER.SHOP_FEE", "p_days > 0", "min(p_days, 45)", example)
+    assert right["status"] == "held", right
+    from_table = session.test("VOUCH_OWNER.SHOP_WEIGHT", "p_id == 1", "3", {"p_id": "1"})
+    assert from_table["verdict"] == INSUFFICIENT and any("SHOP_PARCEL" in gap for gap in from_table["not_tested"])
+    for name, reason in (("SHOP_WIPE", "changes data"), ("SHOP_SNEAK", "could save")):
+        with pytest.raises(NotPossible, match=reason):
+            session.run(f"VOUCH_OWNER.{name}", [{"p_id": "1"}])
+    assert cursor.execute("SELECT weight FROM shop_parcel WHERE id = 1").fetchone()[0] == 3

@@ -39,7 +39,7 @@ class Sandbox:
     def __init__(self, pool: OraclePool, harness: Harness):
         self.pool, self.harness = pool, harness
         self.connection = pool.acquire()
-        self.connection.outputtypehandler = _exact_numbers
+        self.connection.outputtypehandler = exact_numbers
         self.count = 0
         self.base = self.checksum("PB_")
 
@@ -139,7 +139,7 @@ class Sandbox:
             if timed_out:
                 self.pool.drop(self.connection)  # the database rolls back a dropped session
                 self.connection = self.pool.acquire()
-                self.connection.outputtypehandler = _exact_numbers
+                self.connection.outputtypehandler = exact_numbers
             else:
                 self.connection.rollback()
             if restoring:
@@ -172,7 +172,7 @@ def _plain(value) -> str:
     return str(value.normalize()) if isinstance(value, Decimal) else str(value)
 
 
-def _exact_numbers(cursor, metadata):
+def exact_numbers(cursor, metadata):
     if metadata.type_code is oracledb.DB_TYPE_NUMBER:
         return cursor.var(Decimal, arraysize=cursor.arraysize)
     return None
