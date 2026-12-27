@@ -26,6 +26,11 @@ KINDS = {
 RETURNS = KINDS | {"boolean": "text"}  # seen as 'true' or 'false'
 INTEGERS = {k: (-(2**b), 2**b - 1) for k, b in (("smallint", 15), ("integer", 31), ("bigint", 63))}
 WHOLE = tuple(INTEGERS)
+READABLE = ("sql", "plpgsql")
+CLOCK = re.compile(
+    r"\b(now|(transaction|statement|clock)_timestamp|current_(date|time|timestamp)|localtime(stamp)?|timeofday|getdate)\b"
+    r"|\bage\s*\(|'\s*(now|today|tomorrow|yesterday)\s*'"  # age() with one argument counts from today
+)
 RESERVED = {"today", "date", "null", "true", "false", "and", "or", "not", "is", "in"}
 FUNCTIONS = """
 SELECT p.oid, p.oid::regprocedure::text AS name, p.prosrc, p.proargnames,
@@ -33,7 +38,7 @@ SELECT p.oid, p.oid::regprocedure::text AS name, p.prosrc, p.proargnames,
   format_type(p.prorettype, NULL) AS returns, p.proretset, p.prokind, l.lanname, quote_ident(n.nspname) || '.' ||
   quote_ident(p.proname) AS call, p.proname, pg_get_functiondef(p.oid) AS source
 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace JOIN pg_language l ON l.oid = p.prolang
-WHERE p.prokind = 'f' AND l.lanname IN ('sql', 'plpgsql') AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+WHERE p.prokind = 'f' AND n.nspname NOT IN ('pg_catalog', 'information_schema')
   AND n.nspname NOT LIKE 'pg_toast%' ORDER BY 2
 """
 TABLES = """
@@ -57,6 +62,15 @@ def connect(url: str) -> psycopg.Connection:
     return db
 
 
+def is_alive(db: psycopg.Connection) -> bool:
+    try:
+        db.execute("SELECT 1")
+        db.rollback()
+        return True
+    except psycopg.Error:
+        return False
+
+
 @dataclass
 class Target:
     """What Vouch knows about one function."""
@@ -70,34 +84,39 @@ class Target:
     problem: str | None  # why it cannot be tested
     reads: list[str]  # tables and views named in its code, or in functions that it calls
     gaps: list[str]
+    reached: str = ""  # the code of this function and of everything that it calls
 
 
 def functions(db: psycopg.Connection) -> dict[str, Target]:
     rows, tables = db.execute(FUNCTIONS).fetchall(), db.execute(TABLES).fetchall()
     db.rollback()
-    return {row["name"]: describe(row, rows, tables) for row in rows}
+    return {row["name"]: describe(row, rows, tables) for row in rows if row["lanname"] in READABLE}
 
 
 def describe(row: dict, rows: list[dict], tables: list[dict]) -> Target:
-    code, called = blank_comments(row["prosrc"]).lower(), [row]
+    code, called = body(row), [row]
     grown = True
     while grown:  # one level after another, until nothing new is called
-        words = set(re.findall(r"\w+", code))
+        words = set(re.findall(r"\w+", code.lower()))
         new = [r for r in rows if r not in called and r["proname"].lower() in words]
         called += new
-        code += " ".join(blank_comments(r["prosrc"]).lower() for r in new)
+        code += "".join(f"\n{body(r)}" for r in new)
         grown = bool(new)
-    words = set(re.findall(r"\w+", code))
-    reads = sorted(t["name"] for t in tables if t["relname"].lower() in words)
-    gaps = [f"The rows of {name} were not changed. Only what the database holds now was tested" for name in reads]
+    texts, code = code, code.lower()
+    reads = sorted(t["name"] for t in tables if re.search(rf"(?<!\w){re.escape(t['relname'].lower())}(?!\w)", code))
+    others = sorted({r["proname"] for r in rows if r in called and r["lanname"] not in READABLE})
+    gaps = [f"The code of {name} could not be read, so what it depends on is not known" for name in others]
+    gaps += [f"The rows of {name} were not changed. Only what the database holds now was tested" for name in reads]
     if re.search(r"\bexecute\b", code):
         gaps.append("The code builds SQL while it runs, so what it reads cannot be listed")
-    if re.search(r"\b(now|current_date|current_timestamp|clock_timestamp|localtimestamp|getdate)\b", code):
+    if CLOCK.search(code):
         gaps.append("The code uses the current date or time. It was tested only today")
     if re.search(r"\b(current_setting|current_user|session_user)\b", code):
         gaps.append("The code reads a setting or the user name. Only one was tested")
     if any(kind.startswith("timestamp") for kind in row["types"]):
         gaps.append("Only midnight was tested. Dates here have no time of day")
+    if any(KINDS.get(kind) == "text" for kind in row["types"]):
+        gaps.append("An empty text ('') was not tested. PostgreSQL treats it as a value, and our rules cannot name it")
     unknown = [kind for kind in row["types"] if kind not in KINDS]
     problem = None
     if row["proretset"] or row["returns"] not in RETURNS:
@@ -107,7 +126,14 @@ def describe(row: dict, rows: list[dict], tables: list[dict]) -> Target:
     elif not row["types"]:
         problem = "It has no arguments, so there is nothing to vary"
     names = argument_names(row["proargnames"] or [], len(row["types"]))
-    return Target(row["name"], row["call"], row["source"], row["types"], names, row["returns"], problem, reads, gaps)
+    return Target(
+        row["name"], row["call"], row["source"], row["types"], names, row["returns"], problem, reads, gaps, texts
+    )
+
+
+def body(row: dict) -> str:
+    """PostgreSQL keeps a standard SQL body (RETURN, BEGIN ATOMIC) only in the full definition."""
+    return blank_comments(row["prosrc"] or row["source"])
 
 
 def argument_names(given: list[str], count: int) -> list[str]:
@@ -129,7 +155,7 @@ def as_harness(target: Target, example: dict) -> Harness:
         low, high = INTEGERS.get(kind, (None, None))
         variables[name] = {
             "label": name.replace("_", " "), "type": KINDS[kind], "base": value, "nullable": True, "arg": name,
-            "values": nearby(value, KINDS[kind], target.source), "whole": kind in WHOLE,
+            "values": nearby(value, KINDS[kind], target.reached or target.source), "whole": kind in WHOLE,
             "low": low, "high": high, "why_limits": f"The type is {kind}" if high else "",
             "step": 1 if kind in WHOLE or KINDS[kind] != "number" else "0.01",
         }  # fmt: skip
@@ -143,8 +169,10 @@ def as_harness(target: Target, example: dict) -> Harness:
 
 def nearby(value, kind: str, source: str) -> list:
     if kind == "text":
-        found = re.findall(r"'([^'\n]{1,40})'", blank_comments(source))
-        return list(dict.fromkeys(text for text in found if text.isprintable()))[:20]
+        found = [text for text in re.findall(r"'([^'\n]{1,40})'", blank_comments(source)) if text.isprintable()]
+        found = list(dict.fromkeys(found))[:20]  # codes are often compared in capitals, or with a space at the end
+        written = [form for text in found for form in (text, text.lower(), text.upper(), f"{text} ")]
+        return list(dict.fromkeys([*written, "a text that the code does not name"]))
     if kind == "number":
         return [0, 1, -1, *([value + 1, value - 1, value * 2, value * 10] if value is not None else [])]
     if value is None:

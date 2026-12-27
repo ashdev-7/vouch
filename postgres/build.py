@@ -10,6 +10,7 @@ from psycopg.conninfo import make_conninfo
 from core import harness as catalog
 from core.sources import CACHE, clean
 
+MARKER = "vouch_sandbox_marker"  # says that Vouch made this database and may wipe it
 HELPERS = ("getDate", "trunc", "addDays", "daysBetween", "round", "charAt", "firstOf")
 FILES = {
     "currencyRound": "C_Currency_Round", "nextBusinessDay": "nextBusinessDay",
@@ -34,12 +35,24 @@ def build(url: str) -> str:
         today = db.execute("SELECT current_date").fetchone()[0]
         if db.execute("SELECT to_regclass('public.schema_migration')").fetchone()[0]:
             raise ValueError("this is the database of the app itself, so it was not wiped")
+        _only_ours(db)
         db.execute("DROP SCHEMA public CASCADE")
         db.execute("CREATE SCHEMA public")
+        db.execute(f"CREATE TABLE {MARKER} (made_by_vouch boolean)")
         db.execute("DO $$ BEGIN CREATE ROLE adempiere; EXCEPTION WHEN duplicate_object THEN NULL; END $$")
         _tables(db, today)
         _functions(db)
         return _runner(db, url)
+
+
+def _only_ours(db: psycopg.Connection) -> None:
+    """Only an empty database, or one that an earlier build marked, may be wiped."""
+    if db.execute("SELECT to_regclass(%s)", [f"public.{MARKER}"]).fetchone()[0]:
+        return
+    kinds = "('r', 'p', 'v', 'm', 'f')"  # tables and views of any sort
+    count = f"SELECT count(*) FROM pg_class WHERE relnamespace = to_regnamespace('public') AND relkind IN {kinds}"  # noqa: S608
+    if tables := db.execute(count).fetchone()[0]:
+        raise ValueError(f"{db.info.dbname} holds {tables} table(s) that Vouch did not make, so it was not wiped")
 
 
 def _file(name: str) -> str:

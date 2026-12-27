@@ -10,7 +10,7 @@ from psycopg.types.json import Jsonb
 from app.db import Database, audit
 from core.blind import gaps_of, scope_of
 from core.confidence import coverage_limits, verdict_of
-from core.evidence_key import evidence_key
+from core.evidence_key import code_version, evidence_key
 from core.harness import Harness
 from core.judge import Outcome, ParsedRule, Verdict
 from core.values import cache_key, from_json, pack, to_json, unpack
@@ -23,6 +23,7 @@ class Evidence:
     def __init__(self, db: Database, sandbox, unit: dict, harness: Harness, today: date, check_stop: Callable):
         self.db, self.sandbox, self.unit, self.harness = db, sandbox, unit, harness
         self.today, self.check_stop = today, check_stop
+        self.code = code_version(harness.unit, sandbox.name)
         self.lock = threading.Lock()  # several investigations share one connection to the old program
         rows = db.all(
             "SELECT * FROM attempt WHERE unit_id = %s AND input->'today'->>'value' = %s",
@@ -36,7 +37,8 @@ class Evidence:
         return [(input_of(row)[0], outcome_of(row)) for row in rows if row["cache_key"] == self.key(input_of(row)[0])]
 
     def key(self, env: dict) -> str:
-        return cache_key(f"{self.sandbox.name} {self.unit['content_hash']}", self.harness.digest, env, self.today)
+        code = f"{self.sandbox.name} {self.unit['content_hash']} {self.code}"
+        return cache_key(code, self.harness.digest, env, self.today)
 
     def run(self, env: dict, fresh: bool = False) -> Outcome:
         with self.lock:

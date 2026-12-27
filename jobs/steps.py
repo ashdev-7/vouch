@@ -17,6 +17,7 @@ from ai.repair import MAX_REPAIRS
 from ai.schemas import RuleOut
 from ai.translate import as_rules, translate
 from app.db import Database
+from core.blind import reached_source
 from core.claims import doubts
 from core.gaps import find_gaps
 from core.harness import Harness
@@ -109,7 +110,9 @@ class UnitSteps:
         for rule in rules:
             as_check = {"when": rule["when_expr"], "target": rule["target"], "expect": rule["expect_expr"]}
             parsed = parse_rule(as_check, self.harness)
-            verdict = attack(parsed, self.harness, self.source, evidence.today, evidence.run, self.seed)
+            verdict = attack(
+                parsed, self.harness, reached_source(self.harness.unit), evidence.today, evidence.run, self.seed
+            )
             translation = None
             if rule["origin"] == "imported":
                 others = [
@@ -197,7 +200,7 @@ class UnitSteps:
 
     def _find_gaps(self) -> list:
         evidence = self.open_evidence()
-        inputs = generate(self.harness, [], self.source, evidence.today, self.seed, EXPLORE)
+        inputs = generate(self.harness, [], reached_source(self.harness.unit), evidence.today, self.seed, EXPLORE)
         explored = [evidence.run(env).attempt_id for env in inputs]
         rows = self.db.all(
             "SELECT * FROM attempt WHERE id = ANY(%s) OR id IN (SELECT ra.attempt_id FROM rule_attempt ra "

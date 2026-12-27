@@ -109,3 +109,95 @@ def test_the_server_offers_four_tools_and_none_of_them_approves(session, monkeyp
     assert tools == {"list_functions", "read_function", "run_function", "test_rule"}
     asked = {"name": "late_fee", "when": "p_days_late > 0", "expect": "p_days_late", "example": {"arguments": EXAMPLE}}
     assert "broken" in str(asyncio.run(server.server.call_tool("test_rule", asked)))
+
+
+SUMS = """
+CREATE TABLE tax (rate numeric);
+INSERT INTO tax VALUES (10);
+CREATE FUNCTION d1(a numeric, b numeric, c numeric) RETURNS numeric LANGUAGE sql STABLE
+  RETURN a * b * (SELECT max(rate) FROM tax) / 100 + c;
+CREATE FUNCTION d1_atomic(a numeric, b numeric, c numeric) RETURNS numeric LANGUAGE sql STABLE
+  BEGIN ATOMIC SELECT a * b * max(rate) / 100 + c FROM tax; END;
+CREATE FUNCTION d1_inside(a numeric, b numeric, c numeric) RETURNS numeric LANGUAGE sql AS 'SELECT d1(a, b, c)';
+CREATE FUNCTION extra(p numeric) RETURNS numeric LANGUAGE sql
+  AS 'SELECT CASE WHEN p >= 2500 AND p < 7500 THEN 25 ELSE 0 END::numeric';
+CREATE FUNCTION d2(a numeric, b numeric, c numeric) RETURNS numeric LANGUAGE sql AS 'SELECT a + extra(a) + b + c';
+CREATE FUNCTION d4(a numeric, b numeric, c numeric) RETURNS numeric LANGUAGE sql AS 'SELECT round(a + b + c, 2)';
+CREATE FUNCTION exact(a numeric, b numeric, c numeric) RETURNS numeric LANGUAGE sql AS 'SELECT a + b + c';
+CREATE FUNCTION d5(t text, a numeric, b numeric, c numeric) RETURNS numeric LANGUAGE sql
+  AS $$ SELECT CASE WHEN upper(t) = 'VIP' THEN 0 ELSE a + b + c END $$;
+CREATE FUNCTION d6(t text, a numeric, b numeric, c numeric) RETURNS numeric LANGUAGE sql
+  AS $$ SELECT CASE WHEN t = '' THEN -1 ELSE a + b + c END $$;
+"""
+HAVE, SUM = "a is not null and b is not null and c is not null", {"a": "100", "b": "3", "c": "5"}
+
+
+@pytest.fixture
+def sums(trial_database, session):
+    with psycopg.connect(trial_database) as owner:
+        owner.execute(SUMS)
+        owner.execute(f"GRANT SELECT ON tax TO {owner.info.dbname}_run")
+    yield session
+    session.db.rollback()
+    with psycopg.connect(trial_database) as owner:
+        owner.execute("DROP FUNCTION d1_inside, d1, d1_atomic, d2, extra, d4, exact, d5, d6; DROP TABLE tax")
+
+
+@pytest.mark.parametrize("name", ["d1", "d1_atomic", "d1_inside"])
+def test_a_table_behind_a_standard_sql_body_is_named(sums, name):
+    assert sums.read(name)["reads"] == ["tax"]
+    found = sums.test(name, HAVE, "a * b * 0.1 + c", SUM)
+    assert found["verdict"] == "INSUFFICIENT_EVIDENCE" and any("tax" in gap for gap in found["not_tested"])
+
+
+def test_a_limit_in_a_called_function_is_aimed_at(sums):
+    assert sums.test("d2", HAVE, "a + b + c", SUM)["verdict"] == "DISPROVED"
+
+
+def test_rounding_that_the_rule_forgets_is_found(sums):
+    assert sums.test("d4", HAVE, "a + b + c", SUM)["verdict"] == "DISPROVED"
+
+
+def test_a_true_rule_is_still_supported_and_names_its_precision(sums):
+    found = sums.test("exact", HAVE, "a + b + c", SUM)
+    assert found["verdict"] == "SUPPORTED_WITHIN_TESTED_DOMAIN", found["not_tested"]
+    assert "decimals" in found["tested_domain"]["a"]
+
+
+def test_letter_case_is_tried(sums):
+    found = sums.test("d5", f"t != 'VIP' and {HAVE}", "a + b + c", SUM | {"t": "STD"})
+    assert found["verdict"] == "DISPROVED" and found["counterexample"]["input"]["t"].lower() == "'vip'"
+
+
+def test_empty_text_is_named(sums):
+    found = sums.test("d6", HAVE, "a + b + c", SUM | {"t": "STD"})
+    assert found["verdict"] == "INSUFFICIENT_EVIDENCE" and any("empty text" in gap for gap in found["not_tested"])
+
+
+@pytest.mark.parametrize(
+    "clock",
+    ["now()", "transaction_timestamp()", "statement_timestamp()", "clock_timestamp()", "current_date",
+     "current_timestamp", "localtimestamp", "timeofday()::timestamptz", "'today'::date", "'NOW'::timestamptz",
+     "'tomorrow'::timestamp", "(timestamp '2020-01-01' + age(timestamp '2020-01-01'))"],
+)  # fmt: skip
+def test_every_way_to_ask_for_the_time_is_named(shop, trial_database, session, clock):
+    """The second audit, D3. If the clock decides, the rule was tested only today."""
+    with psycopg.connect(trial_database) as owner:
+        owner.execute(
+            "CREATE FUNCTION d3(a numeric) RETURNS numeric LANGUAGE sql AS "
+            f"$f$ SELECT a * CASE WHEN extract(year FROM {clock}) < 2100 THEN 1 ELSE 2 END $f$"
+        )
+    try:
+        assert any("only today" in gap for gap in session.read("d3")["not_tested"])
+    finally:
+        session.db.rollback()
+        with psycopg.connect(trial_database) as owner:
+            owner.execute("DROP FUNCTION d3")
+
+
+def test_a_new_connection_is_made_after_the_old_one_is_lost(session, trial_database):
+    session.run("late_fee", [{"p_days_late": "7", "p_price": "1"}])
+    with psycopg.connect(trial_database, autocommit=True) as owner:
+        owner.execute("SELECT pg_terminate_backend(%s)", [session.db.info.backend_pid])
+    assert session.run("late_fee", [{"p_days_late": "8", "p_price": "1"}])[0]["result"] == "8.0"
+    assert len(next(iter(session.tried.values()))) == 2  # and nothing that was tried is forgotten

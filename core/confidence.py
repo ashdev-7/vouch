@@ -49,6 +49,8 @@ def verdict_of(
     missing, changed = [], list(translation or [])
     if verdict.applicable < ENOUGH_TO_SUPPORT:
         missing.append(f"Fewer than {ENOUGH_TO_SUPPORT} matching inputs")
+    if verdict.timeouts:
+        missing.append(f"{verdict.timeouts} inputs ran out of time, so the rule was not tested there")
     if not verdict.varied:
         missing.append("Not every value in the condition was varied")
     if verdict.unmoved:

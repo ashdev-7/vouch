@@ -10,8 +10,9 @@ from pathlib import Path
 from connector import oracle_target, target
 from connector.target import KINDS, WHOLE, NotPossible, Target, as_harness
 from core.confidence import verdict_of
+from core.domain import coarse
 from core.harness import base_case
-from core.inputs import generate
+from core.inputs import generate, untried_limits
 from core.judge import SandboxFault, differences, judge, parse_rule
 from core.language import CannotTest
 from core.render import sentence
@@ -29,11 +30,17 @@ MEANING = {
 class Session:
     def __init__(self, url: str, record: Path):
         self.database = oracle_target if url.startswith("oracle://") else target
-        self.db, self.record = self.database.connect(url), record
+        self.url, self.db, self.record = url, self.database.connect(url), record
         self.tried: dict[str, list[dict]] = {}  # inputs the agent chose, used again in every test of that function
 
+    def known(self) -> dict[str, Target]:
+        """Every tool starts here, so a connection that was lost meanwhile is replaced here."""
+        if not self.database.is_alive(self.db):
+            self.db = attempt(lambda: self.database.connect(self.url))
+        return attempt(lambda: self.database.functions(self.db))
+
     def target(self, name: str) -> Target:
-        known = self.database.functions(self.db)
+        known = self.known()
         found = [t for full, t in known.items() if name in (full, full.split("(")[0])]
         if len(found) != 1:
             raise NotPossible(f"{len(found)} functions are called {name}. Use a full name from list_functions")
@@ -48,7 +55,7 @@ class Session:
     def search(self, text: str) -> list[dict]:
         return [
             {"name": t.name, "can_be_tested": t.problem is None, "why_not": t.problem, "reads": t.reads}
-            for t in self.database.functions(self.db).values()
+            for t in self.known().values()
             if text.lower() in t.name.lower()
         ]
 
@@ -90,7 +97,7 @@ class Session:
             rule = parse_rule({"when": when, "target": "result", "expect": expect}, harness)
         except CannotTest as error:
             raise NotPossible(f"The rule cannot be read: {error}") from error
-        chosen = generate(harness, [rule.when, rule.expect], target.source, today, SEED)
+        chosen = generate(harness, [rule.when, rule.expect], target.reached, today, SEED)
         mixed = [*self.tried.get(target.name, []), *chosen]
         inputs = list({tuple(env.values()): env for env in mixed}.values())
         known = {}
@@ -104,7 +111,9 @@ class Session:
         verdict = attempt(lambda: judge(rule, inputs, today, harness, run))
         gaps = list(target.gaps)
         if verdict.status == "held":
-            gaps += unreached(rule.when, rule.expect, harness, [c.env | {"today": today} for c in verdict.checks])
+            matching = [check.env for check in verdict.checks]
+            gaps += coarse(harness, matching) + untried_limits(target.reached, harness, matching)
+            gaps += unreached(rule.when, rule.expect, harness, [env | {"today": today} for env in matching])
         errors = sum(outcome.kind == "app_error" for outcome in known.values())
         name, why = verdict_of(verdict, 0, "target", not_tested=gaps)
         answer = {
@@ -126,7 +135,7 @@ class Session:
         return answer
 
     def save(self, target: Target, when: str, expect: str, answer: dict) -> None:
-        """One line for each test, broken ones too. The agent cannot leave a failure out of this file."""
+        """One line for each test, broken ones too. Vouch writes it, but it is a plain file that can be edited."""
         entry = {
             "at": datetime.now(UTC).isoformat(timespec="seconds"), "function": target.name,
             "source_sha256": hashlib.sha256(target.source.encode()).hexdigest(),

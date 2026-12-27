@@ -42,6 +42,27 @@ Effect ([trial](../evals/results/engine-trial-postgres.json), [new wrong rules](
 On a real Oracle these fixes passed too ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52142757949)), except the connector. It needed two
 corrections and passes [since the third run](https://github.com/ashdev-7/vouch/actions/runs/52144918241), on four small functions that we wrote.
 
+## The second audit
+
+It attacked the fixes above with new wrong rules, and we ran its script ourselves. **All 12 false "supported" verdicts were real.**
+We had fixed the examples and not the kind of mistake.
+
+| What it found | Fix |
+|---|---|
+| Rounding in the third decimal or later went unnoticed | Inputs with up to 6 decimals. The tested range names the decimals, and a range without them is a gap |
+| "If A and B and C" counted as reached when each was true at some time | The whole condition must be true for one input. Inputs aim at it |
+| The sentence said "is not D" and hid what happens when the value is empty | The sentence says it |
+| In the connector: tables in newer SQL bodies, limits in called functions, other ways to ask for the time, capital letters | Each is found and tried, or named as not tested |
+| Timeouts did not reduce support | They prevent it |
+| An approval survived a change of the PostgreSQL function that really ran | That code is part of the fingerprint |
+| A wrong address could wipe somebody else's database | Only an empty database, or one that Vouch marked, is wiped |
+| A lost connection stopped the connector | It connects again |
+
+After this, 281 of 317 changed rules are disproved, 29 lack evidence and 7 are supported and still true. **We know these examples now, so
+passing them proves little.** The next set of wrong rules has to come from somebody else. Not run on Oracle yet.
+Still open from this audit: a record that shows if it was edited, stricter checks of the database user, and separate roles for starting,
+approving and publishing.
+
 ## They are right, and it is still open
 
 | What they said | What it needs |

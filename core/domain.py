@@ -1,10 +1,12 @@
 """Where a rule was tested, in words. "Supported" is true only inside this domain, so it is shown and published."""
 
 from datetime import date
+from decimal import Decimal
 
-from core.harness import Harness
+from core.harness import Harness, fits_column
 
 MAX_LISTED = 12
+MANY_DECIMALS, FINEST = 5, Decimal("0.123456")
 
 
 def domain_of(harness: Harness, matching: list[dict]) -> dict[str, str]:
@@ -27,9 +29,27 @@ def _words(values: list, variable) -> str:
         text = ", ".join(shown[:MAX_LISTED]) + more
     else:
         text = f"{shown[0]} to {shown[-1]}"
+        if variable.type == "number":
+            text += f", at most {decimals(known)} decimals"
     if isinstance(known[0], date):
         text += ", no time of day"
     return f"{text}, or {empty}" if empty else text
+
+
+def decimals(values: list) -> int:
+    return max((max(0, -value.normalize().as_tuple().exponent) for value in values if value is not None), default=0)
+
+
+def coarse(harness: Harness, matching: list[dict]) -> list[str]:
+    """A range hides that only whole cents were tried. A program that keeps more decimals would not be noticed."""
+    found = []
+    for name, variable in harness.variables.items():
+        values = {env[name] for env in matching}
+        if variable.type != "number" or variable.is_id or len(values) < 2 or not fits_column(variable, FINEST):
+            continue
+        if (most := decimals(list(values))) < MANY_DECIMALS:
+            found.append(f"No {variable.label} with more than {most} decimals")
+    return found
 
 
 def missing_rows(harness: Harness, matching: list[dict]) -> list[str]:

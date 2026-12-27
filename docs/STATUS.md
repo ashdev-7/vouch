@@ -52,6 +52,11 @@ Details and numbers: [REVIEWS.md](REVIEWS.md). On a real Oracle all of it passed
 ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52142757949)) except the connector. That took two
 corrections, and now [all five CI jobs are green](https://github.com/ashdev-7/vouch/actions/runs/52144918241).
 
+## Changed after a second audit, 27 December
+
+It found 12 wrong or unproven rules that were called supported. All were real and are fixed, on PostgreSQL. CI has not run this on
+Oracle yet. What is still open is listed in [REVIEWS.md](REVIEWS.md).
+
 ## Live since 27 December
 
 https://vouch-69mb.onrender.com on Render's free plan. Checked from outside: the login page, both databases answer, pages need a login, http goes to

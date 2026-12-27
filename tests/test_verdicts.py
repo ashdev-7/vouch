@@ -83,3 +83,11 @@ def test_the_approver_confirms_that_coverage_was_not_measured(finished):  # noqa
     site, address = finished  # noqa: F811
     held = next(rule for rule in rules(site).values() if rule["status"] == "held")
     assert any("lines of the code ran" in text for text in held["scope"])
+
+
+@pytest.mark.parametrize("database", ["oracle", "postgres", "target"])
+def test_a_timeout_prevents_support(database):
+    """The second audit, SND-13: a program that hung from 1,000 up was supported, and nobody was told."""
+    held = Verdict("held", applicable=164, varied=True, domain={"amount": "0 to 5"}, timeouts=12)
+    name, why = verdict_of(held, 0, database, not_tested=[])
+    assert name == "INSUFFICIENT_EVIDENCE" and any("12 inputs ran out of time" in reason for reason in why)

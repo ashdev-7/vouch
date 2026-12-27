@@ -62,3 +62,19 @@ def test_sentences(when, expect, text):
 def test_errors():
     assert words("true", "20100", "error") == "Always, the program stops with error 20100."
     assert words("true", "null", "error") == "Always, the program finishes without an error."
+
+
+def test_a_sentence_names_the_empty_case():
+    """The second audit, W6: "is not D" sounds true for an empty sign, and the check says no."""
+    harness = harnesses()["acctBalance"]
+
+    def words(when, expect):
+        return sentence(parse_rule({"when": when, "target": "result", "expect": expect}, harness), harness)
+
+    text = words("account_id == 9601", "if(account_sign != 'D', credit - debit, debit - credit)")
+    assert "otherwise (also if account sign is empty)" in text
+    assert "is not “D” and not empty" in words("account_sign != 'D'", "0")
+    assert "is not “D” or “C” and not empty" in words("account_sign not in ('D','C')", "0")
+    assert "or account sign is empty" in words("not (account_sign == 'D')", "0")
+    tested = words("account_sign is not null", "if(account_sign != 'D', credit, debit)")
+    assert "also if" not in tested and "and not empty" not in tested

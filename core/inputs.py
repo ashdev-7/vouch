@@ -5,11 +5,11 @@ import re
 from collections.abc import Iterator
 from datetime import date, timedelta
 from decimal import Decimal
-from itertools import combinations, product
+from itertools import combinations, product, zip_longest
 
 from lark import Tree
 
-from core.decisions import turning_points
+from core.decisions import branches, parts, turning_points
 from core.harness import Harness, Variable, base_case, fits_column, resolve
 from core.language import CannotTest, evaluate, variables
 from core.sources import blank_comments
@@ -17,7 +17,8 @@ from core.sources import blank_comments
 LIMIT, PAIR_SHARE = 300, 0.7
 EDGE_SHARE, AIMED_PAIR_SHARE = 0.4, 0.5  # the rest are mixtures of many changes that all meet the rule's condition
 SENSIBLE = 10**9  # a larger number would fail for its size, not for the rule
-HALF_CENT = Decimal("0.005")
+FINE = [Decimal("0.123456"), Decimal("0.005"), Decimal("0.00005")]  # shows rounding that nobody mentioned
+BRANCH_MIXTURES = 5
 PYTHON_TYPES = {"number": Decimal, "date": date, "text": str}
 
 
@@ -27,6 +28,15 @@ def constants(source: str) -> list:
     dates = [date.fromisoformat(d) for d in re.findall(r"'(\d{4}-\d\d-\d\d)'", code)]
     numbers = [Decimal(n) for n in re.findall(r"(?<![\w.'-])\d+(?:\.\d+)?(?![\w.'-])", code)]
     return list(dict.fromkeys(numbers + dates))
+
+
+def untried_limits(source: str, harness: Harness, matching: list[dict]) -> list[str]:
+    """Numbers in the code that no input came near. With many of them there are too few tries for each."""
+    numbers = [n for n, variable in harness.variables.items() if variable.type == "number" and not variable.is_id]
+    tried = {env[n] for env in matching for n in numbers} - {None}
+    steps = {Decimal(0), *(harness.variables[n].step for n in numbers)}
+    far = [c for c in constants(source) if isinstance(c, Decimal) and not any({c - s, c + s} & tried for s in steps)]
+    return [f"No input near these numbers in the code: {', '.join(f'{c:f}' for c in far)}"] if numbers and far else []
 
 
 def boundaries(trees: list[Tree], harness: Harness, env: dict, today: date) -> Iterator[dict]:
@@ -81,13 +91,21 @@ def extremes(variable: Variable) -> list:
     return [Decimal(-1), Decimal(0), Decimal(top * 10), Decimal(top * 1000)]
 
 
+def fine(variable: Variable, base) -> list:
+    """The normal value with more decimals, where the column can hold them. Old amounts are not always whole cents."""
+    if variable.type != "number" or variable.is_id:
+        return []
+    found = [(base or Decimal(0)) + part for part in FINE]
+    return [value for value in found if fits_column(variable, value)]
+
+
 def choices(harness: Harness, source: str, today: date, use_constants: bool = True) -> dict[str, list]:
     """Other values to try for each variable, without its base value. use_constants=False is V1 in the evals."""
     base, extra, found = base_case(harness, today), constants(source) if use_constants else [], {}
     for name, variable in harness.variables.items():
         options = [resolve(v, today) for v in variable.values]
         options += [None] if variable.nullable else []
-        options += extremes(variable) if use_constants else []
+        options += [*extremes(variable), *fine(variable, base[name])] if use_constants else []
         # At a limit in the code, both sides often give the same result. One step past it shows the difference.
         options += [near for c in extra for near in _near(c, variable)]
         found[name] = [v for v in dict.fromkeys(options) if v != base[name] and fits_column(variable, v)]
@@ -117,15 +135,16 @@ def generate(
             found.setdefault(tuple(env.values()), env)
 
     def add_with_edges(env: dict, cap: int = limit) -> None:
-        add(env)
+        add(env, cap)
         if targeted:
             for near in boundaries(trees, harness, env, today):
                 add(near, cap)
 
     add_with_edges(base)
-    for name, values in options.items():
-        for value in values:
-            add_with_edges(base | {name: value}, int(limit * EDGE_SHARE) if trees else limit)
+    share = int(limit * EDGE_SHARE) if trees and targeted else limit
+    for row in zip_longest(*([(name, v) for v in values] for name, values in options.items())):
+        for name, value in filter(None, row):  # one value of each variable in turn, so that none uses up the share
+            add_with_edges(base | {name: value}, share)
     rng = random.Random(seed)
     pairs = [base | {a: x, b: y} for a, b in combinations(options, 2) for x, y in product(options[a], options[b])]
     rng.shuffle(pairs)
@@ -158,6 +177,19 @@ def aimed(
     env = reach(when, harness, options, base, today)
     if env is None:
         return
+    for path in (path for tree in trees[1:] for path in branches(tree)):  # every side of every `if` in the rule
+        goal = Tree("and_", [*parts(when), *path])
+        if start := reach(goal, harness, options, base, today):
+            yield start
+            yield from mixtures(goal, start, trees, harness, options, base, today, rng, BRANCH_MIXTURES)
+    named = {name for tree in trees[1:] for name in variables(tree)}
+    numbers = {n: fine(harness.variables[n], base[n]) for n in sorted(named & set(harness.variables))}
+    for name, values in numbers.items():  # rounding often shows only if another number makes it larger
+        for value in values:
+            far = [{n: extremes(harness.variables[n])[-2]} for n in numbers if n != name and numbers[n]]
+            for change in [{}, *(far if value == values[0] else [])]:
+                if evaluate_safely(when, env | {name: value} | change, today):
+                    yield env | {name: value} | change
     for name, variable in harness.variables.items():  # each extreme for certain, and once at a limit of the rule
         for value in extremes(variable):
             far = env | {name: value}
@@ -165,23 +197,32 @@ def aimed(
                 yield far
                 edges = [e for e in boundaries(trees, harness, far, today) if evaluate_safely(when, e, today)]
                 yield from edges if value == -1 else rng.sample(edges, min(1, len(edges)))
+    yield from mixtures(when, env, trees, harness, options, base, today, rng, count)
+
+
+def mixtures(goal: Tree, env: dict, trees, harness: Harness, options, base, today, rng, count: int) -> Iterator[dict]:
+    """A walk that changes one value after another and never leaves the goal."""
     for _ in range(count):
         for name in rng.sample(list(options), len(options)):
             declared = [resolve(v, today) for v in harness.variables[name].values]
             values = [base[name], *(declared if declared and rng.random() < 0.7 else options[name])]
             changed = env | {name: rng.choice(values)}
-            if evaluate_safely(when, changed, today):
+            if evaluate_safely(goal, changed, today):
                 env = changed
         yield env
         for edges in (boundaries(trees, harness, env, today), rounding_edges(trees, harness, env, today)):
-            if near := [e for e in edges if evaluate_safely(when, e, today)]:
+            if near := [e for e in edges if evaluate_safely(goal, e, today)]:
                 yield rng.choice(near)
 
 
 def rounding_edges(trees: list[Tree], harness: Harness, env: dict, today: date) -> Iterator[dict]:
-    """For round(something), make `something` nothing, or half a cent. Old code often treats tiny amounts as zero."""
+    """For round(something), make `something` nothing, half of the last place, or finer than the last place.
+    Old code often treats tiny amounts as zero, or rounds to other places."""
     calls = [node for tree in trees[1:] for node in tree.find_data("call") if str(node.children[0]) == "round"]
-    for inner in [node.children[1] for node in calls]:
+    for node in calls:
+        inner, places = node.children[1], node.children[2] if len(node.children) > 2 else None
+        digits = int(places.children[0]) if places is not None and places.data == "num" else 0
+        half = Decimal(5).scaleb(-digits - 1)
         for name in sorted(variables(inner) & set(harness.variables)):
             if not isinstance(env[name], Decimal):
                 continue
@@ -189,9 +230,9 @@ def rounding_edges(trees: list[Tree], harness: Harness, env: dict, today: date) 
                 now, then = (evaluate(inner, env | {"today": today, name: env[name] + n}) for n in (0, 1))
                 if now is None or then is None or now == then:
                     continue
-                for goal in (Decimal(0), HALF_CENT, -HALF_CENT):
+                for goal in (Decimal(0), half, -half, now + half / 5):
                     value = env[name] + (goal - now) / (then - now)
-                    if value == round(value, 4) and fits_column(harness.variables[name], value):
+                    if value == round(value, max(4, digits + 2)) and fits_column(harness.variables[name], value):
                         yield env | {name: value}
             except (CannotTest, ArithmeticError):
                 continue
@@ -199,9 +240,9 @@ def rounding_edges(trees: list[Tree], harness: Harness, env: dict, today: date) 
 
 def reach(when: Tree, harness: Harness, options: dict[str, list], base: dict, today: date) -> dict | None:
     """Meet the parts of an `and` one after the other, by changing up to two of the variables that each part names."""
-    parts, env = when.children if when.data == "and_" else [when], base
-    for number, part in enumerate(parts):
-        done = parts[: number + 1]
+    needed, env = parts(when), base
+    for number, part in enumerate(needed):
+        done = needed[: number + 1]
         names = [n for n in sorted(variables(part)) if n in options]
         edges = {name: [e[name] for e in boundaries([part], harness, env, today)] for name in names}
         values = {name: list(dict.fromkeys([env[name], *edges[name], *options[name]])) for name in names}

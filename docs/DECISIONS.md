@@ -94,3 +94,7 @@ One line each, newest last.
 | 27 Dec | Users bring their own Oracle code through the connector, not through a generated setup file | No file for a person to confirm. What was not varied is named, so such a rule is not called supported |
 | 27 Dec | On Oracle the connector calls a function from a query, and refuses code with its own transaction, dynamic SQL, sequences or parts we cannot read | Those could save changes even in a read-only transaction |
 | 27 Dec | The engine is not tuned again with the engine trial, although it lost 3 changed rules | They are marked as not enough evidence, and tuning on the same set proves less each time |
+| 27 Dec | A branch of a rule counts as reached only if one input meets its whole condition | An audit: four conditions were each true at some time, never together, and the rule was supported |
+| 27 Dec | The sentence says what happens to empty values. The check does not change | The same formula read differently by a person and by our code |
+| 27 Dec | On PostgreSQL a function with a text argument is never supported in the connector | `''` is a value there, and our language follows Oracle, where it is empty |
+| 27 Dec | Vouch wipes only an empty database or one with its own marker | One wrong address was enough to lose somebody's tables |

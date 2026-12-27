@@ -5,9 +5,9 @@ import os
 import sys
 from datetime import date
 
-from core.blind import gaps_of
+from core.blind import gaps_of, reached_source
 from core.confidence import verdict_of
-from core.harness import Harness, base_case, harnesses, source_text, units
+from core.harness import Harness, base_case, harnesses
 from core.inputs import LIMIT
 from core.judge import Outcome, Verdict, attack, differences, parse_rule
 from core.language import CannotTest
@@ -69,13 +69,12 @@ class Tester:
             parsed = parse_rule(rule, harness)
         except CannotTest as error:
             return Verdict("cannot_test", reason=str(error))
-        source = source_text(units()[unit]["path"])
-        return attack(parsed, harness, source, today, run, seed, self.limit, targeted)
+        return attack(parsed, harness, reached_source(unit), today, run, seed, self.limit, targeted)
 
-    def report(self, rule: dict, targeted: bool = True) -> dict:
+    def report(self, rule: dict, targeted: bool = True, seed: int = 1) -> dict:
         """The rule and its verdict as plain values, for a results file."""
         runs = self.runs
-        verdict = self.test(rule, targeted)
+        verdict = self.test(rule, targeted, seed)
         found = {"status": verdict.status, "reason": verdict.reason, "tries": verdict.tries}
         found |= {"applicable": verdict.applicable, "database_runs": self.runs - runs}
         if verdict.status != "cannot_test":

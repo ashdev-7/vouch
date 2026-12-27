@@ -8,8 +8,9 @@ import re
 from datetime import date
 from fnmatch import fnmatch
 
-from core.domain import missing_rows
+from core.domain import coarse, missing_rows
 from core.harness import Harness, catalogue, everything_called, harnesses, model, place, source_text, units
+from core.inputs import untried_limits
 from core.judge import ParsedRule, Verdict
 from core.language import evaluate, parse
 from core.sources import blank_comments
@@ -45,8 +46,15 @@ def gaps_of(rule: ParsedRule, harness: Harness, verdict: Verdict, today: date) -
     matching = [check.env for check in verdict.checks]
     gaps = blind_spots(harness, matching) + missing_rows(harness, matching)
     if verdict.status == "held":
-        gaps += unreached(rule.when, rule.expect, harness, [env | {"today": today} for env in matching])
+        dated = [env | {"today": today} for env in matching]
+        gaps += coarse(harness, matching) + untried_limits(reached_source(harness.unit), harness, matching)
+        gaps += unreached(rule.when, rule.expect, harness, dated)
     return gaps
+
+
+def reached_source(unit: str) -> str:
+    """The unit and all code that it calls. A limit in a called function is a limit of this one too."""
+    return "\n".join(source_text(path) for path in everything_called(unit))
 
 
 def unexplained(harness: Harness) -> list[str]:

@@ -1,13 +1,14 @@
 """Turn a parsed check into the English sentence that the approver reads (PRD 9.4).
 
-The AI never writes this sentence, so the sentence and the check cannot disagree.
+The AI never writes this sentence. In the check, every comparison with an empty value is false, also "is not".
+Readers do not expect that, so the sentence says it wherever it decides something.
 """
 
 from lark import Tree
 
 from core.harness import Harness
 from core.judge import ParsedRule
-from core.language import evaluate
+from core.language import evaluate, variables
 from core.values import show
 
 DATE_WORDS = {"==": "is", "!=": "is not", "<": "is before", "<=": "is on or before", ">": "is after",
@@ -21,7 +22,7 @@ SIMPLE = {"lit", "num", "str", "date", "null", "true", "false", "var"}
 
 
 def sentence(rule: ParsedRule, harness: Harness) -> str:
-    words = Words(harness)
+    words = Words(harness, tested_for_empty(rule.when) | tested_for_empty(rule.expect))
     if rule.target == "error":
         result = "the program finishes without an error"
         if rule.expect.data != "null":
@@ -33,9 +34,27 @@ def sentence(rule: ParsedRule, harness: Harness) -> str:
     return f"When {words.text(rule.when)}, {result}."
 
 
+def tested_for_empty(tree: Tree) -> set[str]:
+    return {name for kind in ("isnull", "notnull") for node in tree.find_data(kind) for name in variables(node)}
+
+
 class Words:
-    def __init__(self, harness: Harness):
-        self.harness = harness
+    def __init__(self, harness: Harness, tested: set[str] = frozenset()):
+        """tested: variables that the rule itself asks about being empty, so that it needs no reminder."""
+        self.harness, self.tested = harness, tested
+
+    def can_be_empty(self, node: Tree) -> list[str]:
+        """Labels of the values in this part that can be empty and that the rule does not ask about."""
+        known = self.harness.variables
+        names = [n for n in known if n in variables(node) - self.tested and known[n].nullable]
+        return [known[name].label for name in names]
+
+    def not_empty(self, node: Tree) -> str:
+        return " and not empty" if self.can_be_empty(node) else ""
+
+    def or_empty(self, node: Tree) -> str:
+        labels = self.can_be_empty(node)
+        return f"{self.either(labels)} is empty" if labels else ""
 
     def text(self, node: Tree) -> str:
         """Words for a node. `inner` puts brackets around anything that is not a single value."""
@@ -51,21 +70,23 @@ class Words:
             case "and_":
                 return " and ".join(f"({self.text(k)})" if k.data == "or_" else self.text(k) for k in kids)
             case "neg":
-                return f"it is not true that ({self.text(kids[0])})"
+                empty = self.or_empty(kids[0])
+                return f"it is not true that ({self.text(kids[0])})" + (f", or {empty}" if empty else "")
             case "isnull":
                 return f"{self.inner(kids[0])} is empty"
             case "notnull":
                 return f"{self.inner(kids[0])} is not empty"
             case "isin" | "notin":
-                verb = "is" if node.data == "isin" else "is not"
+                verb, more = ("is", "") if node.data == "isin" else ("is not", self.not_empty(node))
                 if days := self.weekdays(kids[0], kids[1:]):
                     return f"{self.inner(kids[0].children[1])} {verb} {self.either(days)}"
-                return f"{self.inner(kids[0])} {verb} {self.either([self.text(k) for k in kids[1:]])}"
+                return f"{self.inner(kids[0])} {verb} {self.either([self.text(k) for k in kids[1:]])}{more}"
             case "cmp":
                 if str(kids[1]) in ("==", "!=") and (days := self.weekdays(kids[0], [kids[2]])):
                     return f"{self.inner(kids[0].children[1])} {OTHER_WORDS[str(kids[1])]} {days[0]}"
                 words = DATE_WORDS if self.is_date(kids[0]) or self.is_date(kids[2]) else OTHER_WORDS
-                return f"{self.side(kids[0])} {words[str(kids[1])]} {self.side(kids[2])}"
+                more = self.not_empty(node) if str(kids[1]) == "!=" else ""
+                return f"{self.side(kids[0])} {words[str(kids[1])]} {self.side(kids[2])}{more}"
             case "minus":
                 return f"−{self.inner(kids[0])}"
             case "sum_" | "term":
@@ -127,7 +148,9 @@ class Words:
             case "coalesce":
                 return f"{first} (or {', or '.join(inner[1:])} if that is empty)"
             case "if":
-                return f"{self.text(args[1])} if {self.text(args[0])}, otherwise {self.text(args[2])}"
+                empty = self.or_empty(args[0])
+                other = f"otherwise (also if {empty})" if empty else "otherwise"
+                return f"{self.text(args[1])} if {self.text(args[0])}, {other} {self.text(args[2])}"
             case "trunc_date":
                 return self.text(args[0])
             case "add_days" | "add_months":

@@ -69,7 +69,7 @@ There is no tool to approve a rule. A model that says "the user approves" is not
 | The agent sends SQL | It can only send argument values and rules in our small language |
 | A call never ends | 5 seconds for each call |
 | Comments in the code give the agent orders | They cannot change a verdict. They could still mislead its report, so compare it with the record |
-| The agent leaves out a failure | Vouch writes the record (`vouch-record.jsonl`), with the hash of the source |
+| The agent leaves out a failure | Vouch writes each test to `vouch-record.jsonl`, with the hash of the source. It is a plain file that the agent could edit, and `run_function` is not recorded |
 
 ## What it cannot do
 

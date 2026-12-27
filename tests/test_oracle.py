@@ -26,7 +26,7 @@ from scripts.migrate import migrate
 from tests.conftest import SAVED
 from tests.fake_site import Site
 from tests.test_app import decide, rules, start
-from tests.test_false_confidence import AUDIT, report_on
+from tests.test_false_confidence import AUDIT, SECOND_AUDIT, report_on
 
 needs_oracle = pytest.mark.skipif(not os.environ.get("ORACLE_DSN"), reason="needs ORACLE_DSN")
 
@@ -231,3 +231,11 @@ def test_a_project_outside_adempiere_works(shop):
         with pytest.raises(NotPossible, match=reason):
             session.run(f"VOUCH_OWNER.{name}", [{"p_id": "1"}])
     assert cursor.execute("SELECT weight FROM shop_parcel WHERE id = 1").fetchone()[0] == 3
+
+
+@needs_oracle
+@pytest.mark.parametrize("name", SECOND_AUDIT)
+def test_no_rule_of_the_second_audit_is_supported_on_oracle(tester, name):
+    unit, when, expect, _ = SECOND_AUDIT[name]
+    found = report_on(tester, unit, when, expect)
+    assert found["verdict"] != SUPPORTED, (found["status"], found["not_tested"])

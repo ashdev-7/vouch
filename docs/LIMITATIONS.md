@@ -38,7 +38,7 @@ of 5,281 inputs gave the same result, with month ends, negative and empty values
 - Vouch reports what the old code does. It does not say whether that is right.
 
 - `SUPPORTED_WITHIN_TESTED_DOMAIN` can still be wrong. A limit in the old code that depends on several values together
-  is not aimed at. In the engine trial 42 changed rules held: 34 marked as not enough evidence, and 8 that are
+  is not aimed at. In the engine trial 36 changed rules held: 29 marked as not enough evidence, and 7 that are
   still true ([details](REVIEWS.md)).
 
 ## What a review cannot see
@@ -63,7 +63,7 @@ of 5,281 inputs gave the same result, with month ends, negative and empty values
 - The tests with hostile and false comments were done on the rule-writing prompt, not on the agent's prompt. A misled agent
   still cannot pass a wrong rule, because the old program decides.
 - Some behaviour needs more than the 8 levels our rule language allows. The agent then gives up, and the rule stays broken.
-- A call that runs out of time is logged with no cost, although the AI service may charge for it.
+- A call that runs out of time is counted at its highest possible cost, because nobody knows what was charged.
 
 ## Rules from another tool
 

@@ -8,7 +8,7 @@ import json
 from functools import cache
 
 from core.harness import content_hash, harnesses
-from core.sources import ROOT
+from core.sources import CACHE, ROOT
 
 # Every file that can change which inputs are tried or what is concluded from them.
 ENGINE = (
@@ -20,6 +20,7 @@ ENGINE = (
     "inputs",
     "judge",
     "language",
+    "render",
     "unreached",
     "values",
 )
@@ -32,8 +33,21 @@ def engine_version() -> str:
     return hashlib.sha256(json.dumps(texts).encode()).hexdigest()
 
 
+def port_files() -> list[str]:
+    """Everything that decides what runs on PostgreSQL: ADempiere's port, and our code that builds and calls it."""
+    paths = [*sorted((CACHE / "postgresql").rglob("*.sql")), ROOT / "postgres/build.py", ROOT / "postgres/sandbox.py"]
+    return [path.read_text(encoding="utf-8", errors="replace") for path in paths]
+
+
+@cache
+def code_version(unit: str, database: str) -> str:
+    """The code that really ran there. A change in any file of the port counts for all units, which is safe."""
+    ran = port_files() if database == "postgres" else [(ROOT / "oracle/sandbox.py").read_text(encoding="utf-8")]
+    return hashlib.sha256(json.dumps([content_hash(unit), *ran]).encode()).hexdigest()
+
+
 def evidence_key(unit: str, database: str) -> str:
-    parts = [content_hash(unit), harnesses()[unit].digest, engine_version(), database]
+    parts = [code_version(unit, database), harnesses()[unit].digest, engine_version(), database]
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
 

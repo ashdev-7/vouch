@@ -10,7 +10,7 @@ from core.harness import base_case, harnesses
 from core.judge import NO_NUMBER, CannotTest, DayChanged, Outcome, SandboxFault, agrees
 from oracle.preflight import preflight
 from postgres.access import PostgresAccess
-from postgres.build import FILES
+from postgres.build import FILES, build
 from postgres.sandbox import calls
 
 MUST_FAIL = (
@@ -94,3 +94,16 @@ def test_units_that_ask_for_today_declare_whose_day_it_is(trial):
     assert "invoiceDiscount" in using
     for name in using:
         assert any("UTC" in note for note in trial.open(harnesses()[name]).notes), name
+
+
+def test_a_foreign_database_is_not_wiped(empty_database):
+    """The second audit, SEC-5: one wrong address was enough to lose somebody's tables."""
+    with psycopg.connect(empty_database) as owner:
+        owner.execute("CREATE TABLE customers (id int)")
+    with pytest.raises(ValueError, match="1 table"):
+        build(empty_database)
+    with psycopg.connect(empty_database) as owner:
+        assert owner.execute("SELECT to_regclass('public.customers')").fetchone()[0]
+        owner.execute("DROP TABLE customers")
+    build(empty_database)
+    build(empty_database)  # its own database may be built again

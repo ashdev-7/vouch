@@ -28,6 +28,25 @@ def pairs(tree: Tree) -> Iterator[tuple[Tree, Tree]]:
         yield from ((first, other) for other in rest)
 
 
+def parts(condition: Tree) -> list[Tree]:
+    return [part for kid in condition.children for part in parts(kid)] if condition.data == "and_" else [condition]
+
+
+def branches(tree: Tree, path: tuple[Tree, ...] = ()) -> Iterator[list[Tree]]:
+    """For each side of each `if`, everything that must be true at once to get there."""
+    if tree.data == "call" and str(tree.children[0]) == "if":
+        condition, yes, no = arguments(tree)
+        yield from branches(condition, path)
+        for side, node in ((condition, yes), (Tree("neg", [condition]), no)):
+            here = (*path, *parts(side))
+            yield list(here)
+            yield from branches(node, here)
+    else:
+        for kid in tree.children:
+            if isinstance(kid, Tree):
+                yield from branches(kid, path)
+
+
 def turning_points(trees: list[Tree], harness: Harness, env: dict) -> Iterator[tuple[str, Decimal]]:
     """(variable, value) where two numbers become equal, for example grand_total * 2 and 50000 at 25000.
 

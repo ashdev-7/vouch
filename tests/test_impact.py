@@ -3,6 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from core import evidence_key
 from core.harness import everything_called, harnesses, units
 from core.impact import affected, drawing, parts
 from core.sources import CACHE
@@ -149,3 +150,26 @@ def test_a_changed_engine_makes_approved_rules_stale(approved, monkeypatch):
 def test_the_same_evidence_keeps_the_approval(approved):
     sync_units(approved.db)
     assert rules(approved)[TITLE]["status"] == "approved"
+
+
+def test_a_changed_postgres_function_makes_approved_rules_stale(approved, monkeypatch):
+    """The second audit, ORA-7: the key held the Oracle code, although PostgreSQL's version was tested."""
+    site, real = approved, evidence_key.port_files
+    old = rules(site)[TITLE]
+    assert old["status"] == "approved" and evidence_key.is_current(old | {"unit": "invoiceDiscount"})
+    monkeypatch.setattr(evidence_key, "port_files", lambda: [*real(), "p.NetDays + 7"])
+    evidence_key.code_version.cache_clear()
+    try:
+        assert not evidence_key.is_current(old | {"unit": "invoiceDiscount"})
+        sync_units(site.db)
+        assert rules(site)[TITLE]["status"] == "stale"
+    finally:
+        evidence_key.code_version.cache_clear()
+
+
+def test_the_key_covers_the_files_that_run_on_each_database():
+    text = "".join(evidence_key.port_files())
+    assert "ADD_MONTHS" in text and "class PostgresSandbox" in text and "p.NetDays" in text
+    assert evidence_key.code_version("invoiceDiscount", "oracle") != evidence_key.code_version(
+        "invoiceDiscount", "postgres"
+    )

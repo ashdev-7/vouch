@@ -77,6 +77,14 @@ def connect(url: str) -> oracledb.Connection:
     return db
 
 
+def is_alive(db: oracledb.Connection) -> bool:
+    try:
+        db.ping()
+        return True
+    except oracledb.Error:
+        return False
+
+
 def functions(db: oracledb.Connection) -> dict[str, Target]:
     db.call_timeout = DICTIONARY_LIMIT_MS
     with db.cursor() as cursor:
@@ -104,7 +112,8 @@ def describe(rows: list[dict], known: Dictionary) -> Target:
     result = next(row for row in rows if row["position"] == 0)
     path = [part for part in (first["owner"], first["package_name"], first["object_name"]) if part]
     start = (first["owner"], first["package_name"] or first["object_name"])
-    reads, code, problem = reach(start, known)
+    reads, texts, problem = reach(start, known)
+    code = blank_comments(texts, strings=True)
     types = [TYPES.get(row["data_type"], row["data_type"]) for row in arguments]
     unknown = [kind for kind in types if kind not in KINDS]
     if result["data_type"] not in TYPES:
@@ -120,12 +129,12 @@ def describe(rows: list[dict], known: Dictionary) -> Target:
     names = argument_names([row["argument_name"] or "" for row in arguments], len(arguments))
     call, source = ".".join(f'"{part}"' for part in path), known.sources.get(start, "")
     returns, gaps = TYPES.get(result["data_type"], result["data_type"]), untested(reads, code, types, bool(path[2:]))
-    return Target(".".join(path), call, source, types, names, returns, problem, reads, gaps)
+    return Target(".".join(path), call, source, types, names, returns, problem, reads, gaps, texts)
 
 
 def reach(start: tuple[str, str], known: Dictionary) -> tuple[list[str], str, str | None]:
     """Tables and views behind the function, all code that it can run, and why it must not run."""
-    seen, waiting, reads, code, problem = {start}, [("FUNCTION", *start, None)], set(), "", None
+    seen, waiting, reads, texts, problem = {start}, [("FUNCTION", *start, None)], set(), "", None
     while waiting:
         kind, owner, name, link = waiting.pop()
         if link:
@@ -139,14 +148,14 @@ def reach(start: tuple[str, str], known: Dictionary) -> tuple[list[str], str, st
             text = known.sources.get((owner, name))
             if text is None:
                 problem = problem or f"It uses {owner}.{name}, whose code this user cannot read"
-            code += "\n" + blank_comments(text or "", strings=True)
+            texts += "\n" + (text or "")
         for use in known.uses.get((owner, name), []) if owner != "SYS" else []:
             if use[1:3] not in seen:
                 seen.add(use[1:3])
                 waiting.append(use)
-    if found := CAN_SAVE.search(code):
+    if found := CAN_SAVE.search(blank_comments(texts, strings=True)):
         problem = problem or f"Its code uses {found.group().upper()}, which could save changes"
-    return sorted(reads), code, problem
+    return sorted(reads), texts, problem
 
 
 def untested(reads: list[str], code: str, types: list[str], in_package: bool) -> list[str]:
