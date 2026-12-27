@@ -9,6 +9,7 @@ from psycopg.errors import UniqueViolation
 from app.auth import Problem, approver, csrf, current_user
 from app.db import audit
 from app.web.pages import page
+from core.confidence import SUPPORTED
 from core.harness import base_case, harnesses
 from core.judge import differences
 from core.values import show
@@ -28,13 +29,13 @@ CLOSED = {
 LATEST = "NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id)"
 ORDER = (
     "CASE WHEN r.status = 'broken' THEN 1 WHEN r.status = 'unstable' THEN 2 WHEN r.status = 'weak' THEN 3 "
-    "WHEN r.status = 'held' AND r.confidence = 'low' THEN 4 WHEN r.status = 'cannot_test' THEN 5 "
+    "WHEN r.status = 'held' AND r.verdict = 'REQUIRES_BUSINESS_APPROVAL' THEN 4 WHEN r.status = 'cannot_test' THEN 5 "
     "WHEN r.status = 'held' THEN 6 ELSE 7 END, r.unit_id, r.created_at, r.id"
 )
 
 
 def needs_tick(rule: dict) -> bool:
-    return rule["status"] == "weak" or rule["confidence"] == "low" or bool(rule["claim_id"] or rule["not_tested"])
+    return rule["verdict"] != SUPPORTED or bool(rule["claim_id"] or rule["not_tested"])
 
 
 def tick_text(rule: dict) -> str:

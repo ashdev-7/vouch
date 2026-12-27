@@ -85,7 +85,7 @@ def test_a_cancelled_retest_leaves_no_rule_waiting_and_offers_no_decision(approv
     address = approved.browser("engineer").post("/impact", part="invoiceDiscount", key="q" * 20).headers["location"]
     approved.browser("engineer").post(f"{address}/cancel")
     copy = copy_of(approved)
-    assert copy["status"] == "cannot_test" and "cancelled" in copy["confidence_why"][0]
+    assert copy["status"] == "cannot_test" and "cancelled" in copy["verdict_why"][0]
     page = approved.browser("approver").get(f"{address}/review").text
     assert "This run was cancelled" in page and "<textarea" not in page
     refused = decide(approved.browser("approver"), copy, outcome="rejected")

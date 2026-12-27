@@ -63,9 +63,9 @@ def test_every_test_is_recorded_also_the_broken_ones(session):
     assert all(line["approved_by"] is None and len(line["source_sha256"]) == 64 for line in lines)
 
 
-def test_rows_that_never_change_are_named_and_prevent_high_confidence(session):
+def test_rows_that_never_change_are_named_and_prevent_support(session):
     found = session.test("is_heavy", "p_id == 2", "'true'", {"p_id": "2"})
-    assert found["confidence"] != "high" and any("parcel" in gap for gap in found["not_tested"])
+    assert found["verdict"] == "INSUFFICIENT_EVIDENCE" and any("parcel" in gap for gap in found["not_tested"])
     assert session.run("is_heavy", [{"p_id": "1"}, {"p_id": "x"}])[0]["result"] == "'false'"
 
 

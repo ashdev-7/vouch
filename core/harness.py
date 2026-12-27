@@ -70,7 +70,7 @@ class Limit(Strict):
     """Something our tests never change.
 
     covers: names from core/blind.py that this sentence explains.
-    effect: unknown lowers confidence. none cannot change a result, and `about` says why. scope says which cases
+    effect: unknown prevents support. none cannot change a result, and `about` says why. scope says which cases
     the rules are about at all, for example an invoice that exists.
     matters_if: a condition in the rule language. The limit is left out for rules that never meet it.
     """

@@ -120,7 +120,10 @@ def test_imported_rules_from_file_to_pull_request(imported):
     }
     assert found["No date, no discount"]["claim_id"] == found["Empty date means today"]["claim_id"]
     held = found["Zero percent gives nothing"]
-    assert held["confidence"] == "medium" and "Compare the two" in held["confidence_why"][0]
+    assert (
+        held["verdict"] in ("INSUFFICIENT_EVIDENCE", "REQUIRES_BUSINESS_APPROVAL")
+        and "Compare the two" in held["verdict_why"][0]
+    )
 
     run = engineer.get(address).text
     for text in ("file rules_result.json", "<strong>1 broke</strong>", "3 not tested", "Credit_Check.sql"):

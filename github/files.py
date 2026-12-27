@@ -33,7 +33,7 @@ def rule_file(rule: dict) -> str:
             "tested_on": rule["tested_on"],
             "matching_inputs": rule["applicable"],
             "inputs_tried": rule["tries"],
-            "confidence": rule["confidence"],
+            "verdict": rule["verdict"],
             "version": rule["version"],
         },
         "approved_by": rule["username"],

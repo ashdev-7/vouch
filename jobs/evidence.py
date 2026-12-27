@@ -9,7 +9,7 @@ from psycopg.types.json import Jsonb
 
 from app.db import Database, audit
 from core.blind import gaps_of
-from core.confidence import confidence
+from core.confidence import verdict_of
 from core.harness import Harness
 from core.judge import Outcome, ParsedRule, Verdict
 from core.values import cache_key, from_json, pack, to_json, unpack
@@ -93,9 +93,9 @@ def save_verdict(
     translation: list[str] | None = None,
     differs: Iterable[str] = (),
 ) -> None:
-    """The rule's status, confidence and evidence, in one transaction. differs: how the tested code differs."""
+    """The rule's status, verdict and evidence, in one transaction. differs: how the tested code differs."""
     not_tested = [*differs, *gaps_of(parsed, harness, verdict, today)]
-    level, why = confidence(verdict, rule["version"] - 1, translation=translation, not_tested=not_tested)
+    name, why = verdict_of(verdict, rule["version"] - 1, translation=translation, not_tested=not_tested)
     if verdict.timeouts:
         why = [*why, f"{verdict.timeouts} inputs ran out of time and were left out"]
     if verdict.status in ("unstable", "cannot_test") and verdict.reason not in why:
@@ -114,10 +114,10 @@ def save_verdict(
                 ],
             )  # fmt: skip
         tx.execute(
-            "UPDATE rule SET status = %s, confidence = %s, confidence_why = %s, tries = %s, applicable = %s, "
+            "UPDATE rule SET status = %s, verdict = %s, verdict_why = %s, tries = %s, applicable = %s, "
             "not_tested = %s "
             "WHERE id = %s AND status IN ('draft', 'testable')",
-            [verdict.status, level, json.dumps(why), verdict.tries, verdict.applicable, Jsonb(not_tested), rule["id"]],
+            [verdict.status, name, json.dumps(why), verdict.tries, verdict.applicable, Jsonb(not_tested), rule["id"]],
         )
         if rule["retest_of"] and verdict.status == "broken":  # the approval no longer holds
             sql = "UPDATE rule SET status = 'stale' WHERE id = %s AND status = 'approved'"

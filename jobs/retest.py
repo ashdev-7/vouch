@@ -42,8 +42,9 @@ def copy_rules(tx: Connection, run_id, unit_ids: dict[str, int], rules: list[dic
         values = {name: rule[name] for name in COPIED} | {
             "id": uuid.uuid4(), "run_id": run_id, "unit_id": unit_ids[rule["unit"]], "retest_of": rule["id"],
             "sentence": shown, "cites": Jsonb(follow(rule["cites"], source)),
-            "status": "cannot_test" if problem else "testable", "confidence": "low" if problem else None,
-            "confidence_why": Jsonb([problem]) if problem else None,
+            "status": "cannot_test" if problem else "testable",
+            "verdict": "INSUFFICIENT_EVIDENCE" if problem else None,
+            "verdict_why": Jsonb([problem]) if problem else None,
         }  # fmt: skip
         names = ", ".join(values)
         marks = ", ".join(f"%({name})s" for name in values)

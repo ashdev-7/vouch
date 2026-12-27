@@ -83,7 +83,7 @@ def main(name: str) -> None:
     save(f"connector-{name}", result)
     print({key: result[key] for key in ("seconds", "cost_usd", "turns", "ended", "tools_offered")})
     for verdict in result["verdicts"]:
-        print(verdict["status"], verdict["confidence"], "|", verdict["when"], "=>", verdict["expect"])
+        print(verdict["status"], verdict["verdict"], "|", verdict["when"], "=>", verdict["expect"])
     print(result["answer"])
 
 

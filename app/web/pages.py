@@ -14,7 +14,7 @@ templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates"
 STATUS_WORDS = {
     "draft": "Draft",
     "testable": "Waiting for tests",
-    "held": "Held",
+    "held": "No break found",
     "weak": "Weak evidence",
     "broken": "Broken",
     "unstable": "Unstable",
@@ -31,6 +31,14 @@ STATUS_WORDS = {
     "done": "Done",
 }
 
+VERDICT_WORDS = {
+    "DISPROVED": "Disproved",
+    "SUPPORTED_WITHIN_TESTED_DOMAIN": "Supported within the tested domain",
+    "INSUFFICIENT_EVIDENCE": "Insufficient evidence",
+    "BLOCKED_BY_ENVIRONMENT": "Blocked by the test environment",
+    "REQUIRES_BUSINESS_APPROVAL": "Needs a business decision",
+}
+
 
 def when(moment: datetime | None) -> str:
     if moment is None:
@@ -44,7 +52,7 @@ def money(value) -> str:
 
 
 templates.env.filters |= {"show": show, "when": when, "money": money}
-templates.env.globals["words"] = STATUS_WORDS
+templates.env.globals["words"] = STATUS_WORDS | VERDICT_WORDS
 
 
 def page(request: Request, name: str, status: int = 200, **values) -> HTMLResponse:

@@ -65,7 +65,7 @@ def test_one_unit_from_start_to_pull_request(finished):
     approver, engineer = site.browser("approver"), site.browser("engineer")
     assert engineer.post(f"{address}/publish").status_code == 409  # nothing approved yet
     assert site.hub.calls == 0
-    assert decide(approver, repaired, reason="Seen <b>in</b> the contract").status_code == 303
+    assert decide(approver, repaired, reason="Seen <b>in</b> the contract", checked="yes").status_code == 303
 
     site.hub.down = True
     failed = engineer.post(f"{address}/publish")
@@ -111,7 +111,7 @@ def test_these_rules_cannot_be_approved(finished, status):
 def test_what_was_not_tested_is_shown_and_must_be_confirmed(finished):
     site, address = finished
     rule, approver = rules(site)["Discount on the lines total"], site.browser("approver")
-    assert rule["confidence"] == "medium" and "Several holidays" in rule["not_tested"][0]
+    assert rule["verdict"] == "INSUFFICIENT_EVIDENCE" and "Several holidays" in rule["not_tested"][0]
     page = approver.get(f"{address}/review?rule={rule['id']}").text
     assert "What was not tested" in page and "Several holidays" in page and "an invoice that exists" in page
     assert decide(approver, rule).status_code == 422
@@ -121,10 +121,10 @@ def test_what_was_not_tested_is_shown_and_must_be_confirmed(finished):
     assert "could still be wrong here" in text and "- Several holidays" in text
 
 
-def test_low_confidence_needs_the_tick(finished):
+def test_a_weak_rule_needs_the_tick(finished):
     site, _ = finished
     rule, approver = rules(site)["Discount on the lines total"], site.browser("approver")
-    site.db.run("UPDATE rule SET status = 'weak', confidence = 'low' WHERE id = %s", [rule["id"]])
+    site.db.run("UPDATE rule SET status = 'weak', verdict = 'INSUFFICIENT_EVIDENCE' WHERE id = %s", [rule["id"]])
     assert decide(approver, rule).status_code == 422
     assert decide(approver, rule, checked="yes").status_code == 303
 
@@ -264,10 +264,10 @@ def test_a_recorded_run_can_be_reviewed_elsewhere(finished, trial):
             held = rules(other)["No discount without a payment date"]
             page = other.browser("approver").get(f"{address}/review?rule={held['id']}").text
             assert "No break found in" in page and "results recorded on 1 January 2026" in page
-            assert decide(other.browser("approver"), held).status_code == 303
+            assert decide(other.browser("approver"), held, checked="yes").status_code == 303
 
 
-def test_a_rule_of_a_unit_that_differs_on_postgres_says_so_and_is_never_high(empty_database, trial):
+def test_a_rule_of_a_unit_that_differs_on_postgres_says_so_and_is_never_supported(empty_database, trial):
     migrate(empty_database)
     rule = {"title": "Open amount", "kind": "calculation", "when": "true", "target": "error", "expect": "null"}
     source = source_text(units()["invoiceOpen"]["path"]).splitlines()
@@ -278,7 +278,7 @@ def test_a_rule_of_a_unit_that_differs_on_postgres_says_so_and_is_never_high(emp
         start(site, site.browser("engineer"), units="invoiceOpen")
         assert site.worker.step()
         found = rules(site)["Open amount"]
-        assert (found["status"], found["confidence"]) == ("held", "medium")
+        assert (found["status"], found["verdict"]) == ("held", "INSUFFICIENT_EVIDENCE")
         assert "Oracle code rounds to 2 places" in found["not_tested"][0]
 
 

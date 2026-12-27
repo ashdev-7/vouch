@@ -114,7 +114,8 @@ def give_back(db: Database, job: dict) -> None:
 def close_rules(tx: Connection, run_id, reason: str) -> None:
     """Rules of units that will not be tested any more. Units that still run close their own."""
     tx.execute(
-        "UPDATE rule r SET status = 'cannot_test', confidence = 'low', confidence_why = jsonb_build_array(%s::text) "
+        "UPDATE rule r SET status = 'cannot_test', verdict = 'BLOCKED_BY_ENVIRONMENT', "
+        "verdict_why = jsonb_build_array(%s::text) "
         "FROM job j WHERE j.run_id = r.run_id AND j.unit_id = r.unit_id AND j.status = 'failed' "
         "AND r.run_id = %s AND r.status IN ('draft', 'testable')",
         [reason, run_id],

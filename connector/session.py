@@ -10,7 +10,7 @@ from pathlib import Path
 import psycopg
 
 from connector.target import KINDS, WHOLE, NotPossible, Target, TargetSandbox, as_harness, connect, functions
-from core.confidence import confidence
+from core.confidence import verdict_of
 from core.harness import base_case
 from core.inputs import generate
 from core.judge import SandboxFault, differences, judge, parse_rule
@@ -106,13 +106,13 @@ class Session:
         if verdict.status == "held":
             gaps += unreached(rule.when, rule.expect, harness, [c.env | {"today": today} for c in verdict.checks])
         errors = sum(outcome.kind == "app_error" for outcome in known.values())
-        level, why = confidence(verdict, 0, not_tested=gaps)
+        name, why = verdict_of(verdict, 0, not_tested=gaps)
         answer = {
             "rule": sentence(rule, harness), "status": verdict.status,
             "meaning": MEANING.get(verdict.status, verdict.reason),
             "inputs_tried": verdict.tries, "inputs_that_met_the_condition": verdict.applicable,
             "inputs_that_gave_an_error": errors, "inputs_out_of_time": verdict.timeouts,
-            "confidence": level, "why": why, "not_tested": gaps,
+            "verdict": name, "why": why, "not_tested": gaps,
         }  # fmt: skip
         if smallest := next((check for check in verdict.checks if check.minimal), None):
             answer["counterexample"] = {

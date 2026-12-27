@@ -1,11 +1,10 @@
-"""Input generation, judging, shrinking, gaps and confidence, on a small program written here."""
+"""Input generation, judging, shrinking, and gaps, on a small program written here."""
 
 from datetime import date
 from decimal import Decimal
 
 import pytest
 
-from core.confidence import confidence
 from core.gaps import find_gaps
 from core.harness import Harness
 from core.inputs import generate
@@ -132,28 +131,6 @@ def test_gaps_group_what_no_rule_covers():
     gaps = find_gaps(attempts, [parse("paid is not null", {"paid"})], TODAY, HARNESS)
     assert [g.description for g in gaps] == ["When payment date is empty, the result is 5."]
     assert gaps[0].cases == sum(e["paid"] is None for e in inputs)
-
-
-@pytest.mark.parametrize(
-    ("status", "applicable", "varied", "repairs", "level"),
-    [
-        ("held", 100, True, 0, "high"), ("held", 99, True, 0, "medium"), ("held", 200, False, 0, "medium"),
-        ("held", 200, True, 1, "medium"), ("held", 200, True, 2, "low"), ("weak", 19, True, 0, "low"),
-        ("unstable", 50, True, 0, "low"), ("cannot_test", 0, False, 0, "low"), ("broken", 5, True, 0, None),
-    ],
-)  # fmt: skip
-def test_confidence(status, applicable, varied, repairs, level):
-    found, why = confidence(Verdict(status, "why", 300, applicable, varied=varied), repairs)
-    assert found == level and bool(why) == (status != "broken")
-
-
-def test_confidence_is_never_high_with_something_untested():
-    solid = Verdict("held", tries=300, applicable=250, varied=True)
-    assert confidence(solid, 0)[0] == "high"
-    assert confidence(solid, 0, not_tested=["Payment schedules"])[0] == "medium"
-    solid.unmoved = ["schedule_id"]
-    level, why = confidence(solid, 0)
-    assert level == "medium" and "Always the same while the condition was true: schedule_id" in why
 
 
 def test_a_value_that_never_moved_is_reported():

@@ -82,14 +82,14 @@ class UnitSteps:
             shown = sentence(parse_rule(rule.model_dump(), self.harness), self.harness)
         tx.execute(
             "INSERT INTO rule (id, run_id, unit_id, parent_id, version, title, kind, when_expr, target, "
-            "expect_expr, sentence, cites, origin, status, confidence, confidence_why, claim_id) "
+            "expect_expr, sentence, cites, origin, status, verdict, verdict_why, claim_id) "
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (parent_id) DO NOTHING",
             [
                 new, self.job["run_id"], self.unit["id"], parent and parent["id"],
                 parent["version"] + 1 if parent else 1, rule.title[:200], rule.kind, rule.when, rule.target,
                 rule.expect, shown, Jsonb([c.model_dump() for c in rule.cites]), origin,
-                "cannot_test" if problem else "testable", "low" if problem else None,
+                "cannot_test" if problem else "testable", "INSUFFICIENT_EVIDENCE" if problem else None,
                 Jsonb([problem]) if problem else None, parent["claim_id"] if parent else claim_id,
             ],
         )  # fmt: skip
@@ -144,7 +144,7 @@ class UnitSteps:
                 self.save_rule(tx, found.rule, "ai_repair", None, parent=rule)
             else:
                 why = [f"Not corrected by the AI: {found.reason}"]
-                tx.execute("UPDATE rule SET confidence_why = %s WHERE id = %s", [json.dumps(why), rule["id"]])
+                tx.execute("UPDATE rule SET verdict_why = %s WHERE id = %s", [json.dumps(why), rule["id"]])
 
     def _program(self) -> Program:
         evidence = self.open_evidence()

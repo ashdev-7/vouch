@@ -3,6 +3,7 @@
 import json
 from statistics import median
 
+from core.confidence import SUPPORTED
 from core.sources import ROOT
 
 EVALS = ROOT / "evals"
@@ -39,7 +40,7 @@ def score(rules: list[dict], results: dict[str, dict]) -> dict:
         "caught": sum(status[i] == "broken" for i in wrong),
         "false_alarms": sum(status[i] == "broken" for i in right),
         "called_wrong": len(raised),
-        "high_but_wrong_ids": [i for i in wrong if results[i].get("confidence") == "high"],
+        "supported_but_wrong_ids": [i for i in wrong if results[i].get("verdict") == SUPPORTED],
         "missed_but_warned_ids": [i for i in missed if results[i].get("not_tested")],
         "cannot_test": sum(status[r["id"]] == "cannot_test" for r in rules),
         "weak": sum(status[r["id"]] == "weak" for r in rules),
@@ -60,7 +61,7 @@ def table(scores: dict[str, dict]) -> str:
     rows = {
         "False rules caught (recall)": lambda s: share(s["caught"], s["false_rules"]),
         "Right when it says wrong (precision)": lambda s: share(s["caught"], s["called_wrong"]),
-        "False rules given high confidence": lambda s: len(s["high_but_wrong_ids"]),
+        "False rules called supported": lambda s: len(s["supported_but_wrong_ids"]),
         "Missed, but a gap was named": lambda s: share(len(s["missed_but_warned_ids"]), len(s["missed_ids"])),
         "False alarms": lambda s: share(s["false_alarms"], s["true_rules"]),
         "Can't test": lambda s: share(s["cannot_test"], s["rules"]),

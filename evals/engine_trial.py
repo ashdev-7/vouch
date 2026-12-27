@@ -122,13 +122,11 @@ def deep(kind: str) -> None:
     again = []
     for rule in [r for r in trial["changed"] if r["status"] in ("held", "weak")]:
         check = {k: rule[k] for k in ("change", "unit", "when", "target", "expect")}
-        again.append({"trial": rule["status"], "trial_confidence": rule["confidence"]} | tester.report(check))
+        again.append({"trial": rule["status"], "trial_verdict": rule["verdict"]} | tester.report(check))
     missed = [r for r in again if r["status"] == "broken"]
     print(f"{len(again)} changed rules tried again, {len(missed)} broke and were missed by the trial")
     for r in missed:
-        print(
-            "  ", r["trial_confidence"], r["unit"], "|", r["change"], "|", r["when"], "=>", r["expect"], r["changed"]
-        )
+        print("  ", r["trial_verdict"], r["unit"], "|", r["change"], "|", r["when"], "=>", r["expect"], r["changed"])
     save(
         f"engine-trial-{kind}-deep", {"database": kind, "inputs": tester.limit, "missed": len(missed), "rules": again}
     )

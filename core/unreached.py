@@ -1,7 +1,7 @@
 """Did our inputs reach every part of a rule? "At most 100%" says nothing if no input ever went above 100.
 
 A rule can hold in 300 inputs and still be wrong in a part that no input used. Such a part is named, and the rule
-never gets high confidence. inputs.py aims at the same places, so most rules have none.
+is never called supported. inputs.py aims at the same places, so most rules have none.
 """
 
 from lark import Tree

@@ -1,0 +1,8 @@
+-- A grade like "high" sounds like an endorsement. The verdict says only what the evidence allows.
+ALTER TABLE rule ADD COLUMN verdict text CHECK (verdict IN ('DISPROVED', 'SUPPORTED_WITHIN_TESTED_DOMAIN',
+  'INSUFFICIENT_EVIDENCE', 'BLOCKED_BY_ENVIRONMENT', 'REQUIRES_BUSINESS_APPROVAL'));
+-- Older results were graded by weaker checks, so none of them counts as supported until it is tested again.
+UPDATE rule SET verdict = CASE WHEN status = 'broken' THEN 'DISPROVED' ELSE 'INSUFFICIENT_EVIDENCE' END
+  WHERE status NOT IN ('draft', 'testable');
+ALTER TABLE rule DROP COLUMN confidence;
+ALTER TABLE rule RENAME COLUMN confidence_why TO verdict_why;

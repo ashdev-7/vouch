@@ -1,0 +1,59 @@
+"""The five verdicts. A verdict says what the evidence allows, and never that a rule is right."""
+
+import psycopg
+import pytest
+
+from core.confidence import VERDICTS, verdict_of
+from core.judge import Verdict
+from tests.test_app import decide, finished, rules, site  # noqa: F401 (fixtures)
+
+SOLID = Verdict("held", tries=300, applicable=150, varied=True)
+
+
+@pytest.mark.parametrize(
+    ("verdict", "more", "value"),
+    [
+        (Verdict("broken", tries=5, applicable=3), {}, "DISPROVED"),
+        (Verdict("broken", tries=5, applicable=3), {"translation": ["A number is missing"]}, "DISPROVED"),
+        (SOLID, {}, "SUPPORTED_WITHIN_TESTED_DOMAIN"),
+        (Verdict("weak", "Few inputs", 300, 4), {}, "INSUFFICIENT_EVIDENCE"),
+        (Verdict("held", tries=300, applicable=60, varied=True), {}, "INSUFFICIENT_EVIDENCE"),
+        (Verdict("held", tries=300, applicable=150, varied=False), {}, "INSUFFICIENT_EVIDENCE"),
+        (Verdict("held", tries=300, applicable=150, varied=True, unmoved=["x"]), {}, "INSUFFICIENT_EVIDENCE"),
+        (SOLID, {"not_tested": ["Holidays"]}, "INSUFFICIENT_EVIDENCE"),
+        (SOLID, {"not_tested": ["Holidays"], "translation": []}, "INSUFFICIENT_EVIDENCE"),
+        (SOLID, {"cites_ran": False}, "INSUFFICIENT_EVIDENCE"),
+        (Verdict("unstable", "Different results"), {}, "INSUFFICIENT_EVIDENCE"),
+        (Verdict("cannot_test", "Not in the language"), {}, "INSUFFICIENT_EVIDENCE"),
+        (Verdict("unstable", "Out of time", blocked=True), {}, "BLOCKED_BY_ENVIRONMENT"),
+        (Verdict("cannot_test", "No Oracle", blocked=True), {}, "BLOCKED_BY_ENVIRONMENT"),
+        (SOLID, {"translation": []}, "REQUIRES_BUSINESS_APPROVAL"),
+        (SOLID, {"translation": ["A number is missing"]}, "REQUIRES_BUSINESS_APPROVAL"),
+        (SOLID, {"repairs": 1}, "REQUIRES_BUSINESS_APPROVAL"),
+    ],
+)
+def test_each_verdict_has_its_reason(verdict, more, value):
+    found, why = verdict_of(verdict, **{"repairs": 0} | more)
+    assert found == value and why
+
+
+def test_only_the_five_verdicts_exist(finished):  # noqa: F811
+    site, _ = finished  # noqa: F811
+    assert len(VERDICTS) == 5
+    for value in VERDICTS:
+        site.db.run("UPDATE rule SET verdict = %s", [value])
+    for wrong in ("VERIFIED", "high", "held"):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            site.db.run("UPDATE rule SET verdict = %s", [wrong])
+
+
+def test_no_page_and_no_file_grades_confidence(finished):  # noqa: F811
+    site, address = finished  # noqa: F811
+    approver = site.browser("approver")
+    held = next(rule for rule in rules(site).values() if rule["status"] == "held")
+    page = approver.get(f"{address}/review?rule={held['id']}").text
+    assert "Insufficient evidence" in page and "Confidence:" not in page
+    decide(approver, held, checked="yes")
+    approver.post(f"{address}/publish")
+    file = next(text for name, text in site.hub.files.items() if name.startswith("rules/"))
+    assert "verdict: INSUFFICIENT_EVIDENCE" in file and "confidence" not in file

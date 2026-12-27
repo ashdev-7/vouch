@@ -206,8 +206,8 @@ class Worker:
         with self.db.tx() as tx:
             queue.hold(tx, job)
             tx.execute(
-                "UPDATE rule SET status = 'cannot_test', confidence = 'low', "
-                "confidence_why = jsonb_build_array(%s::text) "
+                "UPDATE rule SET status = 'cannot_test', verdict = 'BLOCKED_BY_ENVIRONMENT', "
+                "verdict_why = jsonb_build_array(%s::text) "
                 "WHERE run_id = %s AND unit_id = %s AND status IN ('draft', 'testable')",
                 [reason, job["run_id"], job["unit_id"]],
             )

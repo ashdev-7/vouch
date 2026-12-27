@@ -43,8 +43,8 @@
     <ul>{% for text in rule.not_tested %}<li>{{ text }}</li>{% endfor %}</ul>{% endif %}
   </section>
   {% endif %}
-  {% if rule.confidence %}<p>Confidence: <strong>{{ rule.confidence }}</strong></p>{% endif %}
-  {% if rule.confidence_why %}<ul class="why">{% for reason in rule.confidence_why %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+  {% if rule.verdict %}<p>Verdict: <strong>{{ words[rule.verdict] }}</strong></p>{% endif %}
+  {% if rule.verdict_why %}<ul class="why">{% for reason in rule.verdict_why %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
 
   {% set cited = code|selectattr("near")|list %}
   {% if cited %}<h2>The code it comes from</h2>{{ show_code(code) }}{% endif %}

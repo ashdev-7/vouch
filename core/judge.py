@@ -15,6 +15,10 @@ ENOUGH = 20
 NO_NUMBER = 0  # an error from a database that does not give Oracle's error numbers
 
 
+class NoAnswer(CannotTest):
+    """The rule is fine, but this test database cannot answer it."""
+
+
 class SandboxFault(Exception):
     """Our test database is at fault. The unit stops, and no rule is blamed for it."""
 
@@ -63,6 +67,7 @@ class Verdict:
     varied: bool = False  # every variable in `when` took more than one value among the inputs tried
     unmoved: list[str] = field(default_factory=list)  # not in `when`, but had one value in all matching inputs
     timeouts: int = 0  # inputs that ran out of time, so they say nothing about the rule
+    blocked: bool = False  # the test database is the reason that there is no answer
 
 
 @dataclass
@@ -88,7 +93,7 @@ def agrees(expected, outcome: Outcome, target: str, harness: Harness) -> bool:
         if expected is not None and (isinstance(expected, bool) or not isinstance(expected, Decimal)):
             raise CannotTest("the rule does not give an error number")
         if expected is not None and outcome.error == NO_NUMBER:
-            raise CannotTest("this test database does not give Oracle's error numbers")
+            raise NoAnswer("this test database does not give Oracle's error numbers")
         return expected == (None if outcome.error is None else Decimal(outcome.error))
     if outcome.kind != "ok":
         return False
@@ -134,6 +139,7 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
             if any(outcome.kind == "timeout" for outcome in repeats):
                 verdict.status = "unstable"
                 verdict.reason = "The program ran out of time when a break was checked again"
+                verdict.blocked = True
                 return verdict
             if not all(outcome.same_as(result.outcome) for outcome in repeats):
                 verdict.status = "unstable"
@@ -146,13 +152,14 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
             smallest.minimal = True
             return verdict
     except CannotTest as error:
-        return Verdict("cannot_test", reason=str(error))
+        return Verdict("cannot_test", reason=str(error), blocked=isinstance(error, NoAnswer))
     verdict.varied = all(len({env[n] for env in inputs}) > 1 for n in variables(rule.when) - {"today"})
     free = [name for name in harness.variables if name not in variables(rule.when)]
     verdict.unmoved = [n for n in free if len({c.env[n] for c in verdict.checks}) == 1]
     if verdict.applicable < ENOUGH:
         verdict.status = "weak"
         verdict.reason = f"Only {verdict.applicable} of {len(inputs)} inputs matched the rule's condition"
+        verdict.blocked = verdict.timeouts > 0
     return verdict
 
 
