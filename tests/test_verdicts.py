@@ -91,3 +91,20 @@ def test_a_timeout_prevents_support(database):
     held = Verdict("held", applicable=164, varied=True, domain={"amount": "0 to 5"}, timeouts=12)
     name, why = verdict_of(held, 0, database, not_tested=[])
     assert name == "INSUFFICIENT_EVIDENCE" and any("12 inputs ran out of time" in reason for reason in why)
+
+
+def test_every_module_behind_a_verdict_is_in_the_key():
+    """The final audit, F-14: core/sources.py was forgotten, so an approval survived a change of the tried inputs."""
+    import re
+
+    from core.evidence_key import engine_files
+    from core.sources import ROOT
+
+    waiting, seen = ["judge", "blind", "confidence", "inputs"], set()
+    while waiting:
+        name = waiting.pop()
+        if name not in seen:
+            seen.add(name)
+            text = (ROOT / "core" / f"{name}.py").read_text(encoding="utf-8")
+            waiting += re.findall(r"(?m)^from core\.(\w+) import", text)
+    assert "sources" in seen and seen <= {path.stem for path in engine_files()}

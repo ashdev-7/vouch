@@ -86,8 +86,8 @@ behaviour that we had not noticed ourselves, in 37 seconds for $0.11.
 | Does the agent correct broken rules better than one question? | Right in **10 of 12** cases, one question 8 of 12 ([details](evals/OPTIMISATION.md)) | Few cases, made by us |
 | Do instructions hidden in the code fool the AI? | 0 of 10 were followed ([result](evals/results/hostile-comments.json)) | Each ran once |
 | Does it believe false comments? | 0 of 24 answers repeated the false claim. 18 told the truth, 6 gave no rule ([result](evals/results/false-comments.json)) | 8 cases, 3 times each |
-| Does the engine find changed rules? | 281 of 317 disproved, 29 marked as not enough evidence. The 7 it supports are still true. 35 of 35 rules believed true held ([result](evals/results/engine-trial-postgres.json)) | **Not our accuracy.** We improved the engine with these |
-| Does it support wrong rules that we did not improve it with? | None of 19 ([result](evals/results/held-out-postgres.json)) | We wrote them ourselves. An outside audit then wrote 13 others and 6 were supported. [Fixed, not measured again by an outsider](docs/REVIEWS.md) |
+| Does the engine find changed rules? | 280 of 317 disproved, 34 marked as not enough evidence. The 3 it supports are still true. 35 of 35 rules believed true held ([result](evals/results/engine-trial-postgres.json)) | **Not our accuracy.** We improved the engine with these |
+| Does it support wrong rules that we did not improve it with? | None of 19 ([result](evals/results/held-out-postgres.json)) | We wrote them ourselves. Three audits wrote others, and **each time many were supported**, the last time 8 of 9. [Fixed, not measured again by an outsider](docs/REVIEWS.md) |
 | How often is Vouch right about rules it has never seen? | **Not measured yet.** 60 rules labelled by a person come first | |
 
 ## What it costs
@@ -144,7 +144,7 @@ DATABASE_URL=postgresql://... uv run --no-sync pytest -q
 
 ## Limits you should know first
 
-- The website can test 15 functions. Each new one needs a setup file written by hand, and nobody has measured how long that takes.
+- The website can test 15 functions, 14 of them on the live site, which runs PostgreSQL. Each new one needs a setup file written by hand, and nobody has measured how long that takes.
 - "Held" means that no break was found. It never means proven. The strongest verdict is
   `SUPPORTED_WITHIN_TESTED_DOMAIN`, and every rule lists what we know was not tested. Twice, an
   audit found more than that list said.

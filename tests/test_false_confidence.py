@@ -149,3 +149,14 @@ def test_no_seed_supports_a_rule_of_the_second_audit(tester, name, seed):
     found = tester.report({"unit": unit, "when": when, "target": "result", "expect": expect}, seed=seed)
     allowed = {DISPROVED} if name[:2] in ("W1", "W2", "W3") else {DISPROVED, INSUFFICIENT}
     assert found["verdict"] in allowed, reasons(found)
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_a_rule_that_names_today_is_never_supported(tester, seed):
+    """The final audit, F-03: true today, wrong tomorrow."""
+    today = tester.sandbox("acctBalance")[1]
+    rule = {"unit": "acctBalance", "when": "account_id == 0", "target": "result",
+            "expect": f"(debit - credit) * day_of_month(today) / {today.day}"}  # fmt: skip
+    found = tester.report(rule, seed=seed)
+    assert found["verdict"] == INSUFFICIENT, reasons(found)
+    assert any(str(today) in gap for gap in found["not_tested"])

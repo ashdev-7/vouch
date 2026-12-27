@@ -78,3 +78,9 @@ def test_a_sentence_names_the_empty_case():
     assert "or account sign is empty" in words("not (account_sign == 'D')", "0")
     tested = words("account_sign is not null", "if(account_sign != 'D', credit, debit)")
     assert "also if" not in tested and "and not empty" not in tested
+
+
+@pytest.mark.parametrize("unit", ["day", "month"])
+def test_today_can_be_part_of_a_number_of_days(unit):
+    """The final audit, F-02: this normal date made the whole unit fail."""
+    assert words("true", f"add_{unit}s(today, -day_of_month(today))", unit="paymentTermDueDate").count("today") == 2

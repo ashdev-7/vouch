@@ -34,20 +34,25 @@ of 5,285 inputs gave the same result, with month ends, negative and empty values
 - "Rules here are about an invoice that exists" is a chosen scope. What happens to missing documents is not tested.
 - Our inputs were improved after the engine trial missed wrong rules, on 25 and 26 December. The trial is therefore a
   development test, not an independent score. The labelled rules are kept apart for that.
+- Limits are found by reading words in the code. Numbers, products and common dates are tried. Other ways that we recognise, such as
+  parts of a date, chance or powers, are named as not tested. A way that we do not recognise is missed.
+- Of our 35 rules believed true only 12 are supported, 21 before the third audit. The others lack evidence, often because the code looks
+  at the weekday. We prefer that to supporting a wrong rule.
 - `not (x == 1)` is true when `x` is empty, because only `true` counts as true. In Oracle it would be unknown.
 - Vouch reports what the old code does. It does not say whether that is right.
 
 - `SUPPORTED_WITHIN_TESTED_DOMAIN` can still be wrong. A limit in the old code that depends on several values together
-  is not aimed at. In the engine trial 36 changed rules held: 29 marked as not enough evidence, and 7 that are
+  is not aimed at. In the engine trial 37 changed rules held: 34 marked as not enough evidence, and 3 that are
   still true ([details](REVIEWS.md)).
 
 ## What a review cannot see
 
 - It is not measured whether the cited lines ran. The review page says so.
 - Gaps come from a limited search. "None found" does not mean that there are none.
-- A doubt about a translated rule comes from words and numbers. On 19 real claims the check for a reversed comparison gave
-  no false alarm, and the one that counts conditions fired on 6. No doubt shown does not mean a right translation.
-- A saved rule is compared on the day of the run. Rules that use `today` were tested for that day only.
+- A doubt about a translated rule comes from words and numbers. On 19 real claims 6 raised one. It cannot see a wrong column or
+  swapped dates, so the approver answers four questions about the original wording. No doubt does not mean a right translation.
+- A saved rule is compared on the day of the run. Rules that use `today` were tested for that day only, so they are never
+  called supported.
 
 ## The site
 

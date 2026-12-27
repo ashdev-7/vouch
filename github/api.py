@@ -58,7 +58,8 @@ class GitHub:
     def find_pull(self, branch: str) -> str | None:
         owner = self.repo.split("/")[0]
         found = self.call("GET", "/pulls", params={"head": f"{owner}:{branch}", "state": "all"})
-        return found[0]["html_url"] if found else None
+        # One that was closed without merging was refused by somebody. The rules need a new one.
+        return next((pull["html_url"] for pull in found if pull["state"] == "open" or pull.get("merged_at")), None)
 
     def commit_files(self, branch: str, files: dict[str, str], message: str) -> str:
         """One commit on top of the default branch. Returns the name of the default branch."""

@@ -34,6 +34,14 @@ ORDER = (
 )
 
 
+SAME = {  # an AI turned another tool's words into the check. A person compares the two, one question at a time
+    "values": "Every number and date is the same",
+    "columns": "It is about the same amounts and dates",
+    "direction": "Before and after, more and less are the same way round",
+    "conditions": "No condition is missing or added",
+}
+
+
 def needs_tick(rule: dict) -> bool:
     return rule["verdict"] != SUPPORTED or bool(rule["claim_id"] or rule["not_tested"] or rule["scope"])
 
@@ -80,6 +88,7 @@ def show_review(
         closed=CLOSED.get(run["status"]),
         blocked=BLOCKED.get(current["status"]),
         tick=tick_text(current) if needs_tick(current) else None,
+        same=SAME if current["claim_id"] else {},
         claim=db.one("SELECT * FROM claim WHERE id = %s", [current["claim_id"]]),
         decision=find_decision(db, current["id"]),
         approved_before=find_decision(db, current["retest_of"]),
@@ -169,6 +178,7 @@ def decide(
     outcome: str = Form(),
     reason: str = Form("", max_length=2000),
     checked: str = Form(""),
+    same: list[str] = Form([]),
     user: dict = Depends(approver),
 ):
     db, reason = request.app.state.db, reason.strip()
@@ -183,7 +193,7 @@ def decide(
             rule = tx.execute("SELECT * FROM rule WHERE id = %s FOR UPDATE", [rule_id]).fetchone()
             if rule is None:
                 raise Problem(404, "This rule does not exist")
-            check_allowed(tx, rule, outcome, checked == "yes")
+            check_allowed(tx, rule, outcome, checked == "yes", set(same))
             tx.execute(
                 "INSERT INTO decision (rule_id, outcome, reason, decided_by) VALUES (%s, %s, %s, %s)",
                 [rule_id, outcome, reason, user["id"]],
@@ -195,7 +205,7 @@ def decide(
     return RedirectResponse(f"/runs/{rule['run_id']}/review", 303)
 
 
-def check_allowed(tx, rule: dict, outcome: str, ticked: bool) -> None:
+def check_allowed(tx, rule: dict, outcome: str, ticked: bool, same: set[str]) -> None:
     """The state rules of PRD 4.4. The page shows the same rules, but only this check counts."""
     run = tx.execute("SELECT status FROM run WHERE id = %s", [rule["run_id"]]).fetchone()
     if run["status"] not in ("ready", "published"):
@@ -208,3 +218,9 @@ def check_allowed(tx, rule: dict, outcome: str, ticked: bool) -> None:
         raise Problem(409, BLOCKED[rule["status"]])
     if outcome == "approved" and needs_tick(rule) and not ticked:
         raise Problem(422, f"To approve this rule, tick “{tick_text(rule)}”")
+    if (
+        outcome == "approved"
+        and rule["claim_id"]
+        and (left := [text for key, text in SAME.items() if key not in same])
+    ):
+        raise Problem(422, f"To approve this rule, compare it with the original and tick “{left[0]}”")

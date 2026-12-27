@@ -1,7 +1,6 @@
 """Choose inputs that are likely to break a rule (PRD 11.1)."""
 
 import random
-import re
 from collections.abc import Iterator
 from datetime import date, timedelta
 from decimal import Decimal
@@ -12,7 +11,7 @@ from lark import Tree
 from core.decisions import branches, parts, turning_points
 from core.harness import Harness, Variable, base_case, fits_column, resolve
 from core.language import CannotTest, evaluate, variables
-from core.sources import blank_comments
+from core.limits import constants
 
 LIMIT, PAIR_SHARE = 300, 0.7
 EDGE_SHARE, AIMED_PAIR_SHARE = 0.4, 0.5  # the rest are mixtures of many changes that all meet the rule's condition
@@ -20,23 +19,6 @@ SENSIBLE = 10**9  # a larger number would fail for its size, not for the rule
 FINE = [Decimal("0.123456"), Decimal("0.005"), Decimal("0.00005")]  # shows rounding that nobody mentioned
 BRANCH_MIXTURES = 5
 PYTHON_TYPES = {"number": Decimal, "date": date, "text": str}
-
-
-def constants(source: str) -> list:
-    """Numbers and dates written in the code, without the comments."""
-    code = blank_comments(source)
-    dates = [date.fromisoformat(d) for d in re.findall(r"'(\d{4}-\d\d-\d\d)'", code)]
-    numbers = [Decimal(n) for n in re.findall(r"(?<![\w.'-])\d+(?:\.\d+)?(?![\w.'-])", code)]
-    return list(dict.fromkeys(numbers + dates))
-
-
-def untried_limits(source: str, harness: Harness, matching: list[dict]) -> list[str]:
-    """Numbers in the code that no input came near. With many of them there are too few tries for each."""
-    numbers = [n for n, variable in harness.variables.items() if variable.type == "number" and not variable.is_id]
-    tried = {env[n] for env in matching for n in numbers} - {None}
-    steps = {Decimal(0), *(harness.variables[n].step for n in numbers)}
-    far = [c for c in constants(source) if isinstance(c, Decimal) and not any({c - s, c + s} & tried for s in steps)]
-    return [f"No input near these numbers in the code: {', '.join(f'{c:f}' for c in far)}"] if numbers and far else []
 
 
 def boundaries(trees: list[Tree], harness: Harness, env: dict, today: date) -> Iterator[dict]:
@@ -151,7 +133,7 @@ def generate(
     for env in pairs:
         add(env, int(limit * (AIMED_PAIR_SHARE if targeted and trees else PAIR_SHARE)))
     if targeted and trees:
-        for env in aimed(trees, harness, options, base, today, rng, limit * 3):
+        for env in aimed(trees, harness, options, base, today, rng, limit * 3, constants(source)):
             if len(found) >= limit:
                 break
             add(env)
@@ -170,6 +152,7 @@ def aimed(
     today: date,
     rng: random.Random,
     count: int,
+    limits: list,
 ) -> Iterator[dict]:
     """Inputs that meet the rule's condition while everything else is mixed. This finds breaks that need several
     unusual values at once, which single changes and pairs never reach."""
@@ -177,6 +160,9 @@ def aimed(
     env = reach(when, harness, options, base, today)
     if env is None:
         return
+    for name, variable in harness.variables.items():  # an empty value is the usual surprise, so never left to chance
+        if variable.nullable and evaluate_safely(when, env | {name: None}, today):
+            yield env | {name: None}
     for path in (path for tree in trees[1:] for path in branches(tree)):  # every side of every `if` in the rule
         goal = Tree("and_", [*parts(when), *path])
         if start := reach(goal, harness, options, base, today):
@@ -197,6 +183,11 @@ def aimed(
                 yield far
                 edges = [e for e in boundaries(trees, harness, far, today) if evaluate_safely(when, e, today)]
                 yield from edges if value == -1 else rng.sample(edges, min(1, len(edges)))
+    for name, variable in harness.variables.items():  # each limit in the code, where the rule applies
+        fitting = [v for v in limits if isinstance(v, PYTHON_TYPES[variable.type]) and not variable.is_id]
+        for limit in fitting:
+            if fits_column(variable, limit) and evaluate_safely(when, env | {name: limit}, today):
+                yield env | {name: limit}
     yield from mixtures(when, env, trees, harness, options, base, today, rng, count)
 
 

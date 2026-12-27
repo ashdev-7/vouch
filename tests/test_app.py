@@ -355,3 +355,22 @@ def test_no_text_of_a_rule_becomes_markdown_in_the_pull_request(finished):
         assert "evil.example" in shown
         for active in ("![", "http://evil", " @acme", "\n# APPROVED"):
             assert active not in shown, active
+
+
+def test_one_rule_without_a_sentence_does_not_lose_the_others(site, monkeypatch):
+    from jobs import steps
+
+    real, calls = steps.sentence, []
+
+    def broken(rule, harness):
+        calls.append(rule)
+        if len(calls) == 1:
+            raise KeyError("no words")
+        return real(rule, harness)
+
+    monkeypatch.setattr(steps, "sentence", broken)
+    start(site, site.browser("engineer"))
+    assert site.worker.step()
+    found = site.db.all("SELECT status, verdict_why FROM rule")
+    assert len(found) >= 5 and any("no sentence" in str(r["verdict_why"]) for r in found)
+    assert site.db.one("SELECT status FROM job")["status"] == "done"

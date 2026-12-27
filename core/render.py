@@ -156,7 +156,9 @@ class Words:
             case "add_days" | "add_months":
                 unit = name[4:]
                 names = [str(v.children[0]) for v in args[1].find_data("var")]
-                has_unit = names and all(self.harness.variables[n].label.endswith(unit) for n in names)
+                has_unit = names and all(
+                    n != "today" and self.harness.variables[n].label.endswith(unit) for n in names
+                )
                 unit = unit[:-1] if inner[1] == "1" else unit
                 return f"{first} plus {inner[1]}{'' if has_unit else ' ' + unit}"
             case "days_between":

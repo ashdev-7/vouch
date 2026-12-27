@@ -9,7 +9,7 @@ says so in a note.
 | Is an agent better than one question at correcting rules? | `agent_trial.py` | [OPTIMISATION.md](OPTIMISATION.md) | 2 sets of 12. The design was judged on the second set only |
 | Does the AI follow instructions hidden in code? | `hostile.py` | 0 of 10, [file](results/hostile-comments.json) | Each ran once |
 | Does the AI believe false comments? | `false_comments.py` | 0 of 24, [file](results/false-comments.json) | 6 of the 24 gave no rule, which is not a success |
-| Does the engine break changed rules? | `engine_trial.py` | 281 of 317 disproved, 29 not enough evidence, 7 supported and still true, [file](results/engine-trial-postgres.json) | A development test. We improved the engine with it. On Oracle it was 277, before the changes of 27 December |
+| Does the engine break changed rules? | `engine_trial.py` | 280 of 317 disproved, 34 not enough evidence, 3 supported and still true, [file](results/engine-trial-postgres.json) | A development test. We improved the engine with it. On Oracle it was 281, with the engine before the third audit, [file](results/engine-trial-oracle.json) |
 | Does it support wrong rules it was not improved with? | `held_out.py` | 0 of 19, all disproved, [file](results/held-out-postgres.json) | Written by us, so not independent |
 | Does the loop work outside ADempiere? | `connector_trial.py` | All 3 false comments found, [file](results/connector-shop-1.json) | One run, one small function, made by us |
 | Do known answers come out right on Oracle? | `golden.py` | 6 of 6 inputs, 9 of 9 rules, [file](results/golden-oracle.json) | |

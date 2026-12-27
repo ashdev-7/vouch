@@ -101,7 +101,6 @@ def test_the_rules_to_label_have_no_verdict_and_can_all_be_tested():
 
 
 OLD_RESULTS = {  # file: why it may be older than the engine
-    "engine-trial-oracle.json": "from 26 December. The next green CI run replaces it",
     "engine-trial-postgres-deep.json": "a record of one miss that led to a fix",
 }
 
@@ -118,3 +117,15 @@ def test_saved_results_belong_to_this_engine():
             f'"verdict": "{word}"' in text or f'"confidence": "{word}"' in text for word in ("high", "medium", "low")
         )
         assert path.name in OLD_RESULTS or ('"made"' in text and not old), path.name
+
+
+def test_the_readme_counts_the_functions_of_the_live_site():
+    from core.harness import harnesses
+    from core.sources import ROOT
+    from postgres.build import FILES
+
+    text = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    assert (
+        f"{len(harnesses())} functions" in text
+        and f"{len(set(FILES) & set(harnesses()))} of them on the live site" in text
+    )

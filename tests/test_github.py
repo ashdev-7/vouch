@@ -78,3 +78,19 @@ def test_a_text_value_cannot_write_markdown():
     for bad in ("a\nb", "a\x07b", "a\u2028b", "x" * 101):
         with pytest.raises(CannotTest):
             parse(f"line_basis == '{bad}'", {"line_basis"})
+
+
+@pytest.mark.parametrize(
+    ("pulls", "found"),
+    [([("closed", None)], None), ([("open", None)], "/2"), ([("closed", "2026-12-28")], "/2"),
+     ([("closed", None), ("open", None)], "/3")],
+)  # fmt: skip
+def test_a_closed_pull_request_is_not_reused(pulls, found):
+    """The final audit, F-15: a refused pull request made the run look published."""
+    answer = [
+        {"html_url": f"https://github.com/me/rules/pull/{n}", "state": state, "merged_at": merged}
+        for n, (state, merged) in enumerate(pulls, 2)
+    ]
+    api, _ = github([httpx.Response(200, json=answer)])
+    url = api.find_pull("vouch/run-1")
+    assert url is None if found is None else url.endswith(found)

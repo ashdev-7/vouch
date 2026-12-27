@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+import re
+import time
 
 import psycopg
 import pytest
@@ -297,3 +299,107 @@ def test_a_function_that_reads_another_database_is_refused(session, trial_databa
         session.db.rollback()
         with psycopg.connect(trial_database) as owner:
             owner.execute("DROP FUNCTION far_price; DROP FOREIGN DATA WRAPPER far CASCADE")
+
+
+HIDDEN = {  # the final audit, F-01: a limit in plain sight that was neither tried nor named
+    "control": "x > 5000000",
+    "after a minus": "x < -500",
+    "subtracted": "x-5000000>0",
+    "no zero before the point": "x = .75",
+    "exponent": "x > 5e6",
+    "chance": "random() < 0.0001",
+    "another date format": "d < to_date('01-07-1990','DD-MM-YYYY')",
+    "eight digits": "d >= '20300101'::date",
+    "a day in a leap year": "extract(month from d) = 2 and extract(day from d) = 29",
+    # not in the audit
+    "a product": "x > 5*1000*1000",
+    "a power": "x > power(10, 7)",
+    "underscores": "x > 5_000_000",
+    "a number in quotes": "x > '5000000'::numeric",
+    "built from three numbers": "d >= make_date(2031, 5, 6)",
+    "a date moved by an interval": "d >= date '2001-01-01' + interval '30 years'",
+    "a date in words": "d >= 'July 4, 2031'::date",
+}
+
+
+@pytest.mark.parametrize("name", HIDDEN)
+def test_a_limit_in_the_code_is_never_silently_missed(shop, trial_database, session, name):
+    limit = HIDDEN[name]
+    first = "d date, x numeric" if re.search(r"\bd\b", limit) else "x numeric, y numeric"
+    with psycopg.connect(trial_database) as owner:
+        owner.execute(
+            f"CREATE FUNCTION hidden({first}, fee numeric) RETURNS numeric LANGUAGE sql "
+            f"AS $f$ SELECT CASE WHEN {limit} THEN -999 ELSE x * fee END $f$"
+        )
+    example = {"d": "2026-05-14", "x": "3", "fee": "2.5"} if "date" in first else {"x": "100", "y": "1", "fee": "3"}
+    try:
+        found = session.test("hidden", "x is not null", "x * fee", example)
+    finally:
+        session.db.rollback()
+        with psycopg.connect(trial_database) as owner:
+            owner.execute("DROP FUNCTION hidden")
+    assert found["verdict"] == "DISPROVED" or (found["verdict"] == "INSUFFICIENT_EVIDENCE" and found["not_tested"])
+
+
+def test_a_rule_that_names_today_is_never_supported_here_either(session):
+    from datetime import date
+
+    price = {"p_days_late": "40", "p_price": "20"}
+    found = session.test("late_fee", "p_days_late > 0", "min(p_days_late, 45) + 0 * day_of_month(today)", price)
+    assert found["verdict"] == "INSUFFICIENT_EVIDENCE" and str(date.today().year) in str(found["not_tested"])
+
+
+@pytest.fixture
+def make(shop, trial_database, session):
+    """Creates a function of one number, x."""
+    made = []
+
+    def create(name: str, body: str):
+        with psycopg.connect(trial_database) as owner:
+            owner.execute(f"CREATE FUNCTION {name}(x int) RETURNS int LANGUAGE plpgsql AS $f$ BEGIN {body} END $f$")
+        made.append(name)
+
+    yield create
+    session.db.rollback()
+    with psycopg.connect(trial_database) as owner:
+        owner.execute(f"DROP FUNCTION {', '.join(made)}")
+
+
+def test_no_lock_is_left_behind(session, trial_database, make):
+    """The final audit, F-04: a rollback does not free such a lock, and other programs would wait for it."""
+    make("lockit", "PERFORM pg_advisory_lock(4242); RETURN x;")
+    make("hidelock", "EXECUTE 'select pg_adv' || 'isory_lock(4242)'; RETURN x;")
+    make("shortlock", "PERFORM pg_advisory_xact_lock(4242); RETURN x;")
+    with pytest.raises(NotPossible, match="could save"):
+        session.run("lockit", [{"x": "5"}])
+    for name in ("hidelock", "shortlock"):
+        assert session.run(name, [{"x": "5"}])[0]["result"] == "5"
+        with psycopg.connect(trial_database) as owner:
+            assert (
+                owner.execute("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND objid = 4242").fetchone()[
+                    0
+                ]
+                == 0
+            )
+
+
+def test_the_sixth_test_of_a_rule_is_refused(session):
+    for number in range(5):
+        session.test("late_fee", "p_days_late > 0", f"p_days_late + {number}", EXAMPLE)
+    with pytest.raises(NotPossible, match="5 times"):
+        session.test("late_fee", "p_days_late  >  0", "p_price", EXAMPLE)
+    session.test("late_fee", "p_days_late > 30", "p_price", EXAMPLE)  # another rule
+
+
+def test_a_slow_function_cannot_hold_the_database(session, make, monkeypatch):
+    make("slow", "PERFORM pg_sleep(0.2); RETURN x;")
+    monkeypatch.setattr("connector.session.TEST_SECONDS", 1)
+    start = time.perf_counter()
+    found = session.test("slow", "true", "x", {"x": "5"})
+    assert time.perf_counter() - start < 5
+    assert found["verdict"] == "BLOCKED_BY_ENVIRONMENT" and 1 <= found["inputs_tried"] < 20
+
+
+def test_a_swallowed_write_is_named(session, make):
+    make("quiet", "UPDATE parcel SET weight = 1; RETURN x * 2; EXCEPTION WHEN OTHERS THEN RETURN -1;")
+    assert any("changes data" in gap for gap in session.read("quiet")["not_tested"])

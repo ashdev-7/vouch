@@ -20,12 +20,12 @@ PHRASES = [
     ("<", r"before|earlier than|less than|fewer than|below|smaller than"),
 ]  # fmt: skip
 OPPOSITE = {">": "<", "<": ">", ">=": "<=", "<=": ">="}
-CONTEXT = re.compile(r"(?:an?|the|any|some|each|every)(?: [\w-]+){1,2}")  # "an invoice" sets the scene, no condition
 
 
 def directions(wording: str) -> dict[str, str]:
     """{sign: the words that ask for it}."""
-    text, found = wording.lower(), {}
+    text = re.sub(r"\b(days?|weeks?|months?) (?:after|before)\b", r"\1", wording.lower())  # a distance, no order
+    found = {}
     for sign, phrases in PHRASES:
         for match in re.finditer(rf"\b(?:{phrases})\b", text):
             found.setdefault(sign, match.group())
@@ -50,20 +50,14 @@ def signs(expressions: list[str]) -> set[str]:
     return found
 
 
-def conditions(wording: str) -> int:
-    """How many conditions the Given and When parts name. Parts that only set the scene do not count."""
-    text = re.split(r"(?i)\bthen\b", wording)[0]
-    parts = re.split(r"(?i)\bgiven\b|\bwhen\b|\band\b|[,;\n]", text)
-    return sum(bool(p.strip()) and not CONTEXT.fullmatch(p.strip().lower()) for p in parts)
+def negation(wording: str) -> str | None:
+    """A word like "no". Phrases of order such as "no later than" do not count."""
+    text = wording.lower()
+    for _, phrases in PHRASES:
+        text = re.sub(rf"\b(?:{phrases})\b", " ", text)
+    found = re.search(r"\b(?:no|not|never|none|without|cannot|\w+n't)\b", text)
+    return found.group() if found else None
 
 
 def read(text: str) -> Tree:
     return parse(text, set(re.findall(r"\w+", text)))  # which names exist was checked before
-
-
-def tests_in(when: str) -> int:
-    try:
-        tree = read(when)
-    except CannotTest:
-        return 0
-    return len(tree.children) if tree.data == "and_" else 1

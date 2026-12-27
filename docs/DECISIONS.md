@@ -100,3 +100,5 @@ One line each, newest last.
 | 27 Dec | Vouch wipes only an empty database or one with its own marker | One wrong address was enough to lose somebody's tables |
 | 28 Dec | The record of the connector is a chain of hashes, without a signature | The agent runs as the same user and could read any key of ours. We say that it shows changes and does not prevent them |
 | 28 Dec | Each saved result names its engine, and a test fails if the engine has changed since | Numbers of an old engine stood next to the new ones |
+| 28 Dec | A limit in the code is tried or named. This costs support: 12 of 35 true rules, before 21 | A third audit got 8 wrong rules supported. A missing "supported" costs a look, a wrong one costs trust |
+| 28 Dec | An approver of an imported rule answers four questions instead of one | Code cannot see a wrong column or swapped dates, so it must not look as if it had |

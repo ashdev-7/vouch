@@ -63,8 +63,25 @@ We had fixed the examples and not the kind of mistake.
 After this, 281 of 317 changed rules are disproved, 29 lack evidence and 7 are supported and still true. **We know these examples now, so
 passing them proves little.** The next set of wrong rules has to come from somebody else. On a real Oracle none of the
 five wrong rules for the website is supported either ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52152398066)).
-Still open from this audit: newer saved results from Oracle (ours are from 26 December), and separate roles for starting, approving
-and publishing.
+Still open from this audit: separate roles for starting, approving and publishing.
+
+## The third audit, 28 December
+
+It wrote 9 new functions with a limit in plain sight. **Eight wrong rules were supported, with nothing listed as not tested.** This time we first
+added seven cases of our own that it had not listed. All seven failed too, so the mistake was a kind, not eight examples.
+
+| What it found | Fix |
+|---|---|
+| Limits like `.75`, `5e6`, `x-500` or `to_date(...)` were dropped in silence | `core/limits.py`: every limit is tried or named, for each argument alone |
+| A rule true only today was supported | A rule that names `today` lacks evidence, and the date is shown |
+| One rule without a sentence lost all rules of the unit | Only that rule is marked as not testable |
+| An approval survived a change in a file we had forgotten to list | All of `core/` counts, no list |
+| The connector left a lock behind, and its limit of 5 tests was only a request | Locks are refused or freed. Code refuses the sixth test, and stops a test after 60 seconds |
+| Right and wrong translations got the same warning | The noisy check is gone. The approver answers four questions |
+| A closed pull request counted as published | Only an open or merged one counts |
+
+One piece of advice did not survive our data: checking every number of a wording that was split into several checks warned on 18 of 19 real
+translations. We check only periods, such as "10 days". The price of all this: 12 of 35 true rules are supported, 21 before.
 
 ## They are right, and it is still open
 

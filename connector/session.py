@@ -2,6 +2,7 @@
 
 import hashlib
 import time
+from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
@@ -16,14 +17,16 @@ from core.confidence import verdict_of
 from core.domain import coarse
 from core.evidence_key import engine_version
 from core.harness import base_case
-from core.inputs import generate, untried_limits
-from core.judge import SandboxFault, differences, judge, parse_rule
+from core.inputs import generate
+from core.judge import SandboxFault, Verdict, differences, judge, parse_rule
 from core.language import CannotTest
+from core.limits import only_today, untried_limits
 from core.render import sentence
 from core.unreached import unreached
 from core.values import plain, read_text
 
-MAX_CASES, SEED = 5, 1
+MAX_CASES, MAX_TESTS, SEED = 5, 5, 1
+TEST_SECONDS = 60  # for one test. The call that runs at that moment may still take its own 5 seconds, twice
 MEANING = {
     "held": "No break was found. That is not proof, and it does not say that the business wants this behaviour.",
     "broken": "The function does something else. See the counterexample.",
@@ -60,11 +63,16 @@ def recorded(tool: str, summary: Callable[[object], dict]):
     return wrap
 
 
+class TooSlow(Exception):
+    """One test used up its time."""
+
+
 class Session:
     def __init__(self, url: str, record: Path):
         self.database = oracle_target if url.startswith("oracle://") else target
         self.url, self.db, self.record = url, self.database.connect(url), record
         self.source: str | None = None  # hash of the code that the current call is about
+        self.tests: Counter = Counter()  # how often each condition of each function was tested
         self.tried: dict[str, list[dict]] = {}  # inputs the agent chose, used again in every test of that function
 
     def known(self) -> dict[str, Target]:
@@ -136,22 +144,33 @@ class Session:
             rule = parse_rule({"when": when, "target": "result", "expect": expect}, harness)
         except CannotTest as error:
             raise NotPossible(f"The rule cannot be read: {error}") from error
+        same = target.name, str(rule.when)
+        if self.tests[same] >= MAX_TESTS:
+            raise NotPossible(f"This condition was tested {MAX_TESTS} times. Stop, and say what is still unclear")
+        self.tests[same] += 1
         chosen = generate(harness, [rule.when, rule.expect], target.reached, today, SEED)
         mixed = [*self.tried.get(target.name, []), *chosen]
         inputs = list({tuple(env.values()): env for env in mixed}.values())
-        known = {}
+        known, end = {}, time.monotonic() + TEST_SECONDS
 
         def run(env: dict, fresh: bool):
             key = tuple(env.values())
             if fresh or key not in known:
+                if time.monotonic() > end:
+                    raise TooSlow
                 known[key] = sandbox.run(env, today)
             return known[key]
 
-        verdict = attempt(lambda: judge(rule, inputs, today, harness, run))
+        try:
+            verdict = attempt(lambda: judge(rule, inputs, today, harness, run))
+        except TooSlow:
+            reason = f"The function is too slow: {len(known)} inputs in {TEST_SECONDS} seconds"
+            verdict = Verdict("unstable", reason, tries=len(known), blocked=True)
         gaps = list(target.gaps)
         if verdict.status == "held":
             matching = [check.env for check in verdict.checks]
-            gaps += coarse(harness, matching) + untried_limits(target.reached, harness, matching)
+            gaps += coarse(harness, matching) + untried_limits(target.reached, harness, matching, rule.when, today)
+            gaps += only_today(rule.when, rule.expect, today)
             gaps += unreached(rule.when, rule.expect, harness, [env | {"today": today} for env in matching])
         errors = sum(outcome.kind == "app_error" for outcome in known.values())
         name, why = verdict_of(verdict, 0, "target", not_tested=gaps)

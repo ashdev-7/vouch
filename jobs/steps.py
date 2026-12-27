@@ -1,6 +1,7 @@
 """The four steps of a unit: extract, attack, repair, gaps. Each can be repeated safely (PRD 14)."""
 
 import json
+import logging
 import uuid
 from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -28,6 +29,7 @@ from core.values import show
 from jobs.evidence import failing_cases, input_of, outcome_of, save_verdict
 from jobs.queue import hold
 
+log = logging.getLogger("vouch.steps")
 NO_SENTENCE = "This rule cannot be tested, so there is no checked sentence for it."
 AT_ONCE = 3  # rules of one unit that the AI works on at the same time
 MAX_EXPLAINED = 2  # unexplained behaviours the AI looks into, for each unit
@@ -80,7 +82,11 @@ class UnitSteps:
     def save_rule(self, tx, rule: RuleOut, origin: str, problem: str | None, parent=None, claim_id=None) -> uuid.UUID:
         shown, new = NO_SENTENCE, uuid.uuid4()
         if problem is None:
-            shown = sentence(parse_rule(rule.model_dump(), self.harness), self.harness)
+            try:
+                shown = sentence(parse_rule(rule.model_dump(), self.harness), self.harness)
+            except Exception as error:  # one rule must not cost all others, which are saved together with it
+                log.exception("no sentence for a rule")
+                problem = f"Vouch has no sentence for this rule ({type(error).__name__}), so nobody could approve it"
         tx.execute(
             "INSERT INTO rule (id, run_id, unit_id, parent_id, version, title, kind, when_expr, target, "
             "expect_expr, sentence, cites, origin, status, verdict, verdict_why, claim_id) "

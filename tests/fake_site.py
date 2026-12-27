@@ -29,11 +29,15 @@ class FakeGitHub:
         if path == "/pulls" and request.method == "GET":
             return httpx.Response(200, json=self.pulls)
         if path == "/pulls":
-            self.pulls.append({"html_url": "https://github.com/me/rules/pull/1", "body": body["body"]})
+            self.pulls.append(
+                {"html_url": "https://github.com/me/rules/pull/1", "body": body["body"], "state": "open"}
+            )
             return httpx.Response(201, json=self.pulls[-1])
         if path == "/git/trees":
             self.files = {e["path"]: e["content"] for e in body["tree"]}
         answers = {"": {"default_branch": "main"}, "/git/ref/heads/main": {"object": {"sha": "p"}}}
+        if path not in answers and not path.startswith("/git/"):
+            return httpx.Response(404)  # the real one would refuse it too
         return httpx.Response(200, json=answers.get(path, {"sha": "s", "tree": {"sha": "t"}}))
 
 

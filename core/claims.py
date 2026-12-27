@@ -12,13 +12,17 @@ from pathlib import PurePosixPath
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from core.drift import OPPOSITE, conditions, directions, signs, tests_in
+from core.drift import OPPOSITE, directions, negation, signs
 from core.harness import units
 
 PLUGIN = "Claude Code's code-modernization plugin"
 MAX_BYTES, MAX_PER_UNIT = 1_000_000, 40
 SOURCE = re.compile(r"(.+?):(\d+)(?:-(\d+))?")
 NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
+PERIOD = re.compile(r"(?i)(?<![\w.])(\d+)[ -](days?|weeks?|months?|years?)\b")
+RECORD = re.compile(r"\b\w*(?:_id|currency)\s*==\s*\d+")  # which row of our tests is meant. The wording cannot know
+PERCENT = re.compile(r"(?i)(?<![\w.])(\d+(?:\.\d+)?)\s*(?:%|per\s?cent)")
+NEGATIVE = re.compile(r"!=|\bnot\b|\bnull\b|(?<![\w.])0(?![\w.])|'N'|'false'")  # how a check can say "no"
 FREE = {"0", "1", "2", "100"}  # needed to write "nothing", "one day later", "two decimals" and "percent"
 
 
@@ -118,20 +122,24 @@ def doubts(wording: str, when: str, expect: str, others: Sequence[tuple[str, str
     because a condition or a direction can be in any of them."""
     told = "\n".join(re.findall(r"(?m)^(?:Given|When|Then|And) .*$", wording)) or wording
     texts = [text for pair in ((when, expect), *others) for text in pair]
-    check = [re.sub(r"date'[^']*'", "", text) for text in texts]
+    check = [RECORD.sub("", re.sub(r"date'[^']*'", "", text)) for text in texts]
     used = {plain(n) for text in check for n in NUMBER.findall(text)}
     used |= {plain(part) for text in texts for day in re.findall(r"date'([\d-]+)'", text) for part in day.split("-")}
     known = {plain(n) for n in NUMBER.findall(wording)}
     known |= FREE | {plain(str(float(n) / 100)) for n in known}  # "2 percent" may become 0.02
     extra = sorted({n for n in NUMBER.findall(" ".join(check[:2])) if plain(n) not in known})
     found = [f"The check uses {n}, which the original wording does not mention" for n in extra]
-    named, tested = conditions(told), max(tests_in(w) for w in texts[::2])
-    if tested < named:
-        found.append(f"The original seems to name {named} conditions, and the check has {tested}")
-    if not others:  # several checks usually mean a worked example, whose numbers do not belong in a check
-        asked = {plain(n) for n in NUMBER.findall(re.sub(r"\d{4}-\d\d-\d\d", "", told))}
-        missing = sorted(n for n in asked if n not in used and plain(str(float(n) / 100)) not in used)
-        found += [f"The original says {n}, and the check does not" for n in missing]
+    # Several checks usually mean a worked example, full of numbers that belong in no check. A period always does.
+    asked = [n for n, _ in PERIOD.findall(told)] if others else NUMBER.findall(re.sub(r"\d{4}-\d\d-\d\d", "", told))
+    missing = sorted(n for n in set(map(plain, asked)) if n not in used and plain(str(float(n) / 100)) not in used)
+    found += [
+        f"The original says {n}, and {'none of its checks does' if others else 'the check does not'}" for n in missing
+    ]
+    for n in PERCENT.findall(told):
+        if re.search(rf"\*\s*{re.escape(n)}(?![\d.])", " ".join(texts)) and "100" not in used:
+            found.append(f"The original says {n} percent, and the check uses {n} without dividing by 100")
+    if (word := negation(told)) and not any(NEGATIVE.search(text) for text in texts):
+        found.append(f"The original says “{word}”, and nothing in the check is negative")
     has = signs(texts)
     found += [
         f"The original says “{words}”, and the check runs the other way"

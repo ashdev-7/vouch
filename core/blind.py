@@ -10,9 +10,9 @@ from fnmatch import fnmatch
 
 from core.domain import coarse, missing_rows
 from core.harness import Harness, catalogue, everything_called, harnesses, model, place, source_text, units
-from core.inputs import untried_limits
 from core.judge import ParsedRule, Verdict
 from core.language import evaluate, parse
+from core.limits import only_today, untried_limits
 from core.sources import blank_comments
 from core.unreached import unreached
 
@@ -47,7 +47,10 @@ def gaps_of(rule: ParsedRule, harness: Harness, verdict: Verdict, today: date) -
     gaps = blind_spots(harness, matching) + missing_rows(harness, matching)
     if verdict.status == "held":
         dated = [env | {"today": today} for env in matching]
-        gaps += coarse(harness, matching) + untried_limits(reached_source(harness.unit), harness, matching)
+        gaps += coarse(harness, matching) + untried_limits(
+            reached_source(harness.unit), harness, matching, rule.when, today
+        )
+        gaps += only_today(rule.when, rule.expect, today)
         gaps += unreached(rule.when, rule.expect, harness, dated)
     return gaps
 

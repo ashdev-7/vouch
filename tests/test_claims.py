@@ -79,7 +79,7 @@ def test_a_dropped_condition_and_a_reversed_comparison_raise_doubts():
         "Given an approved sales invoice, when paid AFTER 10 days, then the discount is 2 percent of the grand total"
     )
     found = doubts(wording, "pay_date <= add_days(doc_date, 10)", "grand_total * 0.02")
-    assert len(found) == 2 and "conditions" in found[0] and "after" in found[1]
+    assert len(found) == 1 and "after" in found[0]  # the lost condition is a question for the approver
     whole = "status == 'CO' and pay_date > add_days(doc_date, 10)"
     assert doubts(wording, whole, "grand_total * 0.02") == []
     assert len(doubts(wording, whole, "grand_total")) == 1  # the 2 percent is gone
@@ -95,8 +95,7 @@ def test_words_of_order(wording, sign):
 
 
 def test_real_translations_raise_few_false_alarms():
-    """19 rules of another tool, translated by the AI. Counted on 27 December: no reversed comparison was reported, and
-    6 rules had fewer conditions than the wording seems to name."""
+    """19 rules of another tool, translated by the AI. Most of them should raise nothing, or nobody reads a doubt."""
     rows = [json.loads(line) for line in (EVALS / "to_label.jsonl").read_text(encoding="utf-8").splitlines()]
     checks = {}
     for row in rows:
@@ -108,7 +107,8 @@ def test_real_translations_raise_few_false_alarms():
     ]
     assert len(found) == 19
     assert sum("runs the other way" in text for texts in found for text in texts) == 0
-    assert sum(any("conditions" in text for text in texts) for texts in found) <= 6
+    print(found)
+    assert sum(bool(texts) for texts in found) <= 6
 
 
 def test_the_translator_never_sees_the_code():
@@ -174,7 +174,11 @@ def test_imported_rules_from_file_to_pull_request(imported):
     assert "I have compared this with the original wording" in page
 
     assert decide(approver, held).status_code == 422
-    assert decide(approver, held, checked="yes").status_code == 303
+    every = ["values", "columns", "direction", "conditions"]
+    assert decide(approver, held, checked="yes").status_code == 422  # each of the four needs its own tick
+    refused = decide(approver, held, checked="yes", same=[*every[:3], "values"])
+    assert refused.status_code == 422 and "No condition is missing" in refused.text
+    assert decide(approver, held, checked="yes", same=every).status_code == 303
     assert engineer.post(f"{address}/publish").status_code == 303
     text = next(content for name, content in site.hub.files.items() if name.startswith("rules/"))
     assert PLUGIN.split("'")[0] in text and "original_name: Lines total is the basis" in text
@@ -206,3 +210,26 @@ def test_an_imported_run_can_be_recorded_and_replayed(imported):
             [rule] = other.db.all("SELECT id FROM rule WHERE origin = 'ai_repair'")
             page = other.browser("approver").get(f"{address}/review?rule={rule['id']}").text
             assert "as if payment were made today" in page
+
+
+DRIFT = "Given an invoice, when paid within 10 days of the document date, then the discount is 2 percent of the total"
+WITHIN = "pay_date <= add_days(doc_date, 10)"
+
+
+@pytest.mark.parametrize(
+    ("wording", "checks", "doubt"),
+    [
+        (DRIFT, [(WITHIN, "round(grand_total * 2 / 100, 2)")], None),  # correct, so it must stay quiet
+        (DRIFT, [(WITHIN, "round(grand_total * 0.02, 2)")], None),
+        (DRIFT, [(WITHIN, "round(grand_total * 2, 2)")], "percent"),
+        (DRIFT, [("true", "round(grand_total * 2 / 100, 2)")], "10"),
+        (DRIFT, [("pay_date is null", "0"), ("true", "round(grand_total * 2 / 100, 2)")], "10"),  # split in two
+        ("No discount is given for late payment", [("pay_date > doc_date", "discount")], "no"),
+        ("No discount is given for late payment", [("pay_date > doc_date", "0")], None),
+        ("Paid no later than 10 days after the date", [("pay_date <= add_days(doc_date, 10)", "1")], None),
+    ],
+)  # fmt: skip
+def test_drift_table(wording, checks, doubt):
+    """The final audit, F-06: a right translation got the same warning as a wrong one."""
+    found = doubts(wording, *checks[0], checks[1:])
+    assert (found == []) if doubt is None else any(doubt in text.lower() for text in found), found

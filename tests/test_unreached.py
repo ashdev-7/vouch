@@ -5,8 +5,10 @@ from datetime import date
 import pytest
 
 from core.harness import base_case, harnesses
-from core.inputs import generate, untried_limits
+from core.inputs import generate
 from core.judge import parse_rule
+from core.language import parse
+from core.limits import constants, unread, untried_limits
 from core.unreached import unreached
 
 pytestmark = pytest.mark.source
@@ -83,5 +85,38 @@ def test_a_limit_in_the_code_that_no_input_came_near_is_named():
     harness = harnesses()["invoiceDiscount"]
     env = base_case(harness, TODAY)
     code = "IF p_amount > 44444 THEN RETURN 0; END IF;"
-    assert untried_limits(code, harness, [env]) == ["No input near these numbers in the code: 44444"]
-    assert untried_limits(code, harness, [env, env | {"grand_total": Decimal(44445)}]) == []
+    always = parse("true", set())
+    [gap, *_] = untried_limits(code, harness, [env], always, TODAY)
+    assert "44444" in gap
+    numbers = [n for n, v in harness.variables.items() if v.type == "number" and not v.is_id]
+    near, zero = ({n: Decimal(value) for n in numbers} for value in (44444, 0))
+    assert untried_limits(code, harness, [env | zero, env | near], always, TODAY) == []
+    outside = parse("grand_total < 100", {"grand_total"})  # the rule itself says nothing about 44444
+    others = {n: v for n, v in near.items() if n != "grand_total"}
+    assert (
+        untried_limits(code, harness, [env | zero, env | {"grand_total": Decimal(1)} | others], outside, TODAY) == []
+    )
+
+
+def test_every_way_to_write_a_number_is_read():
+    from decimal import Decimal
+
+    found = constants("x < -500 or x-7>0 or x=.75 or x>5e6 or x > 2*3*11 or x > 1_000 or x > '42' or f(x, 9.)")
+    for number in ("-500", "7", "0.75", "5000000", "66", "1000", "42", "9"):
+        assert Decimal(number) in found, number
+    assert constants("x varchar2(60); -- 77\n y number(10, 2)") == []
+    assert constants("FOR i IN 1..3") == [1, 3] and constants("a1 = $2 and b_3") == []
+    assert unread("x > 0x1F") and unread("d > 'July 4, 2031'") and not unread("d > '2031-07-04' and x > 5")
+
+
+@pytest.mark.parametrize("seed", range(1, 6))
+@pytest.mark.parametrize("unit", ["paymentTermDiscount", "invoiceDiscount", "currencyRound", "paymentAllocated"])
+def test_every_argument_is_tried_empty(unit, seed):
+    """Whether an empty amount was tried where the rule applies used to depend on chance."""
+    harness = harnesses()[unit]
+    names = [n for n, v in harness.variables.items() if v.nullable]
+    first = next(n for n, v in harness.variables.items() if v.type == "number" and n not in names[:1])
+    parsed = parse_rule({"when": f"{first} is not null", "target": "result", "expect": f"round({first}, 2)"}, harness)
+    code = " ".join(f"x > {n}" for n in range(1000, 1060))  # many limits compete for the same tries
+    inputs = generate(harness, [parsed.when, parsed.expect], code, TODAY, seed)
+    assert [n for n in names if n != first and not any(e[n] is None and e[first] is not None for e in inputs)] == []

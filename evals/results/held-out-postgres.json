@@ -1,7 +1,7 @@
 {
  "made": {
-  "at": "2026-12-27T18:37:01+00:00",
-  "engine": "a5b7fdf5ff8b80592c21b1219f212555076908bba8baf5ef0499b0ff4d14d323",
+  "at": "2026-12-27T19:41:56+00:00",
+  "engine": "0a940ca7cecdebc88e5af39ef36382b59f1cae77ce602bcd7d8f6f818541e5f9",
   "commit": null,
   "run": null
  },
@@ -388,9 +388,9 @@
    "expect": "round(grand_total - paid_amount - discount_amount - write_off, 2)",
    "status": "broken",
    "reason": "",
-   "tries": 183,
-   "applicable": 39,
-   "database_runs": 41,
+   "tries": 151,
+   "applicable": 8,
+   "database_runs": 10,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -399,10 +399,10 @@
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and allocation currency is 91400 and invoice currency is 91400 and document base type is “ARI” and allocation status is not “DR”, “VO” or “IP” and grand total is more than 1000, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
     "grand_total": "1000.01",
-    "status": "AP"
+    "write_off": null
    },
-   "expected": "880.01",
-   "actual": "1000.01"
+   "expected": null,
+   "actual": "0.00"
   },
   {
    "wrong": "an empty date means today",

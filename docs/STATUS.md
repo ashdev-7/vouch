@@ -1,6 +1,6 @@
 # Status
 
-**Sunday 27 December 2026.** The developer lifted the "no product code before session 1" rule, so the product
+**Monday 28 December 2026.** The developer lifted the "no product code before session 1" rule, so the product
 is built ahead of the schedule. On 26 December it ran on a real Oracle for the first time
 ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51838323386)), and with real AI answers on the developer's computer (`evals/results/draft.json`).
 
@@ -56,6 +56,11 @@ corrections, and now [all five CI jobs are green](https://github.com/ashdev-7/vo
 
 It found 12 wrong or unproven rules that were called supported. All were real and are fixed. The tests pass on PostgreSQL and on a
 real Oracle ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52152398066)). What is still open is listed in [REVIEWS.md](REVIEWS.md).
+
+## Changed after a third audit, 28 December
+
+It found one more way to support a wrong rule, and seven smaller faults. All that code can fix is fixed ([REVIEWS.md](REVIEWS.md)). Its two
+remaining points need a person: labels, and one real AI run with a real pull request. `tests/test_github_real.py` is ready for the second.
 
 ## Live since 27 December
 

@@ -34,8 +34,11 @@ SELECT array_remove(ARRAY[CASE WHEN rolsuper THEN 'superuser' END, CASE WHEN rol
   ('pg_write_server_files', 'pg_execute_server_program', 'pg_write_all_data', 'pg_signal_backend')) AS rights
 FROM pg_roles WHERE rolname = current_user
 """
-# A read-only transaction does not stop these: files on the server, a second connection, and old large objects.
-CAN_SAVE = re.compile(r"\bcopy\b[^;]*\b(to|from)\b|\bdblink\w*|\blo_\w+|\blowrite\b")
+# A read-only transaction does not stop these: files on the server, a second connection, old large objects, and locks.
+CAN_SAVE = re.compile(
+    r"\bcopy\b[^;]*\b(to|from)\b|\bdblink\w*|\blo_\w+|\blowrite\b"
+    r"|\bpg_(try_)?advisory_lock\w*"
+)
 CLOCK = re.compile(
     r"\b(now|(transaction|statement|clock)_timestamp|current_(date|time|timestamp)|localtime(stamp)?|timeofday|getdate)\b"
     r"|\bage\s*\(|'\s*(now|today|tomorrow|yesterday)\s*'"  # age() with one argument counts from today
@@ -119,6 +122,8 @@ def describe(row: dict, rows: list[dict], tables: list[dict]) -> Target:
     gaps += [f"The rows of {name} were not changed. Only what the database holds now was tested" for name in reads]
     if re.search(r"\bexecute\b", code):
         gaps.append("The code builds SQL while it runs, so what it reads cannot be listed")
+    if re.search(r"\b(insert\s+into|update|delete\s+from|merge\s+into|truncate)\b", code):
+        gaps.append("Some of this code changes data. That part was blocked, and its own error handling could hide it")
     if CLOCK.search(code):
         gaps.append("The code uses the current date or time. It was tested only today")
     if re.search(r"\b(current_setting|current_user|session_user)\b", code):
@@ -210,6 +215,15 @@ class TargetSandbox(PostgresSandbox):
             return self.db.execute("SELECT current_date AS day").fetchone()["day"]
         finally:
             self.db.rollback()
+
+    def run(self, env: dict, today: date) -> Outcome:
+        """A rollback keeps the locks of a session, and SQL that is built while it runs can hide one from us."""
+        try:
+            return super().run(env, today)
+        finally:
+            if not self.db.closed:
+                self.db.execute("SELECT pg_advisory_unlock_all()")
+                self.db.rollback()
 
     def _attempt(self, env: dict) -> tuple[Outcome, date]:
         marks = ", ".join(f"%s::{kind}" for kind in self.target.types)  # types come from PostgreSQL's own list

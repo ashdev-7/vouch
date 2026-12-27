@@ -1,0 +1,261 @@
+{
+ "made": {
+  "at": "2026-12-27T18:49:18+00:00",
+  "engine": "a5b7fdf5ff8b80592c21b1219f212555076908bba8baf5ef0499b0ff4d14d323",
+  "commit": "ac97bd6cb3d93fe1cb57a8a42a277dac75cc4e1d",
+  "run": "https://github.com/ashdev-7/vouch/actions/runs/52154545027"
+ },
+ "run_at": "2026-12-27T18:49:18",
+ "only_on_oracle": [
+  "AD_Sequence_Doc"
+ ],
+ "units": [
+  {
+   "unit": "currencyRound",
+   "inputs": 304,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "nextBusinessDay",
+   "inputs": 314,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "paymentTermDiscount",
+   "inputs": 350,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "invoiceDiscount",
+   "inputs": 456,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "paymentTermDueDate",
+   "inputs": 308,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "acctBalance",
+   "inputs": 371,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "nextidfunc",
+   "inputs": 300,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "paymentTermDueDays",
+   "inputs": 321,
+   "different": 4,
+   "examples": [
+    {
+     "input": {
+      "doc_date": "2026-04-30",
+      "pay_date": null,
+      "due_fixed": "Y",
+      "net_days": "45",
+      "fix_day": "28",
+      "month_offset": null,
+      "cutoff": "2",
+      "term_id": "9901"
+     },
+     "oracle": "app_error: ORA-01840: input value not long enough for date format",
+     "postgres": "result is 0"
+    },
+    {
+     "input": {
+      "doc_date": "2026-01-10",
+      "pay_date": "2026-03-01",
+      "due_fixed": "Y",
+      "net_days": "30",
+      "fix_day": null,
+      "month_offset": "1",
+      "cutoff": "9",
+      "term_id": "9901"
+     },
+     "oracle": "app_error: ORA-01840: input value not long enough for date format",
+     "postgres": "result is 0"
+    },
+    {
+     "input": {
+      "doc_date": "2026-01-10",
+      "pay_date": "2026-03-01",
+      "due_fixed": "Y",
+      "net_days": "30",
+      "fix_day": "15",
+      "month_offset": null,
+      "cutoff": "9",
+      "term_id": "9901"
+     },
+     "oracle": "app_error: ORA-01840: input value not long enough for date format",
+     "postgres": "result is 0"
+    },
+    {
+     "input": {
+      "doc_date": "2026-01-10",
+      "pay_date": "2026-03-01",
+      "due_fixed": "Y",
+      "net_days": "30",
+      "fix_day": "15",
+      "month_offset": "1",
+      "cutoff": null,
+      "term_id": "9901"
+     },
+     "oracle": "app_error: ORA-01840: input value not long enough for date format",
+     "postgres": "result is 0"
+    }
+   ]
+  },
+  {
+   "unit": "currencyRate",
+   "inputs": 434,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "currencyConvert",
+   "inputs": 310,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "invoicePaid",
+   "inputs": 496,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "paymentAllocated",
+   "inputs": 387,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "unit": "invoiceOpen",
+   "inputs": 570,
+   "different": 85,
+   "examples": [
+    {
+     "input": {
+      "grand_total": "300",
+      "doc_type": "ARI",
+      "paid_amount": "120",
+      "discount_amount": "0",
+      "write_off": "0",
+      "currency": "91400",
+      "invoice_currency": "10",
+      "rate": "1.25",
+      "status": "CO",
+      "schedule_valid": "N",
+      "schedule_id": "0",
+      "due1": "100",
+      "due2": "200",
+      "valid1": "Y",
+      "due_date2": "2026-03-01"
+     },
+     "oracle": "result is 0",
+     "postgres": "result is empty"
+    },
+    {
+     "input": {
+      "grand_total": "300",
+      "doc_type": "ARI",
+      "paid_amount": "120",
+      "discount_amount": "0",
+      "write_off": "0",
+      "currency": "91400",
+      "invoice_currency": "9",
+      "rate": "1.25",
+      "status": "CO",
+      "schedule_valid": "N",
+      "schedule_id": "0",
+      "due1": "100",
+      "due2": "200",
+      "valid1": "Y",
+      "due_date2": "2026-03-01"
+     },
+     "oracle": "result is 0",
+     "postgres": "result is empty"
+    },
+    {
+     "input": {
+      "grand_total": "300",
+      "doc_type": "ARI",
+      "paid_amount": "120",
+      "discount_amount": "0",
+      "write_off": "0",
+      "currency": "91400",
+      "invoice_currency": "11",
+      "rate": "1.25",
+      "status": "CO",
+      "schedule_valid": "N",
+      "schedule_id": "0",
+      "due1": "100",
+      "due2": "200",
+      "valid1": "Y",
+      "due_date2": "2026-03-01"
+     },
+     "oracle": "result is 0",
+     "postgres": "result is empty"
+    },
+    {
+     "input": {
+      "grand_total": "300",
+      "doc_type": "ARI",
+      "paid_amount": "120",
+      "discount_amount": "0",
+      "write_off": "0",
+      "currency": "91400",
+      "invoice_currency": "0",
+      "rate": "1.25",
+      "status": "CO",
+      "schedule_valid": "N",
+      "schedule_id": "0",
+      "due1": "100",
+      "due2": "200",
+      "valid1": "Y",
+      "due_date2": "2026-03-01"
+     },
+     "oracle": "result is 0",
+     "postgres": "result is empty"
+    },
+    {
+     "input": {
+      "grand_total": "300",
+      "doc_type": "ARI",
+      "paid_amount": "120",
+      "discount_amount": "0",
+      "write_off": "0",
+      "currency": "91400",
+      "invoice_currency": "-1",
+      "rate": "1.25",
+      "status": "CO",
+      "schedule_valid": "N",
+      "schedule_id": "0",
+      "due1": "100",
+      "due2": "200",
+      "valid1": "Y",
+      "due_date2": "2026-03-01"
+     },
+     "oracle": "result is 0",
+     "postgres": "result is empty"
+    }
+   ]
+  },
+  {
+   "unit": "paymentAvailable",
+   "inputs": 364,
+   "different": 0,
+   "examples": []
+  }
+ ]
+}

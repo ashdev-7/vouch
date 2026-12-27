@@ -1,6 +1,12 @@
 {
+ "made": {
+  "at": "2026-12-27T18:46:35+00:00",
+  "engine": "a5b7fdf5ff8b80592c21b1219f212555076908bba8baf5ef0499b0ff4d14d323",
+  "commit": "ac97bd6cb3d93fe1cb57a8a42a277dac75cc4e1d",
+  "run": "https://github.com/ashdev-7/vouch/actions/runs/52154545027"
+ },
  "database": "oracle",
- "run_at": "2026-12-26T07:13:02",
+ "run_at": "2026-12-27T18:46:35",
  "preflight": {
   "currencyRound": "passed",
   "nextBusinessDay": "passed",
@@ -81,11 +87,12 @@
    "expect": "round(grand_total * discount / 100, 2)",
    "status": "broken",
    "reason": "",
-   "tries": 18,
+   "tries": 47,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [],
-   "confidence": null,
+   "verdict": "DISPROVED",
+   "domain": {},
    "sentence": "When payment date is empty and today is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "pay_date": null
@@ -102,11 +109,14 @@
    "expect": "0",
    "status": "broken",
    "reason": "",
-   "tries": 239,
-   "applicable": 97,
-   "database_runs": 109,
-   "not_tested": [],
-   "confidence": null,
+   "tries": 189,
+   "applicable": 41,
+   "database_runs": 55,
+   "not_tested": [
+    "Dates with a time of day. The code compares them as they are, so the hour can decide"
+   ],
+   "verdict": "DISPROVED",
+   "domain": {},
    "sentence": "When payment date is empty, the discount is 0.",
    "changed": {
     "pay_date": null,
@@ -126,10 +136,28 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 158,
-   "database_runs": 149,
+   "applicable": 152,
+   "database_runs": 121,
    "not_tested": [],
-   "confidence": "high",
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "domain": {
+    "grand total": "-1 to 1000000, at most 5 decimals",
+    "lines total": "-1 to 900000, at most 5 decimals",
+    "line basis flag": "N, Y",
+    "document date": "1999-12-31 to 2026-12-27, no time of day",
+    "payment date": "only empty",
+    "discount days": "-1 to 30000, at most 0 decimals",
+    "discount percent": "-1 to 100000, at most 6 decimals",
+    "grace days": "-1 to 5000, at most 0 decimals",
+    "second discount days": "-1 to 20000, at most 0 decimals",
+    "second discount percent": "-1 to 1000, at most 6 decimals",
+    "payment schedule valid flag": "only N",
+    "payment schedule": "0, 1, 2, 3, 6, 7, 8, 9, 11, 100, 101, 999999, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-01-03, no time of day, or empty",
+    "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
+    "next-business-day flag": "N, Y",
+    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+   },
    "sentence": "When payment date is empty and payment schedule valid flag is “N”, the discount is 0."
   },
   {
@@ -145,8 +173,9 @@
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [],
-   "confidence": null,
-   "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus (month offset + (1 if the day of the month of document date is more than cutoff day, otherwise 0)) months.",
+   "verdict": "DISPROVED",
+   "domain": {},
+   "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus (month offset + (1 if the day of the month of document date is more than cutoff day, otherwise (also if document date or cutoff day is empty) 0)) months.",
    "changed": {},
    "expected": "2026-03-15",
    "actual": "2026-02-15"
@@ -160,14 +189,15 @@
    "expect": "add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset)",
    "status": "broken",
    "reason": "",
-   "tries": 7,
-   "applicable": 3,
-   "database_runs": 4,
+   "tries": 19,
+   "applicable": 6,
+   "database_runs": 7,
    "not_tested": [],
-   "confidence": null,
+   "verdict": "DISPROVED",
+   "domain": {},
    "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
-    "doc_date": "2026-01-31"
+    "cutoff": "0"
    },
    "expected": "2026-02-15",
    "actual": "2026-03-15"
@@ -182,11 +212,20 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 235,
-   "database_runs": 232,
+   "applicable": 224,
+   "database_runs": 218,
    "not_tested": [],
-   "confidence": "high",
-   "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "domain": {
+    "document date": "2026-01-01 to 2028-02-29, no time of day, or empty",
+    "fixed due date flag": "only Y",
+    "net days": "-1 to 45000, at most 0 decimals",
+    "fixed day of month": "1 to 31, at most 0 decimals, or empty",
+    "month offset": "-1 to 12000, at most 0 decimals, or empty",
+    "cutoff day": "0 to 31, at most 0 decimals, or empty",
+    "payment term": "only 9501"
+   },
+   "sentence": "When payment term is 9501 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise (also if document date or cutoff day is empty) ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
   },
   {
    "must_be": "broken",
@@ -197,11 +236,12 @@
    "expect": "debit - credit",
    "status": "broken",
    "reason": "",
-   "tries": 25,
-   "applicable": 21,
-   "database_runs": 23,
+   "tries": 16,
+   "applicable": 15,
+   "database_runs": 17,
    "not_tested": [],
-   "confidence": null,
+   "verdict": "DISPROVED",
+   "domain": {},
    "sentence": "When account type is “A” or “E”, the balance is debit amount − credit amount.",
    "changed": {
     "account_sign": "C"
@@ -219,10 +259,17 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 222,
-   "database_runs": 202,
+   "applicable": 266,
+   "database_runs": 252,
    "not_tested": [],
-   "confidence": "high",
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "domain": {
+    "debit amount": "-5 to 100000, at most 6 decimals, or empty",
+    "credit amount": "-1 to 100000, at most 6 decimals, or empty",
+    "account type": "A, E",
+    "account sign": "D, N",
+    "account": "-1, 0, 1, 9601, 999999, or empty"
+   },
    "sentence": "When account type is “A” or “E” and account sign is “N” or “D”, the balance is debit amount − credit amount."
   },
   {
@@ -235,10 +282,19 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 176,
-   "database_runs": 176,
+   "applicable": 177,
+   "database_runs": 177,
    "not_tested": [],
-   "confidence": "high",
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "domain": {
+    "document date": "2026-01-01 to 2028-02-29, no time of day, or empty",
+    "fixed due date flag": "only N",
+    "net days": "-1 to 45000, at most 0 decimals",
+    "fixed day of month": "1 to 31, at most 0 decimals, or empty",
+    "month offset": "-1 to 12000, at most 0 decimals, or empty",
+    "cutoff day": "0 to 31, at most 0 decimals, or empty",
+    "payment term": "only 9501"
+   },
    "sentence": "When payment term is 9501 and fixed due date flag is “N”, the due date is document date plus net days."
   }
  ]

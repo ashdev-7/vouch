@@ -86,10 +86,11 @@
   <form method="post" action="/rules/{{ rule.id }}/decision" class="stack decide">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
     <label>Reason <textarea name="reason" rows="2" minlength="5" maxlength="2000" required></textarea></label>
+    {% if not blocked %}{% for key, text in same.items() %}<label class="tick"><input type="checkbox" name="same" value="{{ key }}"> {{ text }}</label>{% endfor %}{% endif %}
     {% if tick and not blocked %}<label class="tick"><input type="checkbox" name="checked" value="yes"> {{ tick }}</label>{% endif %}
     <p class="actions"><button name="outcome" value="approved" {{ "disabled" if blocked }}>Approve</button>
       <button name="outcome" value="rejected" class="plain">Reject</button>
-      {% if blocked %}<span class="quiet">{{ blocked }}</span>{% elif tick %}<span class="quiet">To approve, tick the box first</span>{% endif %}</p>
+      {% if blocked %}<span class="quiet">{{ blocked }}</span>{% elif tick %}<span class="quiet">To approve, tick {{ 'every box' if same else 'the box' }} first</span>{% endif %}</p>
   </form>
   {% endif %}
 </article>

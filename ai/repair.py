@@ -9,8 +9,8 @@ from ai.client import AiClient
 from ai.extract import escape, unit_text
 from ai.schemas import RepairOut, RuleOut
 from core.harness import Harness, key_column
-from core.inputs import constants
 from core.language import evaluate, parse
+from core.limits import constants
 from core.values import show
 
 MODEL, PROMPT, MAX_REPAIRS = "claude-sonnet-5-6", "repair-v2", 2
@@ -32,7 +32,7 @@ def repair(ai: AiClient, harness: Harness, source: str, rule: dict, cases: list[
             f"expect: {escape(rule['expect_expr'])}",
             "</rule>",
             "<failing_cases>",
-            "\n\n".join(shown),
+            escape("\n\n".join(shown)),
             "</failing_cases>",
         ]
     )

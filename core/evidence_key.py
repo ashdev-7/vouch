@@ -6,30 +6,22 @@ An approval belongs to this evidence. If any part changes, the rule has to be te
 import hashlib
 import json
 from functools import cache
+from pathlib import Path
 
 from core.harness import content_hash, harnesses
 from core.sources import CACHE, ROOT
 
-# Every file that can change which inputs are tried or what is concluded from them.
-ENGINE = (
-    "blind",
-    "confidence",
-    "decisions",
-    "domain",
-    "harness",
-    "inputs",
-    "judge",
-    "language",
-    "render",
-    "unreached",
-    "values",
-)
+
+def engine_files() -> list[Path]:
+    """All of core/, not a chosen list: a forgotten file would let an approval outlive the tests behind it. This way
+    an approval can only end too early."""
+    return sorted((ROOT / "core").glob("*.py"))
 
 
 @cache
 def engine_version() -> str:
     """Read from the files, so that nobody can forget to raise a number."""
-    texts = [(ROOT / "core" / f"{name}.py").read_text(encoding="utf-8") for name in ENGINE]
+    texts = [path.read_text(encoding="utf-8") for path in engine_files()]
     return hashlib.sha256(json.dumps(texts).encode()).hexdigest()
 
 
