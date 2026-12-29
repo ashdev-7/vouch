@@ -36,7 +36,7 @@ real. **Missing:** nothing to show.
 | Gate | Status |
 |---|---|
 | 1.1 Problem scores 12 or more of 16 | **13**, see `discovery/scorecard.md`. Scored after building began |
-| 1.2 Baseline score saved | **Missing** |
+| 1.2 Baseline score saved | Saved on 29 December, much later than planned: V1 in [the report](../evals/REPORT.md) |
 | 2.1 Demo to the user | **Missing** |
 | 2.2 The user tries it live | **Missing** |
 | 3.1 Metric moved, and logged | **Missing** |
@@ -49,10 +49,10 @@ real. **Missing:** nothing to show.
 | Public repository with real history | Public since 26 December |
 | README, running in under 10 minutes | Written. The Docker way was never run |
 | Live URL and demo login | [Live](https://vouch-69mb.onrender.com) since 27 December. The demo login still has to go into the submission |
-| Two-minute video | Missing |
-| One-page case study | Missing. Written after there are results |
+| Two-minute video | Missing. The script is written |
+| One-page case study | Drafted. It waits for the real run |
 | Discovery notes from every session | One written reply and one chat |
-| Eval report | Missing |
+| Eval report | [Written](../evals/REPORT.md), and [every miss explained](../evals/FAILURES.md) |
 | Architecture diagram | In the README |
 | Runbook and limitations | Written |
 | Message from the user, or a note about the mentor | Missing |
