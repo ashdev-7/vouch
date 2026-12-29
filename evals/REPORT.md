@@ -4,8 +4,8 @@ Written by `evals/run_versions.py` from the files in `evals/results/`.
 
 **Labels by:** developer, not an SQL expert. An AI helped to word the notes. At least one label looks wrong: see `evals/FAILURES.md`.
 
-- **V1** Listed values and random mixes: postgres, 2026-12-29
-- **V2** Boundaries, code constants, shrinking: postgres, 2026-12-29
+- **V1** Listed values and random mixes: postgres, 2026-12-30
+- **V2** Boundaries, code constants, shrinking: postgres, 2026-12-30
 
 ## Natural rules: 31
 
@@ -19,7 +19,7 @@ Written by `evals/run_versions.py` from the files in `evals/results/`.
 | Can't test | 2 of 31 (6%) | 2 of 31 (6%) |
 | Weak | 5 of 31 (16%) | 0 of 31 (0%) |
 | Median inputs to find a break | 262 | 151.0 |
-| Seconds per rule | 0.206 | 0.479 |
+| Seconds per rule | 0.15 | 0.358 |
 | AI cost per rule | $0.000000 | $0.000000 |
 
 ## Plugin rules: 19
@@ -34,7 +34,7 @@ Written by `evals/run_versions.py` from the files in `evals/results/`.
 | Can't test | 1 of 19 (5%) | 1 of 19 (5%) |
 | Weak | 6 of 19 (32%) | 1 of 19 (5%) |
 | Median inputs to find a break | 29.5 | 151.0 |
-| Seconds per rule | 0.091 | 0.407 |
+| Seconds per rule | 0.072 | 0.346 |
 | AI cost per rule | $0.000000 | $0.000000 |
 
 Every miss and false alarm is explained in `evals/FAILURES.md`.

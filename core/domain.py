@@ -3,7 +3,8 @@
 from datetime import date
 from decimal import Decimal
 
-from core.harness import Harness, fits_column, key_column, place
+from core.harness import Harness, fits_column
+from core.seen import links
 
 MAX_LISTED = 12
 MANY_DECIMALS, FINEST = 5, Decimal("0.123456")
@@ -68,7 +69,7 @@ def missing_rows(harness: Harness, matching: list[dict]) -> list[str]:
 
 def _stored(harness: Harness, name: str) -> set:
     """The numbers of the records that this argument can pick. Client 9201 and holiday 9201 are not the same record."""
-    linked = {key_column(place(v.set)[0]) for v in harness.variables.values() if v.of == name}
+    linked = {spot for v in harness.variables.values() for spot, pick in links(v).items() if pick == name}
     wanted = harness.variables[name].arg.upper().removeprefix("P_")
     cells = [cell for rows in harness.rows.values() for row in rows for cell in row.items() if cell[0].endswith("_ID")]
     same = [value for column, value in cells if column in linked or f"_{column}".endswith(f"_{wanted}")]

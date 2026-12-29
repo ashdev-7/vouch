@@ -11,7 +11,7 @@ from core.domain import domain_of
 from core.harness import Harness, base_case
 from core.inputs import LIMIT, generate
 from core.language import CannotTest, evaluate, parse, variables
-from core.seen import seen
+from core.seen import picks, seen
 
 ENOUGH = 20
 NO_NUMBER = 0  # an error from a database that does not give Oracle's error numbers
@@ -164,7 +164,7 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
     verdict.domain = domain_of(harness, [check.env for check in verdict.checks])
     named = variables(rule.when)
     # A rule about a column of a record applies only if the record exists, so the number that picks it cannot vary.
-    named |= {harness.variables[name].of for name in named & set(harness.variables)}
+    named = named.union(*(picks(harness.variables[name]) for name in named & set(harness.variables)))
     free = [name for name in harness.variables if name not in named]
     verdict.unmoved = [n for n in free if len({c.env[n] for c in verdict.checks}) == 1]
     if verdict.applicable < ENOUGH:

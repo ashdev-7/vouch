@@ -47,7 +47,7 @@ class Variable(Strict):
     step: Decimal = Decimal(1)
     whole: bool = False  # an argument that takes whole numbers only
     set: str | None = None
-    of: str | None = None  # the argument that picks the record of this column, see core/seen.py
+    of: str | dict[str, str] | None = None  # the arguments that pick the record of this column, see core/seen.py
     arg: str | None = None
     codes: list[str] = []  # every code that the old system knows, tried as well as `values`
     low: Decimal | None = None  # nothing outside low and high is tried, and why_limits says why that is right

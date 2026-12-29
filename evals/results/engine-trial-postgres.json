@@ -1,12 +1,12 @@
 {
  "made": {
-  "at": "2026-12-29T17:17:11+00:00",
-  "engine": "1723e4ff2fb35a2d0e0165a1766f5ab9e161727ae9bb4ec1b982c103987c6764",
+  "at": "2026-12-29T21:18:33+00:00",
+  "engine": "1e3e14b240bcb0b38633da0d151a107a915ec6e225c73043f40c2b3a998272cb",
   "commit": null,
   "run": null
  },
  "database": "postgres",
- "seconds": 73.1,
+ "seconds": 58.9,
  "believed_true": [
   {
    "unit": "currencyRound",
@@ -221,14 +221,14 @@
    "domain": {
     "amount": "-1000 to 1000000, at most 6 decimals, or empty",
     "document date": "2026-01-07 to 2026-02-28, no time of day",
-    "payment date": "2026-01-07 to 2149-03-25, no time of day",
+    "payment date": "2026-01-07 to 2149-03-22, no time of day",
     "first discount days": "-1 to 30, at most 0 decimals",
     "first discount percent": "-1 to 100000, at most 6 decimals",
     "second discount days": "1 to 45000, at most 0 decimals",
     "second discount percent": "-1 to 1500.0, at most 6 decimals",
     "grace days": "-1 to 8, at most 0 decimals",
     "next-business-day flag": "only N",
-    "holiday date": "1999-12-31 to 2026-06-01, no time of day",
+    "holiday date": "2000-01-01 to 2026-06-01, no time of day",
     "payment term": "only 9301"
    },
    "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
@@ -1302,13 +1302,13 @@
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "amount": "-1000 to 1000000, at most 6 decimals, or empty",
-    "document date": "2026-01-07 to 2026-02-28, no time of day",
-    "payment date": "2000-01-01 to 2039-10-16, no time of day",
+    "amount": "-1000 to 1000000.001, at most 6 decimals, or empty",
+    "document date": "2000-01-02 to 2026-02-28, no time of day",
+    "payment date": "1999-12-31 to 2108-02-27, no time of day",
     "first discount days": "-1 to 30000, at most 0 decimals",
     "first discount percent": "-1 to 100000, at most 6 decimals",
     "second discount days": "-1 to 45000, at most 0 decimals",
-    "second discount percent": "-1 to 1500.0, at most 5 decimals",
+    "second discount percent": "-1 to 1500.0, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
     "next-business-day flag": "only Y",
     "holiday date": "1999-12-31 to 2026-06-01, no time of day",
@@ -1548,7 +1548,7 @@
    "reason": "",
    "tries": 300,
    "applicable": 219,
-   "database_runs": 30,
+   "database_runs": 14,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client",
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
@@ -1703,15 +1703,18 @@
    "reason": "",
    "tries": 300,
    "applicable": 172,
-   "database_runs": 93,
+   "database_runs": 104,
    "not_tested": [
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
+    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
+    "The code names 2000-01-01. Not tried for document date",
+    "The code names 100. Not tried for first discount days",
+    "The code names 100. Not tried for grace days"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "amount": "-1000 to 1000000, at most 6 decimals, or empty",
     "document date": "2026-01-07 to 2026-02-28, no time of day",
-    "payment date": "2026-01-07 to 2149-03-24, no time of day",
+    "payment date": "2026-01-07 to 2149-04-20, no time of day",
     "first discount days": "-1 to 30, at most 0 decimals",
     "first discount percent": "-1 to 100000, at most 6 decimals",
     "second discount days": "2 to 45000, at most 0 decimals",
@@ -1937,7 +1940,7 @@
    "reason": "",
    "tries": 300,
    "applicable": 191,
-   "database_runs": 44,
+   "database_runs": 99,
    "not_tested": [
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
    ],
@@ -4405,7 +4408,7 @@
    "reason": "",
    "tries": 300,
    "applicable": 186,
-   "database_runs": 9,
+   "database_runs": 106,
    "not_tested": [
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
     "The code moves a date by a period. The day where that matters may not have been tried"
@@ -4906,7 +4909,7 @@
    "reason": "",
    "tries": 300,
    "applicable": 179,
-   "database_runs": 4,
+   "database_runs": 65,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -5060,7 +5063,7 @@
    "reason": "",
    "tries": 300,
    "applicable": 216,
-   "database_runs": 52,
+   "database_runs": 70,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -5570,8 +5573,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 8,
-   "applicable": 1,
+   "tries": 9,
+   "applicable": 2,
    "database_runs": 3,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
@@ -5581,10 +5584,10 @@
    "domain": {},
    "sentence": "When source currency is not 91101 and not empty and target currency is 91102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0 and not empty and (conversion type is empty or conversion type is 0 or conversion type is 91101), the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
-    "from_currency": "91100"
+    "from_currency": "91102"
    },
-   "expected": "64.72",
-   "actual": null
+   "expected": null,
+   "actual": "100"
   },
   {
    "change": "when: == to !=",
@@ -5604,7 +5607,7 @@
    "changed": {
     "to_currency": "91101"
    },
-   "expected": "64.72",
+   "expected": null,
    "actual": "100"
   },
   {
@@ -5751,7 +5754,7 @@
    "changed": {
     "from_currency": "91102"
    },
-   "expected": "64.72",
+   "expected": null,
    "actual": "100"
   },
   {
@@ -5980,8 +5983,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 2,
-   "applicable": 2,
+   "tries": 3,
+   "applicable": 3,
    "database_runs": 2,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
@@ -5991,10 +5994,10 @@
    "domain": {},
    "sentence": "When source currency is 91101 and target currency is 91102 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0 and not empty or conversion type is empty or conversion type is 0 or conversion type is 91101, the converted amount is amount × stored rate, rounded to target currency precision places.",
    "changed": {
-    "from_currency": "91100"
+    "from_currency": "91102"
    },
-   "expected": "64.72",
-   "actual": null
+   "expected": null,
+   "actual": "100"
   },
   {
    "change": "when: == to !=",

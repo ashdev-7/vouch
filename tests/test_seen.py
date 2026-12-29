@@ -8,9 +8,9 @@ import pytest
 
 from core.blind import scope_of
 from core.domain import missing_rows
-from core.harness import base_case, harnesses
+from core.harness import base_case, harnesses, place
 from core.judge import Outcome, agrees, attack, parse_rule
-from core.seen import seen
+from core.seen import links, picks, seen
 
 TODAY = date(2026, 3, 1)
 
@@ -50,14 +50,35 @@ def test_the_column_follows_the_record_that_is_asked_for():
     assert seen(harness, base | {"from_currency": None})["from_emu"] is None
 
 
+def test_a_number_with_empty_decimals_is_the_same_record():
+    """The first full run with real AI, 30 December: currency 91002.000000 was not taken for currency 91002."""
+    harness = harnesses()["currencyRate"]
+    env = base_case(harness, TODAY) | {"to_emu": "Y", "from_currency": Decimal("91002.000000")}
+    assert seen(harness, env)["from_emu"] == "Y"
+
+
+@pytest.mark.parametrize("unit", ["currencyRate", "currencyConvert"])
+def test_a_stored_rate_belongs_to_two_currencies(unit):
+    """The same run: seven rules were tried with a pair that has no rate, and were told that the rate is 1.25."""
+    harness = harnesses()[unit]
+    base = base_case(harness, TODAY)
+    assert seen(harness, base)["rate"] == base["rate"]
+    turned = {"from_currency": base["to_currency"], "to_currency": base["from_currency"]}
+    for change in ({"from_currency": Decimal(999999)}, {"to_currency": None}, turned):
+        assert seen(harness, base | change)["rate"] is None
+
+
 def test_each_link_names_an_argument_and_the_record_it_picks_normally():
     linked = 0
     for harness in harnesses().values():
         for name, variable in harness.variables.items():
             if variable.of:
                 linked += 1
-                assert harness.variables[variable.of].arg and variable.set, f"{harness.unit}: {name}"
-                assert variable.set.endswith(f"@{harness.variables[variable.of].base}"), f"{harness.unit}: {name}"
+                assert all(harness.variables[pick].arg for pick in picks(variable)), f"{harness.unit}: {name}"
+                table, _, key_name, key = place(variable.set)
+                row = next(row for row in harness.rows[table] if row[key_name] == key)
+                for column, pick in links(variable).items():
+                    assert row[column] == harness.variables[pick].base, f"{harness.unit}: {name}"
     assert linked
 
 

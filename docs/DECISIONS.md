@@ -105,3 +105,4 @@ One line each, newest last.
 | 29 Dec | Ten more rules to label, by the same fixed choice as the first 40, taken before anyone looked at them | The guidelines ask for 50 cases. Picking them by hand after the first scores would be choosing our own exam |
 | 29 Dec | A rule sees only the columns of the record that was asked for (`of:` in a harness file, `core/seen.py`) | Three true rules were called wrong, because the rule knew a precision that the program could not find |
 | 29 Dec | We fixed what the first scores showed, and publish both scores | Hiding the first ones would make the second look like a blind test |
+| 30 Dec | `of:` can name several arguments, because two currencies pick a rate | In the first full run with real AI, two correct rules were rejected for a rate that the program could not find |
