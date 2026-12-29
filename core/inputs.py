@@ -12,6 +12,7 @@ from core.decisions import branches, parts, turning_points
 from core.harness import Harness, Variable, base_case, fits_column, resolve
 from core.language import CannotTest, evaluate, variables
 from core.limits import constants
+from core.seen import seen
 
 LIMIT, PAIR_SHARE = 300, 0.7
 EDGE_SHARE, AIMED_PAIR_SHARE = 0.4, 0.5  # the rest are mixtures of many changes that all meet the rule's condition
@@ -161,7 +162,7 @@ def aimed(
     if env is None:
         return
     for name, variable in harness.variables.items():  # an empty value is the usual surprise, so never left to chance
-        if variable.nullable and evaluate_safely(when, env | {name: None}, today):
+        if variable.nullable and meets(when, harness, env | {name: None}, today):
             yield env | {name: None}
     for path in (path for tree in trees[1:] for path in branches(tree)):  # every side of every `if` in the rule
         goal = Tree("and_", [*parts(when), *path])
@@ -174,19 +175,19 @@ def aimed(
         for value in values:
             far = [{n: extremes(harness.variables[n])[-2]} for n in numbers if n != name and numbers[n]]
             for change in [{}, *(far if value == values[0] else [])]:
-                if evaluate_safely(when, env | {name: value} | change, today):
+                if meets(when, harness, env | {name: value} | change, today):
                     yield env | {name: value} | change
     for name, variable in harness.variables.items():  # each extreme for certain, and once at a limit of the rule
         for value in extremes(variable):
             far = env | {name: value}
-            if fits_column(variable, value) and evaluate_safely(when, far, today):
+            if fits_column(variable, value) and meets(when, harness, far, today):
                 yield far
-                edges = [e for e in boundaries(trees, harness, far, today) if evaluate_safely(when, e, today)]
+                edges = [e for e in boundaries(trees, harness, far, today) if meets(when, harness, e, today)]
                 yield from edges if value == -1 else rng.sample(edges, min(1, len(edges)))
     for name, variable in harness.variables.items():  # each limit in the code, where the rule applies
         fitting = [v for v in limits if isinstance(v, PYTHON_TYPES[variable.type]) and not variable.is_id]
         for limit in fitting:
-            if fits_column(variable, limit) and evaluate_safely(when, env | {name: limit}, today):
+            if fits_column(variable, limit) and meets(when, harness, env | {name: limit}, today):
                 yield env | {name: limit}
     yield from mixtures(when, env, trees, harness, options, base, today, rng, count)
 
@@ -198,11 +199,11 @@ def mixtures(goal: Tree, env: dict, trees, harness: Harness, options, base, toda
             declared = [resolve(v, today) for v in harness.variables[name].values]
             values = [base[name], *(declared if declared and rng.random() < 0.7 else options[name])]
             changed = env | {name: rng.choice(values)}
-            if evaluate_safely(goal, changed, today):
+            if meets(goal, harness, changed, today):
                 env = changed
         yield env
         for edges in (boundaries(trees, harness, env, today), rounding_edges(trees, harness, env, today)):
-            if near := [e for e in edges if evaluate_safely(goal, e, today)]:
+            if near := [e for e in edges if meets(goal, harness, e, today)]:
                 yield rng.choice(near)
 
 
@@ -239,14 +240,14 @@ def reach(when: Tree, harness: Harness, options: dict[str, list], base: dict, to
         values = {name: list(dict.fromkeys([env[name], *edges[name], *options[name]])) for name in names}
         tries = [env, *(env | {a: x} for a in names for x in values[a])]
         tries += [env | {a: x, b: y} for a, b in combinations(names, 2) for x, y in product(values[a], values[b])]
-        env = next((e for e in tries if all(evaluate_safely(p, e, today) for p in done)), None)
+        env = next((e for e in tries if all(meets(p, harness, e, today) for p in done)), None)
         if env is None:
             return None
     return env
 
 
-def evaluate_safely(when: Tree, env: dict, today: date) -> bool:
+def meets(when: Tree, harness: Harness, env: dict, today: date) -> bool:
     try:
-        return evaluate(when, env | {"today": today}) is True
+        return evaluate(when, seen(harness, env) | {"today": today}) is True
     except CannotTest:
         return False

@@ -17,6 +17,7 @@ from ai.schemas import Change, RuleOut, StepOut
 from core.harness import Harness, base_case, fits_column
 from core.judge import NO_NUMBER, Outcome, agrees, differences, parse_rule
 from core.language import CannotTest, evaluate
+from core.seen import seen
 from core.values import plain, read_text, show
 
 MODEL, PROMPT = "claude-sonnet-5-6", "investigate-v1"
@@ -170,7 +171,7 @@ def objection(rule: RuleOut | None, cases: list[dict], program: Program, must_ap
     base = base_case(program.harness, program.today)
     try:
         for env, outcome in program.history:
-            full = env | {"today": program.today}
+            full = seen(program.harness, env) | {"today": program.today}
             if outcome.kind not in ("ok", "app_error") or evaluate(parsed.when, full) is not True:
                 continue
             applied += 1

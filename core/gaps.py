@@ -8,6 +8,7 @@ from lark import Tree
 from core.harness import Harness, base_case
 from core.judge import NO_NUMBER, Outcome, ParsedRule, differences
 from core.language import CannotTest, evaluate
+from core.seen import seen
 from core.values import show
 
 MAX_GAPS = 5
@@ -38,7 +39,7 @@ def find_gaps(
     for env, outcome, blocks in attempts:
         if outcome.kind not in ("ok", "app_error"):
             continue
-        explained = {rule.target for rule in rules if applies(rule.when, env, today)}
+        explained = {rule.target for rule in rules if applies(rule.when, seen(harness, env), today)}
         wanted = ("error",) if outcome.kind == "app_error" else tuple(harness.observe)
         if left := tuple(name for name in wanted if name not in explained):
             groups.setdefault((left, blocks or shape(outcome, left)), []).append((env, outcome))

@@ -9,12 +9,12 @@ variables:
   amount:            {label: amount, type: number, step: 0.01, base: 1000, nullable: true, values: [0, 1, 12.34, 99.99, -1000], arg: AMOUNT}
   doc_date:          {label: document date, type: date, base: 2026-01-07, nullable: true, values: [2026-01-31, 2026-02-28], arg: DOCDATE}
   pay_date:          {label: payment date, type: date, base: 2026-01-08, nullable: true, values: [2026-01-05, 2026-01-20, 2026-02-20], arg: PAYDATE}
-  discount_days:     {label: first discount days, type: number, base: 10, values: [0, 1, 30], set: C_PAYMENTTERM.DISCOUNTDAYS@9301}
-  discount:          {label: first discount percent, type: number, base: 2, values: [0, 2.5, 100], set: C_PAYMENTTERM.DISCOUNT@9301}
-  discount_days2:    {label: second discount days, type: number, base: 20, values: [0, 5, 45], set: C_PAYMENTTERM.DISCOUNTDAYS2@9301}
-  discount2:         {label: second discount percent, type: number, base: 1, values: [0, 1.5], set: C_PAYMENTTERM.DISCOUNT2@9301}
-  grace_days:        {label: grace days, type: number, base: 0, values: [0, 5], set: C_PAYMENTTERM.GRACEDAYS@9301}
-  next_business_day: {label: next-business-day flag, type: text, base: N, values: [Y, N], set: C_PAYMENTTERM.ISNEXTBUSINESSDAY@9301}
+  discount_days:     {label: first discount days, type: number, base: 10, values: [0, 1, 30], of: term_id, set: C_PAYMENTTERM.DISCOUNTDAYS@9301}
+  discount:          {label: first discount percent, type: number, base: 2, values: [0, 2.5, 100], of: term_id, set: C_PAYMENTTERM.DISCOUNT@9301}
+  discount_days2:    {label: second discount days, type: number, base: 20, values: [0, 5, 45], of: term_id, set: C_PAYMENTTERM.DISCOUNTDAYS2@9301}
+  discount2:         {label: second discount percent, type: number, base: 1, values: [0, 1.5], of: term_id, set: C_PAYMENTTERM.DISCOUNT2@9301}
+  grace_days:        {label: grace days, type: number, base: 0, values: [0, 5], of: term_id, set: C_PAYMENTTERM.GRACEDAYS@9301}
+  next_business_day: {label: next-business-day flag, type: text, base: N, values: [Y, N], of: term_id, set: C_PAYMENTTERM.ISNEXTBUSINESSDAY@9301}
   holiday:           {label: holiday date, type: date, base: 2026-06-01, values: [2026-01-17, 2026-01-19, 2026-01-27], set: C_NONBUSINESSDAY.DATE1@9301}
   term_id:           {label: payment term, type: number, base: 9301, nullable: true, values: [999999], arg: PAYMENTTERM_ID}
 call:
@@ -24,9 +24,9 @@ observe:
   result: {label: the discount, type: number, from: return, tolerance: 0}
 smoke: {result: 20.00}
 not_tested:
-  - about: A time of day. The Oracle code cuts it off every date before it compares them
+  - about: Dates without a time of day. The code cuts a time off, so a rule that keeps or compares it is wrong there
     covers: [time of day]
-    effect: none
+    effect: scope
   - about: The currency argument. The code never uses it
     covers: [argument CURRENCY_ID]
     effect: none

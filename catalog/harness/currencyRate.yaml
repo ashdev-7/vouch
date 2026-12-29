@@ -19,11 +19,11 @@ variables:
   rate:            {label: stored rate, type: number, base: 1.25, nullable: true, values: [0, 1, 0.8], set: C_CONVERSION_RATE.MULTIPLYRATE@91001}
   valid_from:      {label: rate valid from, type: date, base: 2026-01-01, values: [2026-06-15, 2026-06-16], set: C_CONVERSION_RATE.VALIDFROM@91001}
   valid_to:        {label: rate valid to, type: date, base: 2026-12-31, nullable: true, values: [2026-06-14, 2026-06-15], set: C_CONVERSION_RATE.VALIDTO@91001}
-  from_emu:        {label: source currency euro-area flag, type: text, base: N, values: [Y, N], set: C_CURRENCY.ISEMUMEMBER@91001}
-  from_emu_rate:   {label: source currency fixed euro rate, type: number, base: 2, nullable: true, values: [0, 4], set: C_CURRENCY.EMURATE@91001}
-  from_entry_date: {label: source currency euro entry date, type: date, base: 1999-01-01, nullable: true, values: [2027-01-01], set: C_CURRENCY.EMUENTRYDATE@91001}
-  to_emu:          {label: target currency euro-area flag, type: text, base: N, values: [Y, N], set: C_CURRENCY.ISEMUMEMBER@91002}
-  to_emu_rate:     {label: target currency fixed euro rate, type: number, base: 5, nullable: true, values: [0, 1], set: C_CURRENCY.EMURATE@91002}
+  from_emu:        {label: source currency euro-area flag, type: text, base: N, values: [Y, N], of: from_currency, set: C_CURRENCY.ISEMUMEMBER@91001}
+  from_emu_rate:   {label: source currency fixed euro rate, type: number, base: 2, nullable: true, values: [0, 4], of: from_currency, set: C_CURRENCY.EMURATE@91001}
+  from_entry_date: {label: source currency euro entry date, type: date, base: 1999-01-01, nullable: true, values: [2027-01-01], of: from_currency, set: C_CURRENCY.EMUENTRYDATE@91001}
+  to_emu:          {label: target currency euro-area flag, type: text, base: N, values: [Y, N], of: to_currency, set: C_CURRENCY.ISEMUMEMBER@91002}
+  to_emu_rate:     {label: target currency fixed euro rate, type: number, base: 5, nullable: true, values: [0, 1], of: to_currency, set: C_CURRENCY.EMURATE@91002}
 call:
   function: currencyRate
   args: {P_CURFROM_ID: $from_currency, P_CURTO_ID: $to_currency, P_CONVDATE: $conv_date, P_CONVERSIONTYPE_ID: $type_id, P_CLIENT_ID: 91000, P_ORG_ID: 0}

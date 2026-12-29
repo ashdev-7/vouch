@@ -1,12 +1,12 @@
 {
  "made": {
-  "at": "2026-12-27T19:41:43+00:00",
-  "engine": "0a940ca7cecdebc88e5af39ef36382b59f1cae77ce602bcd7d8f6f818541e5f9",
+  "at": "2026-12-29T17:17:11+00:00",
+  "engine": "1723e4ff2fb35a2d0e0165a1766f5ab9e161727ae9bb4ec1b982c103987c6764",
   "commit": null,
   "run": null
  },
  "database": "postgres",
- "seconds": 50.0,
+ "seconds": 73.1,
  "believed_true": [
   {
    "unit": "currencyRound",
@@ -79,15 +79,15 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 165,
-   "database_runs": 157,
+   "applicable": 196,
+   "database_runs": 138,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "amount": "-64.715 to 1234500.0, at most 6 decimals, or empty",
     "currency": "9101, 999999, or empty",
     "costing flag": "N, Y, or empty",
-    "standard precision": "only empty",
+    "standard precision": "0 to 3, at most 0 decimals, or empty",
     "costing precision": "0 to 4, at most 0 decimals, or empty"
    },
    "sentence": "When standard precision is empty, the rounded amount is amount."
@@ -221,14 +221,14 @@
    "domain": {
     "amount": "-1000 to 1000000, at most 6 decimals, or empty",
     "document date": "2026-01-07 to 2026-02-28, no time of day",
-    "payment date": "2026-01-07 to 2149-03-22, no time of day",
+    "payment date": "2026-01-07 to 2149-03-25, no time of day",
     "first discount days": "-1 to 30, at most 0 decimals",
     "first discount percent": "-1 to 100000, at most 6 decimals",
     "second discount days": "1 to 45000, at most 0 decimals",
     "second discount percent": "-1 to 1500.0, at most 6 decimals",
     "grace days": "-1 to 8, at most 0 decimals",
     "next-business-day flag": "only N",
-    "holiday date": "2000-01-01 to 2026-06-01, no time of day",
+    "holiday date": "1999-12-31 to 2026-06-01, no time of day",
     "payment term": "only 9301"
    },
    "sentence": "When payment term is 9301 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
@@ -251,7 +251,7 @@
     "grand total": "-1 to 1000000, at most 6 decimals",
     "lines total": "-1 to 900000, at most 5 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
     "payment date": "only empty",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
@@ -260,10 +260,10 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only N",
     "payment schedule": "0, 1, 2, 3, 6, 7, 8, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment date is empty and payment schedule valid flag is “N”, the discount is 0."
   },
@@ -287,8 +287,8 @@
     "grand total": "-1 to 1000000, at most 6 decimals",
     "lines total": "-1 to 900000, at most 2 decimals",
     "line basis flag": "only N",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
-    "payment date": "2000-01-01 to 2027-03-31, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
+    "payment date": "2000-01-01 to 2027-04-02, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -296,10 +296,10 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only N",
     "payment schedule": "-1, 0, 1, 2, 3, 6, 7, 8, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "2000-01-01 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "2000-01-01 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 3 decimals",
     "next-business-day flag": "only N",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places."
   },
@@ -323,8 +323,8 @@
     "grand total": "-1 to 1000000, at most 2 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "only Y",
-    "document date": "2000-01-01 to 2026-12-27, no time of day",
-    "payment date": "2000-01-01 to 2027-03-31, no time of day",
+    "document date": "2000-01-01 to 2026-12-29, no time of day",
+    "payment date": "2000-01-01 to 2027-04-02, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-10 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -332,10 +332,10 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only N",
     "payment schedule": "-1, 0, 6, 8, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 3 decimals",
     "next-business-day flag": "only N",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places."
   },
@@ -361,8 +361,8 @@
     "grand total": "-1 to 1000000, at most 3 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
-    "payment date": "1999-12-31 to 2027-02-05, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
+    "payment date": "1999-12-31 to 2027-02-07, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 1 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -370,10 +370,10 @@
     "second discount percent": "-1 to 1000, at most 0 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "1999-12-31 to 2026-12-27, no time of day",
+    "discount date of payment schedule 101": "1999-12-31 to 2026-12-29, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "2000-01-01 to 2027-10-23, no time of day"
+    "holiday date": "2000-01-01 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101."
   },
@@ -392,14 +392,14 @@
     "No grand total with more than 2 decimals",
     "No second discount percent with more than 0 decimals",
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "This rule depends on today's date. It was tested only on 2026-12-27"
+    "This rule depends on today's date. It was tested only on 2026-12-29"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "grand total": "-1 to 1000000, at most 2 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "2000-01-01 to 2026-12-27, no time of day",
+    "document date": "2000-01-01 to 2026-12-29, no time of day",
     "payment date": "only empty",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 5 decimals",
@@ -408,10 +408,10 @@
     "second discount percent": "-1 to 1000, at most 0 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "2000-01-01 to 2026-12-27, no time of day",
+    "discount date of payment schedule 101": "2000-01-01 to 2026-12-29, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is empty and discount date of payment schedule 101 is on or before today, the discount is discount amount of payment schedule 101."
   },
@@ -435,8 +435,8 @@
     "grand total": "-1 to 1000000, at most 2 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
-    "payment date": "2000-01-01 to 2027-02-05, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
+    "payment date": "2000-01-01 to 2027-02-07, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 5 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -444,10 +444,10 @@
     "second discount percent": "-1 to 1000, at most 5 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "2026-12-25 to 2027-02-06, no time of day, or empty",
+    "discount date of payment schedule 101": "2026-12-27 to 2027-02-08, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 5 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
   },
@@ -557,8 +557,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 266,
-   "database_runs": 266,
+   "applicable": 238,
+   "database_runs": 238,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -566,7 +566,7 @@
     "credit amount": "-1 to 100000, at most 6 decimals, or empty",
     "account type": "A, E",
     "account sign": "D, N",
-    "account": "-1, 0, 1, 9601, 999999, or empty"
+    "account": "only 9601"
    },
    "sentence": "When account type is “A” or “E” and account sign is “N” or “D”, the balance is debit amount − credit amount."
   },
@@ -621,7 +621,7 @@
    "reason": "",
    "tries": 300,
    "applicable": 185,
-   "database_runs": 151,
+   "database_runs": 185,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -964,22 +964,15 @@
    "when": "currency_id != 9101 and std_precision is not null and costing == 'N'",
    "expect": "round(amount, std_precision)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 2,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for currency 9100 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When currency is not 9101 and not empty and standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places.",
-   "changed": {
-    "currency_id": "9100"
-   },
-   "expected": "64.72",
-   "actual": "64.71695"
+   "sentence": "When currency is not 9101 and not empty and standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places."
   },
   {
    "change": "when: == to !=",
@@ -1008,22 +1001,15 @@
    "when": "currency_id == 9102 and std_precision is not null and costing == 'N'",
    "expect": "round(amount, std_precision)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 2,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for currency 9102 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When currency is 9102 and standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places.",
-   "changed": {
-    "currency_id": "9102"
-   },
-   "expected": "64.72",
-   "actual": "64.71695"
+   "sentence": "When currency is 9102 and standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places."
   },
   {
    "change": "when: and to or",
@@ -1033,18 +1019,18 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 2,
-   "applicable": 2,
+   "tries": 8,
+   "applicable": 3,
    "database_runs": 2,
    "not_tested": [],
    "verdict": "DISPROVED",
    "domain": {},
    "sentence": "When currency is 9101 or standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places.",
    "changed": {
-    "currency_id": "9100"
+    "costing": "Y"
    },
    "expected": "64.72",
-   "actual": "64.71695"
+   "actual": "64.7170"
   },
   {
    "change": "when: and to or",
@@ -1056,7 +1042,7 @@
    "reason": "",
    "tries": 2,
    "applicable": 2,
-   "database_runs": 2,
+   "database_runs": 3,
    "not_tested": [],
    "verdict": "DISPROVED",
    "domain": {},
@@ -1064,7 +1050,7 @@
    "changed": {
     "currency_id": "9100"
    },
-   "expected": "64.72",
+   "expected": null,
    "actual": "64.71695"
   },
   {
@@ -1073,20 +1059,21 @@
    "when": "std_precision is not null and costing == 'N'",
    "expect": "round(amount, std_precision)",
    "target": "result",
-   "status": "broken",
+   "status": "held",
    "reason": "",
-   "tries": 3,
-   "applicable": 3,
-   "database_runs": 3,
+   "tries": 300,
+   "applicable": 223,
+   "database_runs": 77,
    "not_tested": [],
-   "verdict": "DISPROVED",
-   "domain": {},
-   "sentence": "When standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places.",
-   "changed": {
-    "currency_id": "999999"
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "domain": {
+    "amount": "-64.715 to 1234500.0, at most 6 decimals, or empty",
+    "currency": "only 9101",
+    "costing flag": "only N",
+    "standard precision": "0 to 3, at most 0 decimals",
+    "costing precision": "0 to 4, at most 0 decimals, or empty"
    },
-   "expected": "64.72",
-   "actual": "64.71695"
+   "sentence": "When standard precision is not empty and costing flag is “N”, the rounded amount is amount, rounded to standard precision places."
   },
   {
    "change": "when: drop 'std_precision is not null'",
@@ -1136,23 +1123,15 @@
    "when": "currency_id != 9101 and std_precision is not null and costing == 'Y'",
    "expect": "round(amount, cost_precision)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 10,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for currency 999999 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When currency is not 9101 and not empty and standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places.",
-   "changed": {
-    "currency_id": "999999",
-    "costing": "Y"
-   },
-   "expected": "64.7170",
-   "actual": "64.71695"
+   "sentence": "When currency is not 9101 and not empty and standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places."
   },
   {
    "change": "when: == to !=",
@@ -1179,23 +1158,15 @@
    "when": "currency_id == 9102 and std_precision is not null and costing == 'Y'",
    "expect": "round(amount, cost_precision)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 11,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for currency 9102 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When currency is 9102 and standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places.",
-   "changed": {
-    "currency_id": "9102",
-    "costing": "Y"
-   },
-   "expected": "64.7170",
-   "actual": "64.71695"
+   "sentence": "When currency is 9102 and standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places."
   },
   {
    "change": "when: and to or",
@@ -1241,21 +1212,21 @@
    "when": "std_precision is not null and costing == 'Y'",
    "expect": "round(amount, cost_precision)",
    "target": "result",
-   "status": "broken",
+   "status": "held",
    "reason": "",
-   "tries": 6,
-   "applicable": 3,
-   "database_runs": 2,
+   "tries": 300,
+   "applicable": 170,
+   "database_runs": 64,
    "not_tested": [],
-   "verdict": "DISPROVED",
-   "domain": {},
-   "sentence": "When standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places.",
-   "changed": {
-    "currency_id": "999999",
-    "costing": "Y"
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "domain": {
+    "amount": "-64.715 to 1234500.0, at most 6 decimals, or empty",
+    "currency": "only 9101",
+    "costing flag": "only Y",
+    "standard precision": "0 to 3, at most 0 decimals",
+    "costing precision": "0 to 4, at most 0 decimals, or empty"
    },
-   "expected": "64.7170",
-   "actual": "64.71695"
+   "sentence": "When standard precision is not empty and costing flag is “Y”, the rounded amount is amount, rounded to costing precision places."
   },
   {
    "change": "when: drop 'std_precision is not null'",
@@ -1304,20 +1275,15 @@
    "when": "term_id != 9301 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 2,
-   "applicable": 1,
-   "database_runs": 3,
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
    "not_tested": [],
-   "verdict": "DISPROVED",
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When payment term is not 9301 and not empty and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
-   "changed": {
-    "term_id": "9300"
-   },
-   "expected": "20.00",
-   "actual": "0.00"
+   "sentence": "When payment term is not 9301 and not empty and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty)."
   },
   {
    "change": "when: == to !=",
@@ -1336,13 +1302,13 @@
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "amount": "-1000 to 1000000.001, at most 6 decimals, or empty",
-    "document date": "2000-01-02 to 2026-02-28, no time of day",
-    "payment date": "1999-12-31 to 2108-02-27, no time of day",
+    "amount": "-1000 to 1000000, at most 6 decimals, or empty",
+    "document date": "2026-01-07 to 2026-02-28, no time of day",
+    "payment date": "2000-01-01 to 2039-10-16, no time of day",
     "first discount days": "-1 to 30000, at most 0 decimals",
     "first discount percent": "-1 to 100000, at most 6 decimals",
     "second discount days": "-1 to 45000, at most 0 decimals",
-    "second discount percent": "-1 to 1500.0, at most 6 decimals",
+    "second discount percent": "-1 to 1500.0, at most 5 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
     "next-business-day flag": "only Y",
     "holiday date": "1999-12-31 to 2026-06-01, no time of day",
@@ -1386,22 +1352,15 @@
    "when": "term_id == 9302 and next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 2,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for payment term 9302 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When payment term is 9302 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
-   "changed": {
-    "term_id": "9302"
-   },
-   "expected": "20.00",
-   "actual": "0.00"
+   "sentence": "When payment term is 9302 and next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty)."
   },
   {
    "change": "when: and to or",
@@ -1432,18 +1391,18 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 2,
-   "applicable": 2,
+   "tries": 6,
+   "applicable": 4,
    "database_runs": 2,
    "not_tested": [],
    "verdict": "DISPROVED",
    "domain": {},
    "sentence": "When payment term is 9301 and next-business-day flag is “N” or payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
    "changed": {
-    "term_id": "9300"
+    "pay_date": "2026-01-18"
    },
    "expected": "20.00",
-   "actual": "0.00"
+   "actual": "10.00"
   },
   {
    "change": "when: + to -",
@@ -1555,20 +1514,29 @@
    "when": "next_business_day == 'N' and pay_date <= add_days(doc_date, discount_days + grace_days)",
    "expect": "coalesce(round(amount * discount / 100, 2), 0)",
    "target": "result",
-   "status": "broken",
+   "status": "held",
    "reason": "",
-   "tries": 41,
-   "applicable": 28,
-   "database_runs": 3,
-   "not_tested": [],
-   "verdict": "DISPROVED",
-   "domain": {},
-   "sentence": "When next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty).",
-   "changed": {
-    "term_id": "999999"
+   "tries": 300,
+   "applicable": 239,
+   "database_runs": 118,
+   "not_tested": [
+    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
+   ],
+   "verdict": "INSUFFICIENT_EVIDENCE",
+   "domain": {
+    "amount": "-1000 to 1000000, at most 6 decimals, or empty",
+    "document date": "2000-01-01 to 2026-02-28, no time of day",
+    "payment date": "1999-12-31 to 2039-10-16, no time of day",
+    "first discount days": "-1 to 30000, at most 0 decimals",
+    "first discount percent": "-1 to 100000, at most 6 decimals",
+    "second discount days": "-1 to 45000, at most 0 decimals",
+    "second discount percent": "-1 to 1500.0, at most 5 decimals",
+    "grace days": "-1 to 5000, at most 0 decimals",
+    "next-business-day flag": "only N",
+    "holiday date": "1999-12-31 to 2026-06-01, no time of day",
+    "payment term": "only 9301"
    },
-   "expected": "20.00",
-   "actual": "0.00"
+   "sentence": "When next-business-day flag is “N” and payment date is on or before document date plus (first discount days + grace days), the discount is (amount × first discount percent ÷ 100, rounded to 2 places) (or 0 if that is empty)."
   },
   {
    "change": "when: drop 'next_business_day == 'N''",
@@ -1580,7 +1548,7 @@
    "reason": "",
    "tries": 300,
    "applicable": 219,
-   "database_runs": 15,
+   "database_runs": 30,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client",
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
@@ -1670,21 +1638,15 @@
    "when": "term_id != 9301 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 32,
-   "applicable": 1,
-   "database_runs": 3,
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
    "not_tested": [],
-   "verdict": "DISPROVED",
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When payment term is not 9301 and not empty and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
-   "changed": {
-    "discount_days": "0",
-    "term_id": "9300"
-   },
-   "expected": "10.00",
-   "actual": "0.00"
+   "sentence": "When payment term is not 9301 and not empty and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
   },
   {
    "change": "when: == to !=",
@@ -1741,18 +1703,15 @@
    "reason": "",
    "tries": 300,
    "applicable": 172,
-   "database_runs": 104,
+   "database_runs": 93,
    "not_tested": [
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "The code names 2000-01-01. Not tried for document date",
-    "The code names 100. Not tried for first discount days",
-    "The code names 100. Not tried for grace days"
+    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "amount": "-1000 to 1000000, at most 6 decimals, or empty",
     "document date": "2026-01-07 to 2026-02-28, no time of day",
-    "payment date": "2026-01-07 to 2149-04-20, no time of day",
+    "payment date": "2026-01-07 to 2149-03-24, no time of day",
     "first discount days": "-1 to 30, at most 0 decimals",
     "first discount percent": "-1 to 100000, at most 6 decimals",
     "second discount days": "2 to 45000, at most 0 decimals",
@@ -1770,23 +1729,15 @@
    "when": "term_id == 9302 and next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 32,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for payment term 9302 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When payment term is 9302 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
-   "changed": {
-    "discount_days": "0",
-    "term_id": "9302"
-   },
-   "expected": "10.00",
-   "actual": "0.00"
+   "sentence": "When payment term is 9302 and next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
   },
   {
    "change": "when: and to or",
@@ -1982,21 +1933,29 @@
    "when": "next_business_day == 'N' and pay_date > add_days(doc_date, discount_days + grace_days) and pay_date <= add_days(doc_date, discount_days2 + grace_days)",
    "expect": "round(coalesce(amount, 0) * discount2 / 100, 2)",
    "target": "result",
-   "status": "broken",
+   "status": "held",
    "reason": "",
-   "tries": 73,
-   "applicable": 25,
-   "database_runs": 3,
-   "not_tested": [],
-   "verdict": "DISPROVED",
-   "domain": {},
-   "sentence": "When next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places.",
-   "changed": {
-    "pay_date": "2026-01-18",
-    "term_id": "999999"
+   "tries": 300,
+   "applicable": 191,
+   "database_runs": 44,
+   "not_tested": [
+    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
+   ],
+   "verdict": "INSUFFICIENT_EVIDENCE",
+   "domain": {
+    "amount": "-1000 to 1000000, at most 6 decimals, or empty",
+    "document date": "2026-01-07 to 2026-02-28, no time of day",
+    "payment date": "2026-01-07 to 2149-03-24, no time of day",
+    "first discount days": "-1 to 30, at most 0 decimals",
+    "first discount percent": "-1 to 100000, at most 6 decimals",
+    "second discount days": "1 to 45000, at most 0 decimals",
+    "second discount percent": "-1 to 1500.0, at most 6 decimals",
+    "grace days": "-1 to 8, at most 0 decimals",
+    "next-business-day flag": "only N",
+    "holiday date": "1999-12-31 to 2026-06-01, no time of day",
+    "payment term": "only 9301"
    },
-   "expected": "10.00",
-   "actual": "0.00"
+   "sentence": "When next-business-day flag is “N” and payment date is after document date plus (first discount days + grace days) and payment date is on or before document date plus (second discount days + grace days), the discount is (amount (or 0 if that is empty)) × second discount percent ÷ 100, rounded to 2 places."
   },
   {
    "change": "when: drop 'next_business_day == 'N''",
@@ -2239,8 +2198,8 @@
     "grand total": "-1 to 1000000, at most 6 decimals",
     "lines total": "-1 to 900000, at most 2 decimals",
     "line basis flag": "only N",
-    "document date": "2000-01-01 to 2026-12-27, no time of day",
-    "payment date": "1999-12-31 to 2109-02-15, no time of day",
+    "document date": "2000-01-01 to 2026-12-29, no time of day",
+    "payment date": "1999-12-31 to 2109-02-17, no time of day",
     "discount days": "1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2248,10 +2207,10 @@
     "second discount percent": "-1 to 1000, at most 5 decimals",
     "payment schedule valid flag": "only N",
     "payment schedule": "-1, 0, 1, 2, 3, 7, 99, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 2 decimals",
     "next-business-day flag": "only Y",
-    "holiday date": "2000-01-01 to 2027-10-23, no time of day"
+    "holiday date": "2000-01-01 to 2027-10-25, no time of day"
    },
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is not “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places."
   },
@@ -2276,8 +2235,8 @@
     "grand total": "-1 to 1000000, at most 6 decimals",
     "lines total": "-1 to 900000, at most 2 decimals",
     "line basis flag": "only N",
-    "document date": "2000-01-01 to 2026-12-27, no time of day",
-    "payment date": "1999-12-31 to 2027-10-22, no time of day",
+    "document date": "2000-01-01 to 2026-12-29, no time of day",
+    "payment date": "1999-12-31 to 2027-10-24, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2285,10 +2244,10 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only N",
     "payment schedule": "-1, 0, 1, 2, 3, 7, 99, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 2 decimals",
     "next-business-day flag": "only N",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places."
   },
@@ -2308,7 +2267,7 @@
    "domain": {},
    "sentence": "When line basis flag is “N” or payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-04"
+    "pay_date": "2027-01-06"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -2329,7 +2288,7 @@
    "domain": {},
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” or next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-04"
+    "pay_date": "2027-01-06"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -2350,7 +2309,7 @@
    "domain": {},
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” or payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-04"
+    "pay_date": "2027-01-06"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -2371,7 +2330,7 @@
    "domain": {},
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days − grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-04",
+    "pay_date": "2027-01-06",
     "grace_days": "-1"
    },
    "expected": "20.00",
@@ -2484,8 +2443,8 @@
     "grand total": "-1 to 1000000, at most 6 decimals",
     "lines total": "-1 to 900000, at most 2 decimals",
     "line basis flag": "only N",
-    "document date": "2000-01-01 to 2026-12-27, no time of day",
-    "payment date": "1999-12-31 to 2109-02-15, no time of day",
+    "document date": "2000-01-01 to 2026-12-29, no time of day",
+    "payment date": "1999-12-31 to 2109-02-17, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2493,10 +2452,10 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only N",
     "payment schedule": "-1, 0, 1, 2, 3, 7, 99, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 2 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places."
   },
@@ -2516,7 +2475,7 @@
    "domain": {},
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N”, the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "doc_date": "2026-10-28"
+    "doc_date": "2026-10-30"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -2586,8 +2545,8 @@
     "grand total": "-1 to 1000000, at most 6 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "only Y",
-    "document date": "2000-01-01 to 2026-12-27, no time of day",
-    "payment date": "1999-12-31 to 2109-02-15, no time of day",
+    "document date": "2000-01-01 to 2026-12-29, no time of day",
+    "payment date": "1999-12-31 to 2109-02-17, no time of day",
     "discount days": "1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2595,10 +2554,10 @@
     "second discount percent": "-1 to 1000, at most 5 decimals",
     "payment schedule valid flag": "only N",
     "payment schedule": "-1, 0, 1, 2, 3, 7, 99, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 2 decimals",
     "next-business-day flag": "only Y",
-    "holiday date": "2000-01-01 to 2027-10-23, no time of day"
+    "holiday date": "2000-01-01 to 2027-10-25, no time of day"
    },
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is not “N” and payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places."
   },
@@ -2622,8 +2581,8 @@
     "grand total": "-1 to 1000000, at most 6 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "only Y",
-    "document date": "2000-01-01 to 2026-12-27, no time of day",
-    "payment date": "1999-12-31 to 2040-07-05, no time of day",
+    "document date": "2000-01-01 to 2026-12-29, no time of day",
+    "payment date": "1999-12-31 to 2040-07-07, no time of day",
     "discount days": "0 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2631,10 +2590,10 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only N",
     "payment schedule": "-1, 0, 1, 2, 3, 7, 99, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 2 decimals",
     "next-business-day flag": "only N",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places."
   },
@@ -2712,7 +2671,7 @@
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days − grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "line_basis": "Y",
-    "pay_date": "2027-01-04",
+    "pay_date": "2027-01-06",
     "grace_days": "-1"
    },
    "expected": "18.00",
@@ -2826,8 +2785,8 @@
     "grand total": "-1 to 1000000, at most 6 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "only Y",
-    "document date": "2000-01-01 to 2026-12-27, no time of day",
-    "payment date": "1999-12-31 to 2109-02-15, no time of day",
+    "document date": "2000-01-01 to 2026-12-29, no time of day",
+    "payment date": "1999-12-31 to 2109-02-17, no time of day",
     "discount days": "0 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2835,10 +2794,10 @@
     "second discount percent": "-1 to 1000, at most 5 decimals",
     "payment schedule valid flag": "only N",
     "payment schedule": "-1, 0, 1, 2, 3, 7, 99, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 2 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "2000-01-01 to 2027-10-23, no time of day"
+    "holiday date": "2000-01-01 to 2027-10-25, no time of day"
    },
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places."
   },
@@ -2859,7 +2818,7 @@
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is “N”, the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "line_basis": "Y",
-    "doc_date": "2026-10-28"
+    "doc_date": "2026-10-30"
    },
    "expected": "18.00",
    "actual": "0.00"
@@ -2978,8 +2937,8 @@
     "grand total": "-1 to 1000000, at most 2 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "2000-01-01 to 2026-12-27, no time of day",
-    "payment date": "2026-12-26 to 2027-02-05, no time of day",
+    "document date": "2000-01-01 to 2026-12-29, no time of day",
+    "payment date": "2026-12-28 to 2027-02-07, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 5 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2987,10 +2946,10 @@
     "second discount percent": "-1 to 1000, at most 5 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "2000-01-01 to 2027-02-04, no time of day",
+    "discount date of payment schedule 101": "2000-01-01 to 2027-02-06, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is after discount date of payment schedule 101, the discount is discount amount of payment schedule 101."
   },
@@ -3067,8 +3026,8 @@
     "grand total": "-1 to 1000000, at most 3 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
-    "payment date": "1999-12-31 to 2027-02-05, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
+    "payment date": "1999-12-31 to 2027-02-07, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 1 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -3076,10 +3035,10 @@
     "second discount percent": "-1 to 1000, at most 0 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "1999-12-31 to 2026-12-27, no time of day",
+    "discount date of payment schedule 101": "1999-12-31 to 2026-12-29, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "2000-01-01 to 2027-10-23, no time of day"
+    "holiday date": "2000-01-01 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 1 and payment date is on or after discount date of payment schedule 101, the discount is discount amount of payment schedule 101."
   },
@@ -3391,14 +3350,14 @@
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
     "No grand total with more than 2 decimals",
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "This rule depends on today's date. It was tested only on 2026-12-27"
+    "This rule depends on today's date. It was tested only on 2026-12-29"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "grand total": "-1 to 1000000, at most 2 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
     "payment date": "only empty",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 5 decimals",
@@ -3407,10 +3366,10 @@
     "second discount percent": "-1 to 1000, at most 5 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "2000-01-01 to 2026-12-26, no time of day",
+    "discount date of payment schedule 101": "2000-01-01 to 2026-12-28, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and payment date is empty and discount date of payment schedule 101 is before today, the discount is discount amount of payment schedule 101."
   },
@@ -3808,8 +3767,8 @@
     "grand total": "only 0",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
-    "payment date": "1999-12-31 to 2027-02-05, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
+    "payment date": "1999-12-31 to 2027-02-07, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -3817,10 +3776,10 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "2000-01-01 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "2000-01-01 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
   },
@@ -3845,8 +3804,8 @@
     "grand total": "-1 to 1000000, at most 2 decimals",
     "lines total": "only 0",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
-    "payment date": "1999-12-31 to 2027-02-05, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
+    "payment date": "1999-12-31 to 2027-02-07, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -3854,10 +3813,10 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "2000-01-01 to 2027-01-03, no time of day, or empty",
+    "discount date of payment schedule 101": "2000-01-01 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
   },
@@ -3879,7 +3838,7 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is on or before discount date of payment schedule 101), the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-26",
+    "pay_date": "2026-12-28",
     "schedule_valid": "Y",
     "schedule_id": "101"
    },
@@ -3908,8 +3867,8 @@
     "grand total": "-1 to 1000000, at most 2 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
-    "payment date": "2000-01-01 to 2027-02-05, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
+    "payment date": "2000-01-01 to 2027-02-07, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 5 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -3917,10 +3876,10 @@
     "second discount percent": "-1 to 1000, at most 5 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 102",
-    "discount date of payment schedule 101": "2026-12-25 to 2027-02-06, no time of day, or empty",
+    "discount date of payment schedule 101": "2026-12-27 to 2027-02-08, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 5 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 102 and grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
   },
@@ -3945,8 +3904,8 @@
     "grand total": "-1 to 1000000, at most 2 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
-    "payment date": "2000-01-01 to 2027-02-05, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
+    "payment date": "2000-01-01 to 2027-02-07, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 5 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -3954,10 +3913,10 @@
     "second discount percent": "-1 to 1000, at most 5 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "2026-12-25 to 2027-02-06, no time of day, or empty",
+    "discount date of payment schedule 101": "2026-12-27 to 2027-02-08, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 5 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 1 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
   },
@@ -3982,8 +3941,8 @@
     "grand total": "-1 to 1000000, at most 2 decimals",
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
-    "payment date": "2000-01-01 to 2027-02-05, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
+    "payment date": "2000-01-01 to 2027-02-07, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 5 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -3991,10 +3950,10 @@
     "second discount percent": "-1 to 1000, at most 5 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "2026-12-25 to 2027-02-06, no time of day, or empty",
+    "discount date of payment schedule 101": "2026-12-27 to 2027-02-08, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 5 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 1 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0."
   },
@@ -4035,7 +3994,7 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 or grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-25"
+    "pay_date": "2026-12-27"
    },
    "expected": "0",
    "actual": "20.00"
@@ -4056,7 +4015,7 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 or lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-25"
+    "pay_date": "2026-12-27"
    },
    "expected": "0",
    "actual": "20.00"
@@ -4077,7 +4036,7 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 or discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101, the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-25"
+    "pay_date": "2026-12-27"
    },
    "expected": "0",
    "actual": "20.00"
@@ -4372,21 +4331,15 @@
    "when": "term_id != 9501 and due_fixed == 'N'",
    "expect": "add_days(doc_date, net_days)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 9,
-   "applicable": 1,
-   "database_runs": 3,
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
    "not_tested": [],
-   "verdict": "DISPROVED",
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When payment term is not 9501 and not empty and fixed due date flag is “N”, the due date is document date plus net days.",
-   "changed": {
-    "due_fixed": "N",
-    "term_id": "9500"
-   },
-   "expected": "2026-02-09",
-   "actual": "2026-01-10"
+   "sentence": "When payment term is not 9501 and not empty and fixed due date flag is “N”, the due date is document date plus net days."
   },
   {
    "change": "when: == to !=",
@@ -4413,23 +4366,15 @@
    "when": "term_id == 9502 and due_fixed == 'N'",
    "expect": "add_days(doc_date, net_days)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 9,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for payment term 9502 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When payment term is 9502 and fixed due date flag is “N”, the due date is document date plus net days.",
-   "changed": {
-    "due_fixed": "N",
-    "term_id": "9502"
-   },
-   "expected": "2026-02-09",
-   "actual": "2026-01-10"
+   "sentence": "When payment term is 9502 and fixed due date flag is “N”, the due date is document date plus net days."
   },
   {
    "change": "when: and to or",
@@ -4456,21 +4401,26 @@
    "when": "due_fixed == 'N'",
    "expect": "add_days(doc_date, net_days)",
    "target": "result",
-   "status": "broken",
+   "status": "held",
    "reason": "",
-   "tries": 14,
-   "applicable": 7,
-   "database_runs": 3,
-   "not_tested": [],
-   "verdict": "DISPROVED",
-   "domain": {},
-   "sentence": "When fixed due date flag is “N”, the due date is document date plus net days.",
-   "changed": {
-    "due_fixed": "N",
-    "term_id": "999999"
+   "tries": 300,
+   "applicable": 186,
+   "database_runs": 9,
+   "not_tested": [
+    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
+    "The code moves a date by a period. The day where that matters may not have been tried"
+   ],
+   "verdict": "INSUFFICIENT_EVIDENCE",
+   "domain": {
+    "document date": "2026-01-01 to 2028-02-29, no time of day, or empty",
+    "fixed due date flag": "only N",
+    "net days": "-2 to 45000, at most 0 decimals",
+    "fixed day of month": "1 to 31, at most 0 decimals, or empty",
+    "month offset": "-2 to 12000, at most 0 decimals, or empty",
+    "cutoff day": "0 to 31, at most 0 decimals, or empty",
+    "payment term": "only 9501"
    },
-   "expected": "2026-02-09",
-   "actual": "2026-01-10"
+   "sentence": "When fixed due date flag is “N”, the due date is document date plus net days."
   },
   {
    "change": "when: drop 'due_fixed == 'N''",
@@ -4497,20 +4447,15 @@
    "when": "term_id != 9501 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 2,
-   "applicable": 1,
-   "database_runs": 3,
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
    "not_tested": [],
-   "verdict": "DISPROVED",
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When payment term is not 9501 and not empty and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise (also if document date or cutoff day is empty) ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
-   "changed": {
-    "term_id": "9500"
-   },
-   "expected": "2026-02-15",
-   "actual": "2026-01-10"
+   "sentence": "When payment term is not 9501 and not empty and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise (also if document date or cutoff day is empty) ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
   },
   {
    "change": "when: == to !=",
@@ -4539,22 +4484,15 @@
    "when": "term_id == 9502 and due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 2,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for payment term 9502 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When payment term is 9502 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise (also if document date or cutoff day is empty) ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
-   "changed": {
-    "term_id": "9502"
-   },
-   "expected": "2026-02-15",
-   "actual": "2026-01-10"
+   "sentence": "When payment term is 9502 and fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise (also if document date or cutoff day is empty) ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
   },
   {
    "change": "when: and to or",
@@ -4564,18 +4502,18 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 2,
-   "applicable": 2,
+   "tries": 11,
+   "applicable": 7,
    "database_runs": 2,
    "not_tested": [],
    "verdict": "DISPROVED",
    "domain": {},
    "sentence": "When payment term is 9501 or fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise (also if document date or cutoff day is empty) ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
    "changed": {
-    "term_id": "9500"
+    "due_fixed": "N"
    },
    "expected": "2026-02-15",
-   "actual": "2026-01-10"
+   "actual": "2026-02-09"
   },
   {
    "change": "expect: > to >=",
@@ -4743,20 +4681,26 @@
    "when": "due_fixed == 'Y'",
    "expect": "if(day_of_month(doc_date) - 1 > cutoff, add_months(add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset), 1), add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset))",
    "target": "result",
-   "status": "broken",
+   "status": "held",
    "reason": "",
-   "tries": 20,
-   "applicable": 17,
-   "database_runs": 3,
-   "not_tested": [],
-   "verdict": "DISPROVED",
-   "domain": {},
-   "sentence": "When fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise (also if document date or cutoff day is empty) ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months.",
-   "changed": {
-    "term_id": "999999"
+   "tries": 300,
+   "applicable": 260,
+   "database_runs": 162,
+   "not_tested": [
+    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
+    "The code moves a date by a period. The day where that matters may not have been tried"
+   ],
+   "verdict": "INSUFFICIENT_EVIDENCE",
+   "domain": {
+    "document date": "2026-01-01 to 2028-02-29, no time of day, or empty",
+    "fixed due date flag": "only Y",
+    "net days": "-2 to 45000, at most 0 decimals",
+    "fixed day of month": "1 to 31, at most 0 decimals, or empty",
+    "month offset": "-2 to 12000, at most 0 decimals, or empty",
+    "cutoff day": "0 to 31, at most 0 decimals, or empty",
+    "payment term": "only 9501"
    },
-   "expected": "2026-02-15",
-   "actual": "2026-01-10"
+   "sentence": "When fixed due date flag is “Y”, the due date is (((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months) plus 1 month if (the day of the month of document date) − 1 is more than cutoff day, otherwise (also if document date or cutoff day is empty) ((the first day of the month of document date) plus (fixed day of month − 1) days) plus month offset months."
   },
   {
    "change": "when: drop 'due_fixed == 'Y''",
@@ -4788,7 +4732,7 @@
    "status": "broken",
    "reason": "",
    "tries": 20,
-   "applicable": 20,
+   "applicable": 17,
    "database_runs": 3,
    "not_tested": [],
    "verdict": "DISPROVED",
@@ -4828,7 +4772,7 @@
    "status": "broken",
    "reason": "",
    "tries": 15,
-   "applicable": 15,
+   "applicable": 13,
    "database_runs": 2,
    "not_tested": [],
    "verdict": "DISPROVED",
@@ -4849,7 +4793,7 @@
    "status": "broken",
    "reason": "",
    "tries": 16,
-   "applicable": 15,
+   "applicable": 13,
    "database_runs": 3,
    "not_tested": [],
    "verdict": "DISPROVED",
@@ -4867,21 +4811,15 @@
    "when": "account_id != 9601 and account_sign == 'C'",
    "expect": "credit - debit",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 21,
-   "applicable": 1,
-   "database_runs": 3,
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
    "not_tested": [],
-   "verdict": "DISPROVED",
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When account is not 9601 and not empty and account sign is “C”, the balance is credit amount − debit amount.",
-   "changed": {
-    "account_sign": "C",
-    "account_id": "0"
-   },
-   "expected": "-60",
-   "actual": "60"
+   "sentence": "When account is not 9601 and not empty and account sign is “C”, the balance is credit amount − debit amount."
   },
   {
    "change": "when: == to !=",
@@ -4908,23 +4846,15 @@
    "when": "account_id == 9602 and account_sign == 'C'",
    "expect": "credit - debit",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 34,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for account 9602 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When account is 9602 and account sign is “C”, the balance is credit amount − debit amount.",
-   "changed": {
-    "account_sign": "C",
-    "account_id": "9602"
-   },
-   "expected": "-60",
-   "actual": "60"
+   "sentence": "When account is 9602 and account sign is “C”, the balance is credit amount − debit amount."
   },
   {
    "change": "when: and to or",
@@ -4972,21 +4902,21 @@
    "when": "account_sign == 'C'",
    "expect": "credit - debit",
    "target": "result",
-   "status": "broken",
+   "status": "held",
    "reason": "",
-   "tries": 11,
-   "applicable": 5,
-   "database_runs": 2,
+   "tries": 300,
+   "applicable": 179,
+   "database_runs": 4,
    "not_tested": [],
-   "verdict": "DISPROVED",
-   "domain": {},
-   "sentence": "When account sign is “C”, the balance is credit amount − debit amount.",
-   "changed": {
-    "account_sign": "C",
-    "account_id": "0"
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "domain": {
+    "debit amount": "-5 to 100000, at most 6 decimals, or empty",
+    "credit amount": "-1 to 100000, at most 6 decimals, or empty",
+    "account type": "A, E, L, M, O, R",
+    "account sign": "only C",
+    "account": "only 9601"
    },
-   "expected": "-60",
-   "actual": "60"
+   "sentence": "When account sign is “C”, the balance is credit amount − debit amount."
   },
   {
    "change": "when: drop 'account_sign == 'C''",
@@ -5013,21 +4943,15 @@
    "when": "account_id != 9601 and account_sign == 'N' and account_type in ('L','O','R','M')",
    "expect": "credit - debit",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 33,
-   "applicable": 1,
-   "database_runs": 3,
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
    "not_tested": [],
-   "verdict": "DISPROVED",
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When account is not 9601 and not empty and account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount.",
-   "changed": {
-    "account_type": "L",
-    "account_id": "0"
-   },
-   "expected": "-60",
-   "actual": "60"
+   "sentence": "When account is not 9601 and not empty and account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount."
   },
   {
    "change": "when: == to !=",
@@ -5057,23 +4981,15 @@
    "when": "account_id == 9602 and account_sign == 'N' and account_type in ('L','O','R','M')",
    "expect": "credit - debit",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 51,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for account 9602 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When account is 9602 and account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount.",
-   "changed": {
-    "account_type": "L",
-    "account_id": "9602"
-   },
-   "expected": "-60",
-   "actual": "60"
+   "sentence": "When account is 9602 and account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount."
   },
   {
    "change": "when: and to or",
@@ -5140,21 +5056,21 @@
    "when": "account_sign == 'N' and account_type in ('L','O','R','M')",
    "expect": "credit - debit",
    "target": "result",
-   "status": "broken",
+   "status": "held",
    "reason": "",
-   "tries": 23,
-   "applicable": 13,
-   "database_runs": 2,
+   "tries": 300,
+   "applicable": 216,
+   "database_runs": 52,
    "not_tested": [],
-   "verdict": "DISPROVED",
-   "domain": {},
-   "sentence": "When account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount.",
-   "changed": {
-    "account_type": "L",
-    "account_id": "0"
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "domain": {
+    "debit amount": "-5 to 100000, at most 6 decimals, or empty",
+    "credit amount": "-1 to 100000, at most 6 decimals, or empty",
+    "account type": "L, M, O, R",
+    "account sign": "only N",
+    "account": "only 9601"
    },
-   "expected": "-60",
-   "actual": "60"
+   "sentence": "When account sign is “N” and account type is “L”, “O”, “R” or “M”, the balance is credit amount − debit amount."
   },
   {
    "change": "when: drop 'account_sign == 'N''",
@@ -5207,7 +5123,7 @@
    "reason": "",
    "tries": 29,
    "applicable": 22,
-   "database_runs": 7,
+   "database_runs": 16,
    "not_tested": [],
    "verdict": "DISPROVED",
    "domain": {},
@@ -5228,7 +5144,7 @@
    "reason": "",
    "tries": 300,
    "applicable": 184,
-   "database_runs": 155,
+   "database_runs": 158,
    "not_tested": [
     "No row for account 1 is in our tables, so only a missing row was tried"
    ],
@@ -5337,20 +5253,15 @@
    "when": "term_id != 9901 and due_fixed == 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 2,
-   "applicable": 1,
-   "database_runs": 3,
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
    "not_tested": [],
-   "verdict": "DISPROVED",
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When payment term is not 9901 and not empty and fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
-   "changed": {
-    "term_id": "9900"
-   },
-   "expected": "20",
-   "actual": "0"
+   "sentence": "When payment term is not 9901 and not empty and fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty)."
   },
   {
    "change": "when: == to !=",
@@ -5379,22 +5290,15 @@
    "when": "term_id == 9902 and due_fixed == 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 2,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "No row for payment term 9902 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When payment term is 9902 and fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
-   "changed": {
-    "term_id": "9902"
-   },
-   "expected": "20",
-   "actual": "0"
+   "sentence": "When payment term is 9902 and fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty)."
   },
   {
    "change": "when: and to or",
@@ -5404,18 +5308,18 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 2,
-   "applicable": 2,
+   "tries": 10,
+   "applicable": 4,
    "database_runs": 2,
    "not_tested": [],
    "verdict": "DISPROVED",
    "domain": {},
    "sentence": "When payment term is 9901 or fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
    "changed": {
-    "term_id": "9900"
+    "due_fixed": "Y"
    },
    "expected": "20",
-   "actual": "0"
+   "actual": "-14"
   },
   {
    "change": "when: and to or",
@@ -5425,18 +5329,18 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 2,
-   "applicable": 2,
-   "database_runs": 2,
+   "tries": 10,
+   "applicable": 10,
+   "database_runs": 8,
    "not_tested": [],
    "verdict": "DISPROVED",
    "domain": {},
    "sentence": "When payment term is 9901 and fixed due date flag is “N” or payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
    "changed": {
-    "term_id": "9900"
+    "due_fixed": "Y"
    },
    "expected": "20",
-   "actual": "0"
+   "actual": "-14"
   },
   {
    "change": "expect: 0 plus 1",
@@ -5505,20 +5409,27 @@
    "when": "due_fixed == 'N' and pay_date is not null",
    "expect": "coalesce(days_between(doc_date, pay_date) - net_days, 0)",
    "target": "result",
-   "status": "broken",
+   "status": "held",
    "reason": "",
-   "tries": 9,
-   "applicable": 8,
-   "database_runs": 2,
-   "not_tested": [],
-   "verdict": "DISPROVED",
-   "domain": {},
-   "sentence": "When fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty).",
-   "changed": {
-    "term_id": "0"
+   "tries": 300,
+   "applicable": 256,
+   "database_runs": 157,
+   "not_tested": [
+    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
+    "The code moves a date by a period. The day where that matters may not have been tried"
+   ],
+   "verdict": "INSUFFICIENT_EVIDENCE",
+   "domain": {
+    "document date": "2026-01-01 to 2026-04-30, no time of day, or empty",
+    "payment date": "2026-01-10 to 2026-03-01, no time of day",
+    "fixed due date flag": "only N",
+    "net days": "-2 to 45000, at most 0 decimals",
+    "fixed day of month": "1 to 31, at most 0 decimals, or empty",
+    "month offset": "-2 to 2000, at most 0 decimals, or empty",
+    "cutoff day": "0 to 31, at most 0 decimals, or empty",
+    "payment term": "only 9901"
    },
-   "expected": "20",
-   "actual": "0"
+   "sentence": "When fixed due date flag is “N” and payment date is not empty, the number of days overdue is ((the number of days from document date to payment date) − net days) (or 0 if that is empty)."
   },
   {
    "change": "when: drop 'due_fixed == 'N''",
@@ -5560,7 +5471,7 @@
     "pay_date": null
    },
    "expected": "0",
-   "actual": "321"
+   "actual": "323"
   },
   {
    "change": "when: == to !=",
@@ -5849,24 +5760,15 @@
    "when": "from_currency == 91101 and to_currency == 91103 and conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31' and precision is not null and amount != 0 and (type_id is null or type_id == 0 or type_id == 91101)",
    "expect": "round(amount * rate, precision)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 10,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
-    "No row for target currency 91103 is in our tables, so only a missing row was tried"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When source currency is 91101 and target currency is 91103 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0 and not empty and (conversion type is empty or conversion type is 0 or conversion type is 91101), the converted amount is amount × stored rate, rounded to target currency precision places.",
-   "changed": {
-    "to_currency": "91103"
-   },
-   "expected": "64.72",
-   "actual": null
+   "sentence": "When source currency is 91101 and target currency is 91103 and conversion date is on or after 1 January 2026 and conversion date is on or before 31 December 2026 and target currency precision is not empty and amount is not 0 and not empty and (conversion type is empty or conversion type is 0 or conversion type is 91101), the converted amount is amount × stored rate, rounded to target currency precision places."
   },
   {
    "change": "when: 0 plus 1",
@@ -5933,7 +5835,8 @@
    "database_runs": 3,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "No row for conversion type 91102 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
    "domain": {},

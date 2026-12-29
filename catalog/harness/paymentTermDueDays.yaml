@@ -7,11 +7,11 @@ rows:
 variables:
   doc_date:     {label: document date, type: date, base: 2026-01-10, nullable: true, values: [2026-01-01, 2026-01-31, 2026-02-28, 2026-04-30], arg: DOCDATE}
   pay_date:     {label: payment date, type: date, base: 2026-03-01, nullable: true, values: [2026-01-10, 2026-02-09, 2026-02-15], arg: PAYDATE}
-  due_fixed:    {label: fixed due date flag, type: text, base: N, values: [Y, N], set: C_PAYMENTTERM.ISDUEFIXED@9901}
-  net_days:     {label: net days, type: number, base: 30, values: [0, 1, 45], set: C_PAYMENTTERM.NETDAYS@9901}
-  fix_day:      {label: fixed day of month, type: number, low: 1, high: 31, why_limits: It is a day of a month, base: 15, nullable: true, values: [1, 28, 30, 31], set: C_PAYMENTTERM.FIXMONTHDAY@9901}
-  month_offset: {label: month offset, type: number, base: 1, nullable: true, values: [0, 2], set: C_PAYMENTTERM.FIXMONTHOFFSET@9901}
-  cutoff:       {label: cutoff day, type: number, low: 0, high: 31, why_limits: It is a day of a month, base: 9, nullable: true, values: [1, 20, 31], set: C_PAYMENTTERM.FIXMONTHCUTOFF@9901}
+  due_fixed:    {label: fixed due date flag, type: text, base: N, values: [Y, N], of: term_id, set: C_PAYMENTTERM.ISDUEFIXED@9901}
+  net_days:     {label: net days, type: number, base: 30, values: [0, 1, 45], of: term_id, set: C_PAYMENTTERM.NETDAYS@9901}
+  fix_day:      {label: fixed day of month, type: number, low: 1, high: 31, why_limits: It is a day of a month, base: 15, nullable: true, values: [1, 28, 30, 31], of: term_id, set: C_PAYMENTTERM.FIXMONTHDAY@9901}
+  month_offset: {label: month offset, type: number, base: 1, nullable: true, values: [0, 2], of: term_id, set: C_PAYMENTTERM.FIXMONTHOFFSET@9901}
+  cutoff:       {label: cutoff day, type: number, low: 0, high: 31, why_limits: It is a day of a month, base: 9, nullable: true, values: [1, 20, 31], of: term_id, set: C_PAYMENTTERM.FIXMONTHCUTOFF@9901}
   term_id:      {label: payment term, type: number, base: 9901, nullable: true, values: [0, 999999], arg: PAYMENTTERM_ID}
 call:
   function: paymentTermDueDays
@@ -20,6 +20,6 @@ observe:
   result: {label: the number of days overdue, type: number, from: return}
 smoke: {result: 20}
 not_tested:
-  - about: A time of day. The Oracle code cuts it off every date before it compares them
+  - about: Dates without a time of day. The code cuts a time off, so a rule that keeps or compares it is wrong there
     covers: [time of day]
-    effect: none
+    effect: scope

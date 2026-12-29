@@ -13,6 +13,7 @@ from core.harness import Harness, catalogue, everything_called, harnesses, model
 from core.judge import ParsedRule, Verdict
 from core.language import evaluate, parse
 from core.limits import only_today, untried_limits
+from core.seen import seen
 from core.sources import blank_comments
 from core.unreached import unreached
 
@@ -30,7 +31,7 @@ def blind_spots(harness: Harness, matching: list[dict]) -> list[str]:
     names, known = set(harness.variables), []
     for limit in harness.not_tested:
         condition = parse(limit.matters_if, names)
-        if limit.effect == "unknown" and any(evaluate(condition, env) is True for env in matching):
+        if limit.effect == "unknown" and any(evaluate(condition, seen(harness, env)) is True for env in matching):
             known.append(limit.about)
     return known + [f"Never changed in our tests: {spot}" for spot in unexplained(harness)]
 
@@ -46,7 +47,7 @@ def gaps_of(rule: ParsedRule, harness: Harness, verdict: Verdict, today: date) -
     matching = [check.env for check in verdict.checks]
     gaps = blind_spots(harness, matching) + missing_rows(harness, matching)
     if verdict.status == "held":
-        dated = [env | {"today": today} for env in matching]
+        dated = [seen(harness, env) | {"today": today} for env in matching]
         gaps += coarse(harness, matching) + untried_limits(
             reached_source(harness.unit), harness, matching, rule.when, today
         )

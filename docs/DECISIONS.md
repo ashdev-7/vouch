@@ -103,3 +103,5 @@ One line each, newest last.
 | 28 Dec | A limit in the code is tried or named. This costs support: 12 of 35 true rules, before 21 | A third audit got 8 wrong rules supported. A missing "supported" costs a look, a wrong one costs trust |
 | 28 Dec | An approver of an imported rule answers four questions instead of one | Code cannot see a wrong column or swapped dates, so it must not look as if it had |
 | 29 Dec | Ten more rules to label, by the same fixed choice as the first 40, taken before anyone looked at them | The guidelines ask for 50 cases. Picking them by hand after the first scores would be choosing our own exam |
+| 29 Dec | A rule sees only the columns of the record that was asked for (`of:` in a harness file, `core/seen.py`) | Three true rules were called wrong, because the rule knew a precision that the program could not find |
+| 29 Dec | We fixed what the first scores showed, and publish both scores | Hiding the first ones would make the second look like a blind test |

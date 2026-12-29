@@ -8,9 +8,9 @@ rows:
 variables:
   sequence_id: {label: sequence, type: number, base: 9801, nullable: true, values: [999999], arg: P_AD_SEQUENCE_ID}
   system_flag: {label: system flag, type: text, base: N, nullable: true, values: [Y, N], arg: P_SYSTEM}
-  next_id:     {label: next ID, type: number, base: 1000000, nullable: true, values: [0, 1], set: AD_SEQUENCE.CURRENTNEXT@9801}
-  next_sys:    {label: next system ID, type: number, base: 50000, nullable: true, values: [0, -1], set: AD_SEQUENCE.CURRENTNEXTSYS@9801}
-  increment:   {label: increment, type: number, base: 1, values: [0, 10], set: AD_SEQUENCE.INCREMENTNO@9801}
+  next_id:     {label: next ID, type: number, base: 1000000, nullable: true, values: [0, 1], of: sequence_id, set: AD_SEQUENCE.CURRENTNEXT@9801}
+  next_sys:    {label: next system ID, type: number, base: 50000, nullable: true, values: [0, -1], of: sequence_id, set: AD_SEQUENCE.CURRENTNEXTSYS@9801}
+  increment:   {label: increment, type: number, base: 1, values: [0, 10], of: sequence_id, set: AD_SEQUENCE.INCREMENTNO@9801}
 call:
   function: nextidfunc
   args: {P_AD_SEQUENCE_ID: $sequence_id, P_SYSTEM: $system_flag}

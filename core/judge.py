@@ -11,6 +11,7 @@ from core.domain import domain_of
 from core.harness import Harness, base_case
 from core.inputs import LIMIT, generate
 from core.language import CannotTest, evaluate, parse, variables
+from core.seen import seen
 
 ENOUGH = 20
 NO_NUMBER = 0  # an error from a database that does not give Oracle's error numbers
@@ -96,7 +97,9 @@ def agrees(expected, outcome: Outcome, target: str, harness: Harness) -> bool:
             raise CannotTest("the rule does not give an error number")
         if expected is not None and outcome.error == NO_NUMBER:
             raise NoAnswer("this test database does not give Oracle's error numbers")
-        return expected == (None if outcome.error is None else Decimal(outcome.error))
+        if expected is None or outcome.error is None:
+            return expected is None and outcome.error is None
+        return abs(expected) == abs(outcome.error)  # the code raises -20100, and the driver reports 20100
     if outcome.kind != "ok":
         return False
     actual = outcome.values[target]
@@ -119,7 +122,7 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
 
     def check(env: dict, fresh: bool = False) -> Check | None:
         """None if the rule does not apply, or if the program ran out of time."""
-        full = env | {"today": today}
+        full = seen(harness, env) | {"today": today}
         if evaluate(rule.when, full) is not True:
             return None
         expected = evaluate(rule.expect, full)
@@ -159,7 +162,10 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
         return Verdict("cannot_test", reason=str(error), blocked=isinstance(error, NoAnswer))
     verdict.varied = all(len({env[n] for env in inputs}) > 1 for n in variables(rule.when) - {"today"})
     verdict.domain = domain_of(harness, [check.env for check in verdict.checks])
-    free = [name for name in harness.variables if name not in variables(rule.when)]
+    named = variables(rule.when)
+    # A rule about a column of a record applies only if the record exists, so the number that picks it cannot vary.
+    named |= {harness.variables[name].of for name in named & set(harness.variables)}
+    free = [name for name in harness.variables if name not in named]
     verdict.unmoved = [n for n in free if len({c.env[n] for c in verdict.checks}) == 1]
     if verdict.applicable < ENOUGH:
         verdict.status = "weak"

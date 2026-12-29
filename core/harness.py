@@ -47,6 +47,7 @@ class Variable(Strict):
     step: Decimal = Decimal(1)
     whole: bool = False  # an argument that takes whole numbers only
     set: str | None = None
+    of: str | None = None  # the argument that picks the record of this column, see core/seen.py
     arg: str | None = None
     codes: list[str] = []  # every code that the old system knows, tried as well as `values`
     low: Decimal | None = None  # nothing outside low and high is tried, and why_limits says why that is right
@@ -268,8 +269,7 @@ def source_text(path: str) -> str:
 def object_sql(path: str) -> str:
     """The single CREATE statement in a source file, ready for a database driver.
 
-    PL/SQL must keep its last semicolon. A view must not have one.
-    """
+    PL/SQL must keep its last semicolon. A view must not have one."""
     text = source_text(path)
     found = [s for s in statements(text) if re.search(r"(?i)\bcreate\b", blank_comments(s, strings=True))]
     if len(found) != 1:

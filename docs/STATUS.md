@@ -22,7 +22,7 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | Site: login, runs, review, operations, study | `tests/test_app.py`, and opened in a browser | The study page needs labelled rules |
 | GitHub pull request | `tests/test_app.py` and `test_github.py`, against a fake GitHub | A real pull request |
 | Replay of a recorded run | `tests/test_app.py` | A run to record |
-| Eval tools | `tests/test_eval_sets.py` | 10 more labels, and a second person who checks the first 40 |
+| Eval tools | `tests/test_eval_sets.py` | A second person who checks the 50 labels |
 | CI, Docker, Compose, Render | All four CI jobs green, with the Docker build ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)) | Compose, Render |
 
 **The same on Oracle and PostgreSQL:** golden inputs 6 of 6 and golden rules 9 of 9 (`evals/results/golden-oracle.json`).
@@ -61,6 +61,12 @@ real Oracle ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52152398066
 
 It found one more way to support a wrong rule, and seven smaller faults. All that code can fix is fixed ([REVIEWS.md](REVIEWS.md)). Its two
 remaining points need a person: labels, and one real AI run with a real pull request. `tests/test_github_real.py` is ready for the second.
+
+## Changed after the first scores, 29 December
+
+50 labelled rules were scored for the first time. They showed four mistakes in Vouch, all fixed and tested in `tests/test_seen.py`. The biggest:
+a rule was told the precision of a currency that does not exist. The engine trial now disproves 252 of 317 changed rules and not 280,
+because 28 of the earlier ones were disproved only by that mistake ([every case](../evals/FAILURES.md)).
 
 ## Live since 27 December
 

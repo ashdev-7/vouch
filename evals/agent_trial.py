@@ -34,7 +34,7 @@ from ai.repair import MAX_REPAIRS, only_dodges, repair
 from app.config import load
 from app.db import Database
 from core.harness import harnesses, source_text, units
-from core.inputs import evaluate_safely, generate
+from core.inputs import generate, meets
 from core.judge import parse_rule
 from core.values import show
 from evals.engine_trial import TRUE_RULES, mutants
@@ -172,7 +172,7 @@ def grade(case: dict, rule: dict, answered: bool, tester, harness, source) -> di
     good = parse_rule({"when": case["true_when"], "expect": case["true_expect"], "target": "result"}, harness)
     new = parse_rule(check, harness)
     inputs = generate(harness, [good.when, good.expect], source, today, HIDDEN_SEED)
-    covered = [evaluate_safely(new.when, env, today) for env in inputs if evaluate_safely(good.when, env, today)]
+    covered = [meets(new.when, harness, env, today) for env in inputs if meets(good.when, harness, env, today)]
     breadth = round(sum(covered) / len(covered), 3) if covered else 0
     return {"hidden": hidden, "breadth": breadth, "right": hidden in ("held", "weak") and breadth >= BROAD}
 

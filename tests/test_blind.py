@@ -33,7 +33,8 @@ def test_a_forgotten_payment_schedule_is_found_and_shown():
 
 def test_a_limit_is_left_out_for_rules_it_cannot_touch():
     harness = harnesses()["paymentTermDiscount"]
-    off, on = {"next_business_day": "N", "pay_date": 1}, {"next_business_day": "Y", "pay_date": 1}
+    base = base_case(harness, date(2026, 12, 27))
+    off, on = base | {"next_business_day": "N"}, base | {"next_business_day": "Y"}
     assert blind_spots(harness, [off]) == blind_spots(harness, [on | {"pay_date": None}]) == []
     assert len(blind_spots(harness, [off, on])) == 1
 
