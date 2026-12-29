@@ -1,12 +1,12 @@
 {
  "made": {
-  "at": "2026-12-29T21:18:33+00:00",
-  "engine": "1e3e14b240bcb0b38633da0d151a107a915ec6e225c73043f40c2b3a998272cb",
+  "at": "2026-12-29T21:51:47+00:00",
+  "engine": "ed461333b736d08d6ee8f48a6e075ce3a4072e9bfa8118b6c1fc4b91587f6e85",
   "commit": null,
   "run": null
  },
  "database": "postgres",
- "seconds": 58.9,
+ "seconds": 58.7,
  "believed_true": [
   {
    "unit": "currencyRound",
@@ -767,23 +767,23 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 190,
-   "database_runs": 190,
+   "applicable": 208,
+   "database_runs": 208,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "first allocated amount": "-49999.995 to 100000, at most 6 decimals, or empty",
-    "first discount amount": "-1000.995 to 5000, at most 6 decimals, or empty",
-    "first write-off amount": "-5000.005 to 1000, at most 6 decimals, or empty",
+    "first allocated amount": "-6000.005 to 100000, at most 6 decimals, or empty",
+    "first discount amount": "-100050 to 5000, at most 6 decimals, or empty",
+    "first write-off amount": "-1005 to 1000, at most 6 decimals, or empty",
     "first allocation status": "CL, CO",
-    "second allocated amount": "-2.015 to 50000, at most 6 decimals",
+    "second allocated amount": "-105 to 50000, at most 6 decimals",
     "second allocation status": "CL, CO",
     "first allocation currency": "only 91200",
     "second allocation currency": "only 91200",
     "invoice currency": "only 91200",
-    "rate from currency 91201 to 91200": "-1 to 1250.00, at most 6 decimals, or empty",
+    "rate from currency 91201 to 91200": "-1 to 1250.00, at most 5 decimals, or empty",
     "payables multiplier": "-1 to 1000, at most 6 decimals"
    },
    "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty and first allocation currency is invoice currency and second allocation currency is invoice currency, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier."
@@ -796,8 +796,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 181,
-   "database_runs": 181,
+   "applicable": 182,
+   "database_runs": 182,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -807,7 +807,7 @@
     "first discount amount": "-1 to 3000, at most 6 decimals",
     "second allocated amount": "-1 to 50000, at most 6 decimals",
     "allocation status": "??, AP, CL, CO, DR, IN, IP, NA, RE, VO, WC, WP",
-    "allocation currency": "-1, 0, 1, 2, 3, 91300, 91301",
+    "allocation currency": "91300, 91301",
     "currency asked for": "-1, 0, 1, 2, 3, 91300, 91301, or empty",
     "rate from currency 91301 to 91300": "-1 to 1250.00, at most 6 decimals, or empty"
    },
@@ -821,8 +821,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 197,
-   "database_runs": 195,
+   "applicable": 203,
+   "database_runs": 201,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up"
    ],
@@ -830,9 +830,9 @@
    "domain": {
     "payment amount": "-500 to 500000, at most 6 decimals, or empty",
     "charge": "only 0, or empty",
-    "first allocated amount": "-200 to 200000.001, at most 6 decimals, or empty",
+    "first allocated amount": "-49999.995 to 200000, at most 6 decimals, or empty",
     "first discount amount": "-1 to 3000, at most 6 decimals",
-    "second allocated amount": "-200.005 to 50000, at most 6 decimals",
+    "second allocated amount": "-2000 to 50000, at most 6 decimals",
     "allocation status": "CL, CO",
     "allocation currency": "91300, 91301",
     "currency asked for": "91300, 91301",
@@ -881,18 +881,18 @@
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals",
-    "The code names -0.00999, -1. Not tried for payment amount"
+    "The code names 0.00999, -0.00999, -1. Not tried for payment amount"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "payment amount": "-198.990000 to 500000.001, at most 6 decimals",
+    "payment amount": "-198.990000 to 500000, at most 6 decimals",
     "receipt flag": "only Y",
     "charge": "only 0, or empty",
-    "allocated amount": "-505044.381471 to 499998.990000, at most 6 decimals",
+    "allocated amount": "-498.990000 to 5000, at most 6 decimals",
     "allocation status": "only CO",
     "allocation currency": "only 91501",
     "payment currency": "only 91500",
-    "rate from currency 91501 to 91500": "-500.00 to 1250.00, at most 6 decimals"
+    "rate from currency 91501 to 91500": "-19899.500000 to 1000, at most 6 decimals"
    },
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places."
   },
@@ -904,28 +904,27 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 182,
-   "database_runs": 182,
+   "applicable": 187,
+   "database_runs": 187,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "The code moves a date by a period. The day where that matters may not have been tried",
-    "The code names 2, 3. Not tried for grand total"
+    "The code moves a date by a period. The day where that matters may not have been tried"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "grand total": "0 to 300000, at most 6 decimals",
     "document base type": "only ARI",
-    "allocated amount": "-1.010000 to 299.990000, at most 6 decimals",
-    "allocated discount": "-121.010000 to 299.990000, at most 6 decimals",
-    "allocated write-off": "-121.010000 to 299.990000, at most 6 decimals",
+    "allocated amount": "-1.010000 to 400, at most 6 decimals",
+    "allocated discount": "-121.010000 to 2874.990000, at most 6 decimals",
+    "allocated write-off": "-121.010000 to 2988.989990, at most 6 decimals",
     "allocation currency": "only 91400",
     "invoice currency": "only 91400",
-    "rate from currency 91401 to 91400": "-2 to 1250.00, at most 5 decimals, or empty",
+    "rate from currency 91401 to 91400": "-1.00999 to 1250.00, at most 5 decimals, or empty",
     "allocation status": "only CO",
     "payment schedule valid flag": "only N",
     "payment schedule": "only 0, or empty",
-    "first instalment": "-1 to 150000, at most 5 decimals",
+    "first instalment": "-1 to 150000, at most 6 decimals",
     "second instalment": "-1 to 200000, at most 6 decimals",
     "first instalment valid flag": "N, Y",
     "due date of the second instalment": "2026-01-15 to 2026-03-01, no time of day"
@@ -940,8 +939,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 185,
-   "database_runs": 184,
+   "applicable": 183,
+   "database_runs": 182,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -950,8 +949,8 @@
     "charge": "1, 2, 3",
     "allocated amount": "-200 to 500000, at most 6 decimals",
     "allocation status": "??, AP, CL, CO, DR, IN, IP, NA, RE, VO, WC, WP",
-    "allocation currency": "-2, -1, 0, 1, 2, 3, 91500, 91501",
-    "payment currency": "-2, -1, 0, 1, 2, 3, 91500, 91501",
+    "allocation currency": "91500, 91501",
+    "payment currency": "91500, 91501",
     "rate from currency 91501 to 91500": "-2 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When charge is more than 0 and payment amount is not empty, the available amount is 0."
@@ -6018,10 +6017,10 @@
    "domain": {},
    "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty and first allocation currency is not invoice currency and not empty and second allocation currency is invoice currency, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
-    "currency1": "91199"
+    "currency1": "91201"
    },
    "expected": "156.00",
-   "actual": "0.00"
+   "actual": "182.50"
   },
   {
    "change": "when: == to !=",
@@ -6031,7 +6030,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 8,
+   "tries": 7,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [
@@ -6042,10 +6041,10 @@
    "domain": {},
    "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty and first allocation currency is invoice currency and second allocation currency is not invoice currency and not empty, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
-    "currency2": "91199"
+    "currency2": "91201"
    },
    "expected": "156.00",
-   "actual": "0.00"
+   "actual": "168.50"
   },
   {
    "change": "when: and to or",
@@ -6066,10 +6065,10 @@
    "domain": {},
    "sentence": "When first allocation status is “CO” or “CL” or second allocation status is “CO” or “CL” and payables multiplier is not empty and first allocation currency is invoice currency and second allocation currency is invoice currency, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
-    "currency1": "91199"
+    "currency1": "91201"
    },
    "expected": "156.00",
-   "actual": "0.00"
+   "actual": "182.50"
   },
   {
    "change": "when: and to or",
@@ -6090,10 +6089,10 @@
    "domain": {},
    "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” or payables multiplier is not empty and first allocation currency is invoice currency and second allocation currency is invoice currency, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
-    "currency1": "91199"
+    "currency1": "91201"
    },
    "expected": "156.00",
-   "actual": "0.00"
+   "actual": "182.50"
   },
   {
    "change": "when: and to or",
@@ -6114,10 +6113,10 @@
    "domain": {},
    "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty or first allocation currency is invoice currency and second allocation currency is invoice currency, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
-    "currency1": "91199"
+    "currency1": "91201"
    },
    "expected": "156.00",
-   "actual": "0.00"
+   "actual": "182.50"
   },
   {
    "change": "when: and to or",
@@ -6138,10 +6137,10 @@
    "domain": {},
    "sentence": "When first allocation status is “CO” or “CL” and second allocation status is “CO” or “CL” and payables multiplier is not empty and first allocation currency is invoice currency or second allocation currency is invoice currency, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
-    "currency1": "91199"
+    "currency1": "91201"
    },
    "expected": "156.00",
-   "actual": "0.00"
+   "actual": "182.50"
   },
   {
    "change": "expect: 0 plus 1",
@@ -6151,7 +6150,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 97,
+   "tries": 73,
    "applicable": 26,
    "database_runs": 2,
    "not_tested": [
@@ -6174,7 +6173,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 88,
+   "tries": 66,
    "applicable": 23,
    "database_runs": 2,
    "not_tested": [
@@ -6260,7 +6259,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 97,
+   "tries": 73,
    "applicable": 26,
    "database_runs": 2,
    "not_tested": [
@@ -6283,7 +6282,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 106,
+   "tries": 78,
    "applicable": 23,
    "database_runs": 3,
    "not_tested": [
@@ -6306,9 +6305,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 122,
-   "applicable": 26,
-   "database_runs": 6,
+   "tries": 89,
+   "applicable": 25,
+   "database_runs": 3,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up"
    ],
@@ -6316,7 +6315,7 @@
    "domain": {},
    "sentence": "When first allocation status is “CO” or “CL” and payables multiplier is not empty and first allocation currency is invoice currency and second allocation currency is invoice currency, the amount paid is ((first allocated amount + first discount amount + first write-off amount + second allocated amount) (or 0 if that is empty), rounded to 2 places) × payables multiplier.",
    "changed": {
-    "status2": "WC"
+    "status2": "DR"
    },
    "expected": "156.00",
    "actual": "106.00"
@@ -6330,7 +6329,7 @@
    "status": "broken",
    "reason": "",
    "tries": 153,
-   "applicable": 43,
+   "applicable": 61,
    "database_runs": 3,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up"
@@ -6352,9 +6351,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 45,
+   "tries": 38,
    "applicable": 17,
-   "database_runs": 3,
+   "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
@@ -6376,7 +6375,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 45,
+   "tries": 38,
    "applicable": 17,
    "database_runs": 3,
    "not_tested": [
@@ -6425,8 +6424,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 180,
-   "database_runs": 157,
+   "applicable": 179,
+   "database_runs": 159,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -6436,7 +6435,7 @@
     "first discount amount": "-1 to 3000, at most 6 decimals",
     "second allocated amount": "-1 to 50000, at most 6 decimals",
     "allocation status": "??, AP, CL, CO, DR, IN, IP, NA, RE, VO, WC, WP",
-    "allocation currency": "-1, 0, 1, 2, 3, 91300, 91301",
+    "allocation currency": "91300, 91301",
     "currency asked for": "-1, 0, 1, 2, 3, 91300, 91301, or empty",
     "rate from currency 91301 to 91300": "-1 to 1250.00, at most 6 decimals, or empty"
    },
@@ -6492,8 +6491,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 104,
-   "applicable": 26,
+   "tries": 96,
+   "applicable": 24,
    "database_runs": 3,
    "not_tested": [],
    "verdict": "DISPROVED",
@@ -6548,10 +6547,10 @@
    "domain": {},
    "sentence": "When allocation status is “CO” or “CL” and (charge is empty or charge is 0) and allocation currency is not currency asked for and not empty, the allocated amount is (first allocated amount + second allocated amount) (or 0 if that is empty), rounded to 2 places.",
    "changed": {
-    "currency": "91299"
+    "currency": "91301"
    },
    "expected": "250.00",
-   "actual": "0.00"
+   "actual": "312.50"
   },
   {
    "change": "when: 0 plus 1",
@@ -6630,8 +6629,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 141,
-   "applicable": 40,
+   "tries": 152,
+   "applicable": 55,
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up"
@@ -6653,7 +6652,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 84,
+   "tries": 73,
    "applicable": 24,
    "database_runs": 2,
    "not_tested": [
@@ -6697,8 +6696,8 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 141,
-   "applicable": 40,
+   "tries": 152,
+   "applicable": 55,
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up"
@@ -6746,12 +6745,11 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 151,
-   "applicable": 2,
-   "database_runs": 4,
+   "tries": 129,
+   "applicable": 1,
+   "database_runs": 2,
    "not_tested": [
-    "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Another number of allocations, such as none or more than two. The code adds them all up"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6849,27 +6847,14 @@
    "when": "(charge_id is null or charge_id == 0) and currency == 91302 and target_currency == 91300 and rate is null and amount1 != 0",
    "expect": "0",
    "target": "result",
-   "status": "held",
-   "reason": "",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
    "tries": 300,
-   "applicable": 150,
-   "database_runs": 150,
-   "not_tested": [
-    "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
-   ],
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
    "verdict": "INSUFFICIENT_EVIDENCE",
-   "domain": {
-    "payment amount": "-500 to 500000, at most 6 decimals, or empty",
-    "charge": "only 0, or empty",
-    "first allocated amount": "-200 to 200000, at most 6 decimals",
-    "first discount amount": "-1 to 3000, at most 6 decimals",
-    "second allocated amount": "-1 to 50000, at most 6 decimals",
-    "allocation status": "??, AP, CL, CO, DR, IN, IP, NA, RE, VO, WC, WP",
-    "allocation currency": "only 91302",
-    "currency asked for": "only 91300",
-    "rate from currency 91301 to 91300": "only empty"
-   },
+   "domain": {},
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91302 and currency asked for is 91300 and rate from currency 91301 to 91300 is empty and first allocated amount is not 0 and not empty, the allocated amount is 0."
   },
   {
@@ -6907,7 +6892,7 @@
    "reason": "",
    "tries": 300,
    "applicable": 150,
-   "database_runs": 51,
+   "database_runs": 60,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
@@ -6957,7 +6942,7 @@
    "reason": "",
    "tries": 5,
    "applicable": 1,
-   "database_runs": 3,
+   "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
@@ -7049,7 +7034,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 91,
+   "tries": 79,
    "applicable": 4,
    "database_runs": 4,
    "not_tested": [
@@ -7095,22 +7080,21 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 92,
+   "tries": 80,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [
-    "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
    "verdict": "DISPROVED",
    "domain": {},
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is not 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places.",
    "changed": {
     "currency": "91501",
-    "payment_currency": "91499"
+    "payment_currency": "91501"
    },
    "expected": "250.00",
-   "actual": "0.00"
+   "actual": "300.00"
   },
   {
    "change": "when: == to !=",
@@ -7120,9 +7104,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 171,
-   "applicable": 22,
-   "database_runs": 24,
+   "tries": 173,
+   "applicable": 24,
+   "database_runs": 26,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
@@ -7145,7 +7129,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 36,
+   "tries": 32,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [
@@ -7172,22 +7156,22 @@
    "reason": "",
    "tries": 300,
    "applicable": 160,
-   "database_runs": 89,
+   "database_runs": 94,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals",
-    "The code names -0.00999. Not tried for payment amount"
+    "The code names 0.00999, -0.00999, 2, -1. Not tried for payment amount"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "payment amount": "-199.000000 to 500000, at most 6 decimals",
     "receipt flag": "only Y",
     "charge": "only 0, or empty",
-    "allocated amount": "-499.000000 to 5000, at most 6 decimals",
+    "allocated amount": "-499.000000 to 1497.139715, at most 6 decimals",
     "allocation status": "only CO",
     "allocation currency": "only 91501",
     "payment currency": "only 91500",
-    "rate from currency 91501 to 91500": "-499.000000 to 499.123456, at most 6 decimals"
+    "rate from currency 91501 to 91500": "-499.000000 to 12.50, at most 6 decimals"
    },
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is at least 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places."
   },
@@ -7199,7 +7183,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 90,
+   "tries": 78,
    "applicable": 3,
    "database_runs": 2,
    "not_tested": [
@@ -7222,23 +7206,15 @@
    "when": "(charge_id is null or charge_id == 0) and currency == 91502 and payment_currency == 91500 and status == 'CO' and receipt == 'Y' and rate is not null and pay_amount - round(allocated * rate, 2) > 1",
    "expect": "round(pay_amount - round(allocated * rate, 2), 2)",
    "target": "result",
-   "status": "broken",
-   "reason": "",
-   "tries": 5,
-   "applicable": 1,
-   "database_runs": 3,
-   "not_tested": [
-    "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
-   ],
-   "verdict": "DISPROVED",
+   "status": "weak",
+   "reason": "Only 0 of 300 inputs matched the rule's condition",
+   "tries": 300,
+   "applicable": 0,
+   "database_runs": 0,
+   "not_tested": [],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
-   "sentence": "When (charge is empty or charge is 0) and allocation currency is 91502 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places.",
-   "changed": {
-    "currency": "91502"
-   },
-   "expected": "250.00",
-   "actual": "0.00"
+   "sentence": "When (charge is empty or charge is 0) and allocation currency is 91502 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places."
   },
   {
    "change": "when: 91500 plus 1",
@@ -7248,9 +7224,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 92,
+   "tries": 80,
    "applicable": 1,
-   "database_runs": 3,
+   "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -7274,22 +7250,22 @@
    "reason": "",
    "tries": 300,
    "applicable": 157,
-   "database_runs": 64,
+   "database_runs": 7,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals",
-    "The code names -1. Not tried for payment amount"
+    "The code names 0.00999, -0.00999, 2, -1. Not tried for payment amount"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "payment amount": "-500 to 500000, at most 6 decimals",
+    "payment amount": "-198.990000 to 500000, at most 6 decimals",
     "receipt flag": "only Y",
     "charge": "only 0, or empty",
-    "allocated amount": "-498.990000 to 500000, at most 6 decimals",
+    "allocated amount": "-498.990000 to 1497.139715, at most 6 decimals",
     "allocation status": "only CO",
     "allocation currency": "only 91501",
     "payment currency": "only 91500",
-    "rate from currency 91501 to 91500": "-500 to 23.995000, at most 6 decimals"
+    "rate from currency 91501 to 91500": "-19899.500000 to 1000, at most 6 decimals"
    },
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 3 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places."
   },
@@ -7303,22 +7279,22 @@
    "reason": "",
    "tries": 300,
    "applicable": 157,
-   "database_runs": 22,
+   "database_runs": 26,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals",
-    "The code names -0.00999, 1, -1. Not tried for payment amount"
+    "The code names 0.00999, -0.00999, 1, -1. Not tried for payment amount"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "payment amount": "-197.990000 to 500000.001, at most 6 decimals",
+    "payment amount": "-197.990000 to 500000, at most 6 decimals",
     "receipt flag": "only Y",
     "charge": "only 0, or empty",
-    "allocated amount": "-505043.371380 to 499997.990000, at most 6 decimals",
+    "allocated amount": "-497.990000 to 5000, at most 6 decimals",
     "allocation status": "only CO",
     "allocation currency": "only 91501",
     "payment currency": "only 91500",
-    "rate from currency 91501 to 91500": "-500.00 to 1250.00, at most 6 decimals"
+    "rate from currency 91501 to 91500": "-19799.500000 to 1000, at most 6 decimals"
    },
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 2, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places."
   },
@@ -7456,9 +7432,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 200,
-   "applicable": 58,
-   "database_runs": 33,
+   "tries": 221,
+   "applicable": 80,
+   "database_runs": 53,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
@@ -7467,7 +7443,8 @@
    "domain": {},
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount + (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places), rounded to 2 places.",
    "changed": {
-    "pay_amount": "200.005",
+    "pay_amount": "500.005",
+    "allocated": "499.995",
     "currency": "91501",
     "rate": "1"
    },
@@ -7482,9 +7459,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 189,
-   "applicable": 46,
-   "database_runs": 6,
+   "tries": 190,
+   "applicable": 47,
+   "database_runs": 7,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
@@ -7493,12 +7470,13 @@
    "domain": {},
    "sentence": "When (charge is empty or charge is 0) and allocation currency is 91501 and payment currency is 91500 and allocation status is “CO” and receipt flag is “Y” and rate from currency 91501 to 91500 is not empty and (payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 2 places)) is more than 1, the available amount is payment amount − (allocated amount × rate from currency 91501 to 91500, rounded to 3 places), rounded to 2 places.",
    "changed": {
-    "allocated": "0.99",
+    "pay_amount": "200.005",
+    "allocated": "-1.01",
     "currency": "91501",
-    "rate": "12.50"
+    "rate": "0.3333"
    },
-   "expected": "487.63",
-   "actual": "487.62"
+   "expected": "200.34",
+   "actual": "200.35"
   },
   {
    "change": "expect: 2 plus 1",
@@ -7607,7 +7585,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 36,
+   "tries": 32,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [
@@ -7630,7 +7608,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 136,
+   "tries": 142,
    "applicable": 2,
    "database_runs": 5,
    "not_tested": [
@@ -7640,7 +7618,7 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is not “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
-    "status": "WC"
+    "status": "RE"
    },
    "expected": "180.00",
    "actual": "300.00"
@@ -7664,10 +7642,10 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is not 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
-    "currency": "91399"
+    "currency": "91401"
    },
    "expected": "180.00",
-   "actual": "0.00"
+   "actual": "150.00"
   },
   {
    "change": "when: == to !=",
@@ -7677,7 +7655,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 6,
+   "tries": 5,
    "applicable": 1,
    "database_runs": 3,
    "not_tested": [
@@ -7688,10 +7666,10 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is not 91400 and grand total − allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
-    "invoice_currency": "91399"
+    "invoice_currency": "91401"
    },
    "expected": "180.00",
-   "actual": null
+   "actual": "0.00"
   },
   {
    "change": "when: > to >=",
@@ -7702,28 +7680,28 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 198,
-   "database_runs": 72,
+   "applicable": 203,
+   "database_runs": 74,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
     "The code moves a date by a period. The day where that matters may not have been tried",
-    "The code names 0.00999, 2, 3. Not tried for grand total"
+    "The code names 0.00999, -0.00999, 2, 3. Not tried for grand total"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "grand total": "0 to 300000, at most 6 decimals",
     "document base type": "only ARI",
     "allocated amount": "-1.010000 to 300.000000, at most 6 decimals",
-    "allocated discount": "-121.010000 to 300.000000, at most 6 decimals",
-    "allocated write-off": "-121.010000 to 300.000000, at most 6 decimals",
+    "allocated discount": "-121.010000 to 2999.019980, at most 6 decimals",
+    "allocated write-off": "-121.010000 to 2898.990000, at most 6 decimals",
     "allocation currency": "only 91400",
     "invoice currency": "only 91400",
     "rate from currency 91401 to 91400": "-1 to 1250.00, at most 5 decimals, or empty",
     "allocation status": "only CO",
     "payment schedule valid flag": "only N",
     "payment schedule": "only 0, or empty",
-    "first instalment": "-1 to 150000, at most 5 decimals",
+    "first instalment": "-1.01 to 150000, at most 6 decimals",
     "second instalment": "-1 to 200000, at most 6 decimals",
     "first instalment valid flag": "N, Y",
     "due date of the second instalment": "2026-01-15 to 2026-03-01, no time of day"
@@ -7765,7 +7743,7 @@
    "reason": "",
    "tries": 4,
    "applicable": 1,
-   "database_runs": 3,
+   "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
@@ -7787,9 +7765,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 6,
+   "tries": 5,
    "applicable": 1,
-   "database_runs": 3,
+   "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
@@ -7812,28 +7790,27 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 182,
-   "database_runs": 50,
+   "applicable": 187,
+   "database_runs": 49,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "The code moves a date by a period. The day where that matters may not have been tried",
-    "The code names 3. Not tried for grand total"
+    "The code moves a date by a period. The day where that matters may not have been tried"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "grand total": "0 to 300000, at most 6 decimals",
     "document base type": "only ARI",
-    "allocated amount": "-2.010000 to 298.990000, at most 6 decimals",
-    "allocated discount": "-122.010000 to 298.990000, at most 6 decimals",
-    "allocated write-off": "-122.010000 to 298.990000, at most 6 decimals",
+    "allocated amount": "-2.010000 to 400, at most 6 decimals",
+    "allocated discount": "-122.010000 to 2873.990000, at most 6 decimals",
+    "allocated write-off": "-122.010000 to 2987.989990, at most 6 decimals",
     "allocation currency": "only 91400",
     "invoice currency": "only 91400",
-    "rate from currency 91401 to 91400": "-2 to 1250.00, at most 5 decimals, or empty",
+    "rate from currency 91401 to 91400": "-1.00999 to 1250.00, at most 5 decimals, or empty",
     "allocation status": "only CO",
     "payment schedule valid flag": "only N",
     "payment schedule": "only 0, or empty",
-    "first instalment": "-1 to 150000, at most 5 decimals",
+    "first instalment": "-1 to 150000, at most 6 decimals",
     "second instalment": "-1 to 200000, at most 6 decimals",
     "first instalment valid flag": "N, Y",
     "due date of the second instalment": "2026-01-15 to 2026-03-01, no time of day"
@@ -7998,9 +7975,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 128,
-   "applicable": 26,
-   "database_runs": 20,
+   "tries": 262,
+   "applicable": 154,
+   "database_runs": 71,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -8008,9 +7985,12 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total + allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
-    "grand_total": "120.005"
+    "grand_total": "0",
+    "paid_amount": "120.005",
+    "discount_amount": "-119.01000",
+    "write_off": "-0.99"
    },
-   "expected": "0.01",
+   "expected": "-0.01",
    "actual": "0.00"
   },
   {
@@ -8021,9 +8001,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 252,
-   "applicable": 134,
-   "database_runs": 36,
+   "tries": 248,
+   "applicable": 136,
+   "database_runs": 29,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -8031,10 +8011,8 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount + allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
-    "grand_total": "100",
-    "paid_amount": "3.01",
-    "discount_amount": "92.985",
-    "write_off": "4"
+    "paid_amount": "1",
+    "discount_amount": "298.99500"
    },
    "expected": "0.01",
    "actual": "0.00"
@@ -8048,8 +8026,8 @@
    "status": "broken",
    "reason": "",
    "tries": 250,
-   "applicable": 132,
-   "database_runs": 26,
+   "applicable": 137,
+   "database_runs": 30,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -8057,9 +8035,9 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount + allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
-    "paid_amount": "3.01",
-    "discount_amount": "296.005",
-    "write_off": "0.99"
+    "grand_total": "120.005",
+    "paid_amount": "0",
+    "write_off": "120.01"
    },
    "expected": "-0.01",
    "actual": "0.00"
@@ -8072,9 +8050,9 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 131,
-   "applicable": 25,
-   "database_runs": 3,
+   "tries": 126,
+   "applicable": 23,
+   "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -8082,10 +8060,10 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and document base type is “ARI” and allocation status is “CO” and allocation currency is 91400 and invoice currency is 91400 and grand total − allocated amount − allocated discount − allocated write-off is more than 1, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 3 places.",
    "changed": {
-    "grand_total": "300.005"
+    "grand_total": "300.123456"
    },
-   "expected": "180.005",
-   "actual": "180.01"
+   "expected": "180.123",
+   "actual": "180.12"
   },
   {
    "change": "expect: - to +",
@@ -8116,7 +8094,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 9,
+   "tries": 7,
    "applicable": 2,
    "database_runs": 2,
    "not_tested": [
@@ -8139,7 +8117,7 @@
    "target": "result",
    "status": "broken",
    "reason": "",
-   "tries": 18,
+   "tries": 16,
    "applicable": 5,
    "database_runs": 2,
    "not_tested": [
@@ -8186,18 +8164,18 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 184,
-   "database_runs": 170,
+   "applicable": 182,
+   "database_runs": 159,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "payment amount": "-500 to 500000, at most 6 decimals",
     "receipt flag": "N, Y",
     "charge": "2, 3",
-    "allocated amount": "-200 to 500000, at most 5 decimals",
+    "allocated amount": "-200 to 500000, at most 6 decimals",
     "allocation status": "??, AP, CL, CO, DR, IN, IP, NA, RE, VO, WC, WP",
-    "allocation currency": "-2, -1, 0, 1, 2, 3, 91500, 91501",
-    "payment currency": "-2, -1, 0, 1, 2, 3, 91500, 91501",
+    "allocation currency": "91500, 91501",
+    "payment currency": "91500, 91501",
     "rate from currency 91501 to 91500": "-2 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When charge is more than 1 and payment amount is not empty, the available amount is 0."
@@ -8274,8 +8252,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 186,
-   "database_runs": 3,
+   "applicable": 184,
+   "database_runs": 4,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -8284,8 +8262,8 @@
     "charge": "1, 2, 3",
     "allocated amount": "-200 to 500000, at most 6 decimals",
     "allocation status": "??, AP, CL, CO, DR, IN, IP, NA, RE, VO, WC, WP",
-    "allocation currency": "-2, -1, 0, 1, 2, 3, 91500, 91501",
-    "payment currency": "-2, -1, 0, 1, 2, 3, 91500, 91501",
+    "allocation currency": "91500, 91501",
+    "payment currency": "91500, 91501",
     "rate from currency 91501 to 91500": "-2 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When charge is more than 0, the available amount is 0."

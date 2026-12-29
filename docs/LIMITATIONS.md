@@ -42,7 +42,7 @@ of 5,285 inputs gave the same result, with month ends, negative and empty values
 - Vouch reports what the old code does. It does not say whether that is right.
 
 - `SUPPORTED_WITHIN_TESTED_DOMAIN` can still be wrong. A limit in the old code that depends on several values together
-  is not aimed at. In the engine trial 65 changed rules held: 58 marked as not enough evidence, and 7 that are
+  is not aimed at. In the engine trial 66 changed rules held: 59 marked as not enough evidence, and 7 that are
   still true ([details](REVIEWS.md)).
 
 ## What a review cannot see

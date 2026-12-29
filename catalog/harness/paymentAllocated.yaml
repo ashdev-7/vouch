@@ -21,7 +21,7 @@ variables:
   discount1:  {label: first discount amount, type: number, step: 0.01, base: 3, values: [0], set: C_ALLOCATIONLINE.DISCOUNTAMT@91301}
   amount2:    {label: second allocated amount, type: number, step: 0.01, base: 50, values: [0, 0.01], set: C_ALLOCATIONLINE.AMOUNT@91302}
   status:     {label: allocation status, type: text, codes: [DR, CO, AP, NA, VO, IN, RE, CL, '??', IP, WC, WP], base: CO, values: [CO, CL, DR, VO], set: C_ALLOCATIONHDR.DOCSTATUS@91301}
-  currency:   {label: allocation currency, type: number, base: 91300, values: [91301], set: C_ALLOCATIONHDR.C_CURRENCY_ID@91301}
+  currency:   {label: allocation currency, type: number, base: 91300, values: [91301], low: 91300, high: 91301, why_limits: "The database refuses a currency that does not exist", set: C_ALLOCATIONHDR.C_CURRENCY_ID@91301}
   target_currency: {label: currency asked for, type: number, base: 91300, nullable: true, values: [91301], arg: P_C_CURRENCY_ID}
   rate:       {label: rate from currency 91301 to 91300, type: number, base: 1.25, nullable: true, values: [0, 1, 0.3333], set: C_CONVERSION_RATE.MULTIPLYRATE@91300}
 call:

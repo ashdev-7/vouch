@@ -3,6 +3,7 @@
 The file holds no source code. Units are matched by name and content hash.
 """
 
+import gzip
 import json
 from datetime import UTC, datetime
 
@@ -12,7 +13,7 @@ from app.db import Database
 from core.judge import ENOUGH
 from core.sources import ROOT
 
-FILE = ROOT / "evals" / "recorded" / "run.json"
+FILE = ROOT / "evals" / "recorded" / "run.json.gz"  # packed: 1 MB and not 15
 RULE = (
     "id", "parent_id", "version", "title", "kind", "when_expr", "target", "expect_expr", "sentence", "cites",
     "origin", "status", "verdict", "verdict_why", "tries", "applicable", "not_tested", "created_at", "claim_id",
@@ -26,11 +27,20 @@ CALL = (
 )  # fmt: skip
 
 
+def read_file() -> dict:
+    return json.loads(gzip.decompress(FILE.read_bytes()))
+
+
+def write_file(data: dict) -> None:
+    FILE.parent.mkdir(parents=True, exist_ok=True)
+    FILE.write_bytes(gzip.compress(json.dumps(data, default=str, ensure_ascii=False).encode(), mtime=0))
+
+
 def recorded_on() -> str:
     """The day the saved run was made, for the banner."""
     if not FILE.exists():
         return ""
-    day = datetime.fromisoformat(json.loads(FILE.read_text(encoding="utf-8"))["run"]["created_at"])
+    day = datetime.fromisoformat(read_file()["run"]["created_at"])
     return f"{day.day} {day:%B %Y}"
 
 

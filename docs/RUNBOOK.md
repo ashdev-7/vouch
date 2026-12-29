@@ -39,7 +39,7 @@ The test database is inside the web service and is rebuilt at every start, so it
 
 ## Record a run for replay
 
-`python scripts/record_run.py save <run id> "<where it ran>"`, then commit `evals/recorded/run.json`.
+`python scripts/record_run.py save <run id> "<where it ran>"`, then commit `evals/recorded/run.json.gz`.
 
 ## Alerts and backups
 

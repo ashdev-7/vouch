@@ -1,7 +1,7 @@
 {
  "made": {
-  "at": "2026-12-29T21:18:38+00:00",
-  "engine": "1e3e14b240bcb0b38633da0d151a107a915ec6e225c73043f40c2b3a998272cb",
+  "at": "2026-12-29T21:51:52+00:00",
+  "engine": "ed461333b736d08d6ee8f48a6e075ce3a4072e9bfa8118b6c1fc4b91587f6e85",
   "commit": null,
   "run": null
  },
@@ -365,7 +365,7 @@
    "expect": "max(pay_amount - allocated, 0)",
    "status": "broken",
    "reason": "",
-   "tries": 12,
+   "tries": 10,
    "applicable": 4,
    "database_runs": 6,
    "not_tested": [
@@ -389,8 +389,8 @@
    "status": "broken",
    "reason": "",
    "tries": 151,
-   "applicable": 8,
-   "database_runs": 10,
+   "applicable": 7,
+   "database_runs": 9,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],

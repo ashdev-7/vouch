@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from core.evidence_key import evidence_key
 from core.harness import source_text, units
-from jobs import queue
+from jobs import queue, replay
 from oracle.access import NoDatabase
 from scripts.migrate import migrate
 from tests.conftest import SAVED
@@ -266,6 +266,25 @@ def test_a_recorded_run_can_be_reviewed_elsewhere(finished, trial):
             page = other.browser("approver").get(f"{address}/review?rule={held['id']}").text
             assert "No break found in" in page and "results recorded on 1 January 2026" in page
             assert decide(other.browser("approver"), held, checked="yes").status_code == 303
+
+
+@pytest.mark.skipif(not replay.FILE.exists(), reason="no run is saved yet")
+def test_the_saved_run_in_the_repository_loads_and_can_be_decided(empty_database):
+    """The live site shows this file. It must belong to this source code and to this version of the tests."""
+    from core.evidence_key import is_current
+
+    data = replay.read_file()
+    assert "source_text" not in str(data)[:2_000_000] and data["database"]
+    migrate(empty_database)
+    other = Site(empty_database, NoDatabase("1 January 2026"))
+    with TestClient(other.app):
+        assert replay.load_run(other.db, data, other.app.state.unit_ids, 1)
+        tested = other.db.all(
+            "SELECT r.*, u.name AS unit FROM rule r JOIN code_unit u ON u.id = r.unit_id WHERE r.status = 'held'"
+        )
+        assert tested and all(is_current(rule) for rule in tested)
+        page = other.browser("approver").get(f"/runs/{data['run']['id']}/review?rule={tested[0]['id']}")
+        assert page.status_code == 200 and "recorded" in page.text
 
 
 def test_a_rule_of_a_unit_that_differs_on_postgres_says_so_and_is_never_supported(empty_database, trial):

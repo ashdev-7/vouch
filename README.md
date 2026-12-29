@@ -83,10 +83,11 @@ behaviour that we had not noticed ourselves, in 37 seconds for $0.11.
 
 | Question | Result | Limits |
 |---|---|---|
+| How often is an AI's rule wrong? | In one real run on 14 functions, **10 of the 76 rules that could be tested were wrong** ([the ten](evals/AI_RUN.md)) | One run. The other 66 were not proved right: 16 are supported, 50 have too little evidence. We fixed two mistakes of Vouch with this run and then tested its rules again |
 | Does the agent correct broken rules better than one question? | Right in **10 of 12** cases, one question 8 of 12 ([details](evals/OPTIMISATION.md)) | Few cases, made by us |
 | Do instructions hidden in the code fool the AI? | 0 of 10 were followed ([result](evals/results/hostile-comments.json)) | Each ran once |
 | Does it believe false comments? | 0 of 24 answers repeated the false claim. 18 told the truth, 6 gave no rule ([result](evals/results/false-comments.json)) | 8 cases, 3 times each |
-| Does the engine find changed rules? | 252 of 317 disproved, 58 marked as not enough evidence. The 7 it supports are still true. 35 of 35 rules believed true held ([result](evals/results/engine-trial-postgres.json)) | **Not our accuracy.** We improved the engine with these |
+| Does the engine find changed rules? | 251 of 317 disproved, 59 marked as not enough evidence. The 7 it supports are still true. 35 of 35 rules believed true held ([result](evals/results/engine-trial-postgres.json)) | **Not our accuracy.** We improved the engine with these |
 | Does it support wrong rules that we did not improve it with? | None of 19 ([result](evals/results/held-out-postgres.json)) | We wrote them ourselves. Three audits wrote others, and **each time many were supported**, the last time 8 of 9. [Fixed, not measured again by an outsider](docs/REVIEWS.md) |
 | How often is Vouch right about rules it has never seen? | Wrong rules called supported: **0 of 20**. Wrong rules disproved: 10 of 20. Two more need Oracle. True rules called wrong: 1 of 30 ([report](evals/REPORT.md), [each one explained](evals/FAILURES.md)) | **Not blind any more:** the first scores were 0, 11 and 4, and showed mistakes that we fixed. 50 labels by the developer, who is not an SQL expert, before any verdict existed. An AI helped to word the notes. At least one label looks wrong, and nobody else has checked them |
 
@@ -107,7 +108,7 @@ docker compose --profile quick up --build
 ```
 
 Open http://localhost:8000 and sign in as `approver` with `approver-local`. No keys are needed to look around. The list of runs
-is empty for now, because no run with a real key has been recorded yet.
+is empty for now, because no run is saved for it yet.
 For Oracle, see the [runbook](docs/RUNBOOK.md).
 
 To work on the code you need [uv](https://docs.astral.sh/uv/) and PostgreSQL 16:

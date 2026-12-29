@@ -10,7 +10,7 @@ import pytest
 from core.blind import scope_of
 from core.domain import missing_rows
 from core.evidence_key import port_files
-from core.harness import base_case, harnesses, place
+from core.harness import base_case, fits_column, harnesses, place
 from core.judge import Outcome, agrees, attack, parse_rule
 from core.seen import links, picks, seen
 from core.sources import CACHE
@@ -118,3 +118,17 @@ def test_the_fingerprint_is_the_same_on_windows_and_linux():
     names = [path.as_posix() for path in (CACHE / "postgresql").rglob("*.sql")]
     expected = [Path(name).read_text(encoding="utf-8", errors="replace") for name in sorted(names)]
     assert port_files()[: len(names)] == expected
+
+
+def test_a_stored_currency_is_always_one_that_exists():
+    """The full run with real AI, 30 December: a rule was rejected for an invoice in currency -1."""
+    checked = 0
+    for harness in harnesses().values():
+        for name, variable in harness.variables.items():
+            column = place(variable.set)[1].name if variable.set else ""
+            known = {row[column] for row in harness.rows.get(column.removesuffix("_ID"), []) if column.endswith("_ID")}
+            if known:
+                checked += 1
+                tried = [Decimal(n) for n in range(-5, 100_000)]
+                assert {v for v in tried if fits_column(variable, v)} == known, f"{harness.unit}: {name}"
+    assert checked == 7

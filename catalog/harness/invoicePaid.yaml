@@ -22,8 +22,8 @@ variables:
   status1:     {label: first allocation status, type: text, codes: [DR, CO, AP, NA, VO, IN, RE, CL, '??', IP, WC, WP], base: CO, values: [CO, CL, DR, VO, RE], set: C_ALLOCATIONHDR.DOCSTATUS@91201}
   amount2:     {label: second allocated amount, type: number, step: 0.01, base: 50, values: [0, 0.01], set: C_ALLOCATIONLINE.AMOUNT@91202}
   status2:     {label: second allocation status, type: text, codes: [DR, CO, AP, NA, VO, IN, RE, CL, '??', IP, WC, WP], base: CO, values: [CO, CL, DR], set: C_ALLOCATIONHDR.DOCSTATUS@91202}
-  currency1:   {label: first allocation currency, type: number, base: 91200, values: [91201], set: C_ALLOCATIONHDR.C_CURRENCY_ID@91201}
-  currency2:   {label: second allocation currency, type: number, base: 91200, values: [91201], set: C_ALLOCATIONHDR.C_CURRENCY_ID@91202}
+  currency1:   {label: first allocation currency, type: number, base: 91200, values: [91201], low: 91200, high: 91201, why_limits: "The database refuses a currency that does not exist", set: C_ALLOCATIONHDR.C_CURRENCY_ID@91201}
+  currency2:   {label: second allocation currency, type: number, base: 91200, values: [91201], low: 91200, high: 91201, why_limits: "The database refuses a currency that does not exist", set: C_ALLOCATIONHDR.C_CURRENCY_ID@91202}
   invoice_currency: {label: invoice currency, type: number, base: 91200, nullable: true, values: [91201], arg: P_C_CURRENCY_ID}
   rate:        {label: rate from currency 91201 to 91200, type: number, base: 1.25, nullable: true, values: [0, 1, 0.3333], set: C_CONVERSION_RATE.MULTIPLYRATE@91200}
   multiplier:  {label: payables multiplier, type: number, base: 1, nullable: true, values: [-1, 0], arg: P_MULTIPLIERAP}

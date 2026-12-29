@@ -106,3 +106,5 @@ One line each, newest last.
 | 29 Dec | A rule sees only the columns of the record that was asked for (`of:` in a harness file, `core/seen.py`) | Three true rules were called wrong, because the rule knew a precision that the program could not find |
 | 29 Dec | We fixed what the first scores showed, and publish both scores | Hiding the first ones would make the second look like a blind test |
 | 30 Dec | `of:` can name several arguments, because two currencies pick a rate | In the first full run with real AI, two correct rules were rejected for a rate that the program could not find |
+| 30 Dec | A stored currency can only be one that exists (`low` and `high` in four setup files) | A rule was rejected for an invoice in currency -1. The tries this saved found a wrong rule that had been missed |
+| 30 Dec | A saved run is packed (`run.json.gz`) | 1 MB in the repository and not 15 |

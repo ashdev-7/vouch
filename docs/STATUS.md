@@ -1,6 +1,6 @@
 # Status
 
-**Tuesday 29 December 2026.** The developer lifted the "no product code before session 1" rule, so the product
+**Wednesday 30 December 2026.** The developer lifted the "no product code before session 1" rule, so the product
 is built ahead of the schedule. On 26 December it ran on a real Oracle for the first time
 ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51838323386)), and with real AI answers on the developer's computer (`evals/results/draft.json`).
 
@@ -11,8 +11,8 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | `core/`: language, sentences, inputs, judging, gaps, verdicts | `tests/test_language.py`, `test_render.py`, `test_judge.py`, `test_blind.py` | |
 | Oracle sandbox and preflight | Error sorting in `tests/test_oracle.py` | All Oracle steps passed in the [CI run of 26 December](https://github.com/ashdev-7/vouch/actions/runs/51839362770). No Oracle Cloud: it needs a credit card |
 | PostgreSQL test database for the public site | `tests/test_postgres.py`, local golden checks | [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591): within Render's free limits the first page came after 84 s, with 158 of 512 MB used. In a [later run](https://github.com/ashdev-7/vouch/actions/runs/52142757949), 5,196 of 5,281 inputs gave the same result as Oracle |
-| AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers | A real call |
-| Agent that corrects rules by experiment and explains uncovered behaviour | `tests/test_investigate.py`, and correcting was measured with real AI ([results](../evals/OPTIMISATION.md)) | Explaining behaviour with real AI |
+| AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers, and [a real run](../evals/AI_RUN.md) | |
+| Agent that corrects rules by experiment and explains uncovered behaviour | `tests/test_investigate.py`, and correcting was measured with real AI ([results](../evals/OPTIMISATION.md)). It also ran in [the real run](../evals/AI_RUN.md) | A check of its explanations by a person |
 | Connector for Claude Code, on any PostgreSQL or Oracle database | `tests/test_connector.py`, `test_connector_oracle.py`, `test_mcp.py`, and [a real run](../evals/results/connector-shop-1.json) | Use by somebody else, and on a real company's Oracle code |
 | Import of rules from Anthropic's plugin | `tests/test_claims.py`, with a real file of 19 rules | A real AI translation |
 | Dashboard: what needs a person, state of each unit, system, cost, activity | `tests/test_home.py` | Use with a real run |
@@ -21,7 +21,7 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | Queue and worker: resume, cancel, no double work | `tests/test_app.py` | |
 | Site: login, runs, review, operations, study | `tests/test_app.py`, and opened in a browser | The study page needs labelled rules |
 | GitHub pull request | `tests/test_app.py` and `test_github.py`, against a fake GitHub | A real pull request |
-| Replay of a recorded run | `tests/test_app.py` | A run to record |
+| Replay of a recorded run | `tests/test_app.py` | A run made with today's setup files |
 | Eval tools | `tests/test_eval_sets.py` | A second person who checks the 50 labels |
 | CI, Docker, Compose, Render | All four CI jobs green, with the Docker build ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)) | Compose, Render |
 
@@ -65,8 +65,16 @@ remaining points need a person: labels, and one real AI run with a real pull req
 ## Changed after the first scores, 29 December
 
 50 labelled rules were scored for the first time. They showed four mistakes in Vouch, all fixed and tested in `tests/test_seen.py`. The biggest:
-a rule was told the precision of a currency that does not exist. The engine trial now disproves 252 of 317 changed rules and not 280,
+a rule was told the precision of a currency that does not exist. The engine trial then disproved 252 of 317 changed rules and not 280,
 because 28 of the earlier ones were disproved only by that mistake ([every case](../evals/FAILURES.md)).
+
+## Changed after the first full run with real AI, 30 December
+
+The whole app ran on 14 functions on the developer's computer, with real AI through Claude Code. Three mistakes of Vouch came out, all fixed
+and tested in `tests/test_seen.py`: a rate was not tied to its two currencies, an invoice could have a currency that does not exist, and
+approvals made on Windows would have been outdated on the live site. With all three fixed, 10 of the AI's 76 testable rules are wrong
+([the ten](../evals/AI_RUN.md)). The engine trial is now at 251 of 317, because one catch needed a currency that does not exist.
+The run itself is not on the live site: it was made before the second fix, so four of its functions would count as outdated.
 
 ## Live since 27 December
 
