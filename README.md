@@ -83,7 +83,7 @@ behaviour that we had not noticed ourselves, in 37 seconds for $0.11.
 
 | Question | Result | Limits |
 |---|---|---|
-| How often is an AI's rule wrong? | In one real run on 14 functions, **10 of the 76 rules that could be tested were wrong** ([the ten](evals/AI_RUN.md)) | One run. The other 66 were not proved right: 16 are supported, 50 have too little evidence. We fixed two mistakes of Vouch with this run and then tested its rules again |
+| How often is an AI's rule wrong? | In a real run on 14 functions, **11 of the 84 rules that could be tested were wrong**, and 10 of 76 in the run before ([all of them](evals/AI_RUN.md)) | Two runs, on PostgreSQL. The other 73 were not proved right: 15 are supported, 58 have too little evidence |
 | Does the agent correct broken rules better than one question? | Right in **10 of 12** cases, one question 8 of 12 ([details](evals/OPTIMISATION.md)) | Few cases, made by us |
 | Do instructions hidden in the code fool the AI? | 0 of 10 were followed ([result](evals/results/hostile-comments.json)) | Each ran once |
 | Does it believe false comments? | 0 of 24 answers repeated the false claim. 18 told the truth, 6 gave no rule ([result](evals/results/false-comments.json)) | 8 cases, 3 times each |
@@ -108,7 +108,7 @@ docker compose --profile quick up --build
 ```
 
 Open http://localhost:8000 and sign in as `approver` with `approver-local`. No keys are needed to look around. The list of runs
-is empty for now, because no run is saved for it yet.
+shows one real run on 14 functions, made on the developer's computer and saved.
 For Oracle, see the [runbook](docs/RUNBOOK.md).
 
 To work on the code you need [uv](https://docs.astral.sh/uv/) and PostgreSQL 16:

@@ -21,7 +21,7 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | Queue and worker: resume, cancel, no double work | `tests/test_app.py` | |
 | Site: login, runs, review, operations, study | `tests/test_app.py`, and opened in a browser | The study page needs labelled rules |
 | GitHub pull request | `tests/test_app.py` and `test_github.py`, against a fake GitHub | A real pull request |
-| Replay of a recorded run | `tests/test_app.py` | A run made with today's setup files |
+| Replay of a recorded run | `tests/test_app.py`, and a real run saved on 30 December | A look at it on the live site |
 | Eval tools | `tests/test_eval_sets.py` | A second person who checks the 50 labels |
 | CI, Docker, Compose, Render | All four CI jobs green, with the Docker build ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)) | Compose, Render |
 
@@ -74,12 +74,15 @@ The whole app ran on 14 functions on the developer's computer, with real AI thro
 and tested in `tests/test_seen.py`: a rate was not tied to its two currencies, an invoice could have a currency that does not exist, and
 approvals made on Windows would have been outdated on the live site. With all three fixed, 10 of the AI's 76 testable rules are wrong
 ([the ten](../evals/AI_RUN.md)). The engine trial is now at 251 of 317, because one catch needed a currency that does not exist.
-The run itself is not on the live site: it was made before the second fix, so four of its functions would count as outdated.
+
+A second run with nothing changed since gave 11 wrong rules of 84. The AI's corrections of 9 of them held. This run is saved in
+`evals/recorded/run.json.gz`, so the live site can show it, and its rules can be approved and published there without an AI key.
+That was tried with a fake GitHub (`tests/test_app.py`).
 
 ## Live since 27 December
 
 https://vouch-69mb.onrender.com on Render's free plan. Checked from outside: the login page, both databases answer, pages need a login, http goes to
-https, and the security headers are there. No AI key, no GitHub token and no run on it yet.
+https, and the security headers are there. No AI key and no GitHub token on it yet.
 
 ## Next
 

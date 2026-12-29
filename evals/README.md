@@ -6,7 +6,7 @@ says so in a note.
 | Question | Script | Result | Read this first |
 |---|---|---|---|
 | **How often is Vouch right about rules it has never seen?** | `run_versions.py` | 0 of 20 wrong rules called supported, 10 of 20 disproved, 1 of 30 false alarms, [report](REPORT.md) | The first, blind scores were 0, 11 and 4 ([why they changed](FAILURES.md)). 50 labels by the developer, not checked by anyone else. Two of four versions are scored, and 20 changed rules are not labelled |
-| How often is an AI's rule wrong in practice? | `ai_run.py` | 10 of 76, [the ten](AI_RUN.md) | One run, on PostgreSQL. Repeating the test needs no AI |
+| How often is an AI's rule wrong in practice? | `ai_run.py` | 11 of 84, and 10 of 76 in the run before, [all of them](AI_RUN.md) | Two runs, on PostgreSQL. Repeating the test needs no AI |
 | Is an agent better than one question at correcting rules? | `agent_trial.py` | [OPTIMISATION.md](OPTIMISATION.md) | 2 sets of 12. The design was judged on the second set only |
 | Does the AI follow instructions hidden in code? | `hostile.py` | 0 of 10, [file](results/hostile-comments.json) | Each ran once |
 | Does the AI believe false comments? | `false_comments.py` | 0 of 24, [file](results/false-comments.json) | 6 of the 24 gave no rule, which is not a success |

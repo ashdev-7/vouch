@@ -11,7 +11,7 @@ real. **Missing:** nothing to show.
 |---|---|
 | No invented or unmeasured number | Numbers in our documents link to a saved result. Checked by hand, again before submitting |
 | Has an eval set | **Yes.** 50 rules, labelled by the developer and scored in two versions. Still weak: no second person has checked the labels |
-| Not only on localhost | [Live](https://vouch-69mb.onrender.com) since 27 December. No real run on it yet |
+| Not only on localhost | [Live](https://vouch-69mb.onrender.com) since 27 December. It gets a real run, made on the developer's computer, with the next deploy |
 | Developer can explain the code | **Not tested yet.** A study guide exists. Next: a recorded mock interview |
 | No "Forward Deployed Engineer" as a job title | Not used as a title |
 | No real personal data in the repository | Rows are made up. The secret scan found nothing on 25 December. Commits carry the author's email address |
@@ -27,7 +27,7 @@ real. **Missing:** nothing to show.
 | 5 | 50+ labelled cases, a scoring script, 2 versions | **Proven** | 50 cases, labelled by the developer, two versions scored ([report](../evals/REPORT.md)). A check by a second person would make it stronger |
 | 6 | Approval, weak evidence flagged, personal data masked | Built | A person who approves rules of a real run. Since 26 December the approver also sees what was not tested |
 | 7 | Public URL, login, Docker, CI on every push | Built | CI runs on every push, all green on 26 December ([run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)). The [site](https://vouch-69mb.onrender.com) is live since 27 December |
-| 8 | Every AI call logged, error count | Built | Logged for real calls in the eval (`evals/results/draft.json`) and for the 137 calls of [a run in the app](../evals/AI_RUN.md), not yet on the live site |
+| 8 | Every AI call logged, error count | Built | Logged for real calls in the eval (`evals/results/draft.json`) and for the 126 calls of [a run in the app](../evals/AI_RUN.md), not yet on the live site |
 | 9 | Feedback, the change, and before and after | **Missing** | A user who tries it |
 | 10 | Before and after with the user, plus handover documents | **Missing** | The timed study. README, runbook, diagram and limitations exist |
 

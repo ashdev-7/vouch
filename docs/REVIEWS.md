@@ -90,7 +90,7 @@ translations. We check only periods, such as "10 days". The price of all this: 1
 | No score on rules labelled by a person | Done for 50 rules, by the developer. A second person should check them |
 | No user has tried it, and no before and after | A tester |
 | The metric was agreed after building began | Cannot be undone. The discovery notes say so |
-| No real pull request, no real AI run on the live site | A token, and a run made with today's setup files. One [real run](../evals/AI_RUN.md) was made on the developer's computer |
+| No real pull request, no real AI run on the live site | A token and a person who approves. A [real run](../evals/AI_RUN.md), made on the developer's computer, is saved for the live site |
 | Not compared with Claude Code alone | Part of the main score |
 | The agent's prompt was not tested with hostile comments | A test like the one for the rule-writing prompt |
 | Vouch cannot tell a business rule from an old bug | It never will. It shows the behaviour, and a person decides if it is wanted |

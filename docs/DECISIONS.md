@@ -108,3 +108,4 @@ One line each, newest last.
 | 30 Dec | `of:` can name several arguments, because two currencies pick a rate | In the first full run with real AI, two correct rules were rejected for a rate that the program could not find |
 | 30 Dec | A stored currency can only be one that exists (`low` and `high` in four setup files) | A rule was rejected for an invoice in currency -1. The tries this saved found a wrong rule that had been missed |
 | 30 Dec | A saved run is packed (`run.json.gz`) | 1 MB in the repository and not 15 |
+| 30 Dec | One more full run, above the $10 for the project | The developer decided it. The live site needs a run made with today's setup files, and the calls are not billed |

@@ -1,6 +1,6 @@
 """How many rules of a real run were wrong? Tests every rule the AI wrote again, without AI.
 
-Usage: python evals/ai_run.py postgres [a run saved by scripts/record_run.py]
+Usage: python evals/ai_run.py postgres ai-run-2 [a run saved by scripts/record_run.py]
 
 Without a saved run it takes the rules from its own result file, so anybody can repeat it.
 """
@@ -17,8 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.sources import ROOT
 from evals.tester import connect, save
 
-NAME = "ai-run-1"
-RESULT = ROOT / "evals" / "results" / f"{NAME}.json"
+RESULTS = ROOT / "evals" / "results"
 
 
 def from_saved_run(path: Path) -> dict:
@@ -39,13 +38,15 @@ def from_saved_run(path: Path) -> dict:
 
 
 def main() -> None:
-    source = from_saved_run(Path(sys.argv[2])) if len(sys.argv) > 2 else json.loads(RESULT.read_text(encoding="utf-8"))
-    tester = connect(sys.argv[1])
+    database, name, *saved = sys.argv[1:]
+    file = RESULTS / f"{name}.json"
+    source = from_saved_run(Path(saved[0])) if saved else json.loads(file.read_text(encoding="utf-8"))
+    tester = connect(database)
     keys = ("unit", "title", "when", "target", "expect")
     rules = [tester.report({key: rule[key] for key in keys}) for rule in source.pop("rules")]
     counts = Counter(rule["verdict"] for rule in rules)
     source.pop("made", None)  # the new result gets its own
-    save(NAME, source | {"tested_again_on": sys.argv[1], "verdicts": counts, "rules": rules})
+    save(name, source | {"tested_again_on": database, "verdicts": counts, "rules": rules})
     print(f"{source['statements']} statements, {len(rules)} rules that can be tested: {dict(counts)}")
 
 

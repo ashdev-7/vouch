@@ -269,7 +269,7 @@ def test_a_recorded_run_can_be_reviewed_elsewhere(finished, trial):
 
 
 @pytest.mark.skipif(not replay.FILE.exists(), reason="no run is saved yet")
-def test_the_saved_run_in_the_repository_loads_and_can_be_decided(empty_database):
+def test_the_saved_run_in_the_repository_can_be_approved_and_published(empty_database):
     """The live site shows this file. It must belong to this source code and to this version of the tests."""
     from core.evidence_key import is_current
 
@@ -283,8 +283,13 @@ def test_the_saved_run_in_the_repository_loads_and_can_be_decided(empty_database
             "SELECT r.*, u.name AS unit FROM rule r JOIN code_unit u ON u.id = r.unit_id WHERE r.status = 'held'"
         )
         assert tested and all(is_current(rule) for rule in tested)
-        page = other.browser("approver").get(f"/runs/{data['run']['id']}/review?rule={tested[0]['id']}")
+        approver, address = other.browser("approver"), f"/runs/{data['run']['id']}"
+        rule = next(r for r in tested if r["unit"] == "paymentAvailable" and "receipt" in r["expect_expr"])
+        page = approver.get(f"{address}/review?rule={rule['id']}")
         assert page.status_code == 200 and "recorded" in page.text
+        assert decide(approver, rule, checked="yes").status_code == 303
+        assert approver.post(f"{address}/publish").status_code == 303
+        assert other.hub.pulls and any(path.startswith("rules/paymentAvailable/") for path in other.hub.files)
 
 
 def test_a_rule_of_a_unit_that_differs_on_postgres_says_so_and_is_never_supported(empty_database, trial):

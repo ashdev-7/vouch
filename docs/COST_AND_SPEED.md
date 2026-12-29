@@ -23,11 +23,12 @@ The average correction costs far more than the usual one. 9 of 12 needed one que
 | One function, 3 broken rules | $0.006 + 3 × $0.066 = **about $0.20** |
 | The most one run can cost | **$0.50**, then it stops and says so |
 
-**One real run was dearer than this.** 14 functions took 24 minutes and 137 calls, worth $3.97 at API prices, or $0.28 for each function
-([result](../evals/results/ai-run-1.json)). `invoiceOpen` alone took 15 of the 24 minutes. So the default limit of $0.50 is enough for one or two
+**Real runs were dearer than this.** 14 functions took 21 minutes and 126 calls, worth $3.72 at API prices, or $0.27 for each function
+([result](../evals/results/ai-run-2.json)). The run before took 24 minutes and $3.97 ([result](../evals/results/ai-run-1.json)), and
+`invoiceOpen` alone took 15 of the 24 minutes. So the default limit of $0.50 is enough for one or two
 functions, not for all. In an earlier run the limit was $0.50, and 9 calls for four functions were refused.
 
-**The project is over its own budget.** All experiments together used about $11.60 at API prices, and the PRD allows $10. Nothing was billed,
+**The project is over its own budget.** All experiments together used about $15.30 at API prices, and the PRD allows $10. The developer agreed to the last run, knowing this. Nothing was billed,
 because the calls went through a Claude plan. The app did not stop it, because every database counts only its own calls.
 
 **Is it worth it?** The AI cost is not the question: it is cents for each function. What costs money is a person's time: writing the
