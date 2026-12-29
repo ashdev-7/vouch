@@ -5,7 +5,7 @@ says so in a note.
 
 | Question | Script | Result | Read this first |
 |---|---|---|---|
-| **How often is Vouch right about rules it has never seen?** | `run_versions.py` | **Open.** Needs 60 rules labelled by a person | The main score. Four versions will be compared |
+| **How often is Vouch right about rules it has never seen?** | `run_versions.py` | 0 of 18 wrong rules called supported, 10 of 18 disproved, 3 of 22 false alarms, [report](REPORT.md) | An AI made the 40 labels. Two of four versions are scored, and 20 changed rules are not labelled |
 | Is an agent better than one question at correcting rules? | `agent_trial.py` | [OPTIMISATION.md](OPTIMISATION.md) | 2 sets of 12. The design was judged on the second set only |
 | Does the AI follow instructions hidden in code? | `hostile.py` | 0 of 10, [file](results/hostile-comments.json) | Each ran once |
 | Does the AI believe false comments? | `false_comments.py` | 0 of 24, [file](results/false-comments.json) | 6 of the 24 gave no rule, which is not a success |
@@ -20,7 +20,7 @@ says so in a note.
 | Step | Rule we follow |
 |---|---|
 | 40 rules written by AI | From our own AI and from Anthropic's plugin, chosen with a fixed random seed (`collect.py`) |
-| Labels | A person reads the code. **No verdict of Vouch is seen before labelling** ([how](LABELLING.md)) |
+| Labels | **So far an AI read the code, not a person.** **No verdict of Vouch is seen before labelling** ([how](LABELLING.md)) |
 | 20 changed rules | Made by a program from rules labelled true |
 | Versions | Plain Claude Code, a strong model that only reads, our engine without aiming, our engine |
 

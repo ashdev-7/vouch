@@ -91,6 +91,9 @@ jobs:
       - name: Wrong rules that the engine was not improved with
         if: ${{ !cancelled() }}
         run: uv run --no-sync python evals/held_out.py oracle
+      - name: Score the labelled rules
+        if: ${{ !cancelled() }}
+        run: uv run --no-sync python evals/run_versions.py v1 v2 --db oracle
       - name: The same inputs on Oracle and on PostgreSQL
         if: ${{ !cancelled() }}
         shell: bash

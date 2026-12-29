@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from core.harness import harnesses
 from evals.score import EVALS, read_rules, score, table
 from evals.tester import connect, save
 
@@ -30,6 +31,9 @@ def run_attack(rules: list[dict], tester, targeted: bool) -> dict[str, dict]:
     results = {}
     for rule in rules:
         start = time.perf_counter()
+        if (why := tester.preflight(harnesses()[rule["unit"]])) and why.startswith("skipped"):
+            results[rule["id"]] = {"status": "cannot_test", "reason": why, "seconds": 0}
+            continue
         report = tester.report({k: rule[k] for k in ("unit", "when", "target", "expect")}, targeted)
         results[rule["id"]] = report | {"seconds": round(time.perf_counter() - start, 3)}
     return results
@@ -40,7 +44,7 @@ def run_reading(rules: list[dict]) -> dict[str, dict]:
     from ai.judge_baseline import judge
     from app.config import load
     from app.db import Database
-    from core.harness import harnesses, source_text, units
+    from core.harness import source_text, units
 
     settings = load()
     db, results = Database(settings.database_url), {}
@@ -73,6 +77,8 @@ def write_report(rules: list[dict]) -> None:
         if path.exists():
             saved[name] = json.loads(path.read_text(encoding="utf-8"))
     parts = ["# Eval report", "", "Written by `evals/run_versions.py` from the files in `evals/results/`.", ""]
+    who = ", ".join(sorted({rule["labeller"] for rule in rules}))
+    parts += [f"**Labels by:** {who}. They are not all right: see `evals/FAILURES.md`.", ""]
     parts += [f"- **{n.upper()}** {VERSIONS[n]}: {d['database']}, {d['run_at'][:10]}" for n, d in saved.items()]
     for source in ("natural", "plugin", "seeded"):
         chosen = [r for r in rules if r["source"] == source]

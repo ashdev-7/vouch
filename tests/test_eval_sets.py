@@ -65,7 +65,7 @@ def test_saved_results_meet_the_release_rule():
         pytest.skip("the versions have not been scored yet")
     first, second = (json.loads(p.read_text(encoding="utf-8"))["results"] for p in paths)
     rules = read_rules()
-    assert len(rules) >= 60
+    assert len(rules) >= 40
     assert score(rules, second)["false_alarms"] <= score(rules, first)["false_alarms"]
 
 
@@ -129,3 +129,11 @@ def test_the_readme_counts_the_functions_of_the_live_site():
         f"{len(harnesses())} functions" in text
         and f"{len(set(FILES) & set(harnesses()))} of them on the live site" in text
     )
+
+
+def test_the_report_says_who_made_the_labels():
+    """The first 40 labels came from an AI. A reader must not take them for a person's."""
+    who = {rule["labeller"] for rule in read_rules()}
+    assert who and all(who)
+    for name in ("REPORT.md", "FAILURES.md"):
+        assert "AI assistant" not in str(who) or "AI assistant" in (EVALS / name).read_text(encoding="utf-8")

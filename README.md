@@ -88,7 +88,7 @@ behaviour that we had not noticed ourselves, in 37 seconds for $0.11.
 | Does it believe false comments? | 0 of 24 answers repeated the false claim. 18 told the truth, 6 gave no rule ([result](evals/results/false-comments.json)) | 8 cases, 3 times each |
 | Does the engine find changed rules? | 280 of 317 disproved, 34 marked as not enough evidence. The 3 it supports are still true. 35 of 35 rules believed true held ([result](evals/results/engine-trial-postgres.json)) | **Not our accuracy.** We improved the engine with these |
 | Does it support wrong rules that we did not improve it with? | None of 19 ([result](evals/results/held-out-postgres.json)) | We wrote them ourselves. Three audits wrote others, and **each time many were supported**, the last time 8 of 9. [Fixed, not measured again by an outsider](docs/REVIEWS.md) |
-| How often is Vouch right about rules it has never seen? | **Not measured yet.** 60 rules labelled by a person come first | |
+| How often is Vouch right about rules it has never seen? | Wrong rules called supported: **0 of 18**. Wrong rules disproved: 10 of 18, or of the 16 that could be tested here. False alarms: 3 of 22 ([report](evals/REPORT.md), [each one explained](evals/FAILURES.md)) | **An AI made the 40 labels, not a person**, before any verdict existed. One is wrong, as far as we can see |
 
 ## What it costs
 
@@ -107,7 +107,7 @@ docker compose --profile quick up --build
 ```
 
 Open http://localhost:8000 and sign in as `approver` with `approver-local`. No keys are needed to look around. The list of runs
-is empty for now, because a recorded run would give away the answers before the rules are labelled. A new run needs an AI key.
+is empty for now, because no run with a real key has been recorded yet.
 For Oracle, see the [runbook](docs/RUNBOOK.md).
 
 To work on the code you need [uv](https://docs.astral.sh/uv/) and PostgreSQL 16:
