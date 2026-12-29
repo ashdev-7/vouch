@@ -1,7 +1,7 @@
 """Choose the rules to label and make a page to label them on. No verdict exists at this point (PRD 22.2).
 
 Usage: python evals/label_page.py                  writes .cache/adempiere/label.html, to open in a browser
-       python evals/label_page.py --save <file>    checks the labels saved from the page, writes evals/rules.jsonl
+       python evals/label_page.py --save <file> --labeller <who>   checks the saved labels, writes evals/rules.jsonl
 
 The page shows source code of ADempiere, so it stays in .cache/ and is never committed.
 """
@@ -75,13 +75,13 @@ def card(rule: dict) -> dict:
     }  # fmt: skip
 
 
-def save(file: Path) -> None:
+def save(file: Path, labeller: str) -> None:
     answers, rules = json.loads(file.read_text(encoding="utf-8")), lines(CHOSEN)
     for rule in rules:
         answer = answers.get(rule["id"], {})
         if answer.get("label") not in LABELS:
             sys.exit(f"{rule['id']} has no label yet")
-        rule |= {"label": answer["label"], "label_note": answer.get("note", ""), "labeller": "developer"}
+        rule |= {"label": answer["label"], "label_note": answer.get("note", ""), "labeller": labeller}
     target = EVALS / "rules.jsonl"
     if target.exists():
         sys.exit("evals/rules.jsonl exists already, so it was not replaced")
@@ -93,8 +93,12 @@ def save(file: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--save", type=Path)
-    if file := parser.parse_args().save:
-        return save(file)
+    parser.add_argument("--labeller", help="who decided the labels, for example: developer, or AI assistant")
+    args = parser.parse_args()
+    if args.save and not args.labeller:
+        parser.error("--save needs --labeller. The report says who decided the labels")
+    if args.save:
+        return save(args.save, args.labeller)
     if not CHOSEN.exists():
         text = "\n".join(json.dumps(rule, ensure_ascii=False) for rule in choose(lines(DRAFTS)))
         CHOSEN.write_text(text + "\n", encoding="utf-8", newline="\n")
