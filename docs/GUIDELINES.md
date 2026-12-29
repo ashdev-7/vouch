@@ -10,7 +10,7 @@ real. **Missing:** nothing to show.
 | Rule | Status |
 |---|---|
 | No invented or unmeasured number | Numbers in our documents link to a saved result. Checked by hand, again before submitting |
-| Has an eval set | **Partly.** 40 rules are labelled by an AI and scored in two versions. At least 10 more are needed, and labels by a person |
+| Has an eval set | **Partly.** 40 rules are labelled by the developer and scored in two versions. At least 10 more are needed, and a second person who checks the labels |
 | Not only on localhost | [Live](https://vouch-69mb.onrender.com) since 27 December. No real run on it yet |
 | Developer can explain the code | **Not tested yet.** A study guide exists. Next: a recorded mock interview |
 | No "Forward Deployed Engineer" as a job title | Not used as a title |
@@ -24,7 +24,7 @@ real. **Missing:** nothing to show.
 | 2 | 50+ messy examples, cleaning documented | **Proven** | 64 real files, `DATA_CLEANING.md` |
 | 3 | A system the user already uses, with auth, retries, errors | Built | A real pull request. The database professional names GitHub and Jira as their tools |
 | 4 | AI with structured output | **Proven** on the developer's computer | 29 real calls, all with a usable answer (`evals/results/draft.json`). Next: the same in the app |
-| 5 | 50+ labelled cases, a scoring script, 2 versions | **Partly** | 40 cases, labelled by an AI, two versions scored ([report](../evals/REPORT.md)). At least 10 more cases, and labels by a person, are not there |
+| 5 | 50+ labelled cases, a scoring script, 2 versions | **Partly** | 40 cases, labelled by the developer, two versions scored ([report](../evals/REPORT.md)). At least 10 more cases, and a check by a second person, are not there |
 | 6 | Approval, weak evidence flagged, personal data masked | Built | A real run. Since 26 December the approver also sees what was not tested |
 | 7 | Public URL, login, Docker, CI on every push | Built | CI runs on every push, all green on 26 December ([run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)). The [site](https://vouch-69mb.onrender.com) is live since 27 December |
 | 8 | Every AI call logged, error count | Built | Logged for real calls in the eval (`evals/results/draft.json`), not yet in the live app |

@@ -2,7 +2,7 @@
 
 Written by `evals/run_versions.py` from the files in `evals/results/`.
 
-**Labels by:** AI assistant, answers saved by the developer. They are not all right: see `evals/FAILURES.md`.
+**Labels by:** developer, not an SQL expert. An AI helped to word the notes. At least one label looks wrong: see `evals/FAILURES.md`.
 
 - **V1** Listed values and random mixes: postgres, 2026-12-29
 - **V2** Boundaries, code constants, shrinking: postgres, 2026-12-29

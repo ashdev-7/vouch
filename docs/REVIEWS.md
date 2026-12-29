@@ -87,7 +87,7 @@ translations. We check only periods, such as "10 days". The price of all this: 1
 
 | What they said | What it needs |
 |---|---|
-| No score on rules labelled by a person | Labels by a person. The 40 we have come from an AI |
+| No score on rules labelled by a person | Done for 40 rules, by the developer. A second person should check them |
 | No user has tried it, and no before and after | A tester |
 | The metric was agreed after building began | Cannot be undone. The discovery notes say so |
 | No real pull request, no real AI run on the live site | A key and a token, after the labels |

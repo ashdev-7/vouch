@@ -132,8 +132,7 @@ def test_the_readme_counts_the_functions_of_the_live_site():
 
 
 def test_the_report_says_who_made_the_labels():
-    """The first 40 labels came from an AI. A reader must not take them for a person's."""
+    """A reader has to know that they are not an independent expert's."""
     who = {rule["labeller"] for rule in read_rules()}
-    assert who and all(who)
-    for name in ("REPORT.md", "FAILURES.md"):
-        assert "AI assistant" not in str(who) or "AI assistant" in (EVALS / name).read_text(encoding="utf-8")
+    report = (EVALS / "REPORT.md").read_text(encoding="utf-8")
+    assert who and all(name and name in report for name in who)

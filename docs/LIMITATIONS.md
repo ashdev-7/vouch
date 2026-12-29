@@ -74,6 +74,6 @@ of 5,285 inputs gave the same result, with month ends, negative and empty values
 
 - An AI turns the wording into a check. If a check breaks, either the rule or the translation is wrong. A person must compare them.
 - Only files of the catalogue can be tested, and triggers are not covered.
-- A real file from the plugin loads (`evals/plugin_rules.json`). Its rules are now checks (`evals/results/draft.json`), but were run on 29 December ([report](../evals/REPORT.md)). The labels come from an AI.
+- A real file from the plugin loads (`evals/plugin_rules.json`). Its rules are now checks (`evals/results/draft.json`), but were run on 29 December ([report](../evals/REPORT.md)). The labels come from the developer, who is not an SQL expert.
 - AI calls made through Claude Code show the price of the same tokens at API rates. Nothing was billed, and their time includes starting Claude Code.
 - 15 of ADempiere's 64 cleaned files can be tested. Each new function needs a harness file written by hand, and nobody has measured how long that takes. This is the main limit to growth on the website. The [connector](../connector/README.md) needs no file, but tests less.

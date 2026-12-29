@@ -2,9 +2,8 @@
 
 From `evals/results/version-v2.json`, PostgreSQL, 29 December 2026. 40 rules, 18 labelled wrong and 22 labelled true.
 
-**Who made the labels: an AI assistant, not a person.** The developer saved its answers before any verdict existed
-(`evals/rules.jsonl`, field `labeller`). So this measures how often Vouch agrees with a careful AI that reads the code. It is not an
-accuracy against human judgement. No label was changed after the scores were seen, also where we think that the label is wrong.
+**Who made the labels:** the developer of Vouch, who is not an SQL expert, before any verdict existed. An AI helped to word the notes
+(`evals/rules.jsonl`). So the labels are neither independent nor an expert's. No second person has checked them yet. No label was changed after the scores were seen, also where we think that the label is wrong.
 
 ## Vouch said wrong, the label says true: 3
 

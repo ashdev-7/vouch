@@ -78,7 +78,7 @@ def write_report(rules: list[dict]) -> None:
             saved[name] = json.loads(path.read_text(encoding="utf-8"))
     parts = ["# Eval report", "", "Written by `evals/run_versions.py` from the files in `evals/results/`.", ""]
     who = ", ".join(sorted({rule["labeller"] for rule in rules}))
-    parts += [f"**Labels by:** {who}. They are not all right: see `evals/FAILURES.md`.", ""]
+    parts += [f"**Labels by:** {who}. At least one label looks wrong: see `evals/FAILURES.md`.", ""]
     parts += [f"- **{n.upper()}** {VERSIONS[n]}: {d['database']}, {d['run_at'][:10]}" for n, d in saved.items()]
     for source in ("natural", "plugin", "seeded"):
         chosen = [r for r in rules if r["source"] == source]

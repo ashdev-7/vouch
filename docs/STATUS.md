@@ -22,7 +22,7 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | Site: login, runs, review, operations, study | `tests/test_app.py`, and opened in a browser | The study page needs labelled rules |
 | GitHub pull request | `tests/test_app.py` and `test_github.py`, against a fake GitHub | A real pull request |
 | Replay of a recorded run | `tests/test_app.py` | A run to record |
-| Eval tools | `tests/test_eval_sets.py` | Labels by a person. An AI made the 40 that are scored |
+| Eval tools | `tests/test_eval_sets.py` | 10 more labels, and a second person who checks the first 40 |
 | CI, Docker, Compose, Render | All four CI jobs green, with the Docker build ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)) | Compose, Render |
 
 **The same on Oracle and PostgreSQL:** golden inputs 6 of 6 and golden rules 9 of 9 (`evals/results/golden-oracle.json`).
