@@ -1,9 +1,9 @@
 """Choose the rules to label and make a page to label them on. No verdict exists at this point (PRD 22.2).
 
 Usage: python evals/label_page.py                  writes .cache/adempiere/label.html, to open in a browser
-       python evals/label_page.py --save <file> --labeller <who>   checks the saved labels, writes evals/rules.jsonl
+       python evals/label_page.py --save <file> --labeller <who>   checks the saved labels, adds them to evals/rules.jsonl
 
-The page shows source code of ADempiere, so it stays in .cache/ and is never committed.
+The page shows only rules without a label, and source code of ADempiere, so it stays in .cache/ and is never committed.
 """
 
 import argparse
@@ -22,8 +22,9 @@ from core.sources import CACHE
 from evals.score import EVALS, LABELS
 
 DRAFTS, CHOSEN, PAGE = EVALS / "to_label.jsonl", EVALS / "chosen.jsonl", CACHE / "label.html"
+RULES = EVALS / "rules.jsonl"
 TEMPLATE = Path(__file__).parent / "label_page.html"
-NATURAL = 21  # with one check for each of the plugin's 19 rules this makes 40
+NATURAL = 31  # with one check for each of the plugin's 19 rules this makes 50. The first 40 came with 21
 
 
 def lines(path: Path) -> list[dict]:
@@ -75,18 +76,20 @@ def card(rule: dict) -> dict:
     }  # fmt: skip
 
 
+def unlabelled() -> list[dict]:
+    done = {rule["id"] for rule in lines(RULES)} if RULES.exists() else set()
+    return [rule for rule in lines(CHOSEN) if rule["id"] not in done]
+
+
 def save(file: Path, labeller: str) -> None:
-    answers, rules = json.loads(file.read_text(encoding="utf-8")), lines(CHOSEN)
+    answers, rules = json.loads(file.read_text(encoding="utf-8")), unlabelled()
     for rule in rules:
         answer = answers.get(rule["id"], {})
         if answer.get("label") not in LABELS:
             sys.exit(f"{rule['id']} has no label yet")
         rule |= {"label": answer["label"], "label_note": answer.get("note", ""), "labeller": labeller}
-    target = EVALS / "rules.jsonl"
-    if target.exists():
-        sys.exit("evals/rules.jsonl exists already, so it was not replaced")
-    text = "\n".join(json.dumps(rule, ensure_ascii=False) for rule in rules)
-    target.write_text(text + "\n", encoding="utf-8", newline="\n")
+    with RULES.open("a", encoding="utf-8", newline="\n") as target:  # labels that exist are never replaced
+        target.writelines(json.dumps(rule, ensure_ascii=False) + "\n" for rule in rules)
     print(f"{len(rules)} labels saved. Commit them before any version is scored")
 
 
@@ -102,7 +105,7 @@ def main() -> None:
     if not CHOSEN.exists():
         text = "\n".join(json.dumps(rule, ensure_ascii=False) for rule in choose(lines(DRAFTS)))
         CHOSEN.write_text(text + "\n", encoding="utf-8", newline="\n")
-    cards = [card(rule) for rule in lines(CHOSEN)]
+    cards = [card(rule) for rule in unlabelled()]
     data = json.dumps(cards, ensure_ascii=False).replace("</", "<\\/")
     PAGE.write_text(TEMPLATE.read_text(encoding="utf-8").replace("/*CARDS*/[]", data), encoding="utf-8")
     print(f"{len(cards)} rules on {PAGE}")

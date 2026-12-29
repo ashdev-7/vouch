@@ -93,7 +93,7 @@ def test_the_rules_to_label_have_no_verdict_and_can_all_be_tested():
     from evals.label_page import CHOSEN, DRAFTS, choose, lines
 
     chosen = lines(CHOSEN)
-    assert chosen == choose(lines(DRAFTS)) and len(chosen) == 40
+    assert chosen == choose(lines(DRAFTS)) and len(chosen) == 50
     assert len({rule["claim"] for rule in chosen if rule["source"] == "plugin"}) == 19
     for rule in chosen:
         assert "status" not in rule and rule["label"] == ""
@@ -136,3 +136,18 @@ def test_the_report_says_who_made_the_labels():
     who = {rule["labeller"] for rule in read_rules()}
     report = (EVALS / "REPORT.md").read_text(encoding="utf-8")
     assert who and all(name and name in report for name in who)
+
+
+def test_new_labels_are_added_and_old_ones_stay(tmp_path, monkeypatch):
+    from evals import label_page
+
+    chosen, rules, answers = tmp_path / "chosen.jsonl", tmp_path / "rules.jsonl", tmp_path / "answers.json"
+    chosen.write_text('{"id": "R1"}\n{"id": "R2"}\n', encoding="utf-8")
+    rules.write_text('{"id": "R1", "label": "true", "labeller": "first"}\n', encoding="utf-8")
+    answers.write_text('{"R1": {"label": "false"}, "R2": {"label": "false", "note": "zero"}}', encoding="utf-8")
+    monkeypatch.setattr(label_page, "CHOSEN", chosen)
+    monkeypatch.setattr(label_page, "RULES", rules)
+    label_page.save(answers, "second")
+    first, second = label_page.lines(rules)
+    assert first == {"id": "R1", "label": "true", "labeller": "first"}
+    assert second == {"id": "R2", "label": "false", "label_note": "zero", "labeller": "second"}

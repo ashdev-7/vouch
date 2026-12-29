@@ -33,7 +33,10 @@ jobs:
           key: adempiere-${{ hashFiles('scripts/fetch_adempiere.py') }}
       - run: uv run --no-sync python scripts/fetch_adempiere.py --postgres
         env: {GITHUB_TOKEN: "${{ github.token }}"}
-      - run: uv run --no-sync pytest -q
+      - name: Tests
+        run: |
+          set -o pipefail
+          uv run --no-sync pytest -q -rfE | tee tests.txt || { grep -E '^(FAILED|ERROR) ' tests.txt | head -9 | sed 's/^/::error::/'; exit 1; }
 
   oracle:
     runs-on: ubuntu-latest
