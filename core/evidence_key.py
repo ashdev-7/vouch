@@ -27,7 +27,8 @@ def engine_version() -> str:
 
 def port_files() -> list[str]:
     """Everything that decides what runs on PostgreSQL: ADempiere's port, and our code that builds and calls it."""
-    paths = [*sorted((CACHE / "postgresql").rglob("*.sql")), ROOT / "postgres/build.py", ROOT / "postgres/sandbox.py"]
+    port = sorted((CACHE / "postgresql").rglob("*.sql"), key=Path.as_posix)  # Windows would sort without case
+    paths = [*port, ROOT / "postgres/build.py", ROOT / "postgres/sandbox.py"]
     return [path.read_text(encoding="utf-8", errors="replace") for path in paths]
 
 

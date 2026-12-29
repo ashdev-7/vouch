@@ -3,14 +3,17 @@ every score of the labelled rules was checked by hand."""
 
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
 
 import pytest
 
 from core.blind import scope_of
 from core.domain import missing_rows
+from core.evidence_key import port_files
 from core.harness import base_case, harnesses, place
 from core.judge import Outcome, agrees, attack, parse_rule
 from core.seen import links, picks, seen
+from core.sources import CACHE
 
 TODAY = date(2026, 3, 1)
 
@@ -107,3 +110,11 @@ def test_the_number_of_another_record_does_not_count_as_a_row(unit, name, tried)
 def test_the_reader_is_told_that_dates_have_no_time(unit):
     """R022: "the due date is the document date" is wrong at 14:30, because the code cuts the time off."""
     assert any("time of day" in text for text in scope_of(harnesses()[unit]))
+
+
+@pytest.mark.skipif(not CACHE.exists(), reason="run scripts/fetch_adempiere.py first")
+def test_the_fingerprint_is_the_same_on_windows_and_linux():
+    """A run recorded on Windows was outdated on the live site, because Windows sorts names without case."""
+    names = [path.as_posix() for path in (CACHE / "postgresql").rglob("*.sql")]
+    expected = [Path(name).read_text(encoding="utf-8", errors="replace") for name in sorted(names)]
+    assert port_files()[: len(names)] == expected
