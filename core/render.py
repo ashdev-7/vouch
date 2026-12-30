@@ -17,13 +17,17 @@ OTHER_WORDS = {"==": "is", "!=": "is not", "<": "is less than", "<=": "is at mos
                ">=": "is at least"}  # fmt: skip
 SIGNS = {"+": "+", "-": "−", "*": "×", "/": "÷"}
 DATE_CALLS = {"trunc_date", "add_days", "add_months", "first_of_month", "last_of_month"}
+ONLY_DAYS = {"trunc_date", "days_between", "first_of_month", "last_of_month", "day_of_month", "weekday"}
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 SIMPLE = {"lit", "num", "str", "date", "null", "true", "false", "var"}
 
 
 def sentence(rule: ParsedRule, harness: Harness) -> str:
     words = Words(harness, tested_for_empty(rule.when) | tested_for_empty(rule.expect))
-    if rule.target == "error":
+    if rule.inert:
+        about = "whether it stops with an error" if rule.target == "error" else harness.observe[rule.target].label
+        result = f"{harness.variables[rule.inert].label} changes nothing: {about} stays the same"
+    elif rule.target == "error":
         result = "the program finishes without an error"
         if rule.expect.data != "null":
             result = f"the program stops with error {words.text(rule.expect)}"
@@ -100,8 +104,6 @@ class Words:
 
     def inner(self, node: Tree, parent: str = "") -> str:
         """Brackets where leaving them out could change the meaning. × and ÷ bind tighter than + and −."""
-        if node.data == "call" and str(node.children[0]) == "trunc_date":
-            return self.inner(node.children[1], parent)  # dates have no time of day here, so it changes nothing
         plain = node.data in SIMPLE or (parent == "sum_" and node.data == "term")
         return self.text(node) if plain else f"({self.text(node)})"
 
@@ -132,6 +134,8 @@ class Words:
         return name in DATE_CALLS
 
     def call(self, name: str, args: list[Tree]) -> str:
+        if name in ONLY_DAYS:  # these look at the day alone, so cutting the hour off first says nothing new
+            args = [a.children[1] if a.data == "call" and str(a.children[0]) == "trunc_date" else a for a in args]
         inner = [self.inner(a) for a in args]
         first = inner[0]
         match name:
@@ -152,7 +156,7 @@ class Words:
                 other = f"otherwise (also if {empty})" if empty else "otherwise"
                 return f"{self.text(args[1])} if {self.text(args[0])}, {other} {self.text(args[2])}"
             case "trunc_date":
-                return self.text(args[0])
+                return f"the day of {first}"
             case "add_days" | "add_months":
                 unit = name[4:]
                 names = [str(v.children[0]) for v in args[1].find_data("var")]

@@ -1,24 +1,24 @@
 """Decide if a rule and the old program agree (PRD 11.3 to 11.5)."""
 
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
-from datetime import date, datetime
-from decimal import Decimal
+from datetime import date
+from functools import partial
+from itertools import chain
 
 from lark import Tree
 
+from core.agree import NO_NUMBER, NoAnswer, Outcome, agrees, same_result  # noqa: F401 (others import them here)
+from core.clock import with_a_time
+from core.deep import deeper, other_value
 from core.domain import domain_of
 from core.harness import Harness, base_case
 from core.inputs import LIMIT, generate
-from core.language import CannotTest, evaluate, parse, variables
+from core.language import CannotTest, evaluate, parse, unaffected_by, variables
 from core.seen import picks, seen
 
 ENOUGH = 20
-NO_NUMBER = 0  # an error from a database that does not give Oracle's error numbers
-
-
-class NoAnswer(CannotTest):
-    """The rule is fine, but this test database cannot answer it."""
 
 
 class SandboxFault(Exception):
@@ -31,21 +31,6 @@ class DayChanged(Exception):
 
 class ResetMismatch(SandboxFault):
     """The tables are not what they were before. Nothing after this can be trusted."""
-
-
-@dataclass
-class Outcome:
-    """What the old program did with one input."""
-
-    kind: str  # ok, app_error, env_error or timeout
-    values: dict = field(default_factory=dict)  # observed name -> value
-    error: int | None = None  # Oracle error number
-    detail: str = ""
-    attempt_id: int | None = None
-    duration_ms: int = 0
-
-    def same_as(self, other: "Outcome") -> bool:
-        return (self.kind, self.values, self.error) == (other.kind, other.values, other.error)
 
 
 @dataclass
@@ -71,6 +56,13 @@ class Verdict:
     timeouts: int = 0  # inputs that ran out of time, so they say nothing about the rule
     domain: dict[str, str] = field(default_factory=dict)  # core/domain.py: where the rule was tested
     blocked: bool = False  # the test database is the reason that there is no answer
+    more: list[dict] = field(default_factory=list)  # matching inputs of the second round (core/deep.py). All agreed
+    cut: bool = False  # the second round ran out of time
+    clock: str | None = None  # core/clock.py: "" if a time of day changed nothing, else an example. None: not tried
+
+    def matching(self) -> list[dict]:
+        """Every input that the rule applied to."""
+        return [check.env for check in self.checks] + self.more
 
 
 @dataclass
@@ -78,9 +70,16 @@ class ParsedRule:
     when: Tree
     target: str
     expect: Tree
+    inert: str | None = None  # the rule gives no value: it says that this variable changes nothing
+
+    def trees(self) -> list[Tree]:
+        """What the inputs should aim at."""
+        return [self.when] if self.inert else [self.when, self.expect]
 
 
-Run = Callable[[dict, bool], Outcome]  # (input, fresh) -> outcome. fresh skips the cache
+Run = Callable[[dict, bool], Outcome]  # (input, fresh) -> outcome. fresh skips the cache and stores nothing
+More = Callable[[list[dict]], Iterable[dict]]
+SECONDS = 90  # for the second round of one rule. A small server gets less done, and then says so
 
 
 def parse_rule(rule: dict, harness: Harness) -> ParsedRule:
@@ -88,36 +87,24 @@ def parse_rule(rule: dict, harness: Harness) -> ParsedRule:
     if rule["target"] != "error" and rule["target"] not in harness.observe:
         raise CannotTest(f"unknown target: {rule['target']}")
     names = set(harness.variables) | {"today"}
-    return ParsedRule(parse(rule["when"], names), rule["target"], parse(rule["expect"], names))
+    when, expect = parse(rule["when"], names), parse(rule["expect"], names)
+    inert = unaffected_by(expect)
+    nested = [node for tree in (when, expect) for node in tree.iter_subtrees() if unaffected_by(node) is not None]
+    if nested != ([expect] if inert is not None else []):
+        raise CannotTest("unaffected_by(...) can only be the whole expected value")
+    if inert is not None and inert not in harness.variables:
+        raise CannotTest("unaffected_by(...) needs the name of one variable")
+    if inert in variables(when):
+        raise CannotTest(f"the condition already depends on {inert}, so it cannot be changed alone")
+    return ParsedRule(when, rule["target"], expect, inert)
 
 
-def agrees(expected, outcome: Outcome, target: str, harness: Harness) -> bool:
-    if target == "error":
-        if expected is not None and (isinstance(expected, bool) or not isinstance(expected, Decimal)):
-            raise CannotTest("the rule does not give an error number")
-        if expected is not None and outcome.error == NO_NUMBER:
-            raise NoAnswer("this test database does not give Oracle's error numbers")
-        if expected is None or outcome.error is None:
-            return expected is None and outcome.error is None
-        return abs(expected) == abs(outcome.error)  # the code raises -20100, and the driver reports 20100
-    if outcome.kind != "ok":
-        return False
-    actual = outcome.values[target]
-    if expected is None or actual is None:
-        return expected is None and actual is None
-    if isinstance(actual, datetime):
-        raise CannotTest("the result has a time of day, and rules can only name a day")
-    kind = harness.observe[target].type
-    wanted = {"number": Decimal, "date": date, "text": str}[kind]
-    if isinstance(expected, bool) or not isinstance(expected, wanted):
-        raise CannotTest(f"the rule does not give a {kind}")
-    if kind == "number":
-        return abs(expected - actual) <= harness.observe[target].tolerance
-    return expected == actual
+def judge(
+    rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, run: Run, more: More | None = None
+) -> Verdict:
+    """Try the inputs in order. Stop at the first break that shows up three times in a row.
 
-
-def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, run: Run) -> Verdict:
-    """Try the inputs in order. Stop at the first break that shows up three times in a row."""
+    more: gets the matching inputs and gives a second round. Those runs are not stored, unless one breaks the rule."""
     verdict = Verdict("held", tries=len(inputs))
 
     def check(env: dict, fresh: bool = False) -> Check | None:
@@ -125,19 +112,48 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
         full = seen(harness, env) | {"today": today}
         if evaluate(rule.when, full) is not True:
             return None
-        expected = evaluate(rule.expect, full)
         outcome = run(env, fresh)
-        if outcome.kind == "timeout":
+        twin = outcome
+        if rule.inert:
+            other = env | {rule.inert: other_value(harness, rule.inert, env, today)}
+            if other == env or evaluate(rule.when, seen(harness, other) | {"today": today}) is not True:
+                return None
+            twin = run(other, fresh)
+        if "timeout" in (outcome.kind, twin.kind):
             verdict.timeouts += 1
             return None
+        if rule.inert:
+            return Check(env, outcome, twin.values.get(rule.target), same_result(outcome, twin, rule.target))
+        expected = evaluate(rule.expect, full)
         return Check(env, outcome, expected, agrees(expected, outcome, rule.target, harness))
 
+    def second_round() -> Iterator[dict]:
+        used, end = {tuple(env.values()) for env in inputs}, time.monotonic() + SECONDS
+        for env in more(verdict.matching()) if more and verdict.applicable else ():
+            if time.monotonic() > end:
+                verdict.cut = True
+                return
+            if (key := tuple(env.values())) not in used:
+                used.add(key)
+                verdict.tries += 1
+                yield env
+
     try:
-        for tried, env in enumerate(inputs, 1):
-            result = check(env)
+        for tried, env in enumerate(chain(inputs, second_round()), 1):
+            stored = tried <= len(inputs)
+            result = check(env, fresh=not stored)
             if result is None:
                 continue
             verdict.applicable += 1
+            if result.match and not stored:
+                verdict.more.append(env)
+                continue
+            if not stored:
+                again, result = result, check(env)  # now it is kept, because it is evidence
+                if result is None or result.match != again.match:
+                    verdict.status = "unstable"
+                    verdict.reason = "The program gave different results for the same input"
+                    return verdict
             verdict.checks.append(result)
             if result.match:
                 continue
@@ -160,16 +176,19 @@ def judge(rule: ParsedRule, inputs: list[dict], today: date, harness: Harness, r
             return verdict
     except CannotTest as error:
         return Verdict("cannot_test", reason=str(error), blocked=isinstance(error, NoAnswer))
-    verdict.varied = all(len({env[n] for env in inputs}) > 1 for n in variables(rule.when) - {"today"})
-    verdict.domain = domain_of(harness, [check.env for check in verdict.checks])
+    matching = verdict.matching()
+    verdict.varied = all(
+        len({env[n] for env in [*inputs, *verdict.more]}) > 1 for n in variables(rule.when) - {"today"}
+    )
+    verdict.domain = domain_of(harness, matching)
     named = variables(rule.when)
     # A rule about a column of a record applies only if the record exists, so the number that picks it cannot vary.
     named = named.union(*(picks(harness.variables[name]) for name in named & set(harness.variables)))
     free = [name for name in harness.variables if name not in named]
-    verdict.unmoved = [n for n in free if len({c.env[n] for c in verdict.checks}) == 1]
+    verdict.unmoved = [n for n in free if len({env[n] for env in matching}) == 1]
     if verdict.applicable < ENOUGH:
         verdict.status = "weak"
-        verdict.reason = f"Only {verdict.applicable} of {len(inputs)} inputs matched the rule's condition"
+        verdict.reason = f"Only {verdict.applicable} of {verdict.tries} inputs matched the rule's condition"
         verdict.blocked = verdict.timeouts > 0
     return verdict
 
@@ -185,8 +204,13 @@ def attack(
     targeted: bool = True,
 ) -> Verdict:
     """Generate inputs for one rule and judge it. targeted=False is version V1 in the evals."""
-    inputs = generate(harness, [rule.when, rule.expect], source, today, seed, limit, targeted)
-    return judge(rule, inputs, today, harness, run)
+    trees = rule.trees()
+    inputs = generate(harness, trees, source, today, seed, limit, targeted)
+    more = partial(deeper, trees, harness, source, today, seed) if targeted else None
+    verdict = judge(rule, inputs, today, harness, run, more)
+    if verdict.status == "held" and targeted:
+        verdict.clock = with_a_time(rule, harness, today, run, verdict.matching())
+    return verdict
 
 
 def shrink(failing: Check, base: dict, check: Callable[[dict], Check | None]) -> Check:

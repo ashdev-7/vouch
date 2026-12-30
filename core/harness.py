@@ -203,14 +203,14 @@ def key_column(table: str) -> str:
     return keys[0]
 
 
+@cache
 def place(text: str) -> tuple[str, Column, str, int]:
     """'TABLE.COLUMN@key' -> table, column, key column, key. Names must exist in the model file."""
     match = PLACE.fullmatch(text)
     if not match or match.group(1) not in model():
         raise ValueError(f"{text} is not a known place")
     table, name, key = match.groups()
-    column = next((c for c in model()[table] if c.name == name), None)
-    if column is None:
+    if (column := next((c for c in model()[table] if c.name == name), None)) is None:
         raise ValueError(f"{table} has no column {name}")
     return table, column, key_column(table), int(key)
 
@@ -274,8 +274,8 @@ def object_sql(path: str) -> str:
     found = [s for s in statements(text) if re.search(r"(?i)\bcreate\b", blank_comments(s, strings=True))]
     if len(found) != 1:
         raise ValueError(f"{path}: expected one CREATE statement, found {len(found)}")
-    is_view = re.search(r"(?i)\bcreate\s+(or\s+replace\s+)?view\b", found[0])
-    return found[0].rstrip().rstrip(";") if is_view else found[0]
+    view = re.search(r"(?i)\bcreate\s+(or\s+replace\s+)?view\b", found[0])
+    return found[0].rstrip().rstrip(";") if view else found[0]
 
 
 def everything_called(name: str) -> list[str]:

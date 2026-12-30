@@ -48,6 +48,21 @@ def trial(trial_database):
     return access
 
 
+@pytest.fixture(scope="session", autouse=True)
+def only_the_first_round():
+    """Tests of the site run each rule on 300 inputs and not on thousands. The larger round has its own tests, in
+    test_deep.py and test_false_confidence.py, which call the engine directly."""
+    from core.inputs import generate
+    from core.judge import judge
+
+    def attack(rule, harness, source, today, run, seed):
+        return judge(rule, generate(harness, rule.trees(), source, today, seed), today, harness, run)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("jobs.steps.attack", attack)
+        yield
+
+
 GIVE_UP = {"why": "No single rule describes this", "action": "give_up", "inputs": [], "rule": None}
 
 

@@ -8,31 +8,38 @@ import re
 from datetime import date
 from fnmatch import fnmatch
 
+from core.deep import missing_counts, missing_days
 from core.domain import coarse, missing_rows
 from core.harness import Harness, catalogue, everything_called, harnesses, model, place, source_text, units
 from core.judge import ParsedRule, Verdict
 from core.language import evaluate, parse
-from core.limits import only_today, untried_limits
+from core.limits import DATE_MOVES, DATE_PARTS, only_today, untried_limits
 from core.seen import seen
 from core.sources import blank_comments
 from core.unreached import unreached
 
+CUT_SHORT = "The second, larger round of tests ran out of time and was not finished"
 WRITES = re.compile(r"(?i)\b(update|insert\s+into|delete\s+from|merge\s+into)\s+\w+")
 NOT_LINKS = ("C_CURRENCY_ID", "C_CONVERSIONTYPE_ID")  # these change the result, not only which row is read
 CONDITIONS = re.compile(r"(?is)\bcase\b.*?\bend\b|\bwhere\b.*?(?=\bunion\b|\Z)|\b(?:charat|decode)\s*\([^)]*\)")
 
 
-def blind_spots(harness: Harness, matching: list[dict]) -> list[str]:
+def blind_spots(harness: Harness, matching: list[dict], clock: str | None = None) -> list[str]:
     """What could still make a rule wrong, in words. matching: the inputs that met the rule's condition.
 
     A limit is left out if none of these inputs meets its `matters_if`. Anything found that the harness file does
     not explain is listed too, so a forgotten gap can be ugly but never hidden.
+    clock: what core/clock.py found, if a time of day was tried.
     """
     names, known = set(harness.variables), []
     for limit in harness.not_tested:
+        if limit.effect == "unknown" and "time of day" in limit.covers and clock is not None:
+            continue  # it was tried, so the result decides
         condition = parse(limit.matters_if, names)
         if limit.effect == "unknown" and any(evaluate(condition, seen(harness, env)) is True for env in matching):
             known.append(limit.about)
+    if clock:
+        known.append(f"The hour can change the answer. {clock}")
     return known + [f"Never changed in our tests: {spot}" for spot in unexplained(harness)]
 
 
@@ -44,15 +51,18 @@ def scope_of(harness: Harness) -> list[str]:
 def gaps_of(rule: ParsedRule, harness: Harness, verdict: Verdict, today: date) -> list[str]:
     """Everything that could still make this rule wrong: what our tests never change, and parts of the rule that no
     input reached. A broken rule was stopped at its first break, so its unreached parts say nothing."""
-    matching = [check.env for check in verdict.checks]
-    gaps = blind_spots(harness, matching) + missing_rows(harness, matching)
+    matching, expect = verdict.matching(), rule.when if rule.inert else rule.expect
+    gaps = blind_spots(harness, matching, verdict.clock) + missing_rows(harness, matching)
     if verdict.status == "held":
         dated = [seen(harness, env) | {"today": today} for env in matching]
-        gaps += coarse(harness, matching) + untried_limits(
-            reached_source(harness.unit), harness, matching, rule.when, today
-        )
-        gaps += only_today(rule.when, rule.expect, today)
-        gaps += unreached(rule.when, rule.expect, harness, dated)
+        limits = untried_limits(reached_source(harness.unit), harness, matching, rule.when, today)
+        if not missing_days(harness, rule.when, today, matching):
+            closed = [DATE_PARTS] + ([] if missing_counts(harness, rule.when, today, matching) else [DATE_MOVES])
+            limits = [limit for limit in limits if limit not in closed]
+        gaps += coarse(harness, matching) + limits + only_today(rule.when, expect, today)
+        gaps += unreached(rule.when, expect, harness, dated)
+    if verdict.cut:
+        gaps.append(CUT_SHORT)
     return gaps
 
 

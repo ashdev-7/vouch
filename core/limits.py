@@ -23,14 +23,16 @@ ISO_DATE = re.compile(r"'(\d{4})-(\d\d)-(\d\d)[^']*'")
 PLAIN_DATE = re.compile(r"'((?:19|20|21)\d\d)([01]\d)([0-3]\d)'")
 MADE_DATE = re.compile(r"(?i)\bmake_date\s*\(\s*(\d{4})\s*,\s*(\d\d?)\s*,\s*(\d\d?)\s*\)")
 MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec"
+DATE_PARTS = "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
+DATE_MOVES = "The code moves a date by a period. The day where that matters may not have been tried"
 UNREAD = {  # what we recognise in the code, without comments and without the dates that we could read
     r"'[^'\n]*\d[-/. ]\d\d?[-/. ]\d[^'\n]*'|'[^'\n]*\b(?:" + MONTHS + r")[a-z]*\b[^'\n]*\d[^'\n]*'":
         "The code has a date that we cannot read, so it was not aimed at",
     r"\b(?:extract|date_part|date_trunc|make_date|make_timestamp\w*|to_timestamp|last_day|next_day|isfinite)\s*\("
     r"|\bto_char\s*\([^()]*,\s*'[^'\n]*(?:y|mon|mm|d|q|w)[^'\n]*'|\btrunc\s*\([^()]*,\s*'":
-        "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
+        DATE_PARTS,
     r"\binterval\b|\b(?:add_months|numtodsinterval|numtoyminterval)\s*\(":
-        "The code moves a date by a period. The day where that matters may not have been tried",
+        DATE_MOVES,
     r"\b(?:random\w*|dbms_random|setseed|gen_random_\w+|sys_guid|uuid_generate\w*)\b":
         "The code uses chance, so the same input can give different results",
     r"\b(?:power|exp|sqrt|ln|log)\s*\(|\*\*|\^":

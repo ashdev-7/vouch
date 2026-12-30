@@ -148,7 +148,7 @@ class Session:
         if self.tests[same] >= MAX_TESTS:
             raise NotPossible(f"This condition was tested {MAX_TESTS} times. Stop, and say what is still unclear")
         self.tests[same] += 1
-        chosen = generate(harness, [rule.when, rule.expect], target.reached, today, SEED)
+        chosen = generate(harness, rule.trees(), target.reached, today, SEED)
         mixed = [*self.tried.get(target.name, []), *chosen]
         inputs = list({tuple(env.values()): env for env in mixed}.values())
         known, end = {}, time.monotonic() + TEST_SECONDS
@@ -168,10 +168,10 @@ class Session:
             verdict = Verdict("unstable", reason, tries=len(known), blocked=True)
         gaps = list(target.gaps)
         if verdict.status == "held":
-            matching = [check.env for check in verdict.checks]
+            matching, expect = verdict.matching(), rule.trees()[-1]
             gaps += coarse(harness, matching) + untried_limits(target.reached, harness, matching, rule.when, today)
-            gaps += only_today(rule.when, rule.expect, today)
-            gaps += unreached(rule.when, rule.expect, harness, [env | {"today": today} for env in matching])
+            gaps += only_today(rule.when, expect, today)
+            gaps += unreached(rule.when, expect, harness, [env | {"today": today} for env in matching])
         errors = sum(outcome.kind == "app_error" for outcome in known.values())
         name, why = verdict_of(verdict, 0, "target", not_tested=gaps)
         answer = {

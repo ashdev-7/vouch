@@ -103,10 +103,12 @@ def generate(
     seed: int,
     limit: int = LIMIT,
     targeted: bool = True,
+    patience: int | None = None,
 ) -> list[dict]:
     """At most `limit` different inputs, simplest first. The same seed always gives the same list.
 
     trees: the rule's condition first, then its expected value. Empty when no rule is being tested.
+    patience: stop mixing after this many inputs in a row that were not new. A small rule has few different ones.
     targeted=False leaves out boundaries, code constants and aiming at the condition. That is version V1 in the evals.
     """
     base = base_case(harness, today)
@@ -134,11 +136,13 @@ def generate(
     for env in pairs:
         add(env, int(limit * (AIMED_PAIR_SHARE if targeted and trees else PAIR_SHARE)))
     if targeted and trees:
+        size, dull = len(found), 0
         for env in aimed(trees, harness, options, base, today, rng, limit * 3, constants(source)):
-            if len(found) >= limit:
+            if len(found) >= limit or dull == patience:
                 break
             add(env)
-    for _ in range(limit * 10):
+            size, dull = len(found), dull + 1 if len(found) == size else 0
+    for _ in range(0 if patience and trees else limit * 10):
         if len(found) >= limit:
             break
         add_with_edges({name: rng.choice([base[name], *values]) for name, values in options.items()})

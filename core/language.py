@@ -1,7 +1,7 @@
 """The rule language (PRD 9): grammar, limits and evaluator. Nothing here ever calls eval()."""
 
 from calendar import monthrange
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_UP, Context, Decimal
 
 from lark import Lark, Tree
@@ -23,7 +23,7 @@ GRAMMAR = r"""
 ?atom: lit | NAME -> var | FUNC "(" [or_ ("," or_)*] ")" -> call | "(" or_ ")"
 lit: NUMBER -> num | STRING -> str | "date" STRING -> date
    | "null" -> null | "true" -> true | "false" -> false
-FUNC.2: /(round|abs|min|max|floor|coalesce|if|trunc_date|add_days|add_months|days_between|first_of_month|last_of_month|day_of_month|weekday|concat)(?=\s*\()/
+FUNC.2: /(round|abs|min|max|floor|coalesce|if|trunc_date|add_days|add_months|days_between|first_of_month|last_of_month|day_of_month|weekday|concat|unaffected_by)(?=\s*\()/
 OP: "==" | "!=" | "<=" | ">=" | "<" | ">"
 ADD: "+" | "-"
 MUL: "*" | "/"
@@ -37,7 +37,7 @@ ARGS = {  # name: (fewest, most) arguments
     "round": (1, 2), "abs": (1, 1), "min": (2, 9), "max": (2, 9), "floor": (1, 1), "coalesce": (2, 9),
     "if": (3, 3), "trunc_date": (1, 1), "add_days": (2, 2), "add_months": (2, 2), "days_between": (2, 2),
     "first_of_month": (1, 1), "last_of_month": (1, 1), "day_of_month": (1, 1), "weekday": (1, 1),
-    "concat": (2, 9),
+    "concat": (2, 9), "unaffected_by": (1, 1),
 }  # fmt: skip
 ORACLE_NUMBER = Context(prec=40, rounding=ROUND_HALF_UP)
 PARSER = Lark(GRAMMAR, parser="lalr")
@@ -59,6 +59,8 @@ def parse(text: str, names: set[str]) -> Tree:
         if not text_value.isprintable() or len(text_value) > MAX_TEXT + 2:
             raise CannotTest(f"a text with line breaks, control characters or more than {MAX_TEXT} characters")
     nodes = list(tree.iter_subtrees())
+    for node in nodes:  # the parser's own text type is slow to compare, and a rule is evaluated thousands of times
+        node.data = str(node.data)
     if len(nodes) > MAX_NODES:
         raise CannotTest(f"more than {MAX_NODES} nodes")
     if _depth(tree) > MAX_DEPTH:
@@ -72,6 +74,13 @@ def parse(text: str, names: set[str]) -> Tree:
             if not low <= len(args) <= high:
                 raise CannotTest(f"{name} got {len(args)} arguments")
     return tree
+
+
+def unaffected_by(tree: Tree) -> str | None:
+    """The variable in unaffected_by(x), which says that changing x alone never changes the result."""
+    if tree.data == "call" and str(tree.children[0]) == "unaffected_by":
+        return str(tree.children[1].children[0]) if tree.children[1].data == "var" else ""
+    return None
 
 
 def variables(tree: Tree) -> set[str]:
@@ -107,6 +116,12 @@ def day(value) -> date:
     return value
 
 
+def whole_day(value) -> date:
+    """Without the time of day, if it has one."""
+    value = day(value)
+    return value.date() if isinstance(value, datetime) else value
+
+
 def add_months(start: date, months: int) -> date:
     """Same as Oracle: the last day of a month maps to the last day of the target month."""
     index = start.year * 12 + start.month - 1 + months
@@ -115,7 +130,7 @@ def add_months(start: date, months: int) -> date:
         raise CannotTest("date out of range")
     last = monthrange(year, month + 1)[1]
     is_last = start.day == monthrange(start.year, start.month)[1]
-    return date(year, month + 1, last if is_last else min(start.day, last))
+    return start.replace(year=year, month=month + 1, day=last if is_last else min(start.day, last))
 
 
 def compare(left, op: str, right) -> bool:
@@ -126,6 +141,8 @@ def compare(left, op: str, right) -> bool:
     ]
     if kinds[0] != kinds[1]:
         raise CannotTest(f"cannot compare {kinds[0]} with {kinds[1]}")
+    if isinstance(left, datetime) != isinstance(right, datetime):  # a date alone is midnight, as in Oracle
+        left, right = (v if isinstance(v, datetime) else datetime.combine(v, time()) for v in (left, right))
     return {
         "==": left == right, "!=": left != right, "<": left < right,
         "<=": left <= right, ">": left > right, ">=": left >= right,
@@ -189,6 +206,8 @@ def _evaluate(node, env):
         case "sum_" | "term":
             return _arithmetic(kids, env)
         case "call":
+            if unaffected_by(node) is not None:
+                raise CannotTest("unaffected_by(...) has no value of its own")
             return _function(*_call(node), env)
     raise CannotTest(f"unknown node {node.data}")
 
@@ -241,17 +260,17 @@ def _function(name: str, nodes: list, env: dict):
                     best = other
             return best
         case "trunc_date":
-            return day(args[0])
+            return whole_day(args[0])
         case "add_days":
             return day(args[0]) + timedelta(days=whole(args[1]))
         case "add_months":
             return add_months(day(args[0]), whole(args[1]))
         case "days_between":
-            return Decimal((day(args[1]) - day(args[0])).days)
+            return Decimal((whole_day(args[1]) - whole_day(args[0])).days)
         case "first_of_month":
-            return day(args[0]).replace(day=1)
+            return whole_day(args[0]).replace(day=1)
         case "last_of_month":
-            return day(args[0]).replace(day=monthrange(args[0].year, args[0].month)[1])
+            return whole_day(args[0]).replace(day=monthrange(args[0].year, args[0].month)[1])
         case "day_of_month":
             return Decimal(day(args[0]).day)
         case "weekday":

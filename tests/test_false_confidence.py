@@ -55,6 +55,14 @@ AUDIT = {  # what is wrong with it: (unit, when, expect, the verdicts that are a
         "paymentTermDiscount",
         TERM.replace("<=", ">") + " and pay_date <= add_days(doc_date, discount_days2 - grace_days)",
         "round(coalesce(amount, 0) * discount2 / 100, 2)", {DISPROVED}),
+    "R153 a day count that lands on a month end": (  # labelled wrong by the developer, then called supported
+        "paymentTermDueDate",
+        "term_id == 9501 and due_fixed == 'Y' and day_of_month(doc_date) > cutoff + 1 "
+        "and fix_day > day_of_month(last_of_month(doc_date))",
+        "add_days(add_months(first_of_month(doc_date), month_offset + 2), "
+        "fix_day - day_of_month(last_of_month(doc_date)) - 1)", {DISPROVED}),
+    "R022 the program cuts the hour off, the rule does not": (
+        "paymentTermDueDate", "term_id is null and doc_date is not null", "doc_date", {INSUFFICIENT}),
     "S9 a schedule that is not in our tests gives 0": (
         "invoiceDiscount", SCHEDULE.format(102) + "(schedule_date is null or pay_date < schedule_date)", "0",
         {INSUFFICIENT}),
