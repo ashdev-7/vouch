@@ -36,7 +36,26 @@ jobs:
       - name: Tests
         run: |
           set -o pipefail
-          uv run --no-sync pytest -q -rfE | tee tests.txt || { grep -E '^(FAILED|ERROR) ' tests.txt | head -9 | sed 's/^/::error::/'; exit 1; }
+          uv run --no-sync --with pytest-cov==7.1.0 pytest -q -rfE --cov --cov-report=xml | tee tests.txt || { grep -E '^(FAILED|ERROR) ' tests.txt | head -9 | sed 's/^/::error::/'; exit 1; }
+
+      - uses: actions/upload-artifact@v7
+        with: {name: coverage, path: coverage.xml}
+
+  quality:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {name: coverage}
+      # A report for us to read. The tests decide if an update may go live, not this.
+      - name: SonarQube
+        continue-on-error: true
+        run: sh scripts/code_report.sh
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with: {name: code-report, path: "sonar-*.json"}
 
   oracle:
     runs-on: ubuntu-latest

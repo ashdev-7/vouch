@@ -1,6 +1,8 @@
 """Templates and the words that every page shares."""
 
+import hashlib
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -12,6 +14,7 @@ from app.web.plain import GROUPS, group_of
 from app.web.trace import trace
 from core.values import show
 
+STATIC = Path(__file__).parent.parent / "static"
 templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates")
 STATUS_WORDS = {
     "draft": "Draft",
@@ -64,6 +67,16 @@ def money(value) -> str:
     return f"${value:.4f}"
 
 
+@lru_cache
+def _version(name: str, changed: int) -> str:
+    return hashlib.sha256((STATIC / name).read_bytes()).hexdigest()[:12]
+
+
+def static(name: str) -> str:
+    """The address changes when the file does, so a browser can keep each version for good."""
+    return f"/static/{name}?v={_version(name, (STATIC / name).stat().st_mtime_ns)}"
+
+
 templates.env.filters |= {"show": show, "when": when, "money": money}
 templates.env.filters["action"] = lambda name: ACTIONS.get(name, name.capitalize())
 templates.env.globals |= {
@@ -71,6 +84,7 @@ templates.env.globals |= {
     "group_names": GROUPS,
     "group_of": group_of,
     "trace_of": trace,
+    "static": static,
 }
 
 
@@ -83,3 +97,11 @@ def page(request: Request, name: str, status: int = 200, **values) -> HTMLRespon
         "reference": request.state.id,
     }
     return templates.TemplateResponse(request, name, shared | values, status_code=status)
+
+
+def same_for_all(request: Request, name: str, **values) -> HTMLResponse:
+    """A page for visitors without anything personal on it. It is built once and then only sent."""
+    built = request.app.state.built
+    if name not in built:
+        built[name] = page(request, name, **values).body
+    return HTMLResponse(built[name])

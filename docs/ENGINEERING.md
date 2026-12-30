@@ -60,11 +60,15 @@ The calls went through Claude Code, four at a time, so the times include startin
 | The database user has only the rights it needs | `scripts/create_oracle_users.py` | `evals/oracle_check.py`, in CI |
 | Docker image, run by a user without admin rights. CI with a real Oracle and a secret scan | `Dockerfile`, `.github/workflows/ci.yml` | Every push |
 | Signing out ends a session everywhere. The login lock cannot be dodged with a made-up address. Large forms are refused before they are read | `app/auth.py`, `app/main.py` | `tests/test_hostile.py` |
+| A finished check is read once for Home, the public pages are built once, and browsers keep our files until they change | `app/web/home.py`, `app/web/pages.py` | `tests/test_load.py` |
+| With more than 100 pages waiting, a new visitor is told at once to try again, and the health check still answers | `app/main.py` | `test_when_too_busy_it_says_so_at_once_and_recovers` |
+| JMeter opens the site as 100, 1,000 and 3,000 people, 7 of 10 as visitors, each reading 3 to 7 seconds per page. It runs on GitHub, never on the live site | `load/`, `.github/workflows/load.yml` | No saved result yet |
+| SonarQube reads the code on every push, with test coverage | `scripts/code_report.sh` | No saved result yet |
 | The container is started in CI within the memory and processor limits of the free Render plan | `scripts/check_container.sh` | 53 s to the first page, 156 of 512 MB ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51988850951)) |
 | A backup is restored into a new database and every table is compared | `scripts/backup.sh` | In CI: 18 tables and 48 rows came back the same ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51997256606)) |
 
-The site is live at https://vouch-69mb.onrender.com since 27 December. **Not proven:** a real AI run on it, and load from
-many users. Nobody runs the backup on a schedule yet, and Render's free database is deleted after 30 days.
+The site is live at https://vouch-69mb.onrender.com since 27 December. **Not proven:** a real AI run on it, and how many
+users the free plan (a tenth of a processor) can take. Nobody runs the backup on a schedule yet, and Render's free database is deleted after 30 days.
 
 ## Observability
 

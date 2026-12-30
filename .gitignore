@@ -8,3 +8,11 @@ __pycache__/
 .ruff_cache/
 .claude/
 vouch-record.jsonl
+coverage.xml
+.coverage
+sonar-*.json
+load/*.csv
+*.jtl
+*.log
+jmeter.tgz
+apache-jmeter-*/

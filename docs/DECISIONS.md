@@ -116,3 +116,5 @@ One line each, newest last.
 | 30 Dec | `app/static/app.js`, 20 lines: finds a rule in the list, and J and K go to the next and previous rule | The review page works without it |
 | 31 Dec | The first page is a game: bet on three real rules, then their recorded tests are replayed as the line of a lie detector | Reading about Vouch convinced nobody. Being wrong about a rule yourself does. The data comes from the saved run (`scripts/make_bets.py`), and a test compares them |
 | 31 Dec | Black for what can be clicked, chart paper as the ground, and the same line on Home and Review | One look that people remember, and it shows real results |
+| 31 Dec | Load tests run in CI against a copy, with several processes through `WEB_CONCURRENCY` | The live site is on a free plan, and a load test there would measure the plan |
+| 31 Dec | SonarQube runs as a container in CI and only reports | No account and no code sent elsewhere. The tests decide whether an update goes live |

@@ -8,18 +8,18 @@
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
   <title>{{ title }} · Vouch</title>
   <link rel="preload" href="/static/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/style.css">
-  {% if not user %}<link rel="stylesheet" href="/static/landing.css">{% endif %}
-  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-  <script src="/static/htmx-2.0.8.min.js" defer></script>
-  <script src="/static/{{ "app" if user else "bet" }}.js" defer></script>
+  <link rel="stylesheet" href="{{ static('style.css') }}">
+  {% if not user %}<link rel="stylesheet" href="{{ static('landing.css') }}">{% endif %}
+  <link rel="icon" href="{{ static('icon.svg') }}" type="image/svg+xml">
+  <script src="{{ static('htmx-2.0.8.min.js') }}" defer></script>
+  <script src="{{ static("app.js" if user else "bet.js") }}" defer></script>
 </head>
 <body class="{{ "app" if user else "site" }}{{ " with-inbox" if inbox }}">
 <a class="skip" href="#main">Skip to content</a>
 {% set here = request.url.path %}
 {% if user %}
 <header class="side">
-  <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="26" height="26"><span>Vouch</span></a>
+  <a class="brand" href="/"><img src="{{ static('icon.svg') }}" alt="" width="26" height="26"><span>Vouch</span></a>
   <nav aria-label="Main">
     {% for address, name, picture in [("/", "Home", "home"), ("/runs", "Checks", "checks"), ("/impact", "What if code changes?", "branch"), ("/ops", "System health", "health"), ("/guide", "How it works", "help")] %}
     <a href="{{ address }}" title="{{ name }}"{% if here == address or (address != "/" and here.startswith(address)) %} aria-current="page"{% endif %}>{{ icon(picture) }}<span>{{ name }}</span></a>{% endfor %}
@@ -32,7 +32,7 @@
 </header>
 {% else %}
 <header class="top">
-  <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28"><span>Vouch</span></a>
+  <a class="brand" href="/"><img src="{{ static('icon.svg') }}" alt="" width="28" height="28"><span>Vouch</span></a>
   <nav aria-label="Main"><a href="/guide">How it works</a><a href="https://github.com/ashdev-7/vouch">GitHub</a></nav>
   {% if here != "/login" %}<a class="button" href="/login">Sign in</a>{% endif %}
 </header>

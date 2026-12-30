@@ -75,7 +75,7 @@ twice. The test above failed first and passes now. It matters because an ordinar
 | Company login, one account for each person | **Missing.** Two demo accounts today |
 | Oracle in the customer's own network | **Missing.** The worker needs only outgoing connections, so it can run there |
 | Triggers and logic spread over packages | **Missing.** The largest functional gap. A database professional named it as a risk |
-| Load test with several workers | **Missing** |
+| Load test with several processes | `load/`, on GitHub. No saved result yet |
 | A new function in minutes, not by hand | Partly. The connector needs no file but does not change rows. On the website each one needs a harness file. The search for gaps already lists what the file must cover, so drafting it is the next step |
 
 **Proposed targets, not results:** 99.5% of page requests succeed in a month, 95% of runs finish without help, no rule is

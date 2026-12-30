@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Request
 
-from app.web.pages import page
+from app.web.pages import page, same_for_all
 from app.web.plain import TO_DECIDE, in_groups
 from app.web.review import label_of, shown_cases
 from app.web.runs import caught, latest_rules
@@ -29,7 +29,7 @@ WAITING = "r.status IN ('held', 'weak')"  # the others cannot be approved, so th
 @router.get("/")
 def show_home(request: Request):
     if request.state.user is None:
-        return page(request, "landing.html", title="A lie detector for AI", bets=BETS)
+        return same_for_all(request, "landing.html", title="A lie detector for AI", bets=BETS)
     state, db = request.app.state, request.app.state.db
     in_force, problems = rules_in_force(db), alerts.problems(db, state.settings)
     problems.pop("approved rules", None)  # shown with a button instead
@@ -49,7 +49,7 @@ def show_home(request: Request):
             f"SELECT w.id, w.created_at, count(*) AS n {OPEN} AND {WAITING} "
             "GROUP BY w.id ORDER BY w.created_at DESC LIMIT 5"
         ),
-        latest=latest(db),
+        latest=latest(db, state.pictures),
         active=db.all(
             "SELECT r.id, r.status, a.username, count(*) AS units, "
             "count(*) FILTER (WHERE j.status IN ('done', 'failed')) AS ended "
@@ -65,8 +65,10 @@ def show_home(request: Request):
     )
 
 
-def latest(db) -> dict | None:
-    """The newest check of an AI's rules that was not stopped, for the picture at the top of the page."""
+def latest(db, pictures: dict) -> dict | None:
+    """The newest check of an AI's rules that was not stopped, for the picture at the top of the page.
+
+    The tests of a finished check never change, so what was read from them is kept in `pictures`."""
     run = db.one(
         "SELECT * FROM run WHERE status NOT IN ('cancelled', 'failed') AND config->'retest' IS NULL "
         "ORDER BY created_at DESC LIMIT 1"
@@ -75,15 +77,20 @@ def latest(db) -> dict | None:
         return None
     rules = latest_rules(db, run["id"])
     groups = in_groups(rules)
-    return {
+    picture = pictures.get(run["id"]) or {
+        "caught": caught(db, run["id"]),
+        "example": example(db, run["id"]),
+        "beats": beats_of_check(db, run["id"]),
+    }
+    if run["status"] in ("ready", "published"):
+        pictures.clear()
+        pictures[run["id"]] = picture
+    return picture | {
         "run": run,
         "rules": [rule for found in groups.values() for rule in found],
         "groups": groups,
         "tested": len(rules) - len(groups["untested"]),
-        "caught": caught(db, run["id"]),
         "left": sum(len(groups[key]) for key in TO_DECIDE),
-        "example": example(db, run["id"]),
-        "beats": beats_of_check(db, run["id"]),
     }
 
 
@@ -118,7 +125,8 @@ def example(db, run_id) -> dict | None:
 @router.get("/guide")
 def show_guide(request: Request):
     """How it works. Open to everybody, also before signing in."""
-    return page(request, "guide.html", title="How it works")
+    show = page if request.state.user else same_for_all
+    return show(request, "guide.html", title="How it works")
 
 
 def unit_rows(request: Request, in_force: list[dict]) -> list[dict]:

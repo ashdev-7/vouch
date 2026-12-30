@@ -1,0 +1,60 @@
+name: Load test
+on:
+  workflow_dispatch:
+  push:
+    paths: ["load/**", ".github/workflows/load.yml"]
+permissions:
+  contents: read
+
+jobs:
+  jmeter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {people: 100, processes: 1}
+          - {people: 1000, processes: 1}
+          - {people: 1000, processes: 3}
+          - {people: 3000, processes: 3}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_USER: vouch, POSTGRES_PASSWORD: ci_only, POSTGRES_DB: load}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U vouch" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://vouch:ci_only@localhost:5432/load
+      HEAP: -Xms1g -Xmx3g
+      JMETER: ./apache-jmeter-5.6.3/bin/jmeter
+      # From https://downloads.apache.org/jmeter/binaries/apache-jmeter-5.6.3.tgz.sha512
+      JMETER_SHA512: 5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: {python-version: "3.12"}
+      - run: uv sync --locked --no-install-project
+      - uses: actions/cache@v6
+        with:
+          path: .cache/adempiere
+          key: adempiere-${{ hashFiles('scripts/fetch_adempiere.py') }}
+      - run: uv run --no-sync python scripts/fetch_adempiere.py --postgres
+        env: {GITHUB_TOKEN: "${{ github.token }}"}
+      - name: JMeter
+        run: |
+          curl -sSfL -o jmeter.tgz https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz
+          echo "$JMETER_SHA512  jmeter.tgz" | sha512sum -c - && tar xzf jmeter.tgz
+      # A slow result is something to read, not a reason to keep an update from the site.
+      - name: "${{ matrix.people }} people, ${{ matrix.processes }} processes"
+        continue-on-error: true
+        run: |
+          ulimit -n 65536
+          uv run --no-sync sh load/run.sh ${{ matrix.people }} ${{ matrix.processes }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: load-${{ matrix.people }}-${{ matrix.processes }}
+          path: |
+            evals/results/load-*.json
+            load-*.log

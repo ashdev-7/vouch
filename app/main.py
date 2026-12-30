@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from psycopg import DataError, OperationalError
 from psycopg_pool import PoolTimeout
@@ -16,7 +16,7 @@ from starlette.exceptions import HTTPException
 
 from ai.client import AiClient
 from app import config, logs
-from app.auth import Problem, RateLimit, Sessions, address_of, is_ended, new_session, seed_users
+from app.auth import Problem, RateLimit, Sessions, address_of, new_session, seed_users, user_of
 from app.db import Database
 from app.web import home, impact, imports, login, ops, review, runs, study
 from app.web.pages import page
@@ -37,6 +37,7 @@ HEADERS = {
 }
 MAX_BODY = 2_000_000  # bytes. The largest thing anybody sends is a rules file of 1 MB
 QUIET = ("/static/", "/healthz", "/readyz")
+MAX_AT_ONCE = 100  # more waiting requests than this would only make everybody wait longer
 
 
 def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bool = True) -> FastAPI:
@@ -62,6 +63,7 @@ def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bo
     app.state.settings, app.state.db, app.state.sandboxes = settings, db, sandboxes
     app.state.has_ai = bool(ai_api) or settings.has_ai
     app.state.sessions, app.state.limit = Sessions(settings), RateLimit()
+    app.state.built, app.state.pictures, app.state.at_once = {}, {}, 0
     app.state.github = github or GitHub(settings.github_token, settings.github_repo)
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
     for part in (login, home, runs, imports, impact, review, study, ops):
@@ -82,6 +84,20 @@ def test_database(settings):
 
 
 async def around_request(request: Request, call_next) -> Response:
+    """Count the pages that are being made. Too many at once: say so now, not after half a minute."""
+    state = request.app.state
+    if request.url.path.startswith(QUIET):
+        return await handle(request, call_next)
+    if state.at_once >= MAX_AT_ONCE:
+        return PlainTextResponse("Vouch is very busy. Try again in a few seconds", 503, {"Retry-After": "5"})
+    state.at_once += 1
+    try:
+        return await handle(request, call_next)
+    finally:
+        state.at_once -= 1
+
+
+async def handle(request: Request, call_next) -> Response:
     """Request id, session, rate limit, security headers and one log line."""
     request.state.id, start = secrets.token_hex(4), time.perf_counter()
     logs.context.set({"request_id": request.state.id})
@@ -121,16 +137,15 @@ def too_large(request: Request) -> bool:
 async def _load_user(db: Database, session: dict):
     from starlette.concurrency import run_in_threadpool
 
-    if session.get("user") is None or await run_in_threadpool(is_ended, db, session):
-        return None
-    return await run_in_threadpool(db.one, "SELECT id, username, role FROM app_user WHERE id = %s", [session["user"]])
+    return await run_in_threadpool(user_of, db, session) if session.get("user") else None
 
 
 def _finish(response: Response, request: Request, start: float) -> Response:
     for name, value in HEADERS.items():
         response.headers[name] = value
     if request.url.path.startswith("/static/"):
-        response.headers["Cache-Control"] = "no-cache"  # ask if it changed, so that an update shows at once
+        known = "v" in request.query_params or request.url.path.startswith("/static/fonts/")  # see pages.static
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable" if known else "no-cache"
     if request.app.state.settings.public:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
     if not request.url.path.startswith(QUIET):

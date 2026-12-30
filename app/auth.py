@@ -62,8 +62,13 @@ def end_session(db: Database, session: dict) -> None:
     db.run("INSERT INTO ended_session (id) VALUES (%s) ON CONFLICT DO NOTHING", [_session_id(session)])
 
 
-def is_ended(db: Database, session: dict) -> bool:
-    return db.one("SELECT 1 AS yes FROM ended_session WHERE id = %s", [_session_id(session)]) is not None
+def user_of(db: Database, session: dict) -> dict | None:
+    """Who is signed in with this session, or nobody if it was ended."""
+    return db.one(
+        "SELECT id, username, role FROM app_user WHERE id = %s "
+        "AND NOT EXISTS (SELECT 1 FROM ended_session WHERE id = %s)",
+        [session["user"], _session_id(session)],
+    )
 
 
 def new_session(user_id: int | None = None) -> dict:

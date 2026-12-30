@@ -50,3 +50,8 @@ markers = [
   "postgres: needs an empty PostgreSQL database (DATABASE_URL)",
   "source: needs the downloaded ADempiere files",
 ]
+
+[tool.coverage.run]
+branch = true
+relative_files = true
+source = ["ai", "app", "connector", "core", "github", "jobs", "oracle", "postgres"]
