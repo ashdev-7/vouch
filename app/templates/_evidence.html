@@ -1,15 +1,10 @@
-{% macro broken(case, target) %}
-<div class="proof">
-  <p>{% if case.changed %}We tried this case: <strong>{{ case.changed|join(", ") }}</strong>. Everything else was normal.{% else %}It already fails in the normal case.{% endif %}</p>
-  <div class="compare">
-    <div class="said"><span>The rule says {{ target }} is</span><strong>{{ case.expected }}</strong></div>
-    <div class="did"><span>The old program says {{ target }} is</span><strong>{{ case.actual }}</strong></div>
-  </div>
-</div>
-{% endmacro %}
-{% macro when_then(parts) %}
-<dl class="rule">
-  <dt>When</dt><dd>{% if parts.when|length > 1 %}<ul>{% for text in parts.when %}<li>{{ text }}</li>{% endfor %}</ul>{% else %}{{ parts.when[0] if parts.when else "Always" }}{% endif %}</dd>
-  <dt>Then</dt><dd><strong>{{ parts.then }}</strong></dd>
+{% macro versus(case, target) %}
+<dl class="versus">
+  <div class="said"><dt>The rule says {{ target }} is</dt><dd>{{ case.expected }}</dd></div>
+  <div class="did"><dt>The old program says</dt><dd>{{ case.actual }}</dd></div>
 </dl>
+{% endmacro %}
+{% macro broken(case, target) %}
+<p>{% if case.changed %}We tried this case: <strong>{{ case.changed|join(", ") }}</strong>. Everything else was normal.{% else %}It already fails in the normal case.{% endif %}</p>
+{{ versus(case, target) }}
 {% endmacro %}

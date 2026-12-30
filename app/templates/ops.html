@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block main %}
 <h1>System health</h1>
-<p class="lead">For whoever runs Vouch: what it costs, how fast it is, and what went wrong.</p>
-{% for name, message in problems.items() %}<p class="notice">{{ message }}.</p>
+<p class="intro">For whoever runs Vouch: what it costs, how fast it is, and what went wrong.</p>
+{% for name, message in problems.items() %}<p class="saved">{{ message }}.</p>
 {% else %}<p class="quiet">No problems found: failed units, AI errors, spending and the queue are checked every minute.</p>{% endfor %}
 <form class="actions" method="get" action="/ops"><label>Show numbers for
   <select name="run"><option value="">All checks</option>
@@ -15,6 +15,8 @@
   <div><dt>Tests saved by reuse</dt><dd>{{ database.reused ~ "%" if database.reused is not none else "–" }}</dd><dd class="quiet">{{ "{:,}".format(database.uses) }} uses of {{ "{:,}".format(database.attempts) }} results</dd></div>
   <div><dt>Average time of a test</dt><dd>{{ database.average_ms ~ " ms" if database.average_ms is not none else "–" }}</dd></div>
 </dl>
+<h2>Is everything working?</h2>
+<div class="scroll"><table class="dense"><tbody>{% for name, well, text in system %}<tr><th scope="row">{{ name }}</th><td>{{ "OK" if well else "Off" }}</td><td>{{ text }}</td></tr>{% endfor %}</tbody></table></div>
 <h2>AI use</h2>
 {% if calls %}
 <div class="scroll"><table class="tight">

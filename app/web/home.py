@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, Request
 
 from app.auth import current_user
 from app.web.pages import page
-from app.web.plain import in_groups, steps_of
+from app.web.plain import TO_DECIDE, in_groups
+from app.web.review import label_of, shown_cases
 from app.web.runs import caught, latest_rules
 from core.harness import harnesses
 from jobs import alerts
@@ -56,24 +57,46 @@ def show_home(request: Request, user: dict = Depends(current_user)):
             "WHERE g.resolution IS NULL AND w.status IN ('ready', 'published') "
             "GROUP BY g.run_id ORDER BY g.run_id LIMIT 5"
         ),
-        spent=db.one(
-            "SELECT coalesce(sum(cost_usd), 0) AS total, "
-            "coalesce(sum(cost_usd) FILTER (WHERE created_at > now() - interval '1 day'), 0) AS day FROM ai_call"
-        ),
-        settings=state.settings,
-        system=system(request, units),
-        events=db.all("SELECT * FROM audit_event ORDER BY id DESC LIMIT 8"),
         key=secrets.token_hex(16),
     )
 
 
 def latest(db) -> dict | None:
-    """The newest check that was not stopped, with its four steps, for the top of the page."""
-    run = db.one("SELECT * FROM run WHERE status NOT IN ('cancelled', 'failed') ORDER BY created_at DESC LIMIT 1")
+    """The newest check of an AI's rules that was not stopped, for the picture at the top of the page."""
+    run = db.one(
+        "SELECT * FROM run WHERE status NOT IN ('cancelled', 'failed') AND config->'retest' IS NULL "
+        "ORDER BY created_at DESC LIMIT 1"
+    )
     if run is None:
         return None
-    groups = in_groups(latest_rules(db, run["id"]))
-    return {"run": run, "steps": steps_of(run, groups, caught(db, run["id"]))}
+    rules = latest_rules(db, run["id"])
+    groups = in_groups(rules)
+    return {
+        "run": run,
+        "rules": [rule for found in groups.values() for rule in found],
+        "groups": groups,
+        "tested": len(rules) - len(groups["untested"]),
+        "caught": caught(db, run["id"]),
+        "left": sum(len(groups[key]) for key in TO_DECIDE),
+        "example": example(db, run["id"]),
+    }
+
+
+def example(db, run_id) -> dict | None:
+    """The mistake that is easiest to understand: the one where the fewest things differ from a normal case."""
+    broken = db.all(
+        "SELECT r.*, u.name AS unit FROM rule r JOIN code_unit u ON u.id = r.unit_id WHERE r.run_id = %s "
+        "AND EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id) ORDER BY u.id DESC, r.created_at",
+        [run_id],
+    )
+    found = []
+    for rule in broken:
+        harness = harnesses()[rule["unit"]]
+        if cases := shown_cases(db, rule, harness):
+            fixed = db.one("SELECT id FROM rule WHERE parent_id = %s", [rule["id"]])["id"]
+            about, target = harness.description, label_of(rule["target"], harness)
+            found.append(cases[0] | {"about": about, "target": target, "rule": fixed})
+    return min(found, key=lambda case: (len(case["changed"]), len(" ".join(case["changed"]))), default=None)
 
 
 @router.get("/guide")

@@ -7,7 +7,8 @@ from tests.test_impact import approved, copy_of, retest  # noqa: F401
 
 
 def tiles(page: str) -> dict[str, int]:
-    return {name: int(n) for name, n in re.findall(r"<dt>([^<]+)</dt><dd>(\d+)", page)}
+    found = page.split('<dl class="tiles">')[1].split("</dl>")[0]
+    return {name: int(n) for name, n in re.findall(r"<dt>([^<]+)</dt><dd>(\d+)", found)}
 
 
 def test_an_empty_site_says_that_nothing_is_waiting(site):  # noqa: F811
@@ -35,6 +36,16 @@ def test_the_numbers_follow_the_decisions(finished):  # noqa: F811
     after = tiles(approver.get("/").text)
     assert (after["Waiting for your decision"], after["Approved rules"]) == (1, 1)
     assert "1 to decide" in approver.get(f"{address}/review").text  # the two pages must agree
+
+
+def test_the_top_of_the_page_shows_every_rule_and_a_real_mistake(finished):  # noqa: F811
+    site, address = finished  # noqa: F811
+    page = site.browser("approver").get("/").text
+    top = page.split("<figure>")[1].split("</figure>")[0]
+    assert len(re.findall(r'<a class="q ', top)) == 5  # one square for each rule, in its last version
+    assert "The AI got 1 of 2 rules wrong" in page and "One mistake it made" in page
+    fixed = site.db.one("SELECT id FROM rule WHERE origin = 'ai_repair'")["id"]
+    assert f'{address}/review?rule={fixed}">See the evidence' in page
 
 
 def test_all_rules_that_are_out_of_date_are_tested_again_from_the_dashboard(approved):  # noqa: F811

@@ -1,28 +1,30 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, badge %}
+{% from "_icons.html" import icon, result, squares %}
 {% from "_code.html" import code as show_code %}
-{% from "_evidence.html" import broken, when_then %}
+{% from "_evidence.html" import broken %}
 {% block main %}
-<nav class="crumbs" aria-label="Where you are"><a href="/runs">Checks</a> {{ icon("next") }} <a href="/runs/{{ run.id }}">{{ run.created_at|when }}</a> {{ icon("next") }} <span>Rule {{ place }} of {{ total }}</span>
-  <span class="pager"><span>{{ left }} to decide</span>{% if previous %}<a href="?rule={{ previous }}">Previous</a>{% endif %}{% if next %}<a href="?rule={{ next }}">Next</a>{% endif %}</span></nav>
-{% if saved in ("approved", "rejected") %}<p class="notice good" role="status">{{ icon("good") }} {{ words[saved] }} and saved. Here is the next rule. Done for now? <a href="/runs/{{ run.id }}">Go back to the check</a> to publish.</p>{% endif %}
+<nav class="crumbs" aria-label="Where you are"><a href="/runs/{{ run.id }}">Back to the check</a>
+  <span class="pager"><span>Rule {{ place }} of {{ total }}, {{ left }} to decide</span>{% if previous %}<a href="?rule={{ previous }}">Previous</a>{% endif %}{% if next %}<a href="?rule={{ next }}">Next</a>{% endif %}</span></nav>
+<div class="strip">{{ squares(queue, run.id, rule.id) }}</div>
+{% if saved in ("approved", "rejected") %}<p class="saved" role="status">{{ icon("good") }} {{ words[saved] }} and saved. Here is the next rule. Done for now? <a href="/runs/{{ run.id }}">Go back to the check</a> to publish.</p>{% endif %}
 
-<p class="kicker">{{ badge(rule) }} {{ about }} <code>{{ unit.name }}</code></p>
-<h1>{{ rule.title }}</h1>
-<p class="small quiet">This title is in the AI's own words, not checked. {% if rule.tries %}What we tested is below.{% endif %}</p>
-<div class="review">
+<div class="beside">
 <article>
-  {% if approved_before %}<p class="notice">Approved before by {{ approved_before.username }}, {{ approved_before.decided_at|when }}: {{ approved_before.reason }}.
+  <header class="statement">
+    <p>{{ result(rule) }} <span>{{ about }}</span> <code>{{ unit.name }}</code></p>
+    {% if parts %}
+    {% if parts.when %}<div class="when"><b>When</b><ul>{% for text in parts.when %}<li>{{ text }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="when then"><b>{{ "Then" if parts.when else "Always" }}</b><h1{% if parts.then|length > 70 %} class="long"{% endif %}>{{ parts.then }}</h1></div>
+    {% else %}<h1 class="long">{{ rule.title if rule.status == "cannot_test" else rule.sentence }}</h1>{% endif %}
+    <p class="small quiet">{% if parts %}In the AI's own words, not checked: {{ rule.title }}{% elif rule.status == "cannot_test" %}These are the AI's own words, not checked. They could not be turned into something that we can test.{% endif %}
+      {% if rule.origin == "ai_gap" %}The AI added this rule later, for results that no other rule explained.{% endif %}</p>
+  </header>
+
+  {% if approved_before %}<p class="saved">Approved before by {{ approved_before.username }}, {{ approved_before.decided_at|when }}: {{ approved_before.reason }}.
     This is the same rule, tested again on the code as it is now, with new inputs.</p>{% endif %}
 
-  <section class="card"><h2>The rule</h2>
-    {% if rule.status == "cannot_test" and not rule.tries %}<p>There is only the title above. It could not be turned into something that we can test.</p>
-    {% elif parts %}{{ when_then(parts) }}{% else %}<p class="quote">{{ rule.sentence }}</p>{% endif %}
-    {% if rule.origin == "ai_gap" %}<p class="small quiet">The AI added this rule later, for results that no other rule explained.</p>{% endif %}
-  </section>
-
   {% if claim %}
-  <section class="card"><h2>What {{ claim.tool }} wrote</h2>
+  <section><h2>What {{ claim.tool }} wrote</h2>
     <p><strong>{{ claim.name }}</strong></p><p class="wording">{{ claim.wording }}</p>
     <p class="quiet">Its own confidence: {{ claim.their_confidence }}. It cites lines {{ claim.line_start }} to {{ claim.line_end }}.</p>
     {% if rule.status == "broken" %}<p>Either this wording is wrong, or the rule above does not say the same. Compare them.</p>{% endif %}
@@ -30,7 +32,7 @@
   {% endif %}
 
   {% if first and first_cases %}
-  <section class="card"><h2>{{ "The original did not pass" if claim else "The first version was wrong" }}</h2>
+  <section><h2>{{ "The original did not pass" if claim else "The first version was wrong" }}</h2>
     {{ broken(first_cases[0], first_target) }}
     <p>The AI saw this result and corrected the rule. Vouch then tested the new version from the start.</p>
     <details><summary>{{ "Show what we tested for the original" if claim else "Show the first version" }}</summary><p>{{ first.sentence }}</p></details>
@@ -38,24 +40,23 @@
   {% endif %}
 
   {% if rule.tries or cases or rule.verdict_why %}
-  <section class="card"><h2>What our tests showed</h2>
+  <section><h2>What our tests showed</h2>
     {% if cases %}{{ broken(cases[0], target) }}
-    {% elif rule.tries %}<p class="result">{{ icon("good") }} <span><strong>No mismatch in {{ rule.applicable }} tests.</strong> We ran up to {{ rule.tries }} made-up cases. The rule applies to {{ rule.applicable }} of them, and the old program agreed every time.</span></p>
-    <p class="small quiet">This does not prove that the rule is right. {% if rule.status == "weak" %}Few cases match this rule, so passing them says little.{% endif %}</p>
-    {% else %}<ul class="why">{% for reason in rule.verdict_why %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+    {% elif rule.tries %}<div class="score"><b>{{ rule.applicable }}</b><p><strong>No mismatch in {{ rule.applicable }} tests.</strong> We made up to {{ rule.tries }} cases. This rule applies to {{ rule.applicable }} of them, and the old program agreed every time. This does not prove that the rule is right.{% if rule.status == "weak" %} Few cases match this rule, so passing them says little.{% endif %}</p></div>
+    {% else %}<ul>{% for reason in rule.verdict_why %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
   </section>
   {% endif %}
 
   {% if rule.tries and not cases and (rule.not_tested or rule.scope) %}
-  <section class="card {{ "warn" if rule.not_tested }}"><h2>What was not tested</h2>
+  <section class="{{ "gapbox" if rule.not_tested }}"><h2>What was not tested</h2>
     {% if rule.not_tested %}<p>The rule could still be wrong in these situations:</p>
     <ul>{% for text in rule.not_tested %}<li>{{ text }}</li>{% endfor %}</ul>{% endif %}
-    {% if rule.scope %}<p class="small">{{ "Also good to know:" if rule.not_tested else "We know of nothing important that was left out. Good to know:" }}</p><ul class="small">{% for text in rule.scope %}<li>{{ text }}</li>{% endfor %}</ul>{% endif %}
+    {% if rule.scope %}<p>{{ "Also good to know:" if rule.not_tested else "We know of nothing important that was left out. Good to know:" }}</p><ul>{% for text in rule.scope %}<li>{{ text }}</li>{% endfor %}</ul>{% endif %}
   </section>
   {% endif %}
 
-  {% if code|selectattr("near")|list %}<section class="card"><h2>The old code it comes from</h2>
-    <p class="small quiet">The highlighted lines are the ones the AI named as its source.</p>{{ show_code(code) }}</section>{% endif %}
+  {% if code|selectattr("near")|list %}<section><h2>The old code it comes from</h2>
+    <p>The AI named the highlighted lines as its source.</p>{{ show_code(code) }}</section>{% endif %}
 
   {% if steps %}
   <details>
@@ -73,7 +74,7 @@
       <dt>Sentence</dt><dd>{{ rule.sentence }}</dd>
       <dt>When</dt><dd><code>{{ rule.when_expr or "–" }}</code></dd>
       <dt>Expect</dt><dd><code>{{ rule.target or "–" }} = {{ rule.expect_expr or "–" }}</code></dd>
-      {% if rule.verdict %}<dt>Verdict</dt><dd>{{ words[rule.verdict] }}{% if rule.verdict_why %}<ul class="why">{% for reason in rule.verdict_why %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}</dd>{% endif %}
+      {% if rule.verdict %}<dt>Verdict</dt><dd>{{ words[rule.verdict] }}{% if rule.verdict_why %}<ul>{% for reason in rule.verdict_why %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}</dd>{% endif %}
     </dl>
     {% if rule.domain %}<h3>The values we tried</h3>
     <dl class="check">{% for name, tried in rule.domain.items() %}<dt>{{ name }}</dt><dd>{{ tried }}</dd>{% endfor %}</dl>{% endif %}
@@ -81,16 +82,16 @@
     {% for case in cases %}<p class="small">On {{ case.today }}: {% for name, value in case.input.items() %}{{ name }} {{ value }}{{ ", " if not loop.last }}{% endfor %}.
       Expected {{ case.expected }}, got {{ case.actual }}.</p>{% endfor %}{% endif %}
     {% if earlier %}<h3>Earlier versions</h3>
-    <ul>{% for old in earlier %}<li><span class="tag {{ old.status }}">{{ words[old.status] }}</span> {{ old.sentence }}</li>{% endfor %}</ul>{% endif %}
+    <ul>{% for old in earlier %}<li>{{ words[old.status] }}: {{ old.sentence }}</li>{% endfor %}</ul>{% endif %}
     <h3>All of {{ unit.name }}</h3>
     <p class="small">{{ unit.source_path }}, commit {{ unit.commit_sha[:8] }}</p>
     {{ show_code(code, all=true) }}
   </details>
 </article>
 
-<aside class="card decide">
+<aside class="act">
   {% if decision %}
-  <h2>{{ words[decision.outcome] }}</h2><p>By {{ decision.username }}, {{ decision.decided_at|when }}</p><p class="quote">{{ decision.reason }}</p>
+  <h2>{{ words[decision.outcome] }}</h2><p>{{ decision.username }}, {{ decision.decided_at|when }}</p><p>“{{ decision.reason }}”</p>
   {% elif closed %}<h2>Closed</h2><p>{{ closed }}.</p>
   {% elif user.role != "approver" %}<h2>Your decision</h2><p>Only an approver can decide. You are signed in as {{ user.username }}.</p>
   {% elif blocked %}
@@ -102,19 +103,17 @@
     <label>Reason <textarea name="reason" rows="2" minlength="5" maxlength="2000" required></textarea></label>
     <button name="outcome" value="rejected" class="plain">Reject</button></form></details>
   {% else %}
-  <h2>Your decision</h2>
-  <ol><li>Does the rule say the same as the highlighted code?</li>
-    <li>Is it fine that {{ "some situations were" if rule.not_tested else "only made-up cases were" }} {{ "not tested" if rule.not_tested else "tested" }}?</li></ol>
+  <h2>Is this rule right?</h2>
+  <p>Compare it with the highlighted code{{ ", and think about what was not tested" if rule.not_tested }}.</p>
   <form method="post" action="/rules/{{ rule.id }}/decision" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
-    <label>Why? <span class="small quiet">One sentence: what did you check?</span><textarea name="reason" rows="3" minlength="5" maxlength="2000" required></textarea></label>
+    <label>What did you check?<textarea name="reason" rows="3" minlength="5" maxlength="2000" required placeholder="One sentence is enough"></textarea></label>
     {% for key, text in same.items() %}<label class="tick"><input type="checkbox" name="same" value="{{ key }}"> {{ text }}</label>{% endfor %}
-    {% if tick %}<label class="tick"><input type="checkbox" name="checked" value="yes"> {{ tick }}</label>
-    <p class="small quiet">Tick {{ "every box" if same else "the box" }} to approve. You can reject without it.</p>{% endif %}
-    <div class="two"><button name="outcome" value="approved" class="yes">Approve</button>
-      <button name="outcome" value="rejected" class="no">Reject</button></div>
+    {% if tick %}<label class="tick"><input type="checkbox" name="checked" value="yes"> <span>{{ tick }} <small>(needed to approve)</small></span></label>{% endif %}
+    <button name="outcome" value="approved">Approve</button>
+    <button name="outcome" value="rejected" class="plain">Reject</button>
   </form>
-  {% if next %}<p class="small">Not sure? <a href="?rule={{ next }}">Skip it</a>. Nothing is lost.</p>{% endif %}
+  {% if next %}<p>Not sure? <a href="?rule={{ next }}">Skip it</a></p>{% endif %}
   {% endif %}
 </aside>
 </div>

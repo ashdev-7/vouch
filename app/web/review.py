@@ -90,6 +90,7 @@ def show_review(
         rule=current,
         place=place + 1,
         total=len(ids),
+        queue=queue,
         left=len(open_rules),
         previous=ids[place - 1] if place else None,
         next=ids[place + 1] if place + 1 < len(ids) else None,

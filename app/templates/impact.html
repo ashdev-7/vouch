@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block main %}
-{% if chosen %}<nav class="crumbs" aria-label="Where you are"><a href="/impact">What if code changes?</a> › <span>{{ chosen.name }}</span></nav>{% endif %}
+{% if chosen %}<nav class="crumbs" aria-label="Where you are"><a href="/impact">What if code changes?</a> / <span>{{ chosen.name }}</span></nav>{% endif %}
 <h1>{{ "If " ~ chosen.name ~ " changes" if chosen else "What if code changes?" }}</h1>
-{% if not chosen %}<p class="lead">Functions use each other. Change one, and others can start to give different results. Choose the one you plan to change, and see what to test again.</p>{% endif %}
+{% if not chosen %}<p class="intro">Functions use each other. Change one, and others can start to give different results. Choose the one you plan to change, and see what to test again.</p>{% endif %}
 <form class="actions" method="get" action="/impact"><label>I want to change
   <select name="part" required><option value="">Choose one</option>
   {% for group, names in groups.items() %}<optgroup label="{{ group }}">
@@ -11,7 +11,7 @@
 
 {% if not chosen %}
 <p class="quiet">This comes from {{ files }} source files with {{ links }} links between functions, views (saved queries) and tables.</p>
-{% if out_of_date %}<p class="notice"><strong>{{ out_of_date }} approved rule{{ "s are" if out_of_date != 1 else " is" }} out of date</strong>,
+{% if out_of_date %}<p class="saved"><strong>{{ out_of_date }} approved rule{{ "s are" if out_of_date != 1 else " is" }} out of date</strong>,
   because the code changed after the approval, or the rule broke when it was tested again.</p>{% endif %}
 <h2>Change these with the most care</h2>
 <div class="scroll"><table>
@@ -26,7 +26,7 @@
 <p><strong>{{ reached|length }}</strong> other {{ "parts" if reached|length != 1 else "part" }} of the program can give different results.
   Vouch can test {{ tested|length }} of them.
   {% if rules %}{{ rules|length }} approved rule{{ "s depend" if rules|length != 1 else " depends" }} on it.{% endif %}</p>
-<div class="scroll card">
+<div class="scroll">
 <svg class="map" width="{{ picture.width }}" height="{{ picture.height }}" viewBox="0 0 {{ picture.width }} {{ picture.height }}" role="group" aria-label="What depends on {{ chosen.name }}. The table below says the same.">
   {% for x1, y1, x2, y2 in picture.lines %}<path d="M{{ x1 }} {{ y1 }} C{{ x1 + 30 }} {{ y1 }} {{ x2 - 30 }} {{ y2 }} {{ x2 }} {{ y2 }}"/>{% endfor %}
   {% for box in picture.boxes %}<a href="/impact?part={{ box.part.name }}" class="{{ "chosen" if box.part.name == chosen.name else "tested" if box.part.tested }}">
@@ -38,12 +38,12 @@
 
 {% if rules %}
 <h2>Approved rules to test again</h2>
-{% if out_of_date %}<p class="notice"><strong>{{ out_of_date }} of them {{ "are" if out_of_date != 1 else "is" }} out of date</strong>: the code changed after the approval, or the rule broke when it was tested again.</p>{% endif %}
+{% if out_of_date %}<p class="saved"><strong>{{ out_of_date }} of them {{ "are" if out_of_date != 1 else "is" }} out of date</strong>: the code changed after the approval, or the rule broke when it was tested again.</p>{% endif %}
 <div class="scroll"><table>
   <thead><tr><th>Rule</th><th>Function</th><th>Approval</th><th>Last test</th></tr></thead>
   <tbody>{% for rule in rules %}<tr>
     <td><a href="/runs/{{ rule.run_id }}/review?rule={{ rule.id }}">{{ rule.sentence }}</a></td><td>{{ rule.unit }}</td>
-    <td><span class="tag {{ rule.status }}">{{ words[rule.status] }}</span><p class="small quiet">{{ rule.username }}, {{ rule.decided_at|when }}</p></td>
+    <td>{{ words[rule.status] }}<p class="small quiet">{{ rule.username }}, {{ rule.decided_at|when }}</p></td>
     <td>{% if rule.last_run %}<a href="/runs/{{ rule.last_run }}/review?rule={{ rule.last_id }}">{{ words[rule.last_status] }}</a>{% else %}Never{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
@@ -53,7 +53,7 @@
   <button {{ "disabled" if not can_test }}>Test these rules again</button>
   <span class="quiet">{{ "With new inputs and without AI, so it costs nothing" if can_test else "The test database cannot be used at the moment" }}</span>
 </form>
-{% elif chosen.tested or tested %}<p class="notice">No approved rule depends on this yet. Approve rules in a check, and they appear here.</p>{% endif %}
+{% elif chosen.tested or tested %}<p class="saved">No approved rule depends on this yet. Approve rules in a check, and they appear here.</p>{% endif %}
 
 {% if reached %}
 <h2>Why each one is affected</h2>

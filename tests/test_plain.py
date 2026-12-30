@@ -20,7 +20,7 @@ def test_a_rule_is_shown_as_when_and_then_without_losing_a_condition():
     rule = written("currencyRound", "amount is not null and (costing is null or costing != 'Y')", "result", "amount")
     parts = parts_of(rule, harness)
     assert parts["when"] == ["amount is not empty", "costing flag is empty or costing flag is not “Y”"]
-    assert parts["then"] == "The rounded amount is amount."
+    assert parts["then"] == "The rounded amount is the same as the amount."
     assert parts_of(written("currencyRound", "true", "error", "null"), harness) == {
         "when": [],
         "then": "The program finishes without an error.",

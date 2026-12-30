@@ -45,6 +45,13 @@ def show_runs(request: Request, user: dict = Depends(current_user)):
         " AND NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = x.id)) AS rules "
         "FROM run r JOIN app_user a ON a.id = r.started_by ORDER BY r.created_at DESC LIMIT 20"
     )
+    results = db.all(
+        "SELECT r.run_id, r.status, r.verdict FROM rule r WHERE r.run_id = ANY(%s) "
+        "AND NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id)",
+        [[run["id"] for run in past]],
+    )
+    for run in past:
+        run["groups"] = in_groups([rule for rule in results if rule["run_id"] == run["id"]])
     return page(
         request,
         "runs.html",

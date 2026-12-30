@@ -1,10 +1,9 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, badge, steps as show_steps %}
+{% from "_icons.html" import icon, squares, key as legend, result, steps as show_steps %}
 {% block main %}
-<nav class="crumbs" aria-label="Where you are"><a href="/runs">Checks</a> {{ icon("next") }} <span>{{ run.created_at|when }}</span></nav>
+<nav class="crumbs" aria-label="Where you are"><a href="/runs">Checks</a> / <span>{{ run.created_at|when }}</span></nav>
 <h1>{{ "New test of approved rules" if "retest" in run.config else "Check of " ~ jobs|length ~ " function" ~ ("" if jobs|length == 1 else "s") }}</h1>
-<p><span class="tag {{ run.status }}">{{ words[run.status] }}</span> <span class="quiet">Started by {{ run.username }}, {{ run.created_at|when }}.{% if run.config.tested_on %} Tested on {{ run.config.tested_on }}.{% endif %}</span>
-  {% if run.error %}<span class="reason">{{ run.error }}</span>{% endif %}</p>
+<p class="quiet">{{ words[run.status] }}. Started by {{ run.username }}, {{ run.created_at|when }}.{% if run.config.tested_on %} Tested on {{ run.config.tested_on }}.{% endif %}{% if run.error %} <span class="reason">{{ run.error }}</span>{% endif %}</p>
 {% if "retest" in run.config %}<p>Approved rules, tested again {% if run.config.retest %}for <a href="/impact?part={{ run.config.retest }}">{{ run.config.retest }}</a> and all code that depends on it{% else %}because they were out of date{% endif %}. No AI was used.</p>
 {% else %}{{ show_steps(steps) }}{% endif %}
 {% if run.config.source %}
@@ -19,46 +18,45 @@
 <form method="post" action="/runs/{{ run.id }}/cancel"><input type="hidden" name="csrf_token" value="{{ csrf }}">
   <button class="plain">Cancel this check</button></form>
 {% else %}
-<div class="next-steps">
-  <section class="card"><h2>Decide on the rules</h2>
-    {% if left %}<p><strong>{{ left }}</strong> rule{{ "" if left == 1 else "s" }} passed and wait{{ "s" if left == 1 }} for you. You don't have to do all of them.</p>
-    <a class="button" href="/runs/{{ run.id }}/review">Review rules</a>
-    {% elif show %}<p>Nothing is waiting for a decision.</p><a class="button plain" href="#rules">Look through the rules</a>
-    {% else %}<p>No rules were found in this check.</p>{% endif %}</section>
-  <section class="card"><h2>Share what you approved</h2>
-    {% if run.pr_url %}<p>The approved rules are in a pull request, where your team can read and discuss them.</p>
-      <a class="button" href="{{ run.pr_url }}">Open the pull request</a>
-      {% if late %}<p class="reason">{{ late }} approved after the pull request was opened, so not in it. To publish {{ "it" if late == 1 else "them" }}, <a href="/impact">test again</a> and publish the new check.</p>{% endif %}
-    {% elif run.status == "ready" %}
-    <p>Sends the approved rules, with their evidence, to your team's GitHub as one pull request. Approve everything you want in it first.</p>
-    <form method="post" action="/runs/{{ run.id }}/publish"><input type="hidden" name="csrf_token" value="{{ csrf }}">
-      <button {{ "disabled" if not counts.approved }}>Publish {{ counts.approved or "" }} approved to GitHub</button>
-      {% if not counts.approved %}<p class="small quiet">Approve at least one rule first.</p>{% endif %}</form>
-    {% else %}<p>This check was stopped, so there is nothing to publish.</p>{% endif %}</section>
+<div class="beside">
+<section id="rules">
+  {% if show %}
+  {{ legend(groups, run.id, show) }}
+  <p>{{ group_names[show][2] }}</p>
+  {% for unit in groups[show]|groupby("unit") %}
+  <h3>{{ about.get(unit.grouper, unit.grouper) }} <code>{{ unit.grouper }}</code></h3>
+  <ul class="rules">{% for rule in unit.list %}
+    <li><a href="/runs/{{ run.id }}/review?rule={{ rule.id }}"><i class="q {{ show }}"></i><span>{{ rule.title }}</span>{% if rule.origin == "ai_repair" %}<em>AI got it wrong first</em>{% elif show == "decided" %}<em>{{ words[rule.status] }}</em>{% endif %}</a></li>{% endfor %}
+  </ul>{% endfor %}
+  <p class="small quiet">These titles are the AI's own words. Open a rule to see exactly what was tested.</p>
+  {% else %}<p>No rules were found in this check.</p>{% endif %}
+</section>
+<aside class="act">
+  <h2>{{ "Decide" if left else "Nothing left to decide" }}</h2>
+  {% if left %}<p><b>{{ left }}</b> rule{{ "" if left == 1 else "s" }} passed and wait{{ "s" if left == 1 }} for you. You don't have to do all of them.</p>
+  <a class="button" href="/runs/{{ run.id }}/review">Start deciding {{ icon("next") }}</a>{% endif %}
+  <h2>Publish</h2>
+  {% if run.pr_url %}<p>The approved rules are in a pull request, where your team can read and discuss them.</p>
+    <a class="button" href="{{ run.pr_url }}">Open the pull request</a>
+    {% if late %}<p class="reason">{{ late }} approved after the pull request was opened, so not in it. To publish {{ "it" if late == 1 else "them" }}, <a href="/impact">test again</a> and publish the new check.</p>{% endif %}
+  {% elif run.status == "ready" %}
+  <p>Sends what you approved, with the evidence, to your team's GitHub. It goes as one pull request, so approve everything you want in it first.</p>
+  <form method="post" action="/runs/{{ run.id }}/publish"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button {{ "disabled" if not counts.approved }}>{% if counts.approved %}Publish {{ counts.approved }} approved to GitHub{% else %}Nothing approved yet{% endif %}</button></form>
+  {% else %}<p>This check was stopped, so there is nothing to publish.</p>{% endif %}
+</aside>
 </div>
-
-{% if show %}
-<h2 id="rules">The rules</h2>
-<nav class="tabs" aria-label="Rules by result">{% for key, found in groups.items() if found %}
-  <a class="{{ group_names[key][1] }}" href="?show={{ key }}#rules"{% if key == show %} aria-current="true"{% endif %}>{{ group_names[key][0] }} <b>{{ found|length }}</b></a>{% endfor %}</nav>
-<p class="quiet">{{ group_names[show][2] }}</p>
-<ul class="rules">{% for rule in groups[show] %}
-  <li><a href="/runs/{{ run.id }}/review?rule={{ rule.id }}"><span><strong>{{ rule.title }}</strong>
-    <span class="small quiet">{{ about.get(rule.unit, "") }} · <code>{{ rule.unit }}</code></span></span>
-    <span class="tags">{% if rule.origin == "ai_repair" %}<span class="tag info">AI got it wrong first</span>{% endif %}{{ badge(rule) }}{{ icon("next") }}</span></a></li>{% endfor %}
-</ul>
-<p class="small quiet">The titles are the AI's own words. Open a rule to see exactly what was tested.</p>
-{% endif %}
-<details><summary>Show each function and the AI cost</summary>{% include "_progress.html" %}</details>
+<details><summary>Each function and the AI cost</summary>{% include "_progress.html" %}</details>
 {% endif %}
 
 {% if not active and "retest" not in run.config %}
+<section>
 <h2 id="gaps">Behaviour that no rule explains</h2>
 {% if gaps %}
 <p>The old program gave these results in our tests, and no rule that passed says why. The AI may have missed a rule here.</p>
 <ul class="gaps">
 {% for gap in gaps %}
-  <li class="card"><p><strong>{{ about.get(gap.name, gap.name) }}</strong> <code>{{ gap.name }}</code> <span class="quiet">{{ gap.cases }} similar case{{ "s" if gap.cases != 1 }}</span></p>
+  <li><p><strong>{{ about.get(gap.name, gap.name) }}</strong> <code>{{ gap.name }}</code> <span class="quiet">{{ gap.cases }} similar case{{ "s" if gap.cases != 1 }}</span></p>
     <p>{{ gap.description }}</p>
     {% if gap.resolution %}<p class="quiet">Marked as {{ gap.resolution }}</p>
     {% elif user.role == "approver" %}
@@ -69,5 +67,6 @@
 {% endfor %}
 </ul>
 {% else %}<p>None found.</p>{% endif %}
+</section>
 {% endif %}
 {% endblock %}

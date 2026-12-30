@@ -2,7 +2,7 @@
 {% from "_icons.html" import steps %}
 {% block main %}
 <h1>How it works</h1>
-<p class="lead">Vouch answers one question: <strong>is what the AI says about this old code really true?</strong></p>
+<p class="intro">Vouch answers one question: <strong>is what the AI says about this old code really true?</strong></p>
 
 <h2>The four steps</h2>
 {{ steps([
@@ -13,21 +13,22 @@
 ]) }}
 
 <h2>An example</h2>
-<div class="card">
+<div>
   <p>The old code works out how much of a payment is still free to use. The AI wrote this rule:</p>
-  <p class="quote">A payment of 500 that has not been used yet has 500 available.</p>
+  <blockquote>A payment of 500 that has not been used yet has 500 available.</blockquote>
   <p>That sounds right. Then Vouch ran the old program with many different payments, and one of them did not agree:</p>
-  <div class="compare">
-    <div class="said"><span>The rule says</span><strong>500.00</strong></div>
-    <div class="did"><span>The old program says</span><strong>−500.00</strong></div>
-  </div>
+  <dl class="versus">
+    <div class="said"><dt>The rule says</dt><dd>500.00</dd></div>
+    <div class="did"><dt>The old program says</dt><dd>−500.00</dd></div>
+  </dl>
   <p>The payment was not a receipt, so it was money going out. The AI had missed that. It got the counterexample, corrected
     the rule, and Vouch tested the new version. <a href="https://github.com/ashdev-7/vouch/blob/main/evals/AI_RUN.md">All mistakes from this check</a></p>
 </div>
 
-<h2>What the results mean</h2>
+<h2>What the colours mean</h2>
+<p>On every page, one square is one rule.</p>
 <dl class="meanings">
-  {% for key, (name, tone, hint) in group_names.items() if key != "decided" %}<div class="card"><dt><span class="tag {{ tone }}">{{ name }}</span></dt><dd>{{ hint }}</dd></div>{% endfor %}
+  {% for key, (name, tone, hint) in group_names.items() if key != "decided" %}<div><dt><i class="q {{ key }}"></i>{{ name }}</dt><dd>{{ hint }}</dd></div>{% endfor %}
 </dl>
 <p>Passing is not proof. It means that we looked for a mistake and did not find one. That is why a person has the last word.</p>
 
@@ -40,7 +41,7 @@
 </ol>
 
 <h2>Words you will see</h2>
-<dl class="check card">
+<dl class="check">
   <dt>Old program</dt><dd>The existing code that a company relies on and wants to understand or replace</dd>
   <dt>Function</dt><dd>One small piece of that program with one job, such as “round an amount”</dd>
   <dt>Rule</dt><dd>One sentence about what a function does</dd>

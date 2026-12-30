@@ -65,6 +65,10 @@ def parts_of(rule: dict, harness: Harness) -> dict | None:
     if not rule["sentence"].startswith(start):  # written by an older version, so show the sentence as it was approved
         return None
     then = rule["sentence"].removeprefix(start)
+    if (
+        rule["expect_expr"].isidentifier() and rule["expect_expr"] in harness.variables
+    ):  # not "the rounded amount is amount"
+        then = then.replace(" is ", " is the same as the ", 1)
     return {"when": when, "then": then[0].upper() + then[1:]}
 
 

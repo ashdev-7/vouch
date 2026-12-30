@@ -4,9 +4,9 @@
 {% block main %}
 <p class="quiet">Rule {{ place }} of {{ total }}</p>
 <article>
-  <h1 class="sentence">{{ item.sentence }}</h1>
+  <h1 class="long">{{ item.sentence }}</h1>
   {% if arm == "vouch" %}
-  <p><span class="tag {{ item.status }}">{{ words[item.status] }}</span></p>
+  <p><strong>{{ words[item.status] }}</strong></p>
   {% if item.case %}{{ broken(item.case, item.target) }}
   {% else %}<p>No break found in <strong>{{ item.applicable }}</strong> matching inputs, out of {{ item.tries }} tried. This does not prove that the rule is right.</p>{% endif %}
   {% if item.not_tested %}<p>Not tested, so the rule could still be wrong here:</p>

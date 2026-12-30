@@ -109,6 +109,7 @@ One line each, newest last.
 | 30 Dec | A stored currency can only be one that exists (`low` and `high` in four setup files) | A rule was rejected for an invoice in currency -1. The tries this saved found a wrong rule that had been missed |
 | 30 Dec | A saved run is packed (`run.json.gz`) | 1 MB in the repository and not 15 |
 | 30 Dec | One more full run, above the $10 for the project | The developer decided it. The live site needs a run made with today's setup files, and the calls are not billed |
-| 30 Dec | The pages are redesigned, with colour, a side menu and a "How it works" page. This replaces "one accent colour, no decoration" (PRD 16.1) | The developer could not find their way through their own site. Then nobody else can |
+| 30 Dec | The pages are redesigned, with a "How it works" page. Every rule is a square, and its colour is its result. This replaces "one accent colour, no decoration" (PRD 16.1) | The developer could not find their way through their own site. Then nobody else can |
 | 30 Dec | Everyday words on the pages: "check" for a run, "function" for a unit, "passed" for held. The code and the published files keep the exact terms | A new person should not have to learn our words first. The exact verdict is under "Show details for experts" |
 | 30 Dec | Review starts with the rules that have the best evidence, not with the broken ones (PRD 16.3), and only rules that can be approved count as waiting | In the saved run, 58 of 140 "waiting" rules could not be approved. The wrong ones have their own list |
+| 30 Dec | The typeface Hanken Grotesk is in the repository, 34 KB, with its open licence | The pages load nothing from other sites, and system fonts look different on each computer |

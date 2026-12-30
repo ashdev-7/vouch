@@ -12,8 +12,10 @@ from fastapi.responses import Response
 from pydantic import BeforeValidator
 
 from app.auth import current_user
+from app.web.home import system, unit_rows
 from app.web.pages import page
 from jobs import alerts
+from jobs.retest import rules_in_force
 
 router = APIRouter()
 OneRun = Annotated[uuid.UUID | None, BeforeValidator(lambda text: text or None)]  # "All runs" sends an empty value
@@ -45,6 +47,7 @@ def show_ops(request: Request, run: OneRun = None, user: dict = Depends(current_
         "ops.html",
         title="System health",
         run=run,
+        system=system(request, unit_rows(request, rules_in_force(db))),
         calls=db.all(CALLS, only),
         errors=db.all(
             "SELECT status, count(*) AS n FROM ai_call WHERE status <> 'ok' "
