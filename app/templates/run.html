@@ -34,7 +34,10 @@
 <aside class="act card">
   <h2>{{ "Decide" if left else "Nothing left to decide" }}</h2>
   {% if left %}<p><b>{{ left }}</b> rule{{ "" if left == 1 else "s" }} passed and wait{{ "s" if left == 1 }} for you. You don't have to do all of them.</p>
-  <a class="button" href="/runs/{{ run.id }}/review">Start deciding {{ icon("next") }}</a>{% endif %}
+  {% if solid %}<p><b>{{ solid }}</b> of them have full evidence, so you can read and sign them on one page.</p>
+  <a class="button" href="/runs/{{ run.id }}/sign">Sign {{ solid }} solid rule{{ "" if solid == 1 else "s" }}</a>
+  <a class="button plain" href="/runs/{{ run.id }}/review">Go one by one {{ icon("next") }}</a>
+  {% else %}<a class="button" href="/runs/{{ run.id }}/review">Start deciding {{ icon("next") }}</a>{% endif %}{% endif %}
   <hr>
   <h2>Publish</h2>
   {% if run.pr_url %}<p>The approved rules are in a pull request, where your team can read and discuss them.</p>

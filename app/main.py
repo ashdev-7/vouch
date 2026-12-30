@@ -18,7 +18,7 @@ from ai.client import AiClient
 from app import config, logs
 from app.auth import Problem, RateLimit, Sessions, address_of, new_session, seed_users, user_of
 from app.db import Database
-from app.web import home, impact, imports, login, ops, review, runs, study
+from app.web import home, impact, imports, login, ops, review, runs, sign, study
 from app.web.pages import page
 from github.api import GitHub
 from jobs.replay import recorded_on
@@ -66,7 +66,7 @@ def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bo
     app.state.built, app.state.pictures, app.state.at_once = {}, {}, 0
     app.state.github = github or GitHub(settings.github_token, settings.github_repo)
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
-    for part in (login, home, runs, imports, impact, review, study, ops):
+    for part in (login, home, runs, imports, impact, review, sign, study, ops):
         app.include_router(part.router)
     app.middleware("http")(around_request)
     for kind in (Problem, HTTPException, RequestValidationError, Exception):

@@ -12,6 +12,7 @@ from app.config import RUNS_PER_DAY
 from app.db import audit
 from app.web.pages import page
 from app.web.plain import TO_DECIDE, in_groups, steps_of
+from app.web.sign import solid_rules
 from core.harness import harnesses
 from github.api import GitHubError
 from github.publish import NothingApproved, publish
@@ -185,6 +186,7 @@ def show_run(request: Request, run_id: uuid.UUID, show: str = "", user: dict = D
         groups=groups,
         show=show if show in filled else filled[0] if filled else None,
         steps=steps_of(details["run"], groups, caught(db, run_id)),
+        solid=len(solid_rules(db, run_id)) if details["run"]["status"] in ("ready", "published") else 0,
         left=sum(len(groups[key]) for key in TO_DECIDE) if details["run"]["status"] in ("ready", "published") else 0,
         about={name: harness.description for name, harness in harnesses().items()},
         **details,

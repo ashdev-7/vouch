@@ -49,7 +49,7 @@
   <section class="card"><h2>What our tests showed</h2>
     {% if beats %}<div class="paper small-paper">{{ trace(beats, beats|length ~ " recorded tests of this rule") }}</div>{% endif %}
     {% if cases %}{{ broken(cases[0], target) }}
-    {% elif rule.tries %}<div class="score"><b>{{ rule.applicable }}</b><p><strong>No mismatch in {{ rule.applicable }} tests.</strong> We made up to {{ rule.tries }} cases. This rule applies to {{ rule.applicable }} of them, and the old program agreed every time. This does not prove that the rule is right.{% if rule.status == "weak" %} Few cases match this rule, so passing them says little.{% endif %}</p></div>
+    {% elif rule.tries %}<div class="score"><b>{{ rule.applicable }}</b><p><strong>No mismatch in {{ rule.applicable }} tests.</strong> We made up to {{ rule.tries }} cases. This rule applies to {{ rule.applicable }} of them, and the old program agreed every time. This does not prove that the rule is right.{% if rule.tries > 300 %} The first 300 cases are stored with their results. The later ones were run and compared, but only a mismatch would have been stored.{% endif %}{% if rule.status == "weak" %} Few cases match this rule, so passing them says little.{% endif %}</p></div>
     {% else %}<ul>{% for reason in rule.verdict_why %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
   </section>
   {% endif %}

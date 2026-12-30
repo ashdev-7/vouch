@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block main %}
+<nav class="crumbs" aria-label="Where you are"><a href="/runs/{{ run.id }}">Check of {{ run.created_at|when }}</a> / <span>Sign</span></nav>
+<div class="pagehead"><div><h1>{{ "Read and sign " ~ count ~ " solid rule" ~ ("" if count == 1 else "s") if count else "Nothing to sign here" }}</h1>
+<p>{% if count %}The old program agreed with these in every test, and we know of nothing important that was not tried. Rules with any doubt are not on this page.{% else %}No rule with full evidence is waiting. <a href="/runs/{{ run.id }}/review">Look at the others one by one</a>.{% endif %}</p></div></div>
+{% if count %}
+<form method="post" action="/runs/{{ run.id }}/sign" class="beside">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<div>
+{% for group in groups %}
+<section class="card sign"><h2>{{ group.about }} <code>{{ group.unit }}</code></h2>
+  {% for row in group.rows %}
+  <div class="signrow">
+    <input type="checkbox" name="rules" value="{{ row.rule.id }}" id="r{{ row.rule.id }}" checked>
+    <label for="r{{ row.rule.id }}">{% if row.parts and row.parts.when %}<span>When {{ row.parts.when|join(", and ") }}</span> <strong>{{ row.parts.then }}</strong>{% else %}<strong>{{ row.rule.sentence }}</strong>{% endif %}</label>
+    <a class="small" href="/runs/{{ run.id }}/review?rule={{ row.rule.id }}" aria-label="Evidence for: {{ row.rule.title }}">{{ "{:,}".format(row.rule.applicable) }} tests</a>
+  </div>
+  {% endfor %}
+  {% if group.notes %}<h3>What was not tested</h3><ul class="small">{% for note in group.notes %}<li>{{ note }}</li>{% endfor %}</ul>{% endif %}
+</section>
+{% endfor %}
+</div>
+<aside class="act card stack">
+  {% if closed %}<h2>Closed</h2><p>{{ closed }}.</p>
+  {% elif user.role != "approver" %}<h2>Your decision</h2><p>Only an approver can sign. You are signed in as {{ user.username }}.</p>
+  {% else %}
+  <h2>Sign as {{ user.username }}</h2>
+  <p>Untick a rule that you want to think about. It stays open, and nothing is rejected here.</p>
+  <label>What did you check?<textarea name="reason" rows="3" minlength="5" maxlength="2000" required placeholder="One sentence is enough"></textarea></label>
+  <label class="tick"><input type="checkbox" name="checked" value="yes" required> <span>I have read every ticked rule and what was not tested, and this is how our business should work</span></label>
+  <button>Approve the ticked rules</button>
+  <p class="small quiet">Your name, your reason and the time are saved with each rule.</p>
+  {% endif %}
+</aside>
+</form>
+{% endif %}
+{% endblock %}

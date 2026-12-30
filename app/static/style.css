@@ -150,6 +150,9 @@ ul.gaps form { display: flex; gap: 1.25rem; margin-bottom: .6rem; }
 .check dt { color: var(--quiet); } .check dd { margin: 0; }
 
 /* A list with what you can do beside it */
+.signrow { display: flex; gap: .8rem; align-items: baseline; padding: .75rem 0; border-top: 1px solid var(--line); }
+.signrow label { flex: 1; font-weight: 450; cursor: pointer; } .signrow label span { color: var(--quiet); display: block; } .signrow a { white-space: nowrap; }
+.sign { margin-bottom: 1.25rem; } .sign input:not(:checked) + label { opacity: .5; }
 .beside { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.25rem; align-items: start; }
 .beside .act { position: sticky; top: 1.25rem; }
 .act form + p { margin: .9rem 0 0; }

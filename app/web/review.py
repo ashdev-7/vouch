@@ -21,7 +21,7 @@ router = APIRouter()
 BLOCKED = {
     "broken": "The old program disagrees with this rule, so it cannot be approved",
     "unstable": "The old program gave different results for the same input, so this cannot be approved",
-    "cannot_test": "This rule was never tested, so it cannot be approved",
+    "cannot_test": "There is no evidence for this rule, so it cannot be approved",
 }
 CLOSED = {
     "cancelled": "This check was cancelled, so its rules cannot be decided",
@@ -215,15 +215,17 @@ def decide(
             if rule is None:
                 raise Problem(404, "This rule does not exist")
             check_allowed(tx, rule, outcome, checked == "yes", set(same))
-            tx.execute(
-                "INSERT INTO decision (rule_id, outcome, reason, decided_by) VALUES (%s, %s, %s, %s)",
-                [rule_id, outcome, reason, user["id"]],
-            )
-            tx.execute("UPDATE rule SET status = %s WHERE id = %s", [outcome, rule_id])
-            audit(tx, user["username"], "decision", rule["run_id"], rule_id=rule_id, outcome=outcome)
+            record(tx, rule, outcome, reason, user)
     except UniqueViolation as error:
         raise Problem(409, "Already decided by someone else") from error
     return RedirectResponse(f"/runs/{rule['run_id']}/review?saved={outcome}{following}", 303)
+
+
+def record(tx, rule: dict, outcome: str, reason: str, user: dict) -> None:
+    sql = "INSERT INTO decision (rule_id, outcome, reason, decided_by) VALUES (%s, %s, %s, %s)"
+    tx.execute(sql, [rule["id"], outcome, reason, user["id"]])
+    tx.execute("UPDATE rule SET status = %s WHERE id = %s", [outcome, rule["id"]])
+    audit(tx, user["username"], "decision", rule["run_id"], rule_id=rule["id"], outcome=outcome)
 
 
 def next_open(db, rule_id) -> str:
