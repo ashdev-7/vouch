@@ -9,6 +9,7 @@ from core.sources import CACHE
 from evals.engine_trial import mutants
 from evals.hostile import plant
 from evals.make_study import plans
+from evals.run_versions import file_name
 from evals.score import EVALS, read_rules, score, share, table
 
 
@@ -58,9 +59,10 @@ def test_study_orders_are_balanced():
     assert sum(["a", "reading"] in plan for plan in found) == 2 and sum(plan[0][1] == "reading" for plan in found) == 2
 
 
-def test_saved_results_meet_the_release_rule():
+@pytest.mark.parametrize("database", ["postgres", "oracle"])
+def test_saved_results_meet_the_release_rule(database):
     """V2 must not raise more false alarms than V1 (PRD 22.4)."""
-    paths = [EVALS / "results" / f"version-{name}.json" for name in ("v1", "v2")]
+    paths = [EVALS / "results" / f"{file_name(name, database)}.json" for name in ("v1", "v2")]
     if not all(path.exists() for path in paths):
         pytest.skip("the versions have not been scored yet")
     first, second = (json.loads(p.read_text(encoding="utf-8"))["results"] for p in paths)
@@ -69,9 +71,10 @@ def test_saved_results_meet_the_release_rule():
     assert score(rules, second)["false_alarms"] <= score(rules, first)["false_alarms"]
 
 
-def test_no_wrong_rule_is_called_supported():
+@pytest.mark.parametrize("database", ["postgres", "oracle"])
+def test_no_wrong_rule_is_called_supported(database):
     """The mistake two reviewers found on 26 December. Support must mean something."""
-    path = EVALS / "results" / "version-v2.json"
+    path = EVALS / "results" / f"{file_name('v2', database)}.json"
     if not path.exists():
         pytest.skip("the versions have not been scored yet")
     results = json.loads(path.read_text(encoding="utf-8"))["results"]
@@ -151,3 +154,19 @@ def test_new_labels_are_added_and_old_ones_stay(tmp_path, monkeypatch):
     first, second = label_page.lines(rules)
     assert first == {"id": "R1", "label": "true", "labeller": "first"}
     assert second == {"id": "R2", "label": "false", "label_note": "zero", "labeller": "second"}
+
+
+def test_scores_from_oracle_and_postgresql_are_kept_apart_and_both_reported(tmp_path, monkeypatch):
+    from evals import run_versions
+
+    rules = [{"id": "R1", "label": "false", "source": "natural", "labeller": "somebody"}]
+    (tmp_path / "results").mkdir()
+    for database, status in (("oracle", "broken"), ("postgres", "held")):
+        saved = {"database": database, "run_at": "2026-12-30T00:00:00", "results": {"R1": {"status": status}}}
+        path = tmp_path / "results" / f"{run_versions.file_name('v2', database)}.json"
+        path.write_text(json.dumps(saved), encoding="utf-8")
+    monkeypatch.setattr(run_versions, "EVALS", tmp_path)
+    run_versions.write_report(rules)
+    report = (tmp_path / "REPORT.md").read_text(encoding="utf-8")
+    assert "| | V2 | V2 on Oracle |" in report
+    assert "| False rules caught (recall) | 0 of 1 (0%) | 1 of 1 (100%) |" in report

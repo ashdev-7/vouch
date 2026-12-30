@@ -1,12 +1,12 @@
 {
  "made": {
-  "at": "2026-12-27T18:46:35+00:00",
-  "engine": "a5b7fdf5ff8b80592c21b1219f212555076908bba8baf5ef0499b0ff4d14d323",
-  "commit": "ac97bd6cb3d93fe1cb57a8a42a277dac75cc4e1d",
-  "run": "https://github.com/ashdev-7/vouch/actions/runs/52154545027"
+  "at": "2026-12-29T22:36:04+00:00",
+  "engine": "ed461333b736d08d6ee8f48a6e075ce3a4072e9bfa8118b6c1fc4b91587f6e85",
+  "commit": "3c35268007cc67fd56d73f06d228b4e965a7a6db",
+  "run": "https://github.com/ashdev-7/vouch/actions/runs/52628518853"
  },
  "database": "oracle",
- "run_at": "2026-12-27T18:46:35",
+ "run_at": "2026-12-29T22:36:04",
  "preflight": {
   "currencyRound": "passed",
   "nextBusinessDay": "passed",
@@ -109,9 +109,9 @@
    "expect": "0",
    "status": "broken",
    "reason": "",
-   "tries": 189,
-   "applicable": 41,
-   "database_runs": 55,
+   "tries": 243,
+   "applicable": 94,
+   "database_runs": 107,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide"
    ],
@@ -136,15 +136,17 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 152,
-   "database_runs": 121,
-   "not_tested": [],
-   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "applicable": 151,
+   "database_runs": 85,
+   "not_tested": [
+    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
+   ],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "grand total": "-1 to 1000000, at most 5 decimals",
+    "grand total": "-1 to 1000000, at most 6 decimals",
     "lines total": "-1 to 900000, at most 5 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-27, no time of day",
+    "document date": "1999-12-31 to 2026-12-29, no time of day",
     "payment date": "only empty",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
@@ -152,11 +154,11 @@
     "second discount days": "-1 to 20000, at most 0 decimals",
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only N",
-    "payment schedule": "0, 1, 2, 3, 6, 7, 8, 9, 11, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-01-03, no time of day, or empty",
+    "payment schedule": "0, 1, 2, 3, 6, 7, 8, 100, 101, 999999, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-01-05, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-23, no time of day"
+    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
    },
    "sentence": "When payment date is empty and payment schedule valid flag is “N”, the discount is 0."
   },
@@ -212,16 +214,19 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 224,
-   "database_runs": 218,
-   "not_tested": [],
-   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "applicable": 223,
+   "database_runs": 217,
+   "not_tested": [
+    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
+    "The code moves a date by a period. The day where that matters may not have been tried"
+   ],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "document date": "2026-01-01 to 2028-02-29, no time of day, or empty",
     "fixed due date flag": "only Y",
-    "net days": "-1 to 45000, at most 0 decimals",
+    "net days": "-2 to 45000, at most 0 decimals",
     "fixed day of month": "1 to 31, at most 0 decimals, or empty",
-    "month offset": "-1 to 12000, at most 0 decimals, or empty",
+    "month offset": "-2 to 12000, at most 0 decimals, or empty",
     "cutoff day": "0 to 31, at most 0 decimals, or empty",
     "payment term": "only 9501"
    },
@@ -237,8 +242,8 @@
    "status": "broken",
    "reason": "",
    "tries": 16,
-   "applicable": 15,
-   "database_runs": 17,
+   "applicable": 13,
+   "database_runs": 15,
    "not_tested": [],
    "verdict": "DISPROVED",
    "domain": {},
@@ -259,8 +264,8 @@
    "status": "held",
    "reason": "",
    "tries": 300,
-   "applicable": 266,
-   "database_runs": 252,
+   "applicable": 238,
+   "database_runs": 226,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -268,7 +273,7 @@
     "credit amount": "-1 to 100000, at most 6 decimals, or empty",
     "account type": "A, E",
     "account sign": "D, N",
-    "account": "-1, 0, 1, 9601, 999999, or empty"
+    "account": "only 9601"
    },
    "sentence": "When account type is “A” or “E” and account sign is “N” or “D”, the balance is debit amount − credit amount."
   },
@@ -284,14 +289,17 @@
    "tries": 300,
    "applicable": 177,
    "database_runs": 177,
-   "not_tested": [],
-   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "not_tested": [
+    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
+    "The code moves a date by a period. The day where that matters may not have been tried"
+   ],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "document date": "2026-01-01 to 2028-02-29, no time of day, or empty",
     "fixed due date flag": "only N",
-    "net days": "-1 to 45000, at most 0 decimals",
+    "net days": "-2 to 45000, at most 0 decimals",
     "fixed day of month": "1 to 31, at most 0 decimals, or empty",
-    "month offset": "-1 to 12000, at most 0 decimals, or empty",
+    "month offset": "-2 to 12000, at most 0 decimals, or empty",
     "cutoff day": "0 to 31, at most 0 decimals, or empty",
     "payment term": "only 9501"
    },

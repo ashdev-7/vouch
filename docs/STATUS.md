@@ -10,7 +10,7 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 |---|---|---|
 | `core/`: language, sentences, inputs, judging, gaps, verdicts | `tests/test_language.py`, `test_render.py`, `test_judge.py`, `test_blind.py` | |
 | Oracle sandbox and preflight | Error sorting in `tests/test_oracle.py` | All Oracle steps passed in the [CI run of 26 December](https://github.com/ashdev-7/vouch/actions/runs/51839362770). No Oracle Cloud: it needs a credit card |
-| PostgreSQL test database for the public site | `tests/test_postgres.py`, local golden checks | [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591): within Render's free limits the first page came after 84 s, with 158 of 512 MB used. In a [later run](https://github.com/ashdev-7/vouch/actions/runs/52142757949), 5,196 of 5,281 inputs gave the same result as Oracle |
+| PostgreSQL test database for the public site | `tests/test_postgres.py`, local golden checks | [CI run](https://github.com/ashdev-7/vouch/actions/runs/51986661591): within Render's free limits the first page came after 84 s, with 158 of 512 MB used. In the [run of 29 December](https://github.com/ashdev-7/vouch/actions/runs/52628518853), 5,283 of 5,287 inputs gave the same result as Oracle ([what they do not reach](LIMITATIONS.md)) |
 | AI extraction and repair, with a budget and a log | `tests/test_ai.py`, with made-up answers, and [a real run](../evals/AI_RUN.md) | |
 | Agent that corrects rules by experiment and explains uncovered behaviour | `tests/test_investigate.py`, and correcting was measured with real AI ([results](../evals/OPTIMISATION.md)). It also ran in [the real run](../evals/AI_RUN.md) | A check of its explanations by a person |
 | Connector for Claude Code, on any PostgreSQL or Oracle database | `tests/test_connector.py`, `test_connector_oracle.py`, `test_mcp.py`, and [a real run](../evals/results/connector-shop-1.json) | Use by somebody else, and on a real company's Oracle code |
@@ -26,9 +26,9 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | CI, Docker, Compose, Render | All four CI jobs green, with the Docker build ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)) | Compose, Render |
 
 **The same on Oracle and PostgreSQL:** golden inputs 6 of 6 and golden rules 9 of 9 (`evals/results/golden-oracle.json`).
-In the engine trial, 35 of 35 rules believed true held, and 277 of 317 changed rules were broken
-(`evals/results/engine-trial-oracle.json`). The other 40 were tried again on PostgreSQL with five times as many inputs. One
-broke, so the trial had missed it, with medium confidence (`evals/results/engine-trial-postgres-deep.json`).
+In the engine trial, 35 of 35 rules believed true held, and 251 of 317 changed rules were disproved, the same on both
+(`evals/results/engine-trial-oracle.json`). An older engine disproved 277. The other 40 were then tried on PostgreSQL with five times
+as many inputs, and one more broke (`evals/results/engine-trial-postgres-deep.json`).
 The author of the engine wrote these rules and improved the engine with them, so this is **not** Vouch's accuracy.
 
 ## Changed after two outside reviews, 26 December
@@ -78,6 +78,12 @@ approvals made on Windows would have been outdated on the live site. With all th
 A second run with nothing changed since gave 11 wrong rules of 84. The AI's corrections of 9 of them held. This run is saved in
 `evals/recorded/run.json.gz`, so the live site can show it, and its rules can be approved and published there without an AI key.
 That was tried with a fake GitHub (`tests/test_app.py`).
+
+## Scored on Oracle, 29 December
+
+The 50 labelled rules give the same scores on a real Oracle as on PostgreSQL: 0 of 20 wrong rules supported, 10 of 20 disproved, 1 of
+30 true rules called wrong ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52628518853), [report](../evals/REPORT.md)). Oracle could also test the three rules
+that PostgreSQL cannot. All three held with too little evidence, and two of them are labelled wrong.
 
 ## Live since 27 December
 

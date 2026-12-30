@@ -10,7 +10,7 @@ real. **Missing:** nothing to show.
 | Rule | Status |
 |---|---|
 | No invented or unmeasured number | Numbers in our documents link to a saved result. Checked by hand, again before submitting |
-| Has an eval set | **Yes.** 50 rules, labelled by the developer and scored in two versions. Still weak: no second person has checked the labels |
+| Has an eval set | **Yes.** 50 rules, labelled by the developer and scored in two versions, on PostgreSQL and on Oracle. Still weak: no second person has checked the labels |
 | Not only on localhost | [Live](https://vouch-69mb.onrender.com) since 27 December. It gets a real run, made on the developer's computer, with the next deploy |
 | Developer can explain the code | **Not tested yet.** A study guide exists. Next: a recorded mock interview |
 | No "Forward Deployed Engineer" as a job title | Not used as a title |

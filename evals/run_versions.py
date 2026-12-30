@@ -27,6 +27,11 @@ VERSIONS = {
 }
 
 
+def file_name(version: str, database: str) -> str:
+    """Oracle gets its own file, so that neither database overwrites the scores of the other."""
+    return f"version-{version}-oracle" if database == "oracle" else f"version-{version}"
+
+
 def run_attack(rules: list[dict], tester, targeted: bool) -> dict[str, dict]:
     results = {}
     for rule in rules:
@@ -72,19 +77,21 @@ def read_verdicts(path: Path) -> dict[str, dict]:
 
 def write_report(rules: list[dict]) -> None:
     saved = {}
-    for name in VERSIONS:
-        path = EVALS / "results" / f"version-{name}.json"
-        if path.exists():
-            saved[name] = json.loads(path.read_text(encoding="utf-8"))
+    for database, ending in (("postgres", ""), ("oracle", " on Oracle")):
+        for name in VERSIONS:
+            path = EVALS / "results" / f"{file_name(name, database)}.json"
+            if path.exists():
+                data = json.loads(path.read_text(encoding="utf-8"))
+                saved[name.upper() + ending] = data | {"means": VERSIONS[name]}
     parts = ["# Eval report", "", "Written by `evals/run_versions.py` from the files in `evals/results/`.", ""]
     who = ", ".join(sorted({rule["labeller"] for rule in rules}))
     parts += [f"**Labels by:** {who}. At least one label looks wrong: see `evals/FAILURES.md`.", ""]
-    parts += [f"- **{n.upper()}** {VERSIONS[n]}: {d['database']}, {d['run_at'][:10]}" for n, d in saved.items()]
+    parts += [f"- **{n}** {d['means']}: {d['database']}, {d['run_at'][:10]}" for n, d in saved.items()]
     for source in ("natural", "plugin", "seeded"):
         chosen = [r for r in rules if r["source"] == source]
         if chosen and saved:
             parts += ["", f"## {source.capitalize()} rules: {len(chosen)}", ""]
-            parts.append(table({n.upper(): score(chosen, d["results"]) for n, d in saved.items()}))
+            parts.append(table({n: score(chosen, d["results"]) for n, d in saved.items()}))
     parts += ["", "Every miss and false alarm is explained in `evals/FAILURES.md`.", ""]
     (EVALS / "REPORT.md").write_text("\n".join(parts), encoding="utf-8", newline="\n")
 
@@ -108,7 +115,7 @@ def main() -> None:
             tester.cache.clear()  # so that each version pays for its own database runs
             results, where = run_attack(rules, tester, targeted=name == "v2"), args.db
         now = datetime.now().isoformat(timespec="seconds")
-        save(f"version-{name}", {"version": name, "database": where, "run_at": now, "results": results})
+        save(file_name(name, where), {"version": name, "database": where, "run_at": now, "results": results})
         print(name, json.dumps(score(rules, results), indent=1))
     write_report(rules)
 

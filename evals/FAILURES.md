@@ -1,6 +1,8 @@
 # Every miss and false alarm
 
-From `evals/results/version-v2.json`, PostgreSQL, 29 December 2026. 50 rules, 20 labelled wrong and 30 labelled true.
+From `evals/results/version-v2.json` (PostgreSQL) and `evals/results/version-v2-oracle.json` ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52628518853)).
+50 rules, 20 labelled wrong and 30 labelled true. The scores are the same on both databases, and so is the verdict on each of the 47
+rules that both can test.
 
 **Who made the labels:** the developer of Vouch, who is not an SQL expert, before any verdict existed. An AI helped to word the notes
 (`evals/rules.jsonl`). So the labels are neither independent nor an expert's. No second person has checked them yet. No label
@@ -32,9 +34,9 @@ The tests for all four are in `tests/test_seen.py`.
 R131 `invoiceOpen`. With a valid payment schedule, the view `C_INVOICE_V` adds up the instalments (100 + 200) and not the grand total of 120.
 The program gives 180, the rule says 0. **Vouch is right**, and the label followed only one half of the view.
 
-## Labelled wrong, not disproved: 8 of the 18 that could be tested
+## Labelled wrong, not disproved: 10 of 20
 
-None is called supported, and for each one the page now names the reason:
+None is called supported. For these eight, the page names the reason:
 
 | Rule | Why the label says wrong | What Vouch tells the reader |
 |---|---|---|
@@ -45,6 +47,12 @@ None is called supported, and for each one the page now names the reason:
 | R127 `paymentTermDiscount` | Another payment term that exists and gives a discount | Only a missing payment term was tried |
 | R022 `paymentTermDueDate`, R014 `paymentTermDiscount` | The time of day is cut off | Dates have no time. A rule that keeps or compares it is wrong there |
 
-## Could not be tested here: 3
+The other two are about `AD_Sequence_Doc`, which only Oracle can test. They held there with too little evidence. **The page lists gaps, but
+not the reason in the label**, so the report counts them too kindly under "a gap was named":
 
-R040, R043 and R073 are about `AD_Sequence_Doc`, which has no PostgreSQL version. Two of them are labelled wrong. CI scores them on Oracle.
+| Rule | Why the label says wrong | What Vouch does |
+|---|---|---|
+| R043 | Two sequences with the same name for the same client, one of them switched off | It never tries that. The page names only "more than two sequences with the same name" |
+| R073 | The next system number is empty, or the name does not exist | An empty number does not meet the rule's own condition, because `next_sys != -1` is then not true in our language. A name that does not exist is never tried, and the setup file wrongly calls that harmless for every rule |
+
+R040, the third rule about this function, is labelled true. It also has too little evidence: no input had an empty next system number.

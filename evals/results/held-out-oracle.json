@@ -1,9 +1,9 @@
 {
  "made": {
-  "at": "2026-12-27T18:48:47+00:00",
-  "engine": "a5b7fdf5ff8b80592c21b1219f212555076908bba8baf5ef0499b0ff4d14d323",
-  "commit": "ac97bd6cb3d93fe1cb57a8a42a277dac75cc4e1d",
-  "run": "https://github.com/ashdev-7/vouch/actions/runs/52154545027"
+  "at": "2026-12-29T22:37:37+00:00",
+  "engine": "ed461333b736d08d6ee8f48a6e075ce3a4072e9bfa8118b6c1fc4b91587f6e85",
+  "commit": "3c35268007cc67fd56d73f06d228b4e965a7a6db",
+  "run": "https://github.com/ashdev-7/vouch/actions/runs/52628518853"
  },
  "database": "oracle",
  "rules": [
@@ -365,7 +365,7 @@
    "expect": "max(pay_amount - allocated, 0)",
    "status": "broken",
    "reason": "",
-   "tries": 12,
+   "tries": 10,
    "applicable": 4,
    "database_runs": 6,
    "not_tested": [
@@ -388,9 +388,9 @@
    "expect": "round(grand_total - paid_amount - discount_amount - write_off, 2)",
    "status": "broken",
    "reason": "",
-   "tries": 183,
-   "applicable": 39,
-   "database_runs": 41,
+   "tries": 151,
+   "applicable": 7,
+   "database_runs": 9,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -399,10 +399,10 @@
    "sentence": "When payment schedule valid flag is “N” and (payment schedule is empty or payment schedule is 0) and allocation currency is 91400 and invoice currency is 91400 and document base type is “ARI” and allocation status is not “DR”, “VO” or “IP” and grand total is more than 1000, the open amount is grand total − allocated amount − allocated discount − allocated write-off, rounded to 2 places.",
    "changed": {
     "grand_total": "1000.01",
-    "status": "AP"
+    "write_off": null
    },
-   "expected": "880.01",
-   "actual": "1000.01"
+   "expected": null,
+   "actual": "0"
   },
   {
    "wrong": "an empty date means today",
