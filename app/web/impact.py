@@ -25,7 +25,7 @@ def find_part(name: str) -> str:
 def show_impact(request: Request, part: str = "", user: dict = Depends(current_user)):
     known, rules = parts(), rules_in_force(request.app.state.db)
     shared = {
-        "title": "Impact",
+        "title": "What if code changes?",
         "groups": {
             words: sorted((p.name for p in known.values() if p.kind == kind), key=str.lower)
             for kind, words in KINDS.items()

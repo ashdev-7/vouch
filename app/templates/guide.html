@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_icons.html" import steps %}
+{% block main %}
+<h1>How it works</h1>
+<p class="lead">Vouch answers one question: <strong>is what the AI says about this old code really true?</strong></p>
+
+<h2>The four steps</h2>
+{{ steps([
+  {"name": "AI explains the code", "text": "It reads one function of an old program and writes down its rules", "state": "next"},
+  {"name": "Vouch tests each rule", "text": "It runs the old program up to 300 times for each rule and compares the answers", "state": "next"},
+  {"name": "You decide", "text": "You see the evidence and approve or reject the rule", "state": "next"},
+  {"name": "Publish to GitHub", "text": "The rules you approved go to your team as a pull request", "state": "next"},
+]) }}
+
+<h2>An example</h2>
+<div class="card">
+  <p>The old code works out how much of a payment is still free to use. The AI wrote this rule:</p>
+  <p class="quote">A payment of 500 that has not been used yet has 500 available.</p>
+  <p>That sounds right. Then Vouch ran the old program with many different payments, and one of them did not agree:</p>
+  <div class="compare">
+    <div class="said"><span>The rule says</span><strong>500.00</strong></div>
+    <div class="did"><span>The old program says</span><strong>−500.00</strong></div>
+  </div>
+  <p>The payment was not a receipt, so it was money going out. The AI had missed that. It got the counterexample, corrected
+    the rule, and Vouch tested the new version. <a href="https://github.com/ashdev-7/vouch/blob/main/evals/AI_RUN.md">All mistakes from this check</a></p>
+</div>
+
+<h2>What the results mean</h2>
+<dl class="meanings">
+  {% for key, (name, tone, hint) in group_names.items() if key != "decided" %}<div class="card"><dt><span class="tag {{ tone }}">{{ name }}</span></dt><dd>{{ hint }}</dd></div>{% endfor %}
+</dl>
+<p>Passing is not proof. It means that we looked for a mistake and did not find one. That is why a person has the last word.</p>
+
+<h2>How to decide on a rule</h2>
+<ol class="plain-list">
+  <li>Read the rule: <strong>when</strong> it applies, and <strong>then</strong> what happens.</li>
+  <li>Look at the highlighted lines of old code. Do they say the same?</li>
+  <li>Read what was not tested. Could it matter to your company?</li>
+  <li>Approve it, or reject it, and write one sentence that says why. You can skip a rule that you're not sure about.</li>
+</ol>
+
+<h2>Words you will see</h2>
+<dl class="check card">
+  <dt>Old program</dt><dd>The existing code that a company relies on and wants to understand or replace</dd>
+  <dt>Function</dt><dd>One small piece of that program with one job, such as “round an amount”</dd>
+  <dt>Rule</dt><dd>One sentence about what a function does</dd>
+  <dt>Check</dt><dd>One round of the four steps, for the functions you choose</dd>
+  <dt>Made-up input</dt><dd>Test data that Vouch invents. No real customer data is used</dd>
+  <dt>Pull request</dt><dd>How teams on GitHub suggest a change, so that others can look at it before it is accepted</dd>
+</dl>
+
+<h2 id="limits">What to keep in mind</h2>
+<ul class="plain-list">
+  <li>The old program exists in two versions, for two brands of database. This site shows you the code of the Oracle version and runs the
+    PostgreSQL version. They nearly always agree, and a rule says so where they are known to differ.</li>
+  <li>This site covers a fixed set of functions that we prepared. Your own database works through the <a href="https://github.com/ashdev-7/vouch#readme">connector</a>.</li>
+  <li>Vouch says what the old program does. It does not say if that is good for your business.</li>
+</ul>
+{% if not user %}<p class="actions"><a class="button" href="/login">Sign in and try it</a></p>
+{% else %}<p class="actions"><a class="button" href="/">Go to Home</a></p>{% endif %}
+{% endblock %}

@@ -72,9 +72,9 @@ many users. Nobody runs the backup on a schedule yet, and Render's free database
 |---|---|---|
 | Every AI call: time, tokens, cost, status, prompt version. Failures too | `ai/client.py` | `test_a_good_answer_is_logged_with_its_cost`, `test_failures_are_logged` |
 | One JSON line per event, with a request id | `app/logs.py`, `app/main.py` | `test_errors_are_masked_in_json` |
-| Operations page: errors, cost, median and 95th percentile time, queue, last 50 events | `app/web/ops.py` | |
+| System health page: errors, cost, median and 95th percentile time, queue, last 50 events | `app/web/ops.py` | |
 | Audit trail of logins, decisions and publishing | `app/db.py` | |
-| Alerts: failed units, failing AI calls, 80% of a budget, a stuck queue, test data that could not be restored. Shown on the operations page, and sent once a day each to Slack or another webhook if one is set | `jobs/alerts.py` | `test_each_problem_is_found`, `test_a_problem_is_sent_once_a_day_and_again_after_a_failed_attempt` |
+| Alerts: failed units, failing AI calls, 80% of a budget, a stuck queue, test data that could not be restored. Shown on the system health page, and sent once a day each to Slack or another webhook if one is set | `jobs/alerts.py` | `test_each_problem_is_found`, `test_a_problem_is_sent_once_a_day_and_again_after_a_failed_attempt` |
 
 **Not proven:** the page has shown only made-up AI calls so far.
 

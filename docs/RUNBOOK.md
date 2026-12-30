@@ -58,7 +58,7 @@ Every error page shows a reference. Search the logs for it as `request_id`.
 | Not usable: the normal case gave ... | Old code hides errors. Call the function by hand and look for a missing row or object |
 | The test database is waking up | Start the cloud database in the Oracle console. A run waits 5 minutes for it |
 | Stopped: the test data could not be restored | Run `build_sandbox.py`, then start the run again |
-| AI budget used up | See the Operations page. Limits are `AI_BUDGET_*` |
+| AI budget used up | See the System health page. Limits are `AI_BUDGET_*` |
 | GitHub refused the token | Create a new token. Approvals are kept, so press publish again |
 | `Blocked: only the developer pushes` | Correct for Claude. Push from your own terminal |
 

@@ -87,7 +87,8 @@ def test_a_cancelled_retest_leaves_no_rule_waiting_and_offers_no_decision(approv
     copy = copy_of(approved)
     assert copy["status"] == "cannot_test" and "cancelled" in copy["verdict_why"][0]
     page = approved.browser("approver").get(f"{address}/review").text
-    assert "This run was cancelled" in page and "<textarea" not in page
+    assert "This check was cancelled" in page and "<textarea" not in page
+    assert "rules cannot be decided" in page and "waits for you" not in approved.browser("engineer").get(address).text
     refused = decide(approved.browser("approver"), copy, outcome="rejected")
     assert refused.status_code == 409 and "cancelled" in refused.text
 

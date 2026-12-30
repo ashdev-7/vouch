@@ -1,8 +1,11 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block main %}
-<p><a href="/runs/{{ run.id }}">Back to the run</a></p>
-{% if finished %}<h1>Every rule is decided</h1><p>You can publish the approved rules from the run page.</p>
-<p><a href="/runs/{{ run.id }}">Go to the run</a></p>
-{% elif run.status in ("queued", "running") %}<h1>This run is still going</h1><p>Rules can be reviewed when every unit has finished.</p>
-{% else %}<h1>No rules were found in this run</h1>{% endif %}
+<section class="narrow card">
+{% if closed %}<h1>Nothing to decide here</h1><p>{{ closed }}.</p>
+{% elif finished %}<h1>Nothing is left to decide</h1><p>Go back to the check to publish what you approved, or to look through all its rules.</p>
+{% elif run.status in ("queued", "running") %}<h1>This check is still going</h1><p>You can review the rules when every function is finished.</p>
+{% else %}<h1>No rules were found in this check</h1>{% endif %}
+<p class="actions"><a class="button" href="/runs/{{ run.id }}">Go to the check</a></p>
+</section>
 {% endblock %}

@@ -1,1 +1,1 @@
-{% if count %}{{ count }} unit{{ "s" if count > 1 }}, about <strong>{{ total|money }}</strong> of AI use{% else %}Choose at least one unit{% endif %}
+{% if count %}{{ count }} function{{ "s" if count > 1 }}, about <strong>${{ "%.2f"|format(total) }}</strong> of AI use{% else %}Choose at least one function{% endif %}

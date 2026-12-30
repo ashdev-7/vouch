@@ -1,4 +1,4 @@
-"""The review page: one rule at a time, disputes first (PRD 16.3)."""
+"""The review page: one rule at a time, the ones with the best evidence first."""
 
 import uuid
 
@@ -9,6 +9,7 @@ from psycopg.errors import UniqueViolation
 from app.auth import Problem, approver, csrf, current_user
 from app.db import audit
 from app.web.pages import page
+from app.web.plain import parts_of
 from core.confidence import SUPPORTED
 from core.harness import base_case, harnesses
 from core.judge import differences
@@ -23,14 +24,15 @@ BLOCKED = {
     "cannot_test": "This rule was never tested, so it cannot be approved",
 }
 CLOSED = {
-    "cancelled": "This run was cancelled, so its rules cannot be decided",
-    "failed": "This run failed, so its rules cannot be decided",
+    "cancelled": "This check was cancelled, so its rules cannot be decided",
+    "failed": "This check failed, so its rules cannot be decided",
 }
 LATEST = "NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id)"
+OPEN = ("held", "weak")  # the others cannot be approved, so they wait for nobody
 ORDER = (
-    "CASE WHEN r.status = 'broken' THEN 1 WHEN r.status = 'unstable' THEN 2 WHEN r.status = 'weak' THEN 3 "
-    "WHEN r.status = 'held' AND r.verdict = 'REQUIRES_BUSINESS_APPROVAL' THEN 4 WHEN r.status = 'cannot_test' THEN 5 "
-    "WHEN r.status = 'held' THEN 6 ELSE 7 END, r.unit_id, r.created_at, r.id"
+    f"CASE WHEN r.status = 'held' AND r.verdict = '{SUPPORTED}' THEN 1 WHEN r.status IN ('held', 'weak') THEN 2 "
+    "WHEN r.status IN ('broken', 'unstable') THEN 3 WHEN r.status = 'cannot_test' THEN 4 ELSE 5 END, "
+    "r.unit_id, r.created_at, r.id"
 )
 
 
@@ -57,21 +59,27 @@ def tick_text(rule: dict) -> str:
 
 @router.get("/runs/{run_id}/review")
 def show_review(
-    request: Request, run_id: uuid.UUID, rule: uuid.UUID | None = None, user: dict = Depends(current_user)
+    request: Request,
+    run_id: uuid.UUID,
+    rule: uuid.UUID | None = None,
+    saved: str = "",
+    user: dict = Depends(current_user),
 ):
     db = request.app.state.db
     run = db.one("SELECT * FROM run WHERE id = %s", [run_id])
     if run is None:
-        raise Problem(404, "This run does not exist")
+        raise Problem(404, "This check does not exist")
     queue = db.all(f"SELECT r.* FROM rule r WHERE r.run_id = %s AND {LATEST} ORDER BY {ORDER}", [run_id])  # noqa: S608
     if not queue or run["status"] in ("queued", "running"):
         return page(request, "review_empty.html", title="Review", run=run)
     ids = [item["id"] for item in queue]
     if rule is not None and rule not in ids:
-        raise Problem(404, "This rule is not in this run")
-    open_rules = [item["id"] for item in queue if item["status"] in {*BLOCKED, "held", "weak"}]
+        raise Problem(404, "This rule is not in this check")
+    open_rules = [item["id"] for item in queue if item["status"] in OPEN]
     if rule is None and not open_rules:
-        return page(request, "review_empty.html", title="Review", run=run, finished=True)
+        return page(
+            request, "review_empty.html", title="Review", run=run, finished=True, closed=CLOSED.get(run["status"])
+        )
     place = ids.index(rule or open_rules[0])
     current = queue[place]
     return page(
@@ -85,6 +93,7 @@ def show_review(
         left=len(open_rules),
         previous=ids[place - 1] if place else None,
         next=ids[place + 1] if place + 1 < len(ids) else None,
+        saved=saved,
         closed=CLOSED.get(run["status"]),
         blocked=BLOCKED.get(current["status"]),
         tick=tick_text(current) if needs_tick(current) else None,
@@ -104,6 +113,8 @@ def details(db, rule: dict) -> dict:
     first = earlier[-1] if earlier else None
     return {
         "unit": unit,
+        "about": harness.description,
+        "parts": parts_of(rule, harness) if rule["status"] != "cannot_test" else None,
         "cases": shown_cases(db, rule, harness),
         "first": first,
         "first_cases": shown_cases(db, first, harness) if first else [],
@@ -188,6 +199,7 @@ def decide(
         raise Problem(422, "Give a reason of at least 5 characters")
     if earlier := find_decision(db, rule_id):
         raise Problem(409, f"Already decided by {earlier['username']}")
+    following = next_open(db, rule_id)  # before the decision, because it moves the rule to the end of the list
     try:
         with db.tx() as tx:
             rule = tx.execute("SELECT * FROM rule WHERE id = %s FOR UPDATE", [rule_id]).fetchone()
@@ -202,14 +214,27 @@ def decide(
             audit(tx, user["username"], "decision", rule["run_id"], rule_id=rule_id, outcome=outcome)
     except UniqueViolation as error:
         raise Problem(409, "Already decided by someone else") from error
-    return RedirectResponse(f"/runs/{rule['run_id']}/review", 303)
+    return RedirectResponse(f"/runs/{rule['run_id']}/review?saved={outcome}{following}", 303)
+
+
+def next_open(db, rule_id) -> str:
+    """The next rule to decide after this one, so that nobody is thrown back to the start of the list."""
+    queue = db.all(
+        f"SELECT r.id, r.status FROM rule r WHERE r.run_id = (SELECT run_id FROM rule WHERE id = %s) "  # noqa: S608
+        f"AND {LATEST} ORDER BY {ORDER}",
+        [rule_id],
+    )
+    ids = [item["id"] for item in queue if item["status"] in OPEN or item["id"] == rule_id]
+    if rule_id not in ids or len(ids) < 2:
+        return ""
+    return f"&rule={ids[(ids.index(rule_id) + 1) % len(ids)]}"
 
 
 def check_allowed(tx, rule: dict, outcome: str, ticked: bool, same: set[str]) -> None:
     """The state rules of PRD 4.4. The page shows the same rules, but only this check counts."""
     run = tx.execute("SELECT status FROM run WHERE id = %s", [rule["run_id"]]).fetchone()
     if run["status"] not in ("ready", "published"):
-        raise Problem(409, CLOSED.get(run["status"], "This run has not finished, so its rules cannot be decided yet"))
+        raise Problem(409, CLOSED.get(run["status"], "This check has not finished, so nobody can decide yet"))
     if tx.execute("SELECT 1 FROM rule WHERE parent_id = %s", [rule["id"]]).fetchone():
         raise Problem(409, "A corrected version of this rule exists. Decide on that one")
     if rule["status"] not in {*BLOCKED, "held", "weak"}:

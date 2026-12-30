@@ -92,12 +92,12 @@ def test_one_unit_from_start_to_pull_request(finished):
 def test_review_page_shows_the_evidence(finished):
     site, address = finished
     page = site.browser("approver").get(f"{address}/review").text
-    assert "own words, not checked" in page and "Show details" in page and "Approve" in page
+    assert "own words, not checked" in page and "Show details" in page and ">Approve</button>" in page
     broken_first = site.db.one("SELECT id FROM rule WHERE status = 'broken'")["id"]
     assert str(broken_first) not in page  # a corrected version exists, so this one is history
     held = rules(site)["No discount without a payment date"]
     page = site.browser("engineer").get(f"{address}/review?rule={held['id']}").text
-    assert "No break found in" in page and "Earlier versions" in page and "Only an approver can decide" in page
+    assert "No mismatch in" in page and "Earlier versions" in page and "Only an approver can decide" in page
 
 
 @pytest.mark.parametrize("status", ["broken", "unstable", "cannot_test", "stale", "approved", "testable"])
@@ -241,7 +241,7 @@ def test_replay_mode_shows_results_but_starts_nothing(empty_database):
     site = Site(empty_database, NoDatabase())
     with TestClient(site.app):
         page = site.browser("engineer").get("/runs").text
-        assert "Replay mode" in page and "No unit can be tested" in page
+        assert "Replay mode" in page and "No function can be tested" in page
         assert site.browser("engineer").post("/runs", units="acctBalance", key="k" * 20).status_code == 409
 
 
@@ -264,7 +264,7 @@ def test_a_recorded_run_can_be_reviewed_elsewhere(finished, trial):
             assert rules(other).keys() == rules(site).keys()
             held = rules(other)["No discount without a payment date"]
             page = other.browser("approver").get(f"{address}/review?rule={held['id']}").text
-            assert "No break found in" in page and "results recorded on 1 January 2026" in page
+            assert "No mismatch in" in page and "results recorded on 1 January 2026" in page
             assert decide(other.browser("approver"), held, checked="yes").status_code == 303
 
 

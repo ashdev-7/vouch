@@ -1,49 +1,69 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon, badge, steps as show_steps %}
 {% block main %}
-<p><a href="/runs">All runs</a></p>
-<h1>Run of {{ run.created_at|when }}</h1>
-<p><span class="tag {{ run.status }}">{{ words[run.status] }}</span> started by {{ run.username }}
+<nav class="crumbs" aria-label="Where you are"><a href="/runs">Checks</a> {{ icon("next") }} <span>{{ run.created_at|when }}</span></nav>
+<h1>{{ "New test of approved rules" if "retest" in run.config else "Check of " ~ jobs|length ~ " function" ~ ("" if jobs|length == 1 else "s") }}</h1>
+<p><span class="tag {{ run.status }}">{{ words[run.status] }}</span> <span class="quiet">Started by {{ run.username }}, {{ run.created_at|when }}.{% if run.config.tested_on %} Tested on {{ run.config.tested_on }}.{% endif %}</span>
   {% if run.error %}<span class="reason">{{ run.error }}</span>{% endif %}</p>
-{% if run.config.tested_on %}<p class="quiet">Tested on {{ run.config.tested_on }}.</p>{% endif %}
-{% if "retest" in run.config %}<p>Approved rules, tested again {% if run.config.retest %}for <a href="/impact?part={{ run.config.retest }}">{{ run.config.retest }}</a> and all code that depends on it{% else %}because they were out of date{% endif %}. No AI was used.</p>{% endif %}
+{% if "retest" in run.config %}<p>Approved rules, tested again {% if run.config.retest %}for <a href="/impact?part={{ run.config.retest }}">{{ run.config.retest }}</a> and all code that depends on it{% else %}because they were out of date{% endif %}. No AI was used.</p>
+{% else %}{{ show_steps(steps) }}{% endif %}
 {% if run.config.source %}
 <p>{{ claims }} rules from {{ run.config.source.tool }}, file {{ run.config.source.file }}.
   {% if not active %}<strong>{{ broke }} broke</strong> when tested against the old program.{% endif %}</p>
 {% if run.config.source.skipped %}<details><summary>{{ run.config.source.skipped|length }} not tested</summary>
   <ul>{% for reason in run.config.source.skipped %}<li>{{ reason }}</li>{% endfor %}</ul></details>{% endif %}
 {% endif %}
-<div {% if active %}hx-get="/runs/{{ run.id }}/progress" hx-trigger="every 2s"{% endif %}>{% include "_progress.html" %}</div>
 
-{% set total = counts.values()|sum %}
-<div class="actions">
 {% if active %}
-  <form method="post" action="/runs/{{ run.id }}/cancel"><input type="hidden" name="csrf_token" value="{{ csrf }}">
-    <button class="plain">Cancel run</button></form>
+<div hx-get="/runs/{{ run.id }}/progress" hx-trigger="every 2s">{% include "_progress.html" %}</div>
+<form method="post" action="/runs/{{ run.id }}/cancel"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <button class="plain">Cancel this check</button></form>
 {% else %}
-  {% if total %}<a class="button" href="/runs/{{ run.id }}/review">Review rules</a>
-  {% else %}<p>No rules were found in this run.</p>{% endif %}
-  {% if run.pr_url %}<a href="{{ run.pr_url }}">Open the pull request</a>
-    {% if late %}<p class="reason">{{ late }} approved after the pull request was opened, so not in it. To publish {{ "it" if late == 1 else "them" }}, <a href="/impact">test again</a> and publish the new run.</p>{% endif %}
-  {% elif total and run.status == "ready" %}
-  <form method="post" action="/runs/{{ run.id }}/publish"><input type="hidden" name="csrf_token" value="{{ csrf }}">
-    <button class="plain" {{ "disabled" if not counts.approved }}>Publish {{ counts.approved or "" }} approved to GitHub</button>
-    {% if not counts.approved %}<span class="quiet">Approve a rule first</span>{% endif %}</form>
-  {% endif %}
-{% endif %}
+<div class="next-steps">
+  <section class="card"><h2>Decide on the rules</h2>
+    {% if left %}<p><strong>{{ left }}</strong> rule{{ "" if left == 1 else "s" }} passed and wait{{ "s" if left == 1 }} for you. You don't have to do all of them.</p>
+    <a class="button" href="/runs/{{ run.id }}/review">Review rules</a>
+    {% elif show %}<p>Nothing is waiting for a decision.</p><a class="button plain" href="#rules">Look through the rules</a>
+    {% else %}<p>No rules were found in this check.</p>{% endif %}</section>
+  <section class="card"><h2>Share what you approved</h2>
+    {% if run.pr_url %}<p>The approved rules are in a pull request, where your team can read and discuss them.</p>
+      <a class="button" href="{{ run.pr_url }}">Open the pull request</a>
+      {% if late %}<p class="reason">{{ late }} approved after the pull request was opened, so not in it. To publish {{ "it" if late == 1 else "them" }}, <a href="/impact">test again</a> and publish the new check.</p>{% endif %}
+    {% elif run.status == "ready" %}
+    <p>Sends the approved rules, with their evidence, to your team's GitHub as one pull request. Approve everything you want in it first.</p>
+    <form method="post" action="/runs/{{ run.id }}/publish"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button {{ "disabled" if not counts.approved }}>Publish {{ counts.approved or "" }} approved to GitHub</button>
+      {% if not counts.approved %}<p class="small quiet">Approve at least one rule first.</p>{% endif %}</form>
+    {% else %}<p>This check was stopped, so there is nothing to publish.</p>{% endif %}</section>
 </div>
+
+{% if show %}
+<h2 id="rules">The rules</h2>
+<nav class="tabs" aria-label="Rules by result">{% for key, found in groups.items() if found %}
+  <a class="{{ group_names[key][1] }}" href="?show={{ key }}#rules"{% if key == show %} aria-current="true"{% endif %}>{{ group_names[key][0] }} <b>{{ found|length }}</b></a>{% endfor %}</nav>
+<p class="quiet">{{ group_names[show][2] }}</p>
+<ul class="rules">{% for rule in groups[show] %}
+  <li><a href="/runs/{{ run.id }}/review?rule={{ rule.id }}"><span><strong>{{ rule.title }}</strong>
+    <span class="small quiet">{{ about.get(rule.unit, "") }} · <code>{{ rule.unit }}</code></span></span>
+    <span class="tags">{% if rule.origin == "ai_repair" %}<span class="tag info">AI got it wrong first</span>{% endif %}{{ badge(rule) }}{{ icon("next") }}</span></a></li>{% endfor %}
+</ul>
+<p class="small quiet">The titles are the AI's own words. Open a rule to see exactly what was tested.</p>
+{% endif %}
+<details><summary>Show each function and the AI cost</summary>{% include "_progress.html" %}</details>
+{% endif %}
 
 {% if not active and "retest" not in run.config %}
 <h2 id="gaps">Behaviour that no rule explains</h2>
 {% if gaps %}
-<p class="quiet">The old program did this, and no surviving rule covers it. A rule may be missing.</p>
+<p>The old program gave these results in our tests, and no rule that passed says why. The AI may have missed a rule here.</p>
 <ul class="gaps">
 {% for gap in gaps %}
-  <li><p><strong>{{ gap.name }}</strong>: {{ gap.description }}
-    <span class="quiet">{{ gap.cases }} similar case{{ "s" if gap.cases != 1 }}</span></p>
+  <li class="card"><p><strong>{{ about.get(gap.name, gap.name) }}</strong> <code>{{ gap.name }}</code> <span class="quiet">{{ gap.cases }} similar case{{ "s" if gap.cases != 1 }}</span></p>
+    <p>{{ gap.description }}</p>
     {% if gap.resolution %}<p class="quiet">Marked as {{ gap.resolution }}</p>
     {% elif user.role == "approver" %}
     <form method="post" action="/gaps/{{ gap.id }}"><input type="hidden" name="csrf_token" value="{{ csrf }}">
-      <button class="link" name="resolution" value="explained">Explained</button>
+      <button class="link" name="resolution" value="explained">I know why this happens</button>
       <button class="link" name="resolution" value="ignored">Ignore</button></form>
     {% endif %}</li>
 {% endfor %}

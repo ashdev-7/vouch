@@ -19,7 +19,7 @@ def test_an_empty_site_says_that_nothing_is_waiting(site):  # noqa: F811
 def test_a_waiting_run_is_shown_and_the_page_renews_itself(site):  # noqa: F811
     address = start(site, site.browser("engineer")).headers["location"]
     page = site.browser("engineer").get("/").text
-    assert "0 of 1 unit finished" in page and address in page and 'hx-trigger="every 5s"' in page
+    assert "0 of 1 function finished" in page and address in page and 'hx-trigger="every 5s"' in page
 
 
 def test_the_numbers_follow_the_decisions(finished):  # noqa: F811
@@ -27,14 +27,14 @@ def test_the_numbers_follow_the_decisions(finished):  # noqa: F811
     approver = site.browser("approver")
     before = approver.get("/").text
     assert tiles(before) == {
-        "Waiting for a decision": 5, "Approved and in date": 0, "Approved, now out of date": 0,
-        "Rules that broke in a test": 1, "Code units ready to test": 14,
+        "Waiting for your decision": 2, "Approved rules": 0, "Approved, need a new test": 0,
+        "Wrong rules caught": 1, "Functions we can test": 14,
     }  # fmt: skip
     assert f"{address}/review" in before and "no rule explains" in before
     decide(approver, rules(site)["Discount on the lines total"], checked="yes")
     after = tiles(approver.get("/").text)
-    assert (after["Waiting for a decision"], after["Approved and in date"]) == (4, 1)
-    assert "4 to decide" in approver.get(f"{address}/review").text  # the two pages must agree
+    assert (after["Waiting for your decision"], after["Approved rules"]) == (1, 1)
+    assert "1 to decide" in approver.get(f"{address}/review").text  # the two pages must agree
 
 
 def test_all_rules_that_are_out_of_date_are_tested_again_from_the_dashboard(approved):  # noqa: F811

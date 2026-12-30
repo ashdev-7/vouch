@@ -1,7 +1,22 @@
 {% extends "base.html" %}
 {% block main %}
-<section class="narrow">
-  <h1>Sign in</h1>
+<div class="welcome">
+<section>
+  <h1>AI can explain old code. Vouch checks if it's right.</h1>
+  <p class="lead">Companies use AI to work out what their old programs do. It sounds sure of itself, even when it's wrong.
+    Vouch runs the old program and shows you where the AI made a mistake.</p>
+  <figure class="card">
+    <figcaption>A real mistake that Vouch caught</figcaption>
+    <p>An AI read a payment program and said that one setting, the receipt flag, is never used. With that setting switched off:</p>
+    <div class="compare">
+      <div class="said"><span>The AI's rule says</span><strong>500.00</strong></div>
+      <div class="did"><span>The old program says</span><strong>−500.00</strong></div>
+    </div>
+    <p>The AI took money going out for money coming in.</p>
+  </figure>
+</section>
+<section class="card">
+  <h2>Sign in</h2>
   {% if message %}<p class="error" role="alert">{{ message }}</p>{% endif %}
   <form method="post" action="/login" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
@@ -9,5 +24,7 @@
     <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
     <button>Sign in</button>
   </form>
+  <p class="small quiet">New here? <a href="/guide">See how it works</a> first. You don't need an account for that.</p>
 </section>
+</div>
 {% endblock %}

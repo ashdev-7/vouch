@@ -8,23 +8,24 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
+from app.web.plain import GROUPS, group_of
 from core.values import show
 
 templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates")
 STATUS_WORDS = {
     "draft": "Draft",
     "testable": "Waiting for tests",
-    "held": "No break found",
-    "weak": "Weak evidence",
-    "broken": "Broken",
-    "unstable": "Unstable",
-    "cannot_test": "Can't be tested",
+    "held": "Passed",
+    "weak": "Passed, few tests",
+    "broken": "Wrong",
+    "unstable": "Answers keep changing",
+    "cannot_test": "Couldn't be tested",
     "approved": "Approved",
     "rejected": "Rejected",
-    "stale": "Out of date",
+    "stale": "Needs a new test",
     "queued": "Waiting",
     "running": "Running",
-    "ready": "Ready for review",
+    "ready": "Ready for you",
     "published": "Published",
     "failed": "Failed",
     "cancelled": "Cancelled",
@@ -40,6 +41,17 @@ VERDICT_WORDS = {
 }
 
 
+ACTIONS = {  # what the log calls it: what a person would say
+    "login": "Signed in",
+    "run started": "Started a check",
+    "run cancelled": "Cancelled a check",
+    "decision": "Decided on a rule",
+    "budget stop": "Stopped at the AI spending limit",
+    "publish finished": "Published to GitHub",
+    "gap resolved": "Handled an unexplained result",
+}
+
+
 def when(moment: datetime | None) -> str:
     if moment is None:
         return ""
@@ -52,7 +64,8 @@ def money(value) -> str:
 
 
 templates.env.filters |= {"show": show, "when": when, "money": money}
-templates.env.globals["words"] = STATUS_WORDS | VERDICT_WORDS
+templates.env.filters["action"] = lambda name: ACTIONS.get(name, name.capitalize())
+templates.env.globals |= {"words": STATUS_WORDS | VERDICT_WORDS, "group_names": GROUPS, "group_of": group_of}
 
 
 def page(request: Request, name: str, status: int = 200, **values) -> HTMLResponse:

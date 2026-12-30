@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block main %}
-<section class="narrow">
+<section class="narrow card">
   <h1>{{ message }}</h1>
-  <p><a href="/">Go to the start page</a></p>
-  <p class="quiet">Reference: {{ reference }}</p>
+  <p>Use your browser's Back button to return, or start again from Home.</p>
+  <p class="actions"><a class="button" href="/">Go to Home</a></p>
+  <p class="small quiet">Reference: {{ reference }}</p>
 </section>
 {% endblock %}

@@ -1,17 +1,13 @@
-{% if asleep and active %}<p class="notice">The test database is waking up. The run starts as soon as it answers.</p>{% endif %}
-<div class="scroll"><table>
-  <thead><tr><th>Code unit</th><th>Status</th><th>Step</th><th class="number">Rules</th></tr></thead>
+{% if asleep and active %}<p class="notice">The test database is waking up. The check starts as soon as it answers.</p>{% endif %}
+<div class="scroll"><table class="dense">
+  <thead><tr><th>Function</th><th>Status</th><th>Doing now</th><th class="number">Rules</th></tr></thead>
   <tbody>
-  {% set steps = {"extract": "AI prepares rules", "attack": "Testing rules", "repair": "Correcting broken rules", "gaps": "Looking for gaps", "done": ""} %}
+  {% set doing = {"extract": "AI is writing rules", "attack": "Testing the rules", "repair": "AI is correcting wrong rules", "gaps": "Looking for what no rule explains", "done": ""} %}
   {% for job in jobs %}
-    <tr><td><strong>{{ job.name }}</strong>{% if job.error %}<p class="reason">{{ job.error }}</p>{% endif %}</td>
+    <tr><td><code>{{ job.name }}</code>{% if job.error %}<p class="reason">{{ job.error }}</p>{% endif %}</td>
       <td><span class="tag {{ job.status }}">{{ words[job.status] }}</span></td>
-      <td>{{ steps[job.step] }}</td><td class="number">{{ job.rules }}</td></tr>
+      <td>{{ doing[job.step] }}</td><td class="number">{{ job.rules }}</td></tr>
   {% endfor %}
   </tbody>
 </table></div>
-<dl class="figures">
-  {% for status, n in counts.items() %}<div><dt>{{ words[status] }}</dt><dd>{{ n }}</dd></div>{% endfor %}
-  <div><dt>Corrected by AI</dt><dd>{{ corrected }}</dd></div>
-  <div><dt>AI cost</dt><dd>{{ cost|money }}</dd></div>
-</dl>
+<p class="quiet">{{ corrected }} rule{{ "" if corrected == 1 else "s" }} corrected by AI after failing a test. AI cost: ${{ "%.2f"|format(cost) }}.</p>

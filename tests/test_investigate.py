@@ -139,7 +139,7 @@ def test_behaviour_without_a_rule_is_explained_tested_and_shown(empty_database, 
         new = site.db.one("SELECT * FROM rule WHERE origin = 'ai_gap'")
         assert new["status"] == "held" and new["applicable"] >= 20  # tested like every other rule
         page = site.browser("approver").get(f"{address}/review?rule={new['id']}").text
-        assert "Found by AI for behaviour that no other rule covered" in page
+        assert "for results that no other rule explained" in page
         assert "How the AI investigated this, in 2 steps" in page and "To see" in page
         assert site.db.one("SELECT explained FROM job")["explained"]
 

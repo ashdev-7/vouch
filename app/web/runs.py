@@ -11,13 +11,14 @@ from app.auth import Problem, approver, csrf, current_user
 from app.config import RUNS_PER_DAY
 from app.db import audit
 from app.web.pages import page
+from app.web.plain import TO_DECIDE, in_groups, steps_of
 from core.harness import harnesses
 from github.api import GitHubError
 from github.publish import NothingApproved, publish
 from jobs import queue
 
 router = APIRouter()
-NO_AI = "This site has no AI key yet, so it cannot start a new run. Open a recorded run instead"
+NO_AI = "New checks are switched off, because this site has no AI key. Open a saved check instead"
 GUESS = Decimal("0.02")  # per unit, used until there are real calls to learn from
 
 
@@ -40,13 +41,14 @@ def show_runs(request: Request, user: dict = Depends(current_user)):
             unit["problem"] = request.app.state.sandboxes.warning or "Not checked yet. The test database is waking up"
     past = db.all(
         "SELECT r.*, a.username, (SELECT count(*) FROM job WHERE run_id = r.id) AS units, "
-        "(SELECT count(*) FROM rule WHERE run_id = r.id) AS rules "
+        "(SELECT count(*) FROM rule x WHERE x.run_id = r.id "
+        " AND NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = x.id)) AS rules "
         "FROM run r JOIN app_user a ON a.id = r.started_by ORDER BY r.created_at DESC LIMIT 20"
     )
     return page(
         request,
         "runs.html",
-        title="Runs",
+        title="Checks",
         units=units,
         past=past,
         each=cost_per_unit(db),
@@ -82,9 +84,9 @@ def start(
     state = request.app.state
     chosen = [name for name in state.unit_ids if name in units]
     if not chosen or len(chosen) != len(set(units)):
-        raise Problem(422, "Choose at least one unit from the list")
+        raise Problem(422, "Choose at least one function from the list")
     if set(chosen) - usable_units(request):
-        raise Problem(409, "One of these units cannot be used at the moment")
+        raise Problem(409, "One of these functions cannot be tested at the moment")
     return begin(request, user, chosen, {"units": chosen, "seed": 1}, key)
 
 
@@ -115,9 +117,9 @@ def begin(
             [user["id"]],
         ).fetchone()
         if counts["active"]:
-            raise Problem(409, "You already have a run in progress. Wait for it or cancel it")
+            raise Problem(409, "You already have a check in progress. Wait for it or cancel it")
         if state.settings.public and counts["today"] >= RUNS_PER_DAY:
-            raise Problem(429, f"The public demo allows {RUNS_PER_DAY} runs a day. Look at an earlier run instead")
+            raise Problem(429, f"The public demo allows {RUNS_PER_DAY} checks a day. Look at an earlier one instead")
         run_id = queue.start_run(tx, user, ids, config, state.settings.budget_run, key, claims, rules)
     return RedirectResponse(f"/runs/{run_id}", 303)
 
@@ -126,7 +128,7 @@ def run_details(request: Request, run_id: uuid.UUID) -> dict:
     db = request.app.state.db
     run = db.one("SELECT r.*, a.username FROM run r JOIN app_user a ON a.id = r.started_by WHERE r.id = %s", [run_id])
     if run is None:
-        raise Problem(404, "This run does not exist")
+        raise Problem(404, "This check does not exist")
     jobs = db.all(
         "SELECT j.*, u.name, (SELECT count(*) FROM rule r WHERE r.run_id = j.run_id AND r.unit_id = j.unit_id "
         " AND NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id)) AS rules "
@@ -165,8 +167,40 @@ def run_details(request: Request, run_id: uuid.UUID) -> dict:
 
 
 @router.get("/runs/{run_id}")
-def show_run(request: Request, run_id: uuid.UUID, user: dict = Depends(current_user)):
-    return page(request, "run.html", title="Run", **run_details(request, run_id))
+def show_run(request: Request, run_id: uuid.UUID, show: str = "", user: dict = Depends(current_user)):
+    details, db = run_details(request, run_id), request.app.state.db
+    groups = in_groups(latest_rules(db, run_id))
+    filled = [key for key, rules in groups.items() if rules]
+    return page(
+        request,
+        "run.html",
+        title="Check",
+        groups=groups,
+        show=show if show in filled else filled[0] if filled else None,
+        steps=steps_of(details["run"], groups, caught(db, run_id)),
+        left=sum(len(groups[key]) for key in TO_DECIDE) if details["run"]["status"] in ("ready", "published") else 0,
+        about={name: harness.description for name, harness in harnesses().items()},
+        **details,
+    )
+
+
+def latest_rules(db, run_id) -> list[dict]:
+    """The last version of each rule, in the order of the functions."""
+    return db.all(
+        "SELECT r.id, r.title, r.status, r.verdict, r.origin, u.name AS unit FROM rule r "
+        "JOIN code_unit u ON u.id = r.unit_id WHERE r.run_id = %s "
+        "AND NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id) ORDER BY r.unit_id, r.created_at, r.id",
+        [run_id],
+    )
+
+
+def caught(db, run_id) -> int:
+    """Rules, in any version, that the old program contradicted."""
+    return db.one(
+        "SELECT count(DISTINCT ra.rule_id) AS n FROM rule_attempt ra JOIN rule r ON r.id = ra.rule_id "
+        "WHERE r.run_id = %s AND ra.verdict = 'mismatch' AND r.parent_id IS NULL",
+        [run_id],
+    )["n"]
 
 
 @router.get("/runs/{run_id}/progress")
@@ -181,7 +215,7 @@ def progress(request: Request, run_id: uuid.UUID, user: dict = Depends(current_u
 @router.post("/runs/{run_id}/cancel", dependencies=[Depends(csrf)])
 def cancel(request: Request, run_id: uuid.UUID, user: dict = Depends(current_user)):
     if not queue.cancel_run(request.app.state.db, run_id, user["username"]):
-        raise Problem(409, "This run has already ended")
+        raise Problem(409, "This check has already ended")
     return RedirectResponse(f"/runs/{run_id}", 303)
 
 
@@ -195,7 +229,7 @@ def resolve_gap(request: Request, gap_id: int, resolution: str = Form(), user: d
             [resolution, user["id"], gap_id],
         ).fetchone()
         if gap is None:
-            raise Problem(409, "This gap was already handled")
+            raise Problem(409, "This was already handled")
         audit(tx, user["username"], "gap resolved", gap["run_id"], gap=gap_id, resolution=resolution)
     return RedirectResponse(f"/runs/{gap['run_id']}#gaps", 303)
 

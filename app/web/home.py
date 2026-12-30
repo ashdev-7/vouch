@@ -6,19 +6,21 @@ from fastapi import APIRouter, Depends, Request
 
 from app.auth import current_user
 from app.web.pages import page
+from app.web.plain import in_groups, steps_of
+from app.web.runs import caught, latest_rules
 from core.harness import harnesses
 from jobs import alerts
 from jobs.retest import rules_in_force
 
 router = APIRouter()
-# A rule that somebody still has to decide. A retest that held needs nobody while the first approval stands.
+# The last version of each rule. A retest that held needs nobody while the first approval stands.
 OPEN = (
     "FROM rule r JOIN run w ON w.id = r.run_id JOIN code_unit u ON u.id = r.unit_id "
     "LEFT JOIN rule before ON before.id = r.retest_of WHERE w.status IN ('ready', 'published') "
-    "AND r.status IN ('held', 'weak', 'broken', 'unstable', 'cannot_test') "
     "AND NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id) "
     "AND NOT (r.status IN ('held', 'weak') AND before.status IS NOT DISTINCT FROM 'approved')"
 )
+WAITING = "r.status IN ('held', 'weak')"  # the others cannot be approved, so they wait for nobody
 
 
 @router.get("/")
@@ -30,7 +32,7 @@ def show_home(request: Request, user: dict = Depends(current_user)):
     return page(
         request,
         "home.html",
-        title="Dashboard",
+        title="Home",
         problems=problems,
         stale=sum(unit["stale"] for unit in units),
         approved=sum(unit["approved"] for unit in units),
@@ -39,8 +41,10 @@ def show_home(request: Request, user: dict = Depends(current_user)):
         units=units,
         usable=sum(not unit["problem"] for unit in units),
         to_review=db.all(
-            f"SELECT w.id, w.created_at, count(*) AS n {OPEN} GROUP BY w.id ORDER BY w.created_at LIMIT 5"
+            f"SELECT w.id, w.created_at, count(*) AS n {OPEN} AND {WAITING} "
+            "GROUP BY w.id ORDER BY w.created_at DESC LIMIT 5"
         ),
+        latest=latest(db),
         active=db.all(
             "SELECT r.id, r.status, a.username, count(*) AS units, "
             "count(*) FILTER (WHERE j.status IN ('done', 'failed')) AS ended "
@@ -63,6 +67,21 @@ def show_home(request: Request, user: dict = Depends(current_user)):
     )
 
 
+def latest(db) -> dict | None:
+    """The newest check that was not stopped, with its four steps, for the top of the page."""
+    run = db.one("SELECT * FROM run WHERE status NOT IN ('cancelled', 'failed') ORDER BY created_at DESC LIMIT 1")
+    if run is None:
+        return None
+    groups = in_groups(latest_rules(db, run["id"]))
+    return {"run": run, "steps": steps_of(run, groups, caught(db, run["id"]))}
+
+
+@router.get("/guide")
+def show_guide(request: Request):
+    """How it works. Open to everybody, also before signing in."""
+    return page(request, "guide.html", title="How it works")
+
+
 def unit_rows(request: Request, in_force: list[dict]) -> list[dict]:
     """One row per code unit, with what can be tested and how its rules stand."""
     state = request.app.state
@@ -74,7 +93,7 @@ def unit_rows(request: Request, in_force: list[dict]) -> list[dict]:
     waiting = {
         row["name"]: row
         for row in state.db.all(
-            "SELECT u.name, count(*) AS waiting, "
+            f"SELECT u.name, count(*) FILTER (WHERE {WAITING}) AS waiting, "
             f"count(*) FILTER (WHERE r.status IN ('broken', 'unstable')) AS broken {OPEN} GROUP BY u.name"
         )
     }
@@ -95,16 +114,16 @@ def system(request: Request, units: list[dict]) -> list[tuple[str, bool, str]]:
     usable = sum(not unit["problem"] for unit in units)
     paused = state.has_ai and worker.ai.paused()
     alive = bool(worker.threads) and all(thread.is_alive() for thread in worker.threads)
-    ai = "Paused after repeated errors" if paused else "Ready" if state.has_ai else "No key, so no new rules"
+    ai = "Paused after repeated errors" if paused else "Ready" if state.has_ai else "No key, so new checks are off"
     publishing = bool(state.github.token and state.github.repo)
     return [
-        ("Test database", usable > 0, f"{usable} of {len(units)} code units can be tested"),
-        ("Worker", alive or not state.settings.worker, "Running" if alive else "Not running in this copy"),
+        ("Test database", usable > 0, f"{usable} of {len(units)} functions can be tested"),
+        ("Background worker", alive or not state.settings.worker, "Running" if alive else "Not running in this copy"),
         ("AI", state.has_ai and not paused, ai),
         ("GitHub", publishing, f"Pull requests go to {state.github.repo}" if publishing else "Not set up"),
         (
             "Alerts",
             bool(state.settings.alert_url),
-            "Sent once a day each" if state.settings.alert_url else "Shown here only",
+            "Sent once a day each" if state.settings.alert_url else "Shown on this page only",
         ),
     ]

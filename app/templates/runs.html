@@ -1,53 +1,54 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block main %}
-<h1>Start a run</h1>
 {% set usable = units|rejectattr("problem")|list %}
-{% if not usable %}<p class="notice">No unit can be tested at the moment. The reason is beside each one.</p>{% endif %}
-{% if no_ai %}<p class="notice">{{ no_ai }}.</p>{% endif %}
-<form method="post" action="/runs" hx-get="/runs/estimate" hx-trigger="change" hx-target="#estimate" hx-params="units">
-  <input type="hidden" name="csrf_token" value="{{ csrf }}">
-  <input type="hidden" name="key" value="{{ key }}">
-  <div class="scroll"><table>
-    <thead><tr><th></th><th>Code unit</th><th class="number">Lines</th><th>Tables</th><th>Last run</th></tr></thead>
-    <tbody>
-    {% for unit in units %}
-      <tr {% if unit.problem %}class="off"{% endif %}>
-        <td><input type="checkbox" name="units" value="{{ unit.name }}" id="u{{ unit.id }}" {{ "disabled" if unit.problem }}></td>
-        <td><label for="u{{ unit.id }}"><strong>{{ unit.name }}</strong><br>{{ unit.description }}</label>
-          {% if unit.problem %}<p class="reason">Not usable: {{ unit.problem }}</p>{% endif %}</td>
-        <td class="number">{{ unit.lines }}</td>
-        <td class="small">{{ unit.tables|join(", ") }}</td>
-        <td>{{ unit.last_run|when or "Never" }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table></div>
-  <p class="actions"><button {{ "disabled" if not usable or no_ai }}>Start run</button>
-    <span id="estimate" aria-live="polite">About {{ each|money }} of AI use for each unit</span></p>
-</form>
+<h1>Checks</h1>
+<p class="lead">In one check, AI writes the rules of the functions you choose, and Vouch tests every rule against the old program.</p>
 
-<h2 id="import">Check rules from another tool</h2>
-<p>Upload <code>rules_result.json</code> from Claude Code's code-modernization plugin. Each rule is tested against the
-  old program, and its original wording stays beside the result.</p>
-<form method="post" action="/imports" enctype="multipart/form-data" class="actions">
-  <input type="hidden" name="csrf_token" value="{{ csrf }}">
-  <input type="hidden" name="key" value="{{ import_key }}">
-  <label>Rules file <input type="file" name="file" accept=".json,application/json" required></label>
-  <button class="plain" {{ "disabled" if not usable or no_ai }}>Test these rules</button>
-</form>
-
-<h2>Past runs</h2>
+<h2>Saved checks</h2>
 {% if past %}
 <div class="scroll"><table>
-  <thead><tr><th>Started</th><th>By</th><th>Status</th><th class="number">Units</th><th class="number">Rules</th><th></th></tr></thead>
+  <thead><tr><th>Check</th><th>Started by</th><th>Status</th><th class="number">Functions</th><th class="number">Rules</th><th></th></tr></thead>
   <tbody>
   {% for run in past %}
-    <tr><td><a href="/runs/{{ run.id }}">{{ run.created_at|when }}</a></td><td>{{ run.username }}</td>
+    <tr><td><a href="/runs/{{ run.id }}"><strong>{{ run.created_at|when }}</strong></a></td><td>{{ run.username }}</td>
       <td><span class="tag {{ run.status }}">{{ words[run.status] }}</span></td>
       <td class="number">{{ run.units }}</td><td class="number">{{ run.rules }}</td>
-      <td>{% if run.pr_url %}<a href="{{ run.pr_url }}">Pull request</a>{% endif %}</td></tr>
+      <td>{% if run.pr_url %}<a href="{{ run.pr_url }}">Pull request</a>{% else %}<a href="/runs/{{ run.id }}">Open</a>{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table></div>
-{% else %}<p>No runs yet. Choose a unit above to start the first one.</p>{% endif %}
+{% else %}<p class="card">No checks yet. Choose a function below to start the first one.</p>{% endif %}
+
+<h2 id="new">Start a new check</h2>
+{% if no_ai %}<p class="notice">{{ icon("info") }} {{ no_ai }}. You can still review, approve and publish the saved ones.</p>{% endif %}
+{% if not usable %}<p class="notice">No function can be tested at the moment. The reason is beside each one.</p>{% endif %}
+{% if not no_ai %}<p>Choose one or more functions. One is enough for a first try, and it takes a few minutes.</p>{% endif %}
+<form method="post" action="/runs" hx-get="/runs/estimate" hx-trigger="change" hx-target="#estimate" hx-params="units">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="hidden" name="key" value="{{ key }}">
+  <div class="choices">
+    {% for unit in units %}
+    <label class="choice{{ " off" if unit.problem or no_ai }}">
+      <input type="checkbox" name="units" value="{{ unit.name }}" {{ "disabled" if unit.problem or no_ai }}>
+      <span><strong>{{ unit.description }}</strong>
+        <span class="small quiet"><code>{{ unit.name }}</code> · {{ unit.lines }} lines · {{ "last checked " ~ unit.last_run|when if unit.last_run else "never checked" }}</span>
+        {% if unit.problem %}<span class="reason">Can't be tested here: {{ unit.problem }}</span>{% endif %}</span>
+    </label>
+    {% endfor %}
+  </div>
+  <p class="actions"><button {{ "disabled" if not usable or no_ai }}>Start the check</button>
+    <span id="estimate" aria-live="polite">About ${{ "%.2f"|format(each) }} of AI use for each function</span></p>
+</form>
+
+<h2 id="import">Already have rules from another tool?</h2>
+<div class="card">
+<p>Upload the file <code>rules_result.json</code> from Claude Code's code-modernization plugin. Vouch tests each rule against the
+  old program and keeps the original wording beside the result.</p>
+<form method="post" action="/imports" enctype="multipart/form-data" class="actions">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="hidden" name="key" value="{{ import_key }}">
+  <label>Rules file <input type="file" name="file" accept=".json,application/json" required {{ "disabled" if no_ai }}></label>
+  <button class="plain" {{ "disabled" if not usable or no_ai }}>Test these rules</button>
+</form></div>
 {% endblock %}

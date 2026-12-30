@@ -169,8 +169,8 @@ def test_imported_rules_from_file_to_pull_request(imported):
     for text in ("file rules_result.json", "<strong>1 broke</strong>", "3 not tested", "Credit_Check.sql"):
         assert text in run
     page = approver.get(f"{address}/review?rule={found['No date, no discount']['id']}").text
-    assert "as if payment were made today" in page and "What broke the original" in page
-    assert "Only this is different from a normal case" in page and "payment date is empty" in page
+    assert "as if payment were made today" in page and "The original did not pass" in page
+    assert "We tried this case" in page and "payment date is empty" in page
     assert "I have compared this with the original wording" in page
 
     assert decide(approver, held).status_code == 422

@@ -43,7 +43,7 @@ def show_ops(request: Request, run: OneRun = None, user: dict = Depends(current_
     return page(
         request,
         "ops.html",
-        title="Operations",
+        title="System health",
         run=run,
         calls=db.all(CALLS, only),
         errors=db.all(

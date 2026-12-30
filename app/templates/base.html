@@ -1,3 +1,4 @@
+{% from "_icons.html" import icon %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,21 +10,30 @@
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <script src="/static/htmx-2.0.8.min.js" defer></script>
 </head>
-<body>
+<body class="{{ "app" if user else "open" }}">
 <a class="skip" href="#main">Skip to content</a>
-<header>
-  <a class="brand" href="/">Vouch</a>
-  {% if user %}
-  <nav><a href="/">Dashboard</a><a href="/runs">Runs</a><a href="/impact">Impact</a><a href="/ops">Operations</a></nav>
+{% set here = request.url.path %}
+{% if user %}
+<header class="side">
+  <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28"> Vouch</a>
+  <nav aria-label="Main">
+    {% for address, name, picture in [("/", "Home", "home"), ("/runs", "Checks", "check"), ("/impact", "What if code changes?", "branch"), ("/ops", "System health", "pulse"), ("/guide", "How it works", "help")] %}
+    <a href="{{ address }}"{% if here == address or (address != "/" and here.startswith(address)) %} aria-current="page"{% endif %}>{{ icon(picture) }}{{ name }}</a>{% endfor %}
+  </nav>
   <form method="post" action="/logout">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
-    <span>{{ user.username }}</span><button class="link">Sign out</button>
+    <span>Signed in as <strong>{{ user.username }}</strong></span><button class="link">Sign out</button>
   </form>
-  {% endif %}
 </header>
-{% if warning and user %}<p class="banner" role="status">{{ warning }}</p>{% endif %}
+{% else %}
+<header class="top"><a class="brand" href="/login"><img src="/static/icon.svg" alt="" width="28" height="28"> Vouch</a>
+  <nav aria-label="Main"><a href="/guide">How it works</a><a href="/login">Sign in</a></nav></header>
+{% endif %}
+<div class="content">
+{% if warning and user %}<p class="banner" role="status">{{ icon("info") }}<span>{{ warning }}. <a href="/guide#limits">What this means</a></span></p>{% endif %}
 <main id="main">{% block main %}{% endblock %}</main>
-<footer>Tests AI-written rules against the original program. Code under test:
-  <a href="https://github.com/adempiere/adempiere">ADempiere</a>, GPL v2. Made-up data only.</footer>
+<footer>Vouch tests what AI says about old code by running that code. The code here is
+  <a href="https://github.com/adempiere/adempiere">ADempiere</a>, an open-source business system (GPL v2). All data is made up.</footer>
+</div>
 </body>
 </html>
