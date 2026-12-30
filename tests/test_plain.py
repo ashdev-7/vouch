@@ -78,7 +78,7 @@ def test_a_rule_that_cannot_be_approved_offers_no_approve_button(finished):  # n
     site, address = finished  # noqa: F811
     rule = rules(site)["Uses a name that does not exist"]
     page = site.browser("approver").get(f"{address}/review?rule={rule['id']}").text
-    assert "Nothing to do here" in page and ">Approve</button>" not in page and "never tested" in page
+    assert "Nothing to do here" in page and ">Approve</button>" not in page and "no evidence for this rule" in page
 
 
 def test_a_visitor_sees_what_vouch_is_and_nothing_from_the_database(finished):  # noqa: F811

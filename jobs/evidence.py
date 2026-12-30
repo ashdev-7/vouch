@@ -3,6 +3,7 @@
 import json
 import threading
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date
 
 from psycopg.types.json import Jsonb
@@ -15,6 +16,7 @@ from core.harness import Harness
 from core.judge import Outcome, ParsedRule, Verdict
 from core.values import cache_key, from_json, pack, to_json, unpack
 from jobs.queue import hold
+from postgres.sandbox import PORT_ONLY, only_the_port
 
 
 class Evidence:
@@ -46,12 +48,13 @@ class Evidence:
 
     def _run(self, env: dict, fresh: bool) -> Outcome:
         self.check_stop()
-        key = self.key(env)
-        if not fresh and key in self.known:
+        if fresh:
+            return self.sandbox.run(env, self.today)
+        if (key := self.key(env)) in self.known:
             return self.known[key]
         outcome = self.sandbox.run(env, self.today)
-        if fresh or outcome.kind == "timeout":
-            return outcome  # a timeout may be bad luck, so it is never reused
+        if outcome.kind == "timeout":
+            return outcome  # it may be bad luck, so it is never reused
         row = self.db.one(
             "INSERT INTO attempt (unit_id, cache_key, input, outcome, result, duration_ms, database) "
             "VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (cache_key) "
@@ -99,6 +102,8 @@ def save_verdict(
     # differs: where the tested code gives other results. notes: what stands in for a part of the original.
     sandbox, today = evidence.sandbox, evidence.today
     database, differs, notes = sandbox.name, sandbox.differs, sandbox.notes
+    if database == "postgres" and only_the_port(harness.unit, verdict):
+        verdict = replace(verdict, status="cannot_test", blocked=True, reason=PORT_ONLY)
     not_tested = [*differs, *gaps_of(parsed, harness, verdict, today)]
     name, why = verdict_of(verdict, rule["version"] - 1, database, translation=translation, not_tested=not_tested)
     if verdict.timeouts:

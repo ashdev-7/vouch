@@ -307,6 +307,32 @@ def test_a_rule_of_a_unit_that_differs_on_postgres_says_so_and_is_never_supporte
         assert "Oracle code rounds to 2 places" in found["not_tested"][0]
 
 
+def test_a_rule_is_not_called_wrong_where_only_the_port_differs(empty_database, trial):
+    """The run of 31 December: Oracle stops with an error if the cutoff day is empty, and the PostgreSQL version does
+    not. Four right rules were called wrong, and the AI then changed them into wrong ones."""
+    migrate(empty_database)
+    source = source_text(units()["paymentTermDueDays"]["path"]).splitlines()
+    line = next(i for i, text in enumerate(source, 1) if "LPAD (TO_CHAR (p.FixMonthCutoff)" in text)
+    cites = [{"start": line, "end": line, "quote": source[line - 1].strip()}]
+    known = "term_id == 9901 and doc_date is not null and pay_date is not null"
+    right = {"title": "No cutoff day stops it", "kind": "condition", "target": "error", "expect": "1840"}
+    right |= {"when": f"{known} and due_fixed == 'Y' and cutoff is null", "cites": cites}
+    wrong = {"title": "Always 7 days", "kind": "calculation", "target": "result", "expect": "7", "cites": cites}
+    wrong |= {"when": f"{known} and due_fixed == 'N'"}
+    site = Site(empty_database, trial, {"rules": [right, wrong], "not_expressible": []})
+    with TestClient(site.app):
+        start(site, site.browser("engineer"), units="paymentTermDueDays")
+        assert site.worker.step()
+        found = rules(site)
+        rule = found["No cutoff day stops it"]
+        assert (rule["status"], rule["verdict"]) == ("cannot_test", "BLOCKED_BY_ENVIRONMENT")
+        assert "may still be right" in rule["verdict_why"][0]
+        assert not site.db.all(
+            "SELECT 1 AS x FROM rule WHERE parent_id = %s", [rule["id"]]
+        )  # and nobody "corrects" it
+        assert found["Always 7 days"]["status"] == "broken"
+
+
 def test_without_an_ai_key_nothing_starts_and_the_page_says_why(site):
     site.app.state.has_ai = False
     assert "no AI key" in site.browser("engineer").get("/runs").text

@@ -13,7 +13,7 @@ import psycopg
 from psycopg import errors
 
 from core.harness import Harness, everything_called, place, source_text
-from core.judge import NO_NUMBER, DayChanged, Outcome, SandboxFault
+from core.judge import NO_NUMBER, DayChanged, Outcome, SandboxFault, Verdict
 from core.sources import blank_comments
 from core.values import tidy
 
@@ -25,6 +25,21 @@ DIFFERS = {
     "with an error when a value is empty, and it moves month ends differently",
     "nextidfunc": "Tested on PostgreSQL. The Oracle code also saves the new number at once, so it cannot be undone",
 }
+# The inputs where that happens. A rule about the Oracle code can be right there although PostgreSQL disagrees.
+WHERE_IT_DIFFERS = {"paymentTermDueDays": lambda env: env["due_fixed"] == "Y"}
+PORT_ONLY = (
+    "PostgreSQL gave another result here, in a place where it is known to differ from the Oracle code. So this rule "
+    "may still be right, and only a test on Oracle can tell"
+)
+
+
+def only_the_port(unit: str, verdict: Verdict) -> bool:
+    """Is the rule broken only where the two versions are known to differ? Then nobody knows if it is wrong."""
+    differs = WHERE_IT_DIFFERS.get(unit)
+    broke = [check.env for check in verdict.checks if not check.match]
+    return bool(differs and verdict.status == "broken" and broke and all(differs(env) for env in broke))
+
+
 # What Vouch itself put in the place of something else. Not a known difference, but the approver has to know it.
 STAND_INS = {
     "add_months": "The Oracle code uses ADD_MONTHS. On PostgreSQL Vouch's own version stands in for it, because "
@@ -41,6 +56,25 @@ def calls(unit: str, name: str) -> bool:
     return any(re.search(rf"(?i)\b{name}\b", text) for text in texts)
 
 
+def one_update(harness: Harness) -> tuple[dict[tuple, list[str]], str]:
+    """All values of one input in a single message, because most of the time went into waiting for answers.
+
+    Returns the variables of each row, by (table, key column, key), and SQL that counts the rows it found."""
+    places, columns = {}, {}
+    for name, variable in harness.variables.items():
+        if variable.set:
+            table, column, key_name, key = place(variable.set)
+            places.setdefault((table, key_name, key), []).append(name)
+            columns.setdefault((table, key_name, key), []).append(f"{column.name} = %s")
+    updates = [
+        f"u{n} AS (UPDATE {table} SET {', '.join(columns[spot])} WHERE {key_name} = %s RETURNING 1)"  # noqa: S608
+        for n, spot in enumerate(places)
+        for table, key_name, _ in [spot]
+    ]
+    counts = ", ".join(f"(SELECT count(*) FROM u{n})" for n in range(len(places)))  # noqa: S608
+    return places, f"WITH {', '.join(updates)} SELECT {counts}"
+
+
 class PostgresSandbox:
     """One unit's use of the test database. Not shared between threads."""
 
@@ -52,6 +86,7 @@ class PostgresSandbox:
         self.notes = [note for name, note in STAND_INS.items() if calls(harness.unit, name)]
         # A whole number must arrive as an integer here, because this one function declares it so.
         self.casts = CASTS | ({"number": "integer"} if harness.unit == "nextidfunc" else {})
+        self.places, self.update = one_update(harness)
         try:
             self.db = psycopg.connect(
                 url, connect_timeout=15, options=f"-c timezone=UTC -c statement_timeout={TIME_LIMIT_MS}"
@@ -96,12 +131,12 @@ class PostgresSandbox:
 
     def _attempt(self, env: dict) -> tuple[Outcome, date]:
         """The date comes with the result, so that it needs no second question to the database."""
-        for name, variable in self.harness.variables.items():
-            if variable.set:
-                table, column, key_name, key = place(variable.set)
-                sql = f"UPDATE {table} SET {column.name} = %s WHERE {key_name} = %s"  # noqa: S608
-                if self.db.execute(sql, [env[name], key]).rowcount != 1:
-                    raise SandboxFault(f"{variable.set} is missing")
+        if self.places:
+            values = [value for (*_, key), names in self.places.items() for value in (*(env[n] for n in names), key)]
+            changed = self.db.execute(self.update, values).fetchone()
+            if any(rows != 1 for rows in changed):
+                missing = next(spot for spot, rows in zip(self.places, changed, strict=True) if rows != 1)
+                raise SandboxFault(f"{missing[0]} {missing[2]} is missing")
         marks, args = [], []
         for value in self.harness.call.args.values():
             kind = "number"
