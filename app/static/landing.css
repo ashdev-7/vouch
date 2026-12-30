@@ -1,0 +1,63 @@
+/* The pages in front of the sign-in. Colours and buttons come from style.css. */
+.site { background: var(--ground); font-size: 1.0625rem; }
+.site main > * { margin-inline: auto; width: min(74rem, 100% - 2.5rem); }
+.site footer { padding-bottom: 2rem; }
+.top { display: flex; align-items: center; gap: 2rem; padding: 1rem max(1.25rem, calc((100vw - 74rem) / 2)); }
+.top nav { display: flex; gap: 1.5rem; flex: 1; justify-content: flex-end; }
+.top .brand { font-size: 1.375rem; }
+.site .big { padding: .85rem 1.6rem; font-size: 1.125rem; }
+
+.hero { padding: 1.5rem 0 1.75rem; display: grid; grid-template-columns: auto minmax(0, 27rem); align-items: end; justify-content: space-between; gap: 1rem 3rem; }
+.hero h1 { font-size: clamp(2.75rem, 6.1vw, 5.25rem); line-height: .94; letter-spacing: -.055em; font-weight: 750; max-width: 9.5em; }
+.hero p { margin: 0; line-height: 1.45; }
+
+.game { position: relative; }
+.bet { display: grid; grid-template-columns: 1fr 1fr; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 22px; overflow: hidden; box-shadow: 0 10px 0 -1px var(--ink); }
+.bet h2 { font-size: .9375rem; font-weight: 600; color: inherit; margin: 0 0 .5rem; letter-spacing: 0; }
+.bet-code { background: var(--ink); color: #c5cec1; padding: 1.6rem 1.75rem; }
+.bet-code p { color: #fff; font-size: 1.125rem; font-weight: 550; margin-bottom: 1.1rem; }
+.bet-code pre { margin: 0; white-space: pre-wrap; font: .9375rem/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; color: #eef3ea; }
+.bet-code span { display: block; padding: 0 0 .6rem 2.6rem; } .bet-code i { display: inline-block; width: 2.6rem; margin-left: -2.6rem; font-style: normal; color: #87927f; }
+.bet-claim { padding: 1.6rem 1.75rem; display: flex; flex-direction: column; min-height: 17.5rem; }
+.says { font-size: clamp(1.375rem, 2.1vw, 1.75rem); line-height: 1.22; letter-spacing: -.025em; font-weight: 620; color: var(--ink); margin: 0 0 1.25rem; text-wrap: pretty; }
+.bet-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: auto; }
+.bet-ask button { flex: 1 1 9rem; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); transition: transform .08s, box-shadow .08s; font-size: 1.125rem; padding: .8rem 1.5rem; border-radius: 12px; }
+.bet-ask button:hover:enabled { background: var(--ink); color: #fff; } .bet-ask button:active { transform: translateY(4px); box-shadow: none; } .bet-ask button:disabled { opacity: .45; } .bet-ask [data-bet=yes] .icon { color: var(--green); } .bet-ask [data-bet=no] .icon { color: var(--red); } .bet-ask span { margin-left: auto; font-size: .9375rem; color: var(--quiet); }
+.bet-answer p { font-size: 1rem; margin-bottom: .8rem; } .bet-answer .score-line { font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink); margin-bottom: .2rem; }
+.done .says { font-size: 1.125rem; font-weight: 550; margin-bottom: .9rem; }
+.strip { grid-column: 1 / -1; border-top: 1.5px solid var(--ink); }
+.strip .paper { margin: 0; border: 0; border-radius: 0; }
+.strip .trace { height: 9.5rem; animation: none; } .strip .trace path { stroke-width: 2.25; } .strip .trace .spike { stroke-width: 3.5; }
+.idle { position: absolute; inset: 0; opacity: .22; animation: breathe 3.2s ease-in-out infinite alternate; }
+@keyframes breathe { from { transform: scaleY(.35); } to { transform: scaleY(1.5); } }
+.running .idle, .done .idle, body:not(.can-play) .idle { display: none; }
+.can-play .bet:not(.running, .done) .idle ~ .trace { clip-path: inset(0 100% 0 0); }
+.stamp { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -7deg; padding: .1em .45em; border: .1em solid; border-radius: .22em; background: rgb(251 253 248 / .9); font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1.1; font-weight: 800; letter-spacing: -.04em; visibility: hidden; }
+.busted { color: var(--red); } .holds { color: var(--green-ink); }
+.done .stamp { visibility: visible; animation: slam .28s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes slam { from { scale: 2.4; opacity: 0; } }
+.ticker { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.5rem; padding: .8rem 1.75rem; border-top: 1px solid #dbe3d3; font-size: 1rem; min-height: 3.6rem; }
+.ticker .count { min-width: 11.5rem; font-variant-numeric: tabular-nums; } .ticker .what { flex: 1 1 12rem; color: var(--quiet); }
+.pairs { display: flex; gap: 1.5rem; } .pairs b { display: inline-block; min-width: 4.5rem; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.can-play .bet:not(.running, .done) .pairs { visibility: hidden; }
+.spiking .rule-said { color: var(--red); }
+.bet.end { display: block; padding: clamp(2rem, 6vw, 4.5rem); text-align: center; } .bet.end h2 { color: var(--ink); font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1; letter-spacing: -.05em; font-weight: 750; margin-bottom: 1.25rem; } .bet.end p { margin-inline: auto; font-size: 1.1875rem; max-width: 38rem; } .bet.end .actions { justify-content: center; margin-top: 2rem; }
+.source { margin-top: 1.9rem !important; font-size: .875rem; color: var(--quiet); max-width: none; }
+
+.how, .gap, .numbers, .last { padding: 5.5rem 0 0; }
+.site main > section > h2 { font-size: clamp(2rem, 4.2vw, 3.25rem); line-height: 1; letter-spacing: -.045em; font-weight: 720; margin-bottom: 2rem; max-width: 14em; text-wrap: balance; }
+.how ol { counter-reset: n; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+.how li { counter-increment: n; border-top: 1.5px solid var(--ink); padding-top: 1rem; margin: 0; } .how li b { font-size: 1.375rem; letter-spacing: -.02em; font-weight: 680; } .how li p { margin-top: .4rem; }
+.gap { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; } .gap em { font-style: normal; text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: .12em; text-underline-offset: .12em; }
+.site blockquote { background: var(--amber-pale); font-size: 1.25rem; line-height: 1.35; padding: 1.3rem 1.5rem; border-radius: 14px; margin: 1rem 0 0; }
+.numbers dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 0 0 1.75rem; } .numbers dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } .numbers dt { color: var(--text); font-weight: 450; max-width: 19rem; } .numbers dd { margin: 0 0 .5rem; font-size: clamp(4rem, 9vw, 7rem); line-height: .85; font-weight: 750; letter-spacing: -.07em; color: var(--ink); } .numbers dd small { font-size: 1.5rem; letter-spacing: -.02em; font-weight: 600; color: var(--quiet); }
+.last { padding-bottom: 3rem; } .last p { font-size: 1.1875rem; } .site main > .last h2 { margin-bottom: 1.1rem; }
+.signin { text-align: center; padding: clamp(1.5rem, 7vh, 5rem) 0; } .site main > .signin { width: min(25rem, 100% - 2.5rem); } .signin h1 { margin: .9rem 0 .25rem; font-size: 2rem; letter-spacing: -.035em; } .signin .card { text-align: left; padding: 1.6rem; margin-block: 1.5rem 1.25rem; border: 1.5px solid var(--ink); border-radius: 18px; box-shadow: 0 8px 0 -1px var(--ink); } .signin input, .signin button { padding-block: .7rem; } .signin > p:last-child { padding-top: .6rem; }
+.site .reading { padding-top: 1.5rem; max-width: 54rem; } .site .reading > h2 { font-size: 1.375rem; margin: 3rem 0 .9rem; letter-spacing: -.02em; line-height: 1.2; }
+
+@media (max-width: 58rem) {
+  .hero, .bet, .how ol, .gap, .numbers dl { grid-template-columns: minmax(0, 1fr); } .hero { align-items: start; padding-top: .5rem; } .gap { gap: 0; } .how, .gap, .numbers, .last { padding-top: 4rem; }
+  .bet-code, .bet-claim { padding: 1.2rem 1.25rem; } .bet-claim { min-height: 15rem; } .ticker { padding: .8rem 1.25rem; } .strip .trace { height: 7.5rem; }
+}
+@media (max-width: 40rem) { .bet-ask button { flex: 1; padding-inline: .5rem; } .bet-ask span { flex-basis: 100%; } .bet-code pre { font-size: .8125rem; } }
+@media (prefers-reduced-motion: reduce) { .done .stamp, .idle { animation: none; } }

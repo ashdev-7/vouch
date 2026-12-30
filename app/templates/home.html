@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, squares, key as legend, bar %}
+{% from "_icons.html" import icon, squares, trace, key as legend %}
 {% from "_evidence.html" import versus %}
 {% macro plural(n, one, many) %}{{ n }} {{ one if n == 1 else many }}{% endmacro %}
 {% block main %}
@@ -19,6 +19,9 @@
     {% if latest.left %}<a class="button" href="/runs/{{ latest.run.id }}/review">Start deciding {{ icon("next") }}</a>{% else %}<a class="button" href="/runs/{{ latest.run.id }}">Open the check</a>{% endif %}</p>
   {% endif %}
 </div>
+
+{% if latest and latest.beats %}<div class="paper">{{ trace(latest.beats, "One beat for each tested rule. A big swing is a rule that the old program contradicted.") }}
+  <p><span>One beat is one tested rule</span><span>A red swing: the old program said something else</span></p></div>{% endif %}
 
 <dl class="tiles">
   <div><dt>Waiting for your decision</dt><dd>{{ waiting }}<small> in all checks</small></dd></div>

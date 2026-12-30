@@ -1,6 +1,8 @@
 """The first page: what needs a person now, how every code unit stands, and whether the system is well."""
 
+import json
 import secrets
+from pathlib import Path
 
 from fastapi import APIRouter, Request
 
@@ -13,6 +15,7 @@ from jobs import alerts
 from jobs.retest import rules_in_force
 
 router = APIRouter()
+BETS = json.loads((Path(__file__).parent.parent / "bets.json").read_text(encoding="utf-8"))  # scripts/make_bets.py
 # The last version of each rule. A retest that held needs nobody while the first approval stands.
 OPEN = (
     "FROM rule r JOIN run w ON w.id = r.run_id JOIN code_unit u ON u.id = r.unit_id "
@@ -26,7 +29,7 @@ WAITING = "r.status IN ('held', 'weak')"  # the others cannot be approved, so th
 @router.get("/")
 def show_home(request: Request):
     if request.state.user is None:
-        return page(request, "landing.html", title="Know what your old code really does")
+        return page(request, "landing.html", title="A lie detector for AI", bets=BETS)
     state, db = request.app.state, request.app.state.db
     in_force, problems = rules_in_force(db), alerts.problems(db, state.settings)
     problems.pop("approved rules", None)  # shown with a button instead
@@ -80,7 +83,19 @@ def latest(db) -> dict | None:
         "caught": caught(db, run["id"]),
         "left": sum(len(groups[key]) for key in TO_DECIDE),
         "example": example(db, run["id"]),
+        "beats": beats_of_check(db, run["id"]),
     }
+
+
+def beats_of_check(db, run_id) -> str:
+    """One beat for each rule that the AI wrote first: "x" if the old program contradicted it."""
+    rows = db.all(
+        "SELECT EXISTS (SELECT 1 FROM rule_attempt ra WHERE ra.rule_id = r.id AND ra.verdict = 'mismatch') AS wrong "
+        "FROM rule r WHERE r.run_id = %s AND r.parent_id IS NULL AND r.applicable > 0 "
+        "ORDER BY r.unit_id, r.created_at",
+        [run_id],
+    )
+    return "".join("x" if row["wrong"] else "." for row in rows)
 
 
 def example(db, run_id) -> dict | None:

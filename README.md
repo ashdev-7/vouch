@@ -10,6 +10,10 @@
 > **Status, 29 December 2026.** Built and live. The agent is [measured](evals/OPTIMISATION.md) on 24 made cases. **Still open:** labels
 > checked by a second person, a run with real AI on the live site, and a result with a user. [Full status](docs/STATUS.md)
 
+![The first page: a rule that sounds right, 20 recorded tests that agree, and test 21 that does not](docs/images/game.png)
+
+*The first page. You bet on three real AI rules, then their recorded tests are replayed.*
+
 ![The review page: the rule as When and Then, what broke its first version, what our tests showed, and the decision beside it](docs/images/review.png)
 
 *The review page, with a rule from a real run. The AI had it wrong at first, and the old program showed it.*

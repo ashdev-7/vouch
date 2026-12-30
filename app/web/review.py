@@ -118,6 +118,8 @@ def details(db, rule: dict) -> dict:
         "parts": parts_of(rule, harness) if rule["status"] != "cannot_test" else None,
         "cases": shown_cases(db, rule, harness),
         "first": first,
+        "first_beats": beats(db, first["id"]) if first else "",
+        "beats": beats(db, rule["id"]),
         "first_cases": shown_cases(db, first, harness) if first else [],
         "first_target": label_of(first["target"], harness) if first else "",
         "target": label_of(rule["target"], harness),
@@ -127,6 +129,12 @@ def details(db, rule: dict) -> dict:
             "SELECT * FROM agent_step WHERE rule_id = ANY(%s) ORDER BY id", [[rule["id"], *(e["id"] for e in earlier)]]
         ),
     }
+
+
+def beats(db, rule_id) -> str:
+    """One beat for each test, in the order they ran: "x" where the old program did something else."""
+    rows = db.all("SELECT verdict FROM rule_attempt WHERE rule_id = %s ORDER BY attempt_id", [rule_id])
+    return "".join("." if row["verdict"] == "match" else "x" for row in rows)
 
 
 def label_of(target: str, harness) -> str:

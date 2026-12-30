@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, result %}
+{% from "_icons.html" import icon, result, trace %}
 {% from "_code.html" import code as show_code %}
 {% from "_evidence.html" import broken %}
 {% set inbox = true %}
@@ -38,6 +38,7 @@
 
   {% if first and first_cases %}
   <section class="card"><h2>{{ "The original did not pass" if claim else "The first version was wrong" }}</h2>
+    <div class="paper small-paper">{{ trace(first_beats, first_beats|length ~ " tests of the first version, until one did not agree") }}</div>
     {{ broken(first_cases[0], first_target) }}
     <p>The AI saw this result and corrected the rule. Vouch then tested the new version from the start.</p>
     <details><summary>{{ "Show what we tested for the original" if claim else "Show the first version" }}</summary><p>{{ first.sentence }}</p></details>
@@ -46,6 +47,7 @@
 
   {% if rule.tries or cases or rule.verdict_why %}
   <section class="card"><h2>What our tests showed</h2>
+    {% if beats %}<div class="paper small-paper">{{ trace(beats, beats|length ~ " recorded tests of this rule") }}</div>{% endif %}
     {% if cases %}{{ broken(cases[0], target) }}
     {% elif rule.tries %}<div class="score"><b>{{ rule.applicable }}</b><p><strong>No mismatch in {{ rule.applicable }} tests.</strong> We made up to {{ rule.tries }} cases. This rule applies to {{ rule.applicable }} of them, and the old program agreed every time. This does not prove that the rule is right.{% if rule.status == "weak" %} Few cases match this rule, so passing them says little.{% endif %}</p></div>
     {% else %}<ul>{% for reason in rule.verdict_why %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}

@@ -1,0 +1,1117 @@
+{
+ "rounds": [
+  {
+   "rule": "0b007bdf-13d3-4867-a41a-567956906d9e",
+   "job": "Converts an amount into another currency",
+   "says": "The converted amount is the amount times the exchange rate, rounded.",
+   "lines": [
+    [
+     43,
+     "v_Rate := currencyRate (p_CurFrom_ID, p_CurTo_ID, p_ConvDate, p_ConversionType_ID, p_Client_ID, p_Org_ID);"
+    ],
+    [
+     49,
+     "RETURN currencyRound(p_Amount * v_Rate, p_CurTo_ID, null);"
+    ]
+   ],
+   "why": "The rate is only valid in 2026. One day earlier, the program finds no rate and returns nothing. The line of code really does say “amount times rate”, so anyone who only reads it would agree with the AI.",
+   "unit": "currencyConvert",
+   "holds": false,
+   "beats": "...x",
+   "tests": [
+    [
+     "the normal case",
+     "64.72",
+     "64.72"
+    ],
+    [
+     "amount is -0.01",
+     "-0.01",
+     "-0.01"
+    ],
+    [
+     "amount is 0.01",
+     "0.01",
+     "0.01"
+    ],
+    [
+     "conversion date is 31 December 2025",
+     "64.72",
+     "nothing"
+    ]
+   ]
+  },
+  {
+   "rule": "5935d6f9-a037-4349-9270-9f313f7fabdf",
+   "job": "Works out how much of a payment is still free to use",
+   "says": "If a payment is booked to a charge, such as a bank fee, nothing of it is left to use.",
+   "lines": [
+    [
+     36,
+     "WHERE C_Payment_ID=p_C_Payment_ID AND C_Charge_ID > 0;"
+    ],
+    [
+     37,
+     "IF (v_Amt IS NOT NULL) THEN"
+    ],
+    [
+     38,
+     "RETURN 0;"
+    ]
+   ],
+   "why": "We changed the amount, the currency and the status, and the program said 0 every time. That is not proof, but nobody has to take the AI's word for it any more.",
+   "unit": "paymentAvailable",
+   "holds": true,
+   "beats": ".......................................................................................................................................................................................",
+   "tests": [
+    [
+     "charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is 0",
+     "0",
+     "0"
+    ],
+    [
+     "receipt flag is “N”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 0, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “CL”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation currency is 91501, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is 200",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is -200, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “DR”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is 200.005",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 499.995, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “VO”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is -500",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 2",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 500, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “AP”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is empty, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 3",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is -1, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “NA”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -1, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is -1",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 5000, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “IN”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 12.50, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is 5000",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 200.123456, charge is 3",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is -0.00001, charge is 2",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 3, payment amount is -0.00999",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is 500000",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 500000, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “RE”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “??”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “IP”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “WC”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “WP”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1250.00, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is 0.00999",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is -0.00999",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is 2",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 0.00999, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is -0.00999, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 2, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 1, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.00999, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -0.00999, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 2, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “IN”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “NA”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -2, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation currency is 91501, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “VO”, allocated amount is -200",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “VO”, allocated amount is -200",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “CL”, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “CL”, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "allocation currency is 91501, allocated amount is 500",
+     "0",
+     "0"
+    ],
+    [
+     "allocation currency is 91501, allocated amount is 500",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1.25005, allocation status is “??”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1.25005, allocation status is “??”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation status is “??”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocated amount is -200",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is empty, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is empty, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -1.00999, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -2, allocated amount is 0.00001",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “??”, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocated amount is 500",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -0.00999, allocation status is “RE”",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is -200, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 12.50, allocation status is “NA”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 2, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1.373456, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “VO”, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocated amount is 499.995",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1.373456, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocated amount is 500",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -2, allocation status is “??”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “IN”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “IN”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -1.00999, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocated amount is -1.01",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocated amount is -1.01",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.00999, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.00999, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1250.00, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1250.00, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is empty, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation status is “IN”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “DR”, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “CL”, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.00999, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “IN”, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1.25005, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “CL”, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “CL”, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 12.50, allocation status is “WC”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocated amount is 0",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “CL”, allocated amount is 0",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1.255, allocation status is “??”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -1.00999, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "receipt flag is “N”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -1.00999, allocation status is “??”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “DR”, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -0.99001, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “CL”, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is empty, allocated amount is 499.995",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “IN”",
+     "0",
+     "0"
+    ],
+    [
+     "receipt flag is “N”, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1.373456, allocation status is “RE”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “WP”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.00999, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “VO”, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is empty, allocation currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -0.99001, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -0.99001, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “CL”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “DR”, allocated amount is 499.995",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 12.50, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is 0",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is -0.99001, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "allocation status is “CL”, allocated amount is 499.995",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “IP”",
+     "0",
+     "0"
+    ]
+   ]
+  },
+  {
+   "rule": "ae65aea5-ba7e-4d23-80a2-3a671ae7d5f8",
+   "job": "Works out how much of a payment is still free to use",
+   "says": "What is left of a payment is the payment minus the part that was already used.",
+   "lines": [
+    [
+     44,
+     "FROM C_Payment_v -- corrected for AP/AR"
+    ],
+    [
+     51,
+     "v_AvailableAmt := v_AvailableAmt - v_Amt;"
+    ],
+    [
+     59,
+     "v_AvailableAmt := ROUND(NVL(v_AvailableAmt,0), 2);"
+    ]
+   ],
+   "why": "Twenty tests agreed. Then we tried money going out instead of coming in. The program turns the sign around, and the AI's rule knows nothing about that.",
+   "unit": "paymentAvailable",
+   "holds": false,
+   "beats": "....................x",
+   "tests": [
+    [
+     "the normal case",
+     "300.00",
+     "300.00"
+    ],
+    [
+     "allocation status is “CL”",
+     "300.00",
+     "300.00"
+    ],
+    [
+     "charge is 0",
+     "300.00",
+     "300.00"
+    ],
+    [
+     "charge is -1",
+     "300.00",
+     "300.00"
+    ],
+    [
+     "allocated amount is -549.975025",
+     "1049.98",
+     "1049.98"
+    ],
+    [
+     "allocated amount is -549.985025",
+     "1049.99",
+     "1049.99"
+    ],
+    [
+     "allocated amount is -549.965025",
+     "1049.97",
+     "1049.97"
+    ],
+    [
+     "payment amount is 200.009990",
+     "0",
+     "0"
+    ],
+    [
+     "payment amount is 199.999990",
+     "0",
+     "0"
+    ],
+    [
+     "payment amount is 200.019990",
+     "0.02",
+     "0.02"
+    ],
+    [
+     "payment amount is 0",
+     "-200.00",
+     "-200.00"
+    ],
+    [
+     "allocation status is “CL”, payment amount is 0",
+     "-200.00",
+     "-200.00"
+    ],
+    [
+     "charge is 0, payment amount is 0",
+     "-200.00",
+     "-200.00"
+    ],
+    [
+     "charge is -1, payment amount is 0",
+     "-200.00",
+     "-200.00"
+    ],
+    [
+     "allocated amount is 0.009990, payment amount is 0",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is -0.000010, payment amount is 0",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 0.019990, payment amount is 0",
+     "-0.02",
+     "-0.02"
+    ],
+    [
+     "payment amount is -333.316683",
+     "-533.32",
+     "-533.32"
+    ],
+    [
+     "payment amount is -333.326683",
+     "-533.33",
+     "-533.33"
+    ],
+    [
+     "payment amount is -333.306683",
+     "-533.31",
+     "-533.31"
+    ],
+    [
+     "receipt flag is “N”",
+     "300.00",
+     "-700.00"
+    ]
+   ]
+  }
+ ],
+ "tested": 84,
+ "wrong": 11
+}

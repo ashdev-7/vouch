@@ -114,3 +114,5 @@ One line each, newest last.
 | 30 Dec | Review starts with the rules that have the best evidence, not with the broken ones (PRD 16.3), and only rules that can be approved count as waiting | In the saved run, 58 of 140 "waiting" rules could not be approved. The wrong ones have their own list |
 | 30 Dec | The typeface Hanken Grotesk is in the repository, 34 KB, with its open licence | The pages load nothing from other sites, and system fonts look different on each computer |
 | 30 Dec | `app/static/app.js`, 20 lines: finds a rule in the list, and J and K go to the next and previous rule | The review page works without it |
+| 31 Dec | The first page is a game: bet on three real rules, then their recorded tests are replayed as the line of a lie detector | Reading about Vouch convinced nobody. Being wrong about a rule yourself does. The data comes from the saved run (`scripts/make_bets.py`), and a test compares them |
+| 31 Dec | Black for what can be clicked, chart paper as the ground, and the same line on Home and Review | One look that people remember, and it shows real results |

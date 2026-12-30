@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from app.web.plain import GROUPS, group_of
+from app.web.trace import trace
 from core.values import show
 
 templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates")
@@ -65,7 +66,12 @@ def money(value) -> str:
 
 templates.env.filters |= {"show": show, "when": when, "money": money}
 templates.env.filters["action"] = lambda name: ACTIONS.get(name, name.capitalize())
-templates.env.globals |= {"words": STATUS_WORDS | VERDICT_WORDS, "group_names": GROUPS, "group_of": group_of}
+templates.env.globals |= {
+    "words": STATUS_WORDS | VERDICT_WORDS,
+    "group_names": GROUPS,
+    "group_of": group_of,
+    "trace_of": trace,
+}
 
 
 def page(request: Request, name: str, status: int = 200, **values) -> HTMLResponse:

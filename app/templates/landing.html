@@ -1,60 +1,72 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon %}
+{% from "_icons.html" import icon, trace %}
 {% block main %}
 <section class="hero">
-  <h1>Know what your old code really does</h1>
-  <p>AI can explain old database code, but some of what it says is wrong. Vouch runs the real program to find out which part, and gives your team rules with evidence.</p>
-  <p class="actions"><a class="button big" href="/login">Open the demo {{ icon("next") }}</a><a class="button big plain" href="/guide">See how it works</a></p>
-  <div class="window" role="img" aria-label="The review screen of Vouch. The AI's rule says 500.00, and the old program says minus 500.00.">
-    <div class="window-list">
-      <b>Rules</b>
-      <span><i class="q strong"></i>Same source and target currency returns the amount unchanged</span>
-      <span><i class="q strong"></i>Missing amount gives no result</span>
-      <span class="here"><i class="q wrong"></i>Allocations not posted or closed are ignored</span>
-      <span><i class="q strong"></i>Same currency converts at 1</span>
-      <span><i class="q strong"></i>Errors are hidden: no error is ever reported</span>
+  <h1>A lie detector for AI</h1>
+  <p>AI reads old code and tells you what it does. Sometimes it's wrong, and it sounds just as sure. <b>Place your bet, then watch the real program answer.</b></p>
+</section>
+
+<section class="game" id="play" aria-label="Three real rules. Are they right?">
+  {% for bet in bets.rounds %}
+  <article class="bet" data-tests="{{ bet.tests|tojson|forceescape }}" data-holds="{{ "yes" if bet.holds else "no" }}"{% if not loop.first %} hidden{% endif %}>
+    <div class="bet-code">
+      <h2>The old code</h2>
+      <p>{{ bet.job }}</p>
+      <pre>{% for number, text in bet.lines %}<span><i>{{ number }}</i>{{ text }}</span>{% endfor %}</pre>
     </div>
-    <div class="window-main">
-      <span class="tag wrong">The first version was wrong</span>
-      <strong>Allocations not posted or closed are ignored</strong>
-      <small>We tried a payment that is not a receipt, with an allocation that is not posted.</small>
-      <div class="versus"><div class="said"><span>The AI's rule says</span><b>500.00</b></div><div class="did"><span>The old program says</span><b>−500.00</b></div></div>
-      <small>The AI took money going out for money coming in. It saw this result and corrected the rule.</small>
+    <div class="bet-claim">
+      <h2>The AI says</h2>
+      <p class="says">“{{ bet.says }}”</p>
+      <div class="bet-ask"><button data-bet="yes">{{ icon("good") }} That's right</button><button data-bet="no">{{ icon("bad") }} That's wrong</button><span>Rule {{ loop.index }} of {{ loop.length }}</span></div>
+      <div class="bet-answer" hidden aria-live="polite">
+        <p class="score-line"></p><p>{{ bet.why }}</p>
+        <button data-next>{{ "Next rule" if not loop.last else "See how you did" }} {{ icon("next") }}</button>
+      </div>
     </div>
-    <div class="window-act"><b>Is this rule right?</b><small>Tested again after the correction: no mismatch in 171 tests.</small><span class="button">Approve</span><span class="button plain">Reject</span></div>
-  </div>
-  <p class="small quiet">A real case from the demo.</p>
+    <div class="strip">
+      <div class="paper"><div class="idle" aria-hidden="true">{{ trace("." * 34, "") }}</div>{{ trace(bet.beats, bet.beats|length ~ " recorded tests" ~ (", all agree" if bet.holds else ". The last one does not agree")) }}
+        <b class="stamp {{ "holds" if bet.holds else "busted" }}">{{ "Holds up" if bet.holds else "Not true" }}</b></div>
+      <div class="ticker"><b class="count">{{ bet.beats|length }} real tests are ready</b><span class="what">They start when you bet</span>
+        <span class="pairs"><span>AI's rule <b class="rule-said">?</b></span><span>Old program <b class="program-did">?</b></span></span></div>
+    </div>
+  </article>
+  {% endfor %}
+  <article class="bet end" hidden>
+    <h2 class="final"></h2>
+    <p>Two of those three rules sounded right and were wrong. In the full check, the AI got <b>{{ bets.wrong }} of {{ bets.tested }}</b> rules wrong, and you'd have to read all of them to find out which. Or run them.</p>
+    <p class="actions"><a class="button big" href="/login">See all the rules {{ icon("next") }}</a><button class="big plain" data-again>Play again</button></p>
+  </article>
+</section>
+<p class="source">Real rules, real code and real recorded tests, from <a href="https://github.com/ashdev-7/vouch/blob/main/evals/AI_RUN.md">one saved check</a>. We only shortened the wording. The code shown is ADempiere's Oracle version, and the tests ran on its PostgreSQL version.</p>
+
+<section class="how">
+  <h2>This is what Vouch does all day</h2>
+  <ol>
+    <li><b>AI writes the rules</b><p>It reads each function and says what it does, in plain words, with the lines it comes from.</p></li>
+    <li><b>The old program answers</b><p>Up to 300 made-up cases for each rule. If one doesn't agree, the AI has to correct itself and is tested again.</p></li>
+    <li><b>Your team signs off</b><p>A person approves what holds up. It goes to GitHub with the evidence, so nobody has to ask again.</p></li>
+  </ol>
 </section>
 
-<section class="works"><p>Works with</p><ul><li>PostgreSQL</li><li>Oracle PL/SQL</li><li>GitHub</li><li>Claude Code</li></ul></section>
-
-<section class="pitch">
-  <h2>From “the AI says so” to “we checked”</h2>
-  <div class="three">
-    <div><i>{{ icon("play") }}</i><h3>It runs the real program</h3><p>Up to 300 made-up cases for each rule, on a copy of the old function. No second AI that gives its opinion.</p></div>
-    <div><i>{{ icon("bad") }}</i><h3>It shows the case that breaks a rule</h3><p>One input, two answers side by side. The AI gets the counterexample, corrects its rule, and is tested again.</p></div>
-    <div><i>{{ icon("file") }}</i><h3>It says what it did not test</h3><p>Passing is not proof. Every rule lists the situations that nobody tried, before you approve it.</p></div>
-  </div>
+<section class="gap">
+  <h2>It also tells you what it <em>didn't</em> check</h2>
+  <div><p>A calm line isn't proof. So every rule comes with the situations that nobody tried, right beside the Approve button. For the payment rule, one of them is:</p>
+  <blockquote>Another number of allocations, such as none or more than one. The code adds them all up</blockquote></div>
 </section>
 
-<section class="pitch split-pitch">
-  <div><h2>Your team decides, and GitHub remembers</h2>
-    <p>A person approves each rule and writes down why. The approved rules go into one pull request with their evidence and a test, so the next developer can check them again.</p>
-    <p><a href="/guide">Read how it works</a></p></div>
-  <ul class="ticks">
-    <li>{{ icon("good") }}<span><b>Rules in plain words</b>When this, then that</span></li>
-    <li>{{ icon("good") }}<span><b>Linked to the source</b>The lines of old code that each rule comes from</span></li>
-    <li>{{ icon("good") }}<span><b>A record of every decision</b>Who approved it, when and why</span></li>
-    <li>{{ icon("good") }}<span><b>A new test when code changes</b>See which approved rules a change can break</span></li>
-  </ul>
+<section class="numbers">
+  <h2>We put Vouch on its own machine</h2>
+  <dl>
+    <div><dt>wrong rules it called supported</dt><dd>0 <small>of 20</small></dd></div>
+    <div><dt>wrong rules it caught with a counterexample. For the rest it said “not enough evidence”</dt><dd>10 <small>of 20</small></dd></div>
+    <div><dt>true rules it called wrong by mistake</dt><dd>1 <small>of 30</small></dd></div>
+  </dl>
+  <p>A small set, labelled by the developer. We fixed mistakes after a first round, so it's no longer a blind test. <a href="https://github.com/ashdev-7/vouch/blob/main/evals/REPORT.md">Read the full report</a></p>
 </section>
 
-<section class="pitch proof">
-  <div><b>0 of 20</b><p>wrong rules got through as “supported” when we tested Vouch itself on 50 rules</p></div>
-  <div><b>10 of 20</b><p>of those wrong rules were disproved with a counterexample. The rest were marked as not enough evidence</p></div>
-  <div><b>1 of 30</b><p>true rules was called wrong by mistake</p></div>
-  <p class="small">A small set, labelled by the developer. We fixed mistakes after a first round, so this is no longer a blind test. <a href="https://github.com/ashdev-7/vouch/blob/main/evals/REPORT.md">Read the full report</a></p>
+<section class="last">
+  <h2>What does your AI believe about your code?</h2>
+  <p>Vouch tests PostgreSQL and Oracle functions. Use this demo, or connect your own PostgreSQL database through Claude Code.</p>
+  <p class="actions"><a class="button big" href="/login">Open the demo</a><a class="button big plain" href="https://github.com/ashdev-7/vouch#readme">Connect your own</a></p>
 </section>
-
-<section class="last"><h2>See which rules the AI got wrong</h2><p class="actions"><a class="button big" href="/login">Open the demo {{ icon("next") }}</a></p></section>
 {% endblock %}

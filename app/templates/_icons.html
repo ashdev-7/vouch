@@ -24,3 +24,6 @@
   <li class="{{ step.state }}"{% if step.state == "now" %} aria-current="step"{% endif %}><i>{% if step.state == "done" %}{{ icon("good") }}{% else %}{{ loop.index }}{% endif %}</i><strong>{{ step.name }}</strong><span>{{ step.text }}</span></li>{% endfor %}
 </ol>
 {% endmacro %}
+
+{# The line of the lie detector: a small beat for a test that agrees, a big swing for one that does not. #}
+{% macro trace(beats, label) %}{% set line = trace_of(beats) %}<svg class="trace" viewBox="0 0 1000 160" preserveAspectRatio="none" role="img" aria-label="{{ label }}"><path class="calm" d="{{ line.calm }}"/><path class="spike" d="{{ line.spike }}"/></svg>{% endmacro %}

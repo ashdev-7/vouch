@@ -88,6 +88,16 @@ def test_a_visitor_sees_what_vouch_is_and_nothing_from_the_database(finished):  
     assert address not in page.text and "Sign out" not in page.text
 
 
+def test_the_line_of_the_check_has_one_beat_for_each_tested_rule(finished):  # noqa: F811
+    site, address = finished  # noqa: F811
+    browser = site.browser("approver")
+    home = browser.get("/").text
+    assert 'class="paper"' in home and home.split('class="spike" d="')[1].split('"')[0].count("M") == 1  # 1 of 2
+    fixed = rules(site)["No discount without a payment date"]
+    page = browser.get(f"{address}/review?rule={fixed['id']}").text
+    assert "tests of the first version, until one did not agree" in page and "recorded tests of this rule" in page
+
+
 def test_the_review_page_lists_every_rule_beside_the_open_one(finished):  # noqa: F811
     site, address = finished  # noqa: F811
     page = site.browser("approver").get(f"{address}/review").text
