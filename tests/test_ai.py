@@ -8,7 +8,7 @@ import httpx2
 import pytest
 
 from ai.client import AiClient, AiError, cost, counts
-from ai.extract import extract, problem_with, unit_text, usable
+from ai.extract import MAX_RULES, extract, problem_with, unit_text, usable
 from ai.repair import only_dodges
 from ai.schemas import ExtractOut, RuleOut
 from app.config import Settings
@@ -49,9 +49,9 @@ def test_a_good_answer_is_logged_with_its_cost(db):
     fake, call = ask(db, SAVED["extract"])
     assert len(call().rules) == 4
     row = db.one("SELECT * FROM ai_call")
-    # 1,000 new input tokens, 1,500 cached and 2,000 output at the Haiku prices
-    assert row["cost_usd"] == Decimal("0.001115")
-    assert (row["status"], row["cached_tokens"], row["prompt_version"]) == ("ok", 1500, "extract-v2")
+    # 1,000 new input tokens, 1,500 cached and 2,000 output at the Sonnet prices
+    assert row["cost_usd"] == Decimal("0.022150")
+    assert (row["status"], row["cached_tokens"], row["prompt_version"]) == ("ok", 1500, "extract-v3")
     assert fake.calls[0]["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert "tools" not in fake.calls[0]
 
@@ -117,11 +117,11 @@ def test_every_rule_is_kept_with_its_problem():
     ]  # fmt: skip
 
 
-def test_rules_past_the_eighth_are_kept_but_not_tested():
+def test_rules_past_the_limit_are_kept_but_not_tested():
     rule = SAVED["extract"]["rules"][1]
-    rules = [rule | {"expect": str(n)} for n in range(10)]
+    rules = [rule | {"expect": str(n)} for n in range(MAX_RULES + 2)]
     found = usable(ExtractOut(rules=rules, not_expressible=[]), harnesses()[UNIT], source())
-    assert [problem is None for _, problem in found] == [True] * 8 + [False] * 2
+    assert [problem is None for _, problem in found] == [True] * MAX_RULES + [False] * 2
 
 
 @pytest.mark.parametrize(

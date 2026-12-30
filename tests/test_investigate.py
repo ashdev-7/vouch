@@ -144,6 +144,20 @@ def test_behaviour_without_a_rule_is_explained_tested_and_shown(empty_database, 
         assert site.db.one("SELECT explained FROM job")["explained"]
 
 
+@pytest.mark.parametrize(
+    ("when", "old", "dodges"),
+    [("doc_type == 'ARI' and grand_total > 5", "doc_type == 'ARI'", False),
+     ("doc_type == 'ARI' and grand_total > 5", "grand_total > 5", True),
+     ("doc_type != 'ARI'", "doc_type == 'ARI'", True)],
+)  # fmt: skip
+def test_a_condition_that_the_rule_had_already_is_not_a_dodge(when, old, dodges):
+    """31 December: good corrections of invoiceOpen were refused, because the first rule said doc_type == 'ARI'."""
+    rule = RuleOut.model_validate(ANSWER["rule"] | {"when": when})
+    case = {"input": {"doc_type": "ARI", "grand_total": Decimal(9)}}
+    source = source_text(units()["invoiceOpen"]["path"])
+    assert only_dodges(rule, [case], harnesses()["invoiceOpen"], source, old) == dodges
+
+
 @pytest.mark.parametrize(("budget", "both"), [("0.20", True), ("0.145", False)])
 def test_a_second_call_waits_until_it_is_known_what_the_first_one_cost(db, budget, both):
     """One call can cost about $0.13 and costs $0.022 here. So $0.20 is enough for both, but not at the same time."""

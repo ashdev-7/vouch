@@ -15,12 +15,12 @@ from ai.extract import escape, problem_with, unit_text
 from ai.repair import only_dodges, repair
 from ai.schemas import Change, RuleOut, StepOut
 from core.harness import Harness, base_case, fits_column
-from core.judge import NO_NUMBER, Outcome, agrees, differences, parse_rule
+from core.judge import NO_NUMBER, Outcome, ParsedRule, agrees, differences, parse_rule, same_result
 from core.language import CannotTest, evaluate
 from core.seen import seen
 from core.values import plain, read_text, show
 
-MODEL, PROMPT = "claude-sonnet-5-6", "investigate-v1"
+MODEL, PROMPT = "claude-sonnet-5-6", "investigate-v2"
 MAX_TURNS, MAX_INPUTS, MAX_SHOWN = 6, 5, 3
 
 
@@ -75,7 +75,7 @@ def correct(ai: AiClient, program: Program, rule: dict, cases: list[dict], run_i
         except AiError as error:
             return Found(None, str(error), [{"turn": 0, "action": "stopped", "why": "", "seen": str(error)}])
         first = None if answer.drop else answer.rule
-        problem = objection(first, cases, program, must_apply=False)
+        problem = objection(first, cases, program, must_apply=False, old_when=rule["when_expr"])
         seen = problem or "It does not contradict any result seen so far."
         steps.append({"turn": 0, "action": "answer" if first else "give_up", "why": answer.reason[:500], "seen": seen})
         if problem is None:
@@ -83,12 +83,19 @@ def correct(ai: AiClient, program: Program, rule: dict, cases: list[dict], run_i
         if first:
             task += f"\nThis answer was refused already: when {escape(first.when)} expect {escape(first.expect)}\n"
             task += escape(problem)
-    found = investigate(ai, program, task, cases, run_id, rule["id"])
+    found = investigate(ai, program, task, cases, run_id, rule["id"], old_when=rule["when_expr"])
     return Found(found.rule, found.reason, steps + found.steps)
 
 
 def investigate(
-    ai: AiClient, program: Program, task: str, cases: list[dict], run_id=None, rule_id=None, model: str = MODEL
+    ai: AiClient,
+    program: Program,
+    task: str,
+    cases: list[dict],
+    run_id=None,
+    rule_id=None,
+    model: str = MODEL,
+    old_when: str = "",
 ) -> Found:
     base = base_case(program.harness, program.today)
     normal = ", ".join(f"{name} = {plain(value)}" for name, value in base.items())
@@ -115,7 +122,7 @@ def investigate(
             seen = "\n".join(experiment(program, changes, base) for changes in step.inputs[:MAX_INPUTS])
             seen = seen or "You gave no inputs."
         else:
-            problem = objection(step.rule, cases, program)
+            problem = objection(step.rule, cases, program, old_when=old_when)
             accepted, seen = problem is None, problem or "It fits every result seen so far."
         steps.append({"turn": turn, "action": step.action, "why": step.why[:500], "seen": seen})
         if accepted:
@@ -157,7 +164,9 @@ def read_value(harness: Harness, change: Change):
     return value
 
 
-def objection(rule: RuleOut | None, cases: list[dict], program: Program, must_apply: bool = True) -> str | None:
+def objection(
+    rule: RuleOut | None, cases: list[dict], program: Program, must_apply: bool = True, old_when: str = ""
+) -> str | None:
     """Why this answer is refused, or None. The results that are already known cost nothing to compare.
 
     must_apply: the agent can run an input that meets its condition, so it has to. One question cannot."""
@@ -165,9 +174,11 @@ def objection(rule: RuleOut | None, cases: list[dict], program: Program, must_ap
         return "You gave no rule."
     if problem := problem_with(rule, program.harness, program.source):
         return f"Refused: {problem}"
-    if only_dodges(rule, cases, program.harness, program.source):
+    if only_dodges(rule, cases, program.harness, program.source, old_when):
         return "Refused: this only avoids the failing example. Explain the behaviour."
     parsed, wrong, applied = parse_rule(rule.model_dump(), program.harness), [], 0
+    if parsed.inert:
+        return contradicted(parsed, program)
     base = base_case(program.harness, program.today)
     try:
         for env, outcome in program.history:
@@ -187,6 +198,22 @@ def objection(rule: RuleOut | None, cases: list[dict], program: Program, must_ap
     wrong.sort(key=lambda found: len(differences(found[0], base)))
     shown = [f"{inputs(env, base)} -> {result(out)}, but the rule gives {plain(want)}" for env, out, want in wrong]
     return "\n".join([f"Wrong for {len(wrong)} of {applied} known results that it covers:", *shown[:MAX_SHOWN]])
+
+
+def contradicted(rule: ParsedRule, program: Program) -> str | None:
+    """Two known results that differ, although only the value that should change nothing was different."""
+    groups: dict[tuple, tuple[dict, Outcome]] = {}
+    base = base_case(program.harness, program.today)
+    for env, outcome in program.history:
+        full = seen(program.harness, env) | {"today": program.today}
+        if outcome.kind not in ("ok", "app_error") or evaluate(rule.when, full) is not True:
+            continue
+        others = tuple(value for name, value in env.items() if name != rule.inert)
+        first_env, first = groups.setdefault(others, (env, outcome))
+        if not same_result(first, outcome, rule.target):
+            pair = [f"{inputs(e, base)} -> {result(o)}" for e, o in ((first_env, first), (env, outcome))]
+            return "\n".join([f"Wrong: {rule.inert} does change the result:", *pair])
+    return None
 
 
 def inputs(env: dict, base: dict) -> str:

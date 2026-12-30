@@ -54,10 +54,10 @@ Claude Code, and one function checks every answer. The price is that it can take
 
 | Purpose | Model | Prompt | Sees the code? |
 |---|---|---|---|
-| Write rules | Haiku 5.5 | `extract-v2` | Yes |
-| Turn another tool's rule into a check | Sonnet 5.6 | `translate-v2` | **No**, so it cannot quietly correct a wrong rule |
-| Correct a rule | Sonnet 5.6 | `repair-v2` | Yes |
-| Investigate | Sonnet 5.6 | `investigate-v1` | Yes, and can run it |
+| Write rules | Sonnet 5.6 | `extract-v3` | Yes |
+| Turn another tool's rule into a check | Sonnet 5.6 | `translate-v3` | **No**, so it cannot quietly correct a wrong rule |
+| Correct a rule | Sonnet 5.6 | `repair-v3` | Yes |
+| Investigate | Sonnet 5.6 | `investigate-v2` | Yes, and can run it |
 | Judge by reading (evals only) | Sonnet 5.6 | `judge-v2` | Yes |
 
 A changed prompt gets a new version name, which is logged with every call.

@@ -119,7 +119,7 @@ def solve(version: str, case: dict, ai: CountingClient, tester, lock) -> dict:
             new, reason = (None if answer.drop else answer.rule), answer.reason
             if new and (problem := problem_with(new, harness, source)):
                 new, reason = None, problem
-            if new and only_dodges(new, shown, harness, source):
+            if new and only_dodges(new, shown, harness, source, rule["when_expr"]):
                 new, reason = None, "only avoids the failing example"
         else:
 
@@ -131,7 +131,9 @@ def solve(version: str, case: dict, ai: CountingClient, tester, lock) -> dict:
             if version == "c1":
                 found = correct(ai, program, rule, shown)
             else:
-                found = investigate(ai, program, broken_rule(rule, shown), shown, model=model)
+                found = investigate(
+                    ai, program, broken_rule(rule, shown), shown, model=model, old_when=rule["when_expr"]
+                )
             steps += found.steps
             new, reason = found.rule, found.reason
             experiments += sum(s["seen"].count(" -> ") for s in found.steps if s["action"] == "run")

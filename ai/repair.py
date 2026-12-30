@@ -13,7 +13,7 @@ from core.language import evaluate, parse
 from core.limits import constants
 from core.values import show
 
-MODEL, PROMPT, MAX_REPAIRS = "claude-sonnet-5-6", "repair-v2", 2
+MODEL, PROMPT, MAX_REPAIRS = "claude-sonnet-5-6", "repair-v3", 2
 
 
 def repair(ai: AiClient, harness: Harness, source: str, rule: dict, cases: list[dict], run_id) -> RepairOut:
@@ -39,23 +39,34 @@ def repair(ai: AiClient, harness: Harness, source: str, rule: dict, cases: list[
     return ai.ask("repair", MODEL, PROMPT, text, RepairOut, run_id, rule["id"])
 
 
-def only_dodges(rule: RuleOut, cases: list[dict], harness: Harness, source: str) -> bool:
-    """True if `when` names an exact failing value that is not in the code and is not the key of a record."""
+def only_dodges(rule: RuleOut, cases: list[dict], harness: Harness, source: str, old_when: str = "") -> bool:
+    """True if `when` names an exact failing value that is not in the code and is not the key of a record.
+
+    old_when: the condition of the rule that broke. What it said already is not a way out of the example."""
     keys = {row[key_column(table)] for table, rows in harness.rows.items() for row in rows}
     known, names = {*constants(source), *keys}, set(harness.variables) | {"today"}
-    tree, pairs = parse(rule.when, names), []
-    for left, op, right in (node.children for node in tree.find_data("cmp")):
-        pairs += [(left, right), (right, left)] if str(op) in ("==", "!=") else []
-    for node in [*tree.find_data("isin"), *tree.find_data("notin")]:
-        pairs += [(node.children[0], item) for item in node.children[1:]]
-    for side, other in pairs:
-        if side.data != "var" or list(other.find_data("var")):
-            continue
-        value, name = evaluate(other, {}), str(side.children[0])
+    added = _exact_values(rule.when, names) - (_exact_values(old_when, names) if old_when else set())
+    for name, value, _ in added:
         failing = any(case["input"].get(name) == value for case in cases)
         if failing and value not in known and not _in_text(value, source) and not _is_flag(name, harness, source):
             return True
     return False
+
+
+def _exact_values(when: str, names: set[str]) -> set[tuple]:
+    """(variable, value, is it excluded) for every comparison with one exact value."""
+    tree, pairs = parse(when, names), []
+    for left, op, right in (node.children for node in tree.find_data("cmp")):
+        out = str(op) == "!="
+        pairs += [(left, right, out), (right, left, out)] if str(op) in ("==", "!=") else []
+    for kind in ("isin", "notin"):
+        for node in tree.find_data(kind):
+            pairs += [(node.children[0], item, kind == "notin") for item in node.children[1:]]
+    return {
+        (str(side.children[0]), evaluate(other, {}), out)
+        for side, other, out in pairs
+        if side.data == "var" and not list(other.find_data("var"))
+    }
 
 
 def _is_flag(name: str, harness: Harness, source: str) -> bool:

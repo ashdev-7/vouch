@@ -9,7 +9,7 @@ from core.harness import Harness, catalogue, source_text, units
 from core.judge import parse_rule
 from core.language import CannotTest
 
-MODEL, PROMPT, MAX_RULES = "claude-haiku-5-5", "extract-v2", 8
+MODEL, PROMPT, MAX_RULES = "claude-sonnet-5-6", "extract-v3", 14
 
 
 def extract(ai: AiClient, harness: Harness, source: str, run_id, model: str = MODEL) -> ExtractOut:
@@ -92,7 +92,7 @@ def same_check(rule: RuleOut, harness: Harness) -> str:
 
 
 def usable(answer: ExtractOut, harness: Harness, source: str) -> list[tuple[RuleOut, str | None]]:
-    """(rule, problem) without duplicates. Rules past the eighth are kept but not tested."""
+    """(rule, problem) without duplicates. Rules past the limit are kept but not tested."""
     seen, found = set(), []
     for rule in answer.rules:
         if (check := same_check(rule, harness)) in seen:

@@ -1,6 +1,7 @@
 """The app with a fake AI and a fake GitHub, and a small browser to use it."""
 
 import re
+from decimal import Decimal
 
 import httpx
 from fastapi.testclient import TestClient
@@ -44,7 +45,12 @@ class FakeGitHub:
 class Site:
     def __init__(self, url, sandboxes, *answers):
         settings = Settings(
-            "dev", "s" * 40, url, engineer_password=PASSWORDS["engineer"], approver_password=PASSWORDS["approver"]
+            "dev",
+            "s" * 40,
+            url,
+            engineer_password=PASSWORDS["engineer"],
+            approver_password=PASSWORDS["approver"],
+            budget_run=Decimal(2),  # room for two calls at once. test_ai.py tests the limits
         )
         self.hub, self.ai = FakeGitHub(), FakeAi(*answers)
         hub = GitHub("t", "me/rules", httpx.MockTransport(self.hub), sleep=lambda _: None)

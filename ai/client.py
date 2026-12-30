@@ -14,7 +14,7 @@ from app.config import PRICES, Settings
 from app.db import Database, audit
 
 # The longest real answers so far, thinking included: extract 28,094, translate 6,776, investigate 6,335, repair 1,917.
-MAX_TOKENS = {"extract": 40_000, "investigate": 12_000, "repair": 8_000}
+MAX_TOKENS = {"extract": 24_000, "investigate": 12_000, "repair": 8_000}
 OTHER_TOKENS = 16_000
 TIMEOUT_SECONDS = 180
 PROMPTS = Path(__file__).parent / "prompts"

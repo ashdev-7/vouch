@@ -7,7 +7,7 @@ from core.harness import Harness
 from core.judge import parse_rule
 from core.language import CannotTest
 
-MODEL, PROMPT = "claude-sonnet-5-6", "translate-v2"
+MODEL, PROMPT = "claude-sonnet-5-6", "translate-v3"
 MISSING = "The AI gave no check for this rule"
 
 

@@ -19,11 +19,19 @@ Think about empty values, zero, negative numbers, the first and last day of a mo
 that are set but not used, conditions that repeat, updates that touch more rows than the lookup, and
 errors that are caught and hidden.
 
+Cover the whole program, the most important behaviour first:
+- the normal result, and each branch that gives another one
+- what happens for each value that can be null. That is a rule like any other: when: price is null, expect: 0
+- a value that the code reads or receives but that never changes the result: use unaffected_by
+- when it stops with an error, with target error
+
 Use only names from VARIABLES and OBSERVABLE, and only the functions in the language guide.
 FIXED lists the rows that exist, by key. If a rule needs a record to exist, name its key in `when`, for example
-term_id == 9301. Do not leave a condition out because a FIXED value happens to meet it: say it in
-not_expressible instead.
-If you cannot express a behaviour, put it in not_expressible. Do not force it. Return at most 8 rules.
+term_id == 9301. Return at most 14 rules.
+
+not_expressible is only for a behaviour that changes the result and that these names or this language cannot state.
+First try to state it, also for only a part of the cases. Do not use it for remarks about the code, for what a rule
+already says, or for tables and settings that FIXED keeps the same: those are reported to the reviewer already.
 
 <language_guide>
 Values: numbers (12, 0.5), text ('Y'), dates (date'2026-01-31'), null, true, false, and the name today.
@@ -35,7 +43,8 @@ Functions:
   round(x), round(x, digits)      half away from zero
   abs(x)  floor(x)  min(a, b, ...)  max(a, b, ...)  coalesce(a, b, ...)
   if(condition, a, b)             only the chosen branch is worked out
-  trunc_date(d)  first_of_month(d)  last_of_month(d)
+  first_of_month(d)  last_of_month(d)
+  trunc_date(d)                   the day without its hour. A date can hold an hour, so use this where the code cuts it
   day_of_month(d)                 a number from 1 to 31
   weekday(d)                      Monday is 1, Saturday 6, Sunday 7
   add_days(d, n)                  use this, not d + n
@@ -46,6 +55,9 @@ Functions:
 Empty values: arithmetic with null gives null. A comparison with null is false, also with != and not in, so test it
 with "is null". Empty text is null. An expected value of null matches only an empty result.
 The target "error" expects an Oracle error number such as 20100, or null for no error.
+
+No effect: unaffected_by(x) says that the target stays the same whatever value x has. It is tested with pairs of inputs
+that differ only in x. It must be the whole of `expect`, x must be one name from VARIABLES, and `when` must not use x.
 Limits: 500 characters, 60 nodes, 8 levels deep. Dividing by zero makes a rule untestable.
 
 Examples:
@@ -55,4 +67,5 @@ Examples:
 4. when: region in ('N','S') and weight > 20        expect: if(express == 'Y', 50, 30)
 5. when: start_date is not null                     expect: last_of_month(add_months(start_date, 1))
 6. when: code is not null                           expect: concat(prefix, next_number)
+7. when: customer_type == 'X'                       expect: unaffected_by(discount)
 </language_guide>

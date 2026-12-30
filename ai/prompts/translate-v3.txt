@@ -52,6 +52,9 @@ Functions:
 Empty values: arithmetic with null gives null. A comparison with null is false, also with != and not in, so test it
 with "is null". Empty text is null. An expected value of null matches only an empty result.
 The target "error" expects an Oracle error number such as 20100, or null for no error.
+
+No effect: unaffected_by(x) says that the target stays the same whatever value x has. It is tested with pairs of inputs
+that differ only in x. It must be the whole of `expect`, x must be one name from VARIABLES, and `when` must not use x.
 Limits: 500 characters, 60 nodes, 8 levels deep. Dividing by zero makes a rule untestable.
 
 Examples:
@@ -61,4 +64,5 @@ Examples:
 4. when: region in ('N','S') and weight > 20        expect: if(express == 'Y', 50, 30)
 5. when: start_date is not null                     expect: last_of_month(add_months(start_date, 1))
 6. when: code is not null                           expect: concat(prefix, next_number)
+7. when: customer_type == 'X'                       expect: unaffected_by(discount)
 </language_guide>
