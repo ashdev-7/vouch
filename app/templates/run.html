@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, squares, key as legend, result, steps as show_steps %}
+{% from "_icons.html" import icon, squares, key as legend, state, steps as show_steps %}
 {% block main %}
 <nav class="crumbs" aria-label="Where you are"><a href="/runs">Checks</a> / <span>{{ run.created_at|when }}</span></nav>
-<h1>{{ "New test of approved rules" if "retest" in run.config else "Check of " ~ jobs|length ~ " function" ~ ("" if jobs|length == 1 else "s") }}</h1>
-<p class="quiet">{{ words[run.status] }}. Started by {{ run.username }}, {{ run.created_at|when }}.{% if run.config.tested_on %} Tested on {{ run.config.tested_on }}.{% endif %}{% if run.error %} <span class="reason">{{ run.error }}</span>{% endif %}</p>
+<div class="pagehead"><div><h1>{{ "New test of approved rules" if "retest" in run.config else "Check of " ~ jobs|length ~ " function" ~ ("" if jobs|length == 1 else "s") }} {{ state(run.status) }}</h1>
+<p>Started by {{ run.username }}, {{ run.created_at|when }}.{% if run.config.tested_on %} Tested on {{ run.config.tested_on }}.{% endif %}{% if run.error %} <span class="reason">{{ run.error }}</span>{% endif %}</p></div></div>
 {% if "retest" in run.config %}<p>Approved rules, tested again {% if run.config.retest %}for <a href="/impact?part={{ run.config.retest }}">{{ run.config.retest }}</a> and all code that depends on it{% else %}because they were out of date{% endif %}. No AI was used.</p>
 {% else %}{{ show_steps(steps) }}{% endif %}
 {% if run.config.source %}
@@ -19,7 +19,7 @@
   <button class="plain">Cancel this check</button></form>
 {% else %}
 <div class="beside">
-<section id="rules">
+<section id="rules" class="card">
   {% if show %}
   {{ legend(groups, run.id, show) }}
   <p>{{ group_names[show][2] }}</p>
@@ -31,10 +31,11 @@
   <p class="small quiet">These titles are the AI's own words. Open a rule to see exactly what was tested.</p>
   {% else %}<p>No rules were found in this check.</p>{% endif %}
 </section>
-<aside class="act">
+<aside class="act card">
   <h2>{{ "Decide" if left else "Nothing left to decide" }}</h2>
   {% if left %}<p><b>{{ left }}</b> rule{{ "" if left == 1 else "s" }} passed and wait{{ "s" if left == 1 }} for you. You don't have to do all of them.</p>
   <a class="button" href="/runs/{{ run.id }}/review">Start deciding {{ icon("next") }}</a>{% endif %}
+  <hr>
   <h2>Publish</h2>
   {% if run.pr_url %}<p>The approved rules are in a pull request, where your team can read and discuss them.</p>
     <a class="button" href="{{ run.pr_url }}">Open the pull request</a>
@@ -46,11 +47,11 @@
   {% else %}<p>This check was stopped, so there is nothing to publish.</p>{% endif %}
 </aside>
 </div>
-<details><summary>Each function and the AI cost</summary>{% include "_progress.html" %}</details>
+<details class="card"><summary>Each function and the AI cost</summary>{% include "_progress.html" %}</details>
 {% endif %}
 
 {% if not active and "retest" not in run.config %}
-<section>
+<section class="card">
 <h2 id="gaps">Behaviour that no rule explains</h2>
 {% if gaps %}
 <p>The old program gave these results in our tests, and no rule that passed says why. The AI may have missed a rule here.</p>

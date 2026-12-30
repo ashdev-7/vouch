@@ -1,81 +1,78 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, squares, key as legend, result %}
+{% from "_icons.html" import icon, squares, key as legend, bar %}
 {% from "_evidence.html" import versus %}
 {% macro plural(n, one, many) %}{{ n }} {{ one if n == 1 else many }}{% endmacro %}
 {% block main %}
 <div id="board" {% if active %}hx-get="/" hx-trigger="every 5s" hx-select="#board" hx-swap="outerHTML"{% endif %}>
-<section class="lead-in">
-  <div>
+<div class="pagehead">
   {% if not latest %}
-    <h1>Is the AI right about your old code?</h1>
-    <p class="intro">AI writes down what an old program does. Vouch runs the program to test it. You approve what holds up.</p>
-    <p class="actions"><a class="button big" href="/runs#new">Start your first check</a> <a href="/guide">How it works</a></p>
+  <div><h1>Is the AI right about your old code?</h1>
+    <p>AI writes down what an old program does. Vouch runs the program to test it. You approve what holds up.</p></div>
+  <p class="actions"><a class="button" href="/runs#new">{{ icon("plus") }} Start your first check</a></p>
   {% elif latest.run.status in ("queued", "running") %}
-    <h1>Testing the AI's rules now</h1>
-    <p class="intro">You can leave this page open. The squares fill in when a function is finished.</p>
-    <p class="actions"><a class="button big" href="/runs/{{ latest.run.id }}">Watch the check</a></p>
+  <div><h1>Testing the AI's rules now</h1><p>You can leave this page open. It renews itself.</p></div>
+  <p class="actions"><a class="button" href="/runs/{{ latest.run.id }}">Watch the check</a></p>
   {% else %}
-    <h1>{% if latest.caught %}The AI got {{ latest.caught }} of {{ latest.tested }} rules wrong{% else %}No mistake found in {{ latest.tested }} rules{% endif %}</h1>
-    <p class="intro">It read an old business program and wrote down {{ latest.rules|length }} rules. We ran the program to see if they are true.{% if latest.groups.untested %} The other {{ latest.groups.untested|length }} couldn't be tested.{% endif %}
-      {% if latest.left %}Now a person has to decide.{% endif %}</p>
-    <p class="actions">{% if latest.left %}<a class="button big" href="/runs/{{ latest.run.id }}/review">Start deciding {{ icon("next") }}</a>{% else %}<a class="button big" href="/runs/{{ latest.run.id }}">Open the check</a>{% endif %}
-      <a href="/guide">How it works</a></p>
+  <div><h1>{% if latest.caught %}The AI got {{ latest.caught }} of {{ latest.tested }} rules wrong{% else %}No mistake found in {{ latest.tested }} rules{% endif %}</h1>
+    <p>Latest check, {{ latest.run.created_at|when }}.{% if latest.left %} {{ plural(latest.left, "rule passed and waits", "rules passed and wait") }} for a person to decide.{% endif %}</p></div>
+  <p class="actions"><a class="button plain" href="/runs#new">{{ icon("plus") }} New check</a>
+    {% if latest.left %}<a class="button" href="/runs/{{ latest.run.id }}/review">Start deciding {{ icon("next") }}</a>{% else %}<a class="button" href="/runs/{{ latest.run.id }}">Open the check</a>{% endif %}</p>
   {% endif %}
-  </div>
-  {% if latest and latest.rules %}<figure>
-    {{ squares(latest.rules, latest.run.id) }}
-    {{ legend(latest.groups, latest.run.id) }}
-    <figcaption>Each square is one rule, after the AI corrected what it could. Click one to open it.</figcaption>
-  </figure>{% endif %}
-</section>
+</div>
 
-{% if latest and latest.example %}{% set case = latest.example %}
-<section class="field">
-  <div><h2>One mistake it made</h2>
-    <p>The rule was about this: <strong>{{ case.about[0]|lower }}{{ case.about[1:] }}</strong>. It failed when {{ case.changed|join(" and ") if case.changed else "nothing special happened" }}.</p>
-    <p><a href="/runs/{{ latest.run.id }}/review?rule={{ case.rule }}">See the evidence and the corrected rule</a></p></div>
-  {{ versus(case, case.target) }}
-</section>
+<dl class="tiles">
+  <div><dt>Waiting for your decision</dt><dd>{{ waiting }}<small> in all checks</small></dd></div>
+  <div><dt>Approved rules</dt><dd>{{ approved }}</dd></div>
+  <div><dt>Approved, need a new test</dt><dd>{{ stale }}</dd></div>
+  <div><dt>Wrong rules caught</dt><dd>{{ caught }}<small> in all checks</small></dd></div>
+  <div><dt>Functions we can test</dt><dd>{{ usable }}<small> of {{ units|length }}</small></dd></div>
+</dl>
+
+{% if latest and latest.rules %}
+<div class="pair">
+  <section class="card">
+    <h2>All {{ latest.rules|length }} rules of the latest check</h2>
+    <figure>{{ squares(latest.rules, latest.run.id) }}</figure>
+    {{ legend(latest.groups, latest.run.id) }}
+    <p class="small quiet">Each square is one rule, after the AI corrected what it could. Click one to open it.</p>
+  </section>
+  {% if latest.example %}{% set case = latest.example %}
+  <section class="card">
+    <h2>One mistake it made</h2>
+    <p>{{ case.about }}. The rule failed when <strong>{{ case.changed|join(" and ") if case.changed else "nothing special happened" }}</strong>.</p>
+    {{ versus(case, case.target) }}
+    <p><a href="/runs/{{ latest.run.id }}/review?rule={{ case.rule }}">See the evidence and the corrected rule</a></p>
+  </section>{% endif %}
+</div>
 {% endif %}
 
 {% set older = to_review|rejectattr("id", "equalto", latest.run.id)|list if latest else to_review %}
 {% if problems or stale or active or older or gaps %}
-<section>
+<section class="card">
 <h2>Also waiting</h2>
 <ul class="todo">
-{% if stale %}<li><span>{{ plural(stale, "approved rule", "approved rules") }} must be tested again, because the code or our tests changed. <a href="/impact">See why</a></span>
+{% if stale %}<li><i class="q gaps"></i><span>{{ plural(stale, "approved rule", "approved rules") }} must be tested again, because the code or our tests changed. <a href="/impact">See why</a></span>
   <form method="post" action="/impact"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="key" value="{{ key }}">
     <button class="plain">Test again, without AI</button></form></li>{% endif %}
-{% for run in active %}<li><span>{{ words[run.status] }}: check by {{ run.username }}, {{ run.ended }} of {{ plural(run.units, "function", "functions") }} finished</span> <a href="/runs/{{ run.id }}">Watch it</a></li>{% endfor %}
-{% if older|length == 1 %}<li><span>{{ plural(older[0].n, "rule", "rules") }} to decide in the check of {{ older[0].created_at|when }}</span> <a href="/runs/{{ older[0].id }}/review">Decide</a></li>
-{% elif older %}<li><span>{{ older|length }} other checks still have {{ older|sum(attribute="n") }} rules to decide</span> <a href="/runs">See all checks</a></li>{% endif %}
-{% for gap in gaps %}{% if loop.first %}<li><span>The old program gave {{ plural(gaps|sum(attribute="n"), "result that no rule explains", "results that no rule explains") }}</span> <a href="/runs/{{ gap.run_id }}#gaps">Look at them</a></li>{% endif %}{% endfor %}
-{% if problems %}<li><span class="error">{{ problems.values()|join(". ") }}</span> <a href="/ops">System health</a></li>{% endif %}
+{% for run in active %}<li><i class="q decided"></i><span>{{ words[run.status] }}: check by {{ run.username }}, {{ run.ended }} of {{ plural(run.units, "function", "functions") }} finished</span> <a href="/runs/{{ run.id }}">Watch it</a></li>{% endfor %}
+{% if older|length == 1 %}<li><i class="q decided"></i><span>{{ plural(older[0].n, "rule", "rules") }} to decide in the check of {{ older[0].created_at|when }}</span> <a href="/runs/{{ older[0].id }}/review">Decide</a></li>
+{% elif older %}<li><i class="q decided"></i><span>{{ older|length }} other checks still have {{ older|sum(attribute="n") }} rules to decide</span> <a href="/runs">See all checks</a></li>{% endif %}
+{% for gap in gaps %}{% if loop.first %}<li><i class="q gaps"></i><span>The old program gave {{ plural(gaps|sum(attribute="n"), "result that no rule explains", "results that no rule explains") }}</span> <a href="/runs/{{ gap.run_id }}#gaps">Look at them</a></li>{% endif %}{% endfor %}
+{% if problems %}<li><i class="q wrong"></i><span>{{ problems.values()|join(". ") }}</span> <a href="/ops">System health</a></li>{% endif %}
 </ul>
 </section>
 {% elif not to_review %}<p>Nothing is waiting for you.</p>{% endif %}
 
-<section>
-<h2>Function by function</h2>
+<section class="card flush">
+<h2>Functions</h2>
 <div class="scroll"><table class="functions">
-  <thead><tr><th>What the old code does</th><th>Its rules in the latest check</th><th class="number">Approved</th></tr></thead>
+  <thead><tr><th>What the old code does</th><th class="wide">Rules in the latest check</th><th class="number">Approved</th></tr></thead>
   <tbody>{% for unit in units %}<tr>
-    <td>{{ unit.description }} <a class="codename" href="/impact?part={{ unit.name }}">{{ unit.name }}</a></td>
+    <td><b>{{ unit.description }}</b> <a class="codename" href="/impact?part={{ unit.name }}">{{ unit.name }}</a></td>
     <td>{% if latest and latest.rules|selectattr("unit", "equalto", unit.name)|list %}{{ squares(latest.rules|selectattr("unit", "equalto", unit.name), latest.run.id) }}{% else %}<span class="quiet">{{ unit.problem or "Not in this check" }}</span>{% endif %}</td>
     <td class="number{{ " quiet" if not unit.approved }}">{{ unit.approved }}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
-</section>
-
-<section>
-<h2>All checks together</h2>
-<dl class="tiles">
-  <div><dt>Waiting for your decision</dt><dd>{{ waiting }}</dd></div>
-  <div><dt>Approved rules</dt><dd>{{ approved }}</dd></div>
-  <div><dt>Approved, need a new test</dt><dd>{{ stale }}</dd></div>
-  <div><dt>Wrong rules caught</dt><dd>{{ caught }}</dd></div>
-  <div><dt>Functions we can test</dt><dd>{{ usable }}<small> of {{ units|length }}</small></dd></div>
-</dl>
 </section>
 </div>
 {% endblock %}

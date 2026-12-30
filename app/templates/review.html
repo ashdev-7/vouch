@@ -1,16 +1,21 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, result, squares %}
+{% from "_icons.html" import icon, result %}
 {% from "_code.html" import code as show_code %}
 {% from "_evidence.html" import broken %}
+{% set inbox = true %}
 {% block main %}
-<nav class="crumbs" aria-label="Where you are"><a href="/runs/{{ run.id }}">Back to the check</a>
-  <span class="pager"><span>Rule {{ place }} of {{ total }}, {{ left }} to decide</span>{% if previous %}<a href="?rule={{ previous }}">Previous</a>{% endif %}{% if next %}<a href="?rule={{ next }}">Next</a>{% endif %}</span></nav>
-<div class="strip">{{ squares(queue, run.id, rule.id) }}</div>
-{% if saved in ("approved", "rejected") %}<p class="saved" role="status">{{ icon("good") }} {{ words[saved] }} and saved. Here is the next rule. Done for now? <a href="/runs/{{ run.id }}">Go back to the check</a> to publish.</p>{% endif %}
-
-<div class="beside">
+<div class="inbox">
+<div class="inbox-bar"><nav class="crumbs" aria-label="Where you are"><a href="/runs/{{ run.id }}">Check of {{ run.created_at|when }}</a> / <span>Rule {{ place }} of {{ total }}</span></nav>
+  <span class="quiet">{{ left }} to decide</span>
+  <span class="pager">{% if previous %}<a class="button plain" data-go="previous" href="?rule={{ previous }}" title="Or press K">Previous</a>{% endif %}{% if next %}<a class="button plain" data-go="next" href="?rule={{ next }}" title="Or press J">Next</a>{% endif %}</span></div>
+<nav class="queue" aria-label="Rules in this check">
+  <input id="find-rule" type="search" placeholder="Find a rule" aria-label="Find a rule">
+  {% for item in queue %}{% if loop.first or group_of(item) != group_of(loop.previtem) %}<h2>{{ group_names[group_of(item)][0] }}</h2>{% endif %}
+  <a href="?rule={{ item.id }}"{% if item.id == rule.id %} class="here" aria-current="true"{% endif %}><i class="q {{ group_of(item) }}"></i><span>{{ item.title }}</span></a>{% endfor %}
+</nav>
 <article>
-  <header class="statement">
+{% if saved in ("approved", "rejected") %}<p class="saved" role="status">{{ icon("good") }} {{ words[saved] }} and saved. Here is the next rule. Done for now? <a href="/runs/{{ run.id }}">Go back to the check</a> to publish.</p>{% endif %}
+  <header class="statement card">
     <p>{{ result(rule) }} <span>{{ about }}</span> <code>{{ unit.name }}</code></p>
     {% if parts %}
     {% if parts.when %}<div class="when"><b>When</b><ul>{% for text in parts.when %}<li>{{ text }}</li>{% endfor %}</ul></div>{% endif %}
@@ -24,7 +29,7 @@
     This is the same rule, tested again on the code as it is now, with new inputs.</p>{% endif %}
 
   {% if claim %}
-  <section><h2>What {{ claim.tool }} wrote</h2>
+  <section class="card"><h2>What {{ claim.tool }} wrote</h2>
     <p><strong>{{ claim.name }}</strong></p><p class="wording">{{ claim.wording }}</p>
     <p class="quiet">Its own confidence: {{ claim.their_confidence }}. It cites lines {{ claim.line_start }} to {{ claim.line_end }}.</p>
     {% if rule.status == "broken" %}<p>Either this wording is wrong, or the rule above does not say the same. Compare them.</p>{% endif %}
@@ -32,7 +37,7 @@
   {% endif %}
 
   {% if first and first_cases %}
-  <section><h2>{{ "The original did not pass" if claim else "The first version was wrong" }}</h2>
+  <section class="card"><h2>{{ "The original did not pass" if claim else "The first version was wrong" }}</h2>
     {{ broken(first_cases[0], first_target) }}
     <p>The AI saw this result and corrected the rule. Vouch then tested the new version from the start.</p>
     <details><summary>{{ "Show what we tested for the original" if claim else "Show the first version" }}</summary><p>{{ first.sentence }}</p></details>
@@ -40,7 +45,7 @@
   {% endif %}
 
   {% if rule.tries or cases or rule.verdict_why %}
-  <section><h2>What our tests showed</h2>
+  <section class="card"><h2>What our tests showed</h2>
     {% if cases %}{{ broken(cases[0], target) }}
     {% elif rule.tries %}<div class="score"><b>{{ rule.applicable }}</b><p><strong>No mismatch in {{ rule.applicable }} tests.</strong> We made up to {{ rule.tries }} cases. This rule applies to {{ rule.applicable }} of them, and the old program agreed every time. This does not prove that the rule is right.{% if rule.status == "weak" %} Few cases match this rule, so passing them says little.{% endif %}</p></div>
     {% else %}<ul>{% for reason in rule.verdict_why %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
@@ -48,18 +53,18 @@
   {% endif %}
 
   {% if rule.tries and not cases and (rule.not_tested or rule.scope) %}
-  <section class="{{ "gapbox" if rule.not_tested }}"><h2>What was not tested</h2>
+  <section class="card{{ " gapbox" if rule.not_tested }}"><h2>What was not tested</h2>
     {% if rule.not_tested %}<p>The rule could still be wrong in these situations:</p>
     <ul>{% for text in rule.not_tested %}<li>{{ text }}</li>{% endfor %}</ul>{% endif %}
     {% if rule.scope %}<p>{{ "Also good to know:" if rule.not_tested else "We know of nothing important that was left out. Good to know:" }}</p><ul>{% for text in rule.scope %}<li>{{ text }}</li>{% endfor %}</ul>{% endif %}
   </section>
   {% endif %}
 
-  {% if code|selectattr("near")|list %}<section><h2>The old code it comes from</h2>
-    <p>The AI named the highlighted lines as its source.</p>{{ show_code(code) }}</section>{% endif %}
+  {% if code|selectattr("near")|list %}<section class="card"><h2>The old code it comes from</h2>
+    <p>The AI named the highlighted lines as its source.</p>{{ show_code(code) }}{% if warning %}<p class="small quiet">{{ warning }}. <a href="/guide#limits">What this means</a></p>{% endif %}</section>{% endif %}
 
   {% if steps %}
-  <details>
+  <details class="card">
     <summary>How the AI investigated this, in {{ steps|length }} step{{ "s" if steps|length > 1 }}</summary>
     <p class="small quiet">The AI chose what to try. Our program ran it and wrote down the result. Its reasons are its own words, not checked.</p>
     <ol class="trail">{% for step in steps %}
@@ -68,7 +73,7 @@
   </details>
   {% endif %}
 
-  <details>
+  <details class="card">
     <summary>Show details for experts</summary>
     <dl class="check">
       <dt>Sentence</dt><dd>{{ rule.sentence }}</dd>

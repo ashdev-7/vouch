@@ -81,6 +81,20 @@ def test_a_rule_that_cannot_be_approved_offers_no_approve_button(finished):  # n
     assert "Nothing to do here" in page and ">Approve</button>" not in page and "never tested" in page
 
 
+def test_a_visitor_sees_what_vouch_is_and_nothing_from_the_database(finished):  # noqa: F811
+    site, address = finished  # noqa: F811
+    page = site.browser().get("/")
+    assert page.status_code == 200 and "Open the demo" in page.text and "evals/REPORT.md" in page.text
+    assert address not in page.text and "Sign out" not in page.text
+
+
+def test_the_review_page_lists_every_rule_beside_the_open_one(finished):  # noqa: F811
+    site, address = finished  # noqa: F811
+    page = site.browser("approver").get(f"{address}/review").text
+    queue = page.split('class="queue"')[1].split("</nav>")[0]
+    assert len(re.findall(r'href="\?rule=', queue)) == 5 and queue.count('aria-current="true"') == 1
+
+
 def test_how_it_works_is_open_to_everybody(site):  # noqa: F811
     page = site.browser().get("/guide")
     assert page.status_code == 200 and "The four steps" in page.text and "Passing is not proof" in page.text

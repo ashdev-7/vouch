@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% from "_icons.html" import state %}
 {% block main %}
-<h1>System health</h1>
-<p class="intro">For whoever runs Vouch: what it costs, how fast it is, and what went wrong.</p>
-{% for name, message in problems.items() %}<p class="saved">{{ message }}.</p>
+<div class="pagehead"><div><h1>System health</h1>
+<p>For whoever runs Vouch: what it costs, how fast it is, and what went wrong.</p></div></div>
+{% for name, message in problems.items() %}<p class="saved warn">{{ message }}.</p>
 {% else %}<p class="quiet">No problems found: failed units, AI errors, spending and the queue are checked every minute.</p>{% endfor %}
 <form class="actions" method="get" action="/ops"><label>Show numbers for
   <select name="run"><option value="">All checks</option>
@@ -15,24 +16,24 @@
   <div><dt>Tests saved by reuse</dt><dd>{{ database.reused ~ "%" if database.reused is not none else "–" }}</dd><dd class="quiet">{{ "{:,}".format(database.uses) }} uses of {{ "{:,}".format(database.attempts) }} results</dd></div>
   <div><dt>Average time of a test</dt><dd>{{ database.average_ms ~ " ms" if database.average_ms is not none else "–" }}</dd></div>
 </dl>
-<h2>Is everything working?</h2>
-<div class="scroll"><table class="dense"><tbody>{% for name, well, text in system %}<tr><th scope="row">{{ name }}</th><td>{{ "OK" if well else "Off" }}</td><td>{{ text }}</td></tr>{% endfor %}</tbody></table></div>
-<h2>AI use</h2>
+<section class="card flush"><h2>Is everything working?</h2>
+<div class="scroll"><table class="dense"><tbody>{% for name, well, text in system %}<tr><th scope="row">{{ name }}</th><td><span class="tag {{ "strong" if well else "untested" }}">{{ "OK" if well else "Off" }}</span></td><td>{{ text }}</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="card flush"><h2>AI use</h2>
 {% if calls %}
 <div class="scroll"><table class="tight">
   <thead><tr><th>Purpose</th><th>Model</th><th>Prompt</th><th class="number">Calls</th><th class="number">Errors</th><th class="number">Input tokens</th><th class="number">From cache</th><th class="number">Output tokens</th><th class="number">Cost</th><th class="number">Usual time</th><th class="number">Slowest 5%</th></tr></thead>
   <tbody>{% for c in calls %}<tr><td>{{ c.purpose }}</td><td>{{ c.model }}</td><td>{{ c.prompt_version }}</td><td class="number">{{ c.calls }}</td><td class="number">{{ c.errors }}</td><td class="number">{{ "{:,}".format(c.input or 0) }}</td><td class="number">{{ "{:,}".format(c.cached or 0) }}</td><td class="number">{{ "{:,}".format(c.output or 0) }}</td><td class="number">{{ c.cost|money }}</td><td class="number">{{ (c.p50 / 1000)|round(1) }} s</td><td class="number">{{ (c.p95 / 1000)|round(1) }} s</td></tr>{% endfor %}</tbody>
 </table></div>
 {% if errors %}<p>Errors: {% for e in errors %}{{ e.status|replace("_", " ") }} {{ e.n }}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
-{% else %}<p>No AI calls yet.</p>{% endif %}
-<h2>Work in the queue</h2>
+{% else %}<p>No AI calls yet.</p>{% endif %}</section>
+<section class="card"><h2>Work in the queue</h2>
 <p>{% for j in jobs %}{{ words[j.status] }} {{ j.n }}{{ ", " if not loop.last }}{% else %}No jobs yet{% endfor %}.
-  {% if waiting is not none %}The oldest has waited {{ waiting }} seconds.{% endif %}</p>
-<h2>Last 50 events</h2>
+  {% if waiting is not none %}The oldest has waited {{ waiting }} seconds.{% endif %}</p></section>
+<section class="card flush"><h2>Last 50 events</h2>
 <p><a href="/ops/audit.csv{{ "?run=" ~ run if run }}">Download all events as CSV</a></p>
 {% if events %}
 <div class="scroll"><table><thead><tr><th>Time</th><th>Who</th><th>What</th><th>Details</th></tr></thead>
   <tbody>{% for e in events %}<tr><td>{{ e.created_at|when }}</td><td>{{ e.actor }}</td><td>{{ e.action|action }}</td>
     <td class="small">{% for k, v in e.detail.items() %}{{ k }}: {{ "–" if v is none else v if v is string or v is number else v|join(", ") }}{{ "; " if not loop.last }}{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
-{% else %}<p>Nothing has happened yet.</p>{% endif %}
+{% else %}<p>Nothing has happened yet.</p>{% endif %}</section>
 {% endblock %}

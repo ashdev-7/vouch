@@ -169,7 +169,7 @@ def test_login_lock(site):
 
 def test_pages_need_a_login_and_send_safe_headers(site):
     visitor = site.browser()
-    for path in ("/", "/ops", "/runs/00000000-0000-0000-0000-000000000000"):
+    for path in ("/runs", "/ops", "/runs/00000000-0000-0000-0000-000000000000"):
         assert visitor.get(path).headers["location"] == "/login"
     reply = site.browser("engineer").get("/")
     assert "script-src 'self'" in reply.headers["content-security-policy"]

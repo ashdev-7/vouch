@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import steps %}
 {% block main %}
+<div class="reading">
 <h1>How it works</h1>
 <p class="intro">Vouch answers one question: <strong>is what the AI says about this old code really true?</strong></p>
 
@@ -26,7 +27,7 @@
 </div>
 
 <h2>What the colours mean</h2>
-<p>On every page, one square is one rule.</p>
+<p>On every page, one small square is one rule.</p>
 <dl class="meanings">
   {% for key, (name, tone, hint) in group_names.items() if key != "decided" %}<div><dt><i class="q {{ key }}"></i>{{ name }}</dt><dd>{{ hint }}</dd></div>{% endfor %}
 </dl>
@@ -59,4 +60,5 @@
 </ul>
 {% if not user %}<p class="actions"><a class="button" href="/login">Sign in and try it</a></p>
 {% else %}<p class="actions"><a class="button" href="/">Go to Home</a></p>{% endif %}
+</div>
 {% endblock %}

@@ -1,26 +1,28 @@
 {% extends "base.html" %}
-{% from "_icons.html" import bar %}
+{% from "_icons.html" import bar, icon, state %}
 {% block main %}
 {% set usable = units|rejectattr("problem")|list %}
-<h1>Checks</h1>
-<p class="intro">In one check, AI writes the rules of the functions you choose, and Vouch tests every rule against the old program.</p>
+<div class="pagehead"><div><h1>Checks</h1>
+<p>In one check, AI writes the rules of the functions you choose, and Vouch tests every rule against the old program.</p></div>
+<p class="actions"><a class="button" href="#new">{{ icon("plus") }} New check</a></p></div>
 
-<h2>Saved checks</h2>
+<section class="card flush"><h2>Saved checks</h2>
 {% if past %}
 <div class="scroll"><table>
   <thead><tr><th>Check</th><th>Started by</th><th>Status</th><th class="number">Functions</th><th class="number">Rules</th><th class="wide">Results</th><th></th></tr></thead>
   <tbody>
   {% for run in past %}
     <tr><td><a href="/runs/{{ run.id }}"><strong>{{ run.created_at|when }}</strong></a></td><td>{{ run.username }}</td>
-      <td>{{ words[run.status] }}</td>
+      <td>{{ state(run.status) }}</td>
       <td class="number">{{ run.units }}</td><td class="number">{{ run.rules }}</td><td>{{ bar(run.groups) }}</td>
       <td>{% if run.pr_url %}<a href="{{ run.pr_url }}">Pull request</a>{% else %}<a href="/runs/{{ run.id }}">Open</a>{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table></div>
 {% else %}<p>No checks yet. Choose a function below to start the first one.</p>{% endif %}
+</section>
 
-<h2 id="new">Start a new check</h2>
+<section class="card"><h2 id="new">Start a new check</h2>
 {% if no_ai %}<p class="saved">{{ no_ai }}. You can still review, approve and publish the saved ones.</p>{% endif %}
 {% if not usable %}<p class="saved">No function can be tested at the moment. The reason is beside each one.</p>{% endif %}
 {% if not no_ai %}<p>Choose one or more functions. One is enough for a first try, and it takes a few minutes.</p>{% endif %}
@@ -39,10 +41,9 @@
   </div>
   <p class="actions"><button {{ "disabled" if not usable or no_ai }}>Start the check</button>
     <span id="estimate" aria-live="polite">About ${{ "%.2f"|format(each) }} of AI use for each function</span></p>
-</form>
+</form></section>
 
-<h2 id="import">Already have rules from another tool?</h2>
-<div>
+<section class="card"><h2 id="import">Already have rules from another tool?</h2>
 <p>Upload the file <code>rules_result.json</code> from Claude Code's code-modernization plugin. Vouch tests each rule against the
   old program and keeps the original wording beside the result.</p>
 <form method="post" action="/imports" enctype="multipart/form-data" class="actions">
@@ -50,5 +51,5 @@
   <input type="hidden" name="key" value="{{ import_key }}">
   <label>Rules file <input type="file" name="file" accept=".json,application/json" required {{ "disabled" if no_ai }}></label>
   <button class="plain" {{ "disabled" if not usable or no_ai }}>Test these rules</button>
-</form></div>
+</form></section>
 {% endblock %}

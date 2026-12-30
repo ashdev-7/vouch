@@ -1,34 +1,46 @@
+{% from "_icons.html" import icon %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vouch tests what AI says about old code by running that code.">
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
   <title>{{ title }} · Vouch</title>
   <link rel="preload" href="/static/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <script src="/static/htmx-2.0.8.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
 </head>
-<body{% if plain_page %} class="split"{% endif %}>
+<body class="{{ "app" if user else "site" }}{{ " with-inbox" if inbox }}">
 <a class="skip" href="#main">Skip to content</a>
 {% set here = request.url.path %}
-<header>
-  <a class="brand" href="{{ "/" if user else "/login" }}"><img src="/static/icon.svg" alt="" width="22" height="22">Vouch</a>
+{% if user %}
+<header class="side">
+  <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="26" height="26"><span>Vouch</span></a>
   <nav aria-label="Main">
-    {% for address, name in ([("/", "Home"), ("/runs", "Checks"), ("/impact", "What if code changes?"), ("/guide", "How it works")] if user else [("/guide", "How it works"), ("/login", "Sign in")]) %}
-    <a href="{{ address }}"{% if here == address or (address != "/" and here.startswith(address)) %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
+    {% for address, name, picture in [("/", "Home", "home"), ("/runs", "Checks", "checks"), ("/impact", "What if code changes?", "branch"), ("/ops", "System health", "health"), ("/guide", "How it works", "help")] %}
+    <a href="{{ address }}" title="{{ name }}"{% if here == address or (address != "/" and here.startswith(address)) %} aria-current="page"{% endif %}>{{ icon(picture) }}<span>{{ name }}</span></a>{% endfor %}
   </nav>
-  {% if user %}<form method="post" action="/logout">
+  <form method="post" action="/logout">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
-    <span>{{ user.username }}</span><button class="link">Sign out</button>
-  </form>{% endif %}
+    <i class="face" title="{{ user.username }}">{{ user.username[0]|upper }}</i><span>{{ user.username }}</span>
+    <button class="link" title="Sign out" aria-label="Sign out">{{ icon("out") }}</button>
+  </form>
 </header>
-<main id="main">{% block main %}{% endblock %}</main>
-<footer>
-  <p>Vouch tests what AI says about old code by running that code. The code here is <a href="https://github.com/adempiere/adempiere">ADempiere</a>,
-    an open-source business system (GPL v2). All data is made up.</p>
-  {% if user %}<p>{% if warning %}{{ warning }}. <a href="/guide#limits">What this means</a>.{% endif %} <a href="/ops">System health and cost</a></p>{% endif %}
-</footer>
+{% else %}
+<header class="top">
+  <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28"><span>Vouch</span></a>
+  <nav aria-label="Main"><a href="/guide">How it works</a><a href="https://github.com/ashdev-7/vouch">GitHub</a></nav>
+  {% if here != "/login" %}<a class="button" href="/login">Sign in</a>{% endif %}
+</header>
+{% endif %}
+<main id="main">{% block main %}{% endblock %}
+{% if not inbox %}<footer>
+  <p>The code tested here is <a href="https://github.com/adempiere/adempiere">ADempiere</a>, an open-source business system (GPL v2). All data is made up.</p>
+  {% if user and warning %}<p>{{ warning }}. <a href="/guide#limits">What this means</a></p>{% endif %}
+</footer>{% endif %}
+</main>
 </body>
 </html>

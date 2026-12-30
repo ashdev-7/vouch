@@ -57,10 +57,10 @@ def test_signing_out_also_ends_a_copy_of_the_cookie(pages):
     browser, other = pages.browser("engineer"), pages.browser("engineer")
     thief = TestClient(pages.app, follow_redirects=False)
     thief.cookies.update(dict(browser.http.cookies))
-    assert thief.get("/").status_code == 200
+    assert thief.get("/runs").status_code == 200
     browser.post("/logout")
-    assert thief.get("/").headers["location"] == "/login"
-    assert other.get("/").status_code == 200  # another person with the same demo account stays signed in
+    assert thief.get("/runs").headers["location"] == "/login"
+    assert other.get("/runs").status_code == 200  # another person with the same demo account stays signed in
 
 
 def test_a_made_up_address_does_not_dodge_the_login_lock(empty_database):

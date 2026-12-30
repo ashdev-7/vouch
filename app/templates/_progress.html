@@ -1,3 +1,4 @@
+{% from "_icons.html" import state %}
 {% if asleep and active %}<p class="saved">The test database is waking up. The check starts as soon as it answers.</p>{% endif %}
 <div class="scroll"><table class="dense">
   <thead><tr><th>Function</th><th>Status</th><th>Doing now</th><th class="number">Rules</th></tr></thead>
@@ -5,7 +6,7 @@
   {% set doing = {"extract": "AI is writing rules", "attack": "Testing the rules", "repair": "AI is correcting wrong rules", "gaps": "Looking for what no rule explains", "done": ""} %}
   {% for job in jobs %}
     <tr><td><code>{{ job.name }}</code>{% if job.error %}<p class="reason">{{ job.error }}</p>{% endif %}</td>
-      <td>{{ words[job.status] }}</td>
+      <td>{{ state(job.status) }}</td>
       <td>{{ doing[job.step] }}</td><td class="number">{{ job.rules }}</td></tr>
   {% endfor %}
   </tbody>

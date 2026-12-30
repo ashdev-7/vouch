@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block main %}
+<section class="hero">
+  <h1>Know what your old code really does</h1>
+  <p>AI can explain old database code, but some of what it says is wrong. Vouch runs the real program to find out which part, and gives your team rules with evidence.</p>
+  <p class="actions"><a class="button big" href="/login">Open the demo {{ icon("next") }}</a><a class="button big plain" href="/guide">See how it works</a></p>
+  <div class="window" role="img" aria-label="The review screen of Vouch. The AI's rule says 500.00, and the old program says minus 500.00.">
+    <div class="window-list">
+      <b>Rules</b>
+      <span><i class="q strong"></i>Same source and target currency returns the amount unchanged</span>
+      <span><i class="q strong"></i>Missing amount gives no result</span>
+      <span class="here"><i class="q wrong"></i>Allocations not posted or closed are ignored</span>
+      <span><i class="q strong"></i>Same currency converts at 1</span>
+      <span><i class="q strong"></i>Errors are hidden: no error is ever reported</span>
+    </div>
+    <div class="window-main">
+      <span class="tag wrong">The first version was wrong</span>
+      <strong>Allocations not posted or closed are ignored</strong>
+      <small>We tried a payment that is not a receipt, with an allocation that is not posted.</small>
+      <div class="versus"><div class="said"><span>The AI's rule says</span><b>500.00</b></div><div class="did"><span>The old program says</span><b>−500.00</b></div></div>
+      <small>The AI took money going out for money coming in. It saw this result and corrected the rule.</small>
+    </div>
+    <div class="window-act"><b>Is this rule right?</b><small>Tested again after the correction: no mismatch in 171 tests.</small><span class="button">Approve</span><span class="button plain">Reject</span></div>
+  </div>
+  <p class="small quiet">A real case from the demo.</p>
+</section>
+
+<section class="works"><p>Works with</p><ul><li>PostgreSQL</li><li>Oracle PL/SQL</li><li>GitHub</li><li>Claude Code</li></ul></section>
+
+<section class="pitch">
+  <h2>From “the AI says so” to “we checked”</h2>
+  <div class="three">
+    <div><i>{{ icon("play") }}</i><h3>It runs the real program</h3><p>Up to 300 made-up cases for each rule, on a copy of the old function. No second AI that gives its opinion.</p></div>
+    <div><i>{{ icon("bad") }}</i><h3>It shows the case that breaks a rule</h3><p>One input, two answers side by side. The AI gets the counterexample, corrects its rule, and is tested again.</p></div>
+    <div><i>{{ icon("file") }}</i><h3>It says what it did not test</h3><p>Passing is not proof. Every rule lists the situations that nobody tried, before you approve it.</p></div>
+  </div>
+</section>
+
+<section class="pitch split-pitch">
+  <div><h2>Your team decides, and GitHub remembers</h2>
+    <p>A person approves each rule and writes down why. The approved rules go into one pull request with their evidence and a test, so the next developer can check them again.</p>
+    <p><a href="/guide">Read how it works</a></p></div>
+  <ul class="ticks">
+    <li>{{ icon("good") }}<span><b>Rules in plain words</b>When this, then that</span></li>
+    <li>{{ icon("good") }}<span><b>Linked to the source</b>The lines of old code that each rule comes from</span></li>
+    <li>{{ icon("good") }}<span><b>A record of every decision</b>Who approved it, when and why</span></li>
+    <li>{{ icon("good") }}<span><b>A new test when code changes</b>See which approved rules a change can break</span></li>
+  </ul>
+</section>
+
+<section class="pitch proof">
+  <div><b>0 of 20</b><p>wrong rules got through as “supported” when we tested Vouch itself on 50 rules</p></div>
+  <div><b>10 of 20</b><p>of those wrong rules were disproved with a counterexample. The rest were marked as not enough evidence</p></div>
+  <div><b>1 of 30</b><p>true rules was called wrong by mistake</p></div>
+  <p class="small">A small set, labelled by the developer. We fixed mistakes after a first round, so this is no longer a blind test. <a href="https://github.com/ashdev-7/vouch/blob/main/evals/REPORT.md">Read the full report</a></p>
+</section>
+
+<section class="last"><h2>See which rules the AI got wrong</h2><p class="actions"><a class="button big" href="/login">Open the demo {{ icon("next") }}</a></p></section>
+{% endblock %}

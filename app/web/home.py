@@ -2,9 +2,8 @@
 
 import secrets
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Request
 
-from app.auth import current_user
 from app.web.pages import page
 from app.web.plain import TO_DECIDE, in_groups
 from app.web.review import label_of, shown_cases
@@ -25,7 +24,9 @@ WAITING = "r.status IN ('held', 'weak')"  # the others cannot be approved, so th
 
 
 @router.get("/")
-def show_home(request: Request, user: dict = Depends(current_user)):
+def show_home(request: Request):
+    if request.state.user is None:
+        return page(request, "landing.html", title="Know what your old code really does")
     state, db = request.app.state, request.app.state.db
     in_force, problems = rules_in_force(db), alerts.problems(db, state.settings)
     problems.pop("approved rules", None)  # shown with a button instead

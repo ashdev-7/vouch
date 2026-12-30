@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block main %}
-<section class="narrow">
+<section class="narrow card">
 {% if closed %}<h1>Nothing to decide here</h1><p>{{ closed }}.</p>
 {% elif finished %}<h1>Nothing is left to decide</h1><p>Go back to the check to publish what you approved, or to look through all its rules.</p>
 {% elif run.status in ("queued", "running") %}<h1>This check is still going</h1><p>You can review the rules when every function is finished.</p>

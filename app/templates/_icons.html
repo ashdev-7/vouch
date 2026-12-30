@@ -1,18 +1,26 @@
-{% macro icon(name) %}{% set shapes = {"good": "M5 12.5l4.5 4.5L19 7.5", "next": "M5 12h14M13 6l6 6-6 6"} %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ shapes[name] }}"/></svg>{% endmacro %}
+{% macro icon(name) %}{% set shapes = {
+  "good": "M5 12.5l4.5 4.5L19 7.5", "bad": "M6 6l12 12M18 6L6 18", "next": "M5 12h14M13 6l6 6-6 6",
+  "home": "M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z", "checks": "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
+  "branch": "M7 8.5v7M7 8.5a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5zM7 20a2.25 2.25 0 100-4.5A2.25 2.25 0 007 20zM17 8.5A2.25 2.25 0 1017 4a2.25 2.25 0 000 4.5zM17 8.5c0 4-10 2.5-10 7",
+  "health": "M3 12h4l3-7 4 14 3-7h4", "help": "M12 21a9 9 0 100-18 9 9 0 000 18zM9.6 9.5a2.5 2.5 0 114 2c-.9.7-1.6 1.1-1.6 2.3M12 16.8h.01",
+  "plus": "M12 5v14M5 12h14", "out": "M14 4h5v16h-5M4 12h11M11 8l4 4-4 4",
+  "play": "M8 5l11 7-11 7z", "file": "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"} %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ shapes[name] }}"/></svg>{% endmacro %}
 
-{# Every rule is one square. The colour is its result, everywhere on the site. #}
-{% macro squares(rules, run_id, current=None) %}<div class="squares">{% for rule in rules %}<a class="q {{ group_of(rule) }}{{ " here" if rule.id == current }}" href="/runs/{{ run_id }}/review?rule={{ rule.id }}" title="{{ group_names[group_of(rule)][0] }}: {{ rule.title }}" tabindex="-1" aria-hidden="true"></a>{% endfor %}</div>{% endmacro %}
+{# Every rule is one small square. The colour is its result. #}
+{% macro squares(rules, run_id) %}<div class="squares">{% for rule in rules %}<a class="q {{ group_of(rule) }}" href="/runs/{{ run_id }}/review?rule={{ rule.id }}" title="{{ group_names[group_of(rule)][0] }}: {{ rule.title }}" tabindex="-1" aria-hidden="true"></a>{% endfor %}</div>{% endmacro %}
 
-{% macro result(rule) %}<span class="result"><i class="q {{ group_of(rule) }}"></i>{{ words[rule.status] if group_of(rule) == "decided" or rule.status == "unstable" else group_names[group_of(rule)][0] }}</span>{% endmacro %}
+{% macro result(rule) %}<span class="tag {{ group_of(rule) }}">{{ words[rule.status] if group_of(rule) == "decided" or rule.status == "unstable" else group_names[group_of(rule)][0] }}</span>{% endmacro %}
+
+{% macro state(status) %}<span class="tag {{ {"ready": "decided", "published": "strong", "done": "strong", "approved": "strong", "held": "strong", "weak": "gaps", "stale": "gaps", "queued": "gaps", "running": "gaps", "failed": "wrong", "broken": "wrong"}.get(status, "untested") }}">{{ words[status] }}</span>{% endmacro %}
 
 {% macro key(groups, run_id, show=None) %}
 <nav class="key" aria-label="Rules by result">{% for name, found in groups.items() if found %}
-  <a href="/runs/{{ run_id }}?show={{ name }}#rules"{% if name == show %} aria-current="true"{% endif %}><i class="q {{ name }}"></i><b>{{ found|length }}</b> {{ group_names[name][0] }}</a>{% endfor %}</nav>{% endmacro %}
+  <a href="/runs/{{ run_id }}?show={{ name }}#rules"{% if name == show %} aria-current="true"{% endif %}><i class="q {{ name }}"></i>{{ group_names[name][0] }} <b>{{ found|length }}</b></a>{% endfor %}</nav>{% endmacro %}
 
 {% macro bar(groups) %}{% set total = groups.values()|map("length")|sum %}{% set at = namespace(x=0) %}{% if total %}<svg class="bar" viewBox="0 0 {{ total }} 1" preserveAspectRatio="none" role="img" aria-label="{% for name, found in groups.items() if found %}{{ found|length }} {{ group_names[name][0] }}{{ ", " if not loop.last }}{% endfor %}">{% for name, found in groups.items() if found %}<rect class="{{ name }}" x="{{ at.x }}" width="{{ found|length }}" height="1"/>{% set at.x = at.x + found|length %}{% endfor %}</svg>{% endif %}{% endmacro %}
 
 {% macro steps(items) %}
 <ol class="steps">{% for step in items %}
-  <li class="{{ step.state }}"{% if step.state == "now" %} aria-current="step"{% endif %}><strong>{{ loop.index }}. {{ step.name }}</strong><span>{{ step.text }}</span></li>{% endfor %}
+  <li class="{{ step.state }}"{% if step.state == "now" %} aria-current="step"{% endif %}><i>{% if step.state == "done" %}{{ icon("good") }}{% else %}{{ loop.index }}{% endif %}</i><strong>{{ step.name }}</strong><span>{{ step.text }}</span></li>{% endfor %}
 </ol>
 {% endmacro %}
