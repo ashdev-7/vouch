@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from core.sources import ROOT
-from evals.tester import connect, save
+from evals.tester import reports, save
 
 RESULTS = ROOT / "evals" / "results"
 
@@ -41,10 +41,9 @@ def main() -> None:
     database, name, *saved = sys.argv[1:]
     file = RESULTS / f"{name}.json"
     source = from_saved_run(Path(saved[0])) if saved else json.loads(file.read_text(encoding="utf-8"))
-    tester = connect(database)
     keys = ("unit", "title", "when", "target", "expect")
-    rules = [tester.report({key: rule[key] for key in keys}) for rule in source.pop("rules")]
-    counts = Counter(rule["verdict"] for rule in rules)
+    rules = reports(database, [{key: rule[key] for key in keys} for rule in source.pop("rules")])
+    counts = Counter("ONLY_THE_PORT_DIFFERS" if rule.get("only_the_port") else rule["verdict"] for rule in rules)
     source.pop("made", None)  # the new result gets its own
     save(name, source | {"tested_again_on": database, "verdicts": counts, "rules": rules})
     print(f"{source['statements']} statements, {len(rules)} rules that can be tested: {dict(counts)}")

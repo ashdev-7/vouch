@@ -1,13 +1,13 @@
 {
  "made": {
-  "at": "2026-12-29T21:50:47+00:00",
-  "engine": "ed461333b736d08d6ee8f48a6e075ce3a4072e9bfa8118b6c1fc4b91587f6e85",
+  "at": "2026-12-30T23:21:45+00:00",
+  "engine": "82b5abf83293024b2ccbbeab553dc843443865b5adb4112735bdd878ce1f43af",
   "commit": null,
   "run": null
  },
  "version": "v2",
  "database": "postgres",
- "run_at": "2026-12-30T03:20:47",
+ "run_at": "2026-12-31T04:51:45",
  "results": {
   "R040": {
    "status": "cannot_test",
@@ -31,9 +31,9 @@
    "expect": "debit - credit",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 194,
-   "database_runs": 194,
+   "tries": 615,
+   "applicable": 272,
+   "database_runs": 272,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -44,7 +44,7 @@
     "account": "only 9601"
    },
    "sentence": "When account is more than 0 and account sign is “N” and account type is “A” or “E”, the balance is debit amount − credit amount.",
-   "seconds": 0.564
+   "seconds": 0.862
   },
   "R032": {
    "unit": "acctBalance",
@@ -53,9 +53,9 @@
    "expect": "debit - credit",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 183,
-   "database_runs": 183,
+   "tries": 1573,
+   "applicable": 1172,
+   "database_runs": 1172,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -66,7 +66,7 @@
     "account": "1, 9601, 999999"
    },
    "sentence": "When account is more than 0 and (account sign is empty or account sign is not “C” or “N”), the balance is debit amount − credit amount.",
-   "seconds": 0.198
+   "seconds": 0.923
   },
   "R080": {
    "unit": "acctBalance",
@@ -75,9 +75,9 @@
    "expect": "debit - credit",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 182,
-   "database_runs": 22,
+   "tries": 666,
+   "applicable": 259,
+   "database_runs": 83,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -88,7 +88,7 @@
     "account": "only 9601"
    },
    "sentence": "When account is more than 0 and account is 9601 and account sign is “N” and account type is “A” or “E”, the balance is debit amount − credit amount.",
-   "seconds": 0.626
+   "seconds": 0.787
   },
   "R056": {
    "unit": "currencyConvert",
@@ -97,22 +97,22 @@
    "expect": "null",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 160,
-   "database_runs": 160,
+   "tries": 3093,
+   "applicable": 2385,
+   "database_runs": 2505,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "amount": "-100 to 1234560.00, at most 6 decimals",
     "source currency": "-1, 0, 1, 2, 91101, 91102, 999999, or empty",
     "target currency": "-1, 0, 1, 2, 91101, 91102, 999999, or empty",
-    "conversion date": "2025-12-31 to 2027-01-01, no time of day, or empty",
+    "conversion date": "2025-12-31 to 2028-12-31, no time of day, or empty",
     "conversion type": "-1, 0, 1, 2, 91101, 999999, or empty",
     "stored rate": "-1 to 2500.0, at most 6 decimals, or empty",
     "target currency precision": "0 to 3, at most 0 decimals, or empty"
    },
    "sentence": "When amount is not empty and amount is not 0 and (source currency is empty or target currency is empty), the converted amount is empty.",
-   "seconds": 0.228
+   "seconds": 1.568
   },
   "R085": {
    "unit": "currencyConvert",
@@ -137,7 +137,7 @@
    },
    "expected": null,
    "actual": "64.716900",
-   "seconds": 0.205
+   "seconds": 0.168
   },
   "R052": {
    "unit": "currencyRate",
@@ -146,11 +146,10 @@
    "expect": "null",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 300,
-   "database_runs": 300,
+   "tries": 7475,
+   "applicable": 7475,
+   "database_runs": 7955,
    "not_tested": [
-    "Dates with a time of day. The code compares them as they are, so the hour can decide",
     "Several stored rates for the same two currencies. The code prefers the client's own rate, then the newest",
     "No euro currency in the table, or more than one"
    ],
@@ -158,12 +157,12 @@
    "domain": {
     "source currency": "-1, 0, 1, 2, 91001, 91002, 91003, 999999, or empty",
     "target currency": "-1, 0, 1, 2, 91001, 91002, 91003, 999999, or empty",
-    "conversion date": "2025-12-31 to 2027-01-01, no time of day, or empty",
+    "conversion date": "2025-12-31 to 2028-12-31, no time of day, or empty",
     "conversion type": "-1, 0, 1, 2, 91001, 999999, or empty",
     "default flag of the conversion type": "N, Y",
     "stored rate": "-1 to 1250.00, at most 6 decimals, or empty",
-    "rate valid from": "2026-01-01 to 2026-06-16, no time of day",
-    "rate valid to": "2026-06-14 to 2026-12-31, no time of day, or empty",
+    "rate valid from": "2026-01-01 to 2028-12-31, no time of day",
+    "rate valid to": "2026-01-01 to 2028-12-31, no time of day, or empty",
     "source currency euro-area flag": "N, Y",
     "source currency fixed euro rate": "-1 to 4000, at most 6 decimals, or empty",
     "source currency euro entry date": "1999-01-01 to 2027-01-01, no time of day, or empty",
@@ -171,7 +170,7 @@
     "target currency fixed euro rate": "-1 to 5000, at most 6 decimals, or empty"
    },
    "sentence": "Always, the program finishes without an error.",
-   "seconds": 0.764
+   "seconds": 6.973
   },
   "R093": {
    "unit": "currencyRate",
@@ -180,13 +179,13 @@
    "expect": "rate",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 150,
-   "database_runs": 150,
+   "tries": 4684,
+   "applicable": 3909,
+   "database_runs": 3913,
    "not_tested": [
-    "Dates with a time of day. The code compares them as they are, so the hour can decide",
     "Several stored rates for the same two currencies. The code prefers the client's own rate, then the newest",
-    "No euro currency in the table, or more than one"
+    "No euro currency in the table, or more than one",
+    "The hour can change the answer. conversion date 15 June 2026, 00:00:01: the rule says 1, the program empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -197,7 +196,7 @@
     "default flag of the conversion type": "N, Y",
     "stored rate": "-1 to 1250.00, at most 6 decimals, or empty",
     "rate valid from": "1998-12-30 to 2026-12-31, no time of day",
-    "rate valid to": "1998-12-31 to 2027-01-01, no time of day",
+    "rate valid to": "1998-12-31 to 2028-12-31, no time of day",
     "source currency euro-area flag": "only Y",
     "source currency fixed euro rate": "-1 to 4000, at most 6 decimals, or empty",
     "source currency euro entry date": "1999-01-01 to 2027-01-01, no time of day",
@@ -205,7 +204,7 @@
     "target currency fixed euro rate": "-1 to 5000, at most 6 decimals, or empty"
    },
    "sentence": "When source currency euro-area flag is “Y” and conversion date is before source currency euro entry date and target currency euro-area flag (or “N” if that is empty) is not “Y” and source currency is 91001 and target currency is 91002 and conversion type is 91001 and rate valid from is on or before conversion date and conversion date is on or before rate valid to, the rate is stored rate.",
-   "seconds": 0.829
+   "seconds": 10.58
   },
   "R096": {
    "unit": "currencyRate",
@@ -216,7 +215,7 @@
    "reason": "",
    "tries": 203,
    "applicable": 66,
-   "database_runs": 66,
+   "database_runs": 57,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
     "Several stored rates for the same two currencies. The code prefers the client's own rate, then the newest",
@@ -231,7 +230,7 @@
    },
    "expected": "1.25",
    "actual": null,
-   "seconds": 0.521
+   "seconds": 0.332
   },
   "R003": {
    "unit": "currencyRound",
@@ -240,20 +239,20 @@
    "expect": "round(amount, cost_precision)",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 168,
-   "database_runs": 168,
+   "tries": 519,
+   "applicable": 316,
+   "database_runs": 316,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
-    "amount": "-64.715 to 1234500.0, at most 6 decimals",
+    "amount": "-64.715 to 1234500.1, at most 6 decimals",
     "currency": "only 9101",
     "costing flag": "only Y",
     "standard precision": "0 to 3, at most 0 decimals",
     "costing precision": "0 to 4, at most 0 decimals"
    },
    "sentence": "When amount is not empty and currency is not empty and standard precision is not empty and costing flag is “Y” and costing precision is not empty, the rounded amount is amount, rounded to costing precision places.",
-   "seconds": 0.237
+   "seconds": 0.601
   },
   "R004": {
    "unit": "currencyRound",
@@ -262,7 +261,7 @@
    "expect": "null",
    "status": "held",
    "reason": "",
-   "tries": 300,
+   "tries": 369,
    "applicable": 48,
    "database_runs": 48,
    "not_tested": [],
@@ -275,7 +274,7 @@
     "costing precision": "only empty"
    },
    "sentence": "When amount is not empty and currency is not empty and standard precision is not empty and costing flag is “Y” and costing precision is empty, the rounded amount is empty.",
-   "seconds": 0.279
+   "seconds": 0.278
   },
   "R101": {
    "unit": "currencyRound",
@@ -297,7 +296,7 @@
    },
    "expected": "64.7170",
    "actual": "64.71695",
-   "seconds": 0.134
+   "seconds": 0.09
   },
   "R018": {
    "unit": "invoiceDiscount",
@@ -306,36 +305,33 @@
    "expect": "0",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 174,
-   "database_runs": 174,
+   "tries": 17139,
+   "applicable": 16476,
+   "database_runs": 16956,
    "not_tested": [
-    "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Several holidays, holidays that were switched off, and holidays of another client",
-    "No lines total with more than 3 decimals",
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
+    "Several holidays, holidays that were switched off, and holidays of another client"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "grand total": "-1 to 1000000, at most 6 decimals",
-    "lines total": "-1 to 900000, at most 3 decimals",
+    "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-29, no time of day",
-    "payment date": "1999-12-31 to 2027-02-07, no time of day, or empty",
+    "document date": "1999-12-31 to 2028-12-31, no time of day",
+    "payment date": "1999-12-31 to 2028-12-31, no time of day, or empty",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
     "second discount days": "-1 to 20000, at most 0 decimals",
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "N, Y",
-    "payment schedule": "0, 1, 2, 3, 6, 7, 8, 99, 100, 101, 999999, or empty",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-01-05, no time of day, or empty",
+    "payment schedule": "-1, 0, 1, 2, 3, 6, 7, 8, 99, 100, 101, 999999, or empty",
+    "discount date of payment schedule 101": "1999-12-31 to 2028-12-31, no time of day, or empty",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
+    "holiday date": "1999-12-31 to 2028-12-31, no time of day"
    },
    "sentence": "When (lines total if line basis flag is “Y”, otherwise grand total) is 0, the discount is 0.",
-   "seconds": 0.564
+   "seconds": 14.125
   },
   "R019": {
    "unit": "invoiceDiscount",
@@ -344,39 +340,35 @@
    "expect": "coalesce(schedule_amount, 0)",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 151,
-   "database_runs": 151,
+   "tries": 13818,
+   "applicable": 13039,
+   "database_runs": 13519,
    "not_tested": [
-    "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "No grand total with more than 2 decimals",
-    "No lines total with more than 3 decimals",
-    "No discount percent with more than 3 decimals",
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "This rule depends on today's date. It was tested only on 2026-12-29",
+    "This rule depends on today's date. It was tested only on 2026-12-30",
     "No input where discount amount of payment schedule 101 is empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "grand total": "-1 to 1000000, at most 2 decimals",
-    "lines total": "-1 to 900000, at most 3 decimals",
+    "grand total": "-1 to 1000000, at most 6 decimals",
+    "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "N, Y",
-    "document date": "1999-12-31 to 2026-12-29, no time of day",
-    "payment date": "2026-12-28 to 2027-02-07, no time of day, or empty",
+    "document date": "1999-12-31 to 2028-12-31, no time of day",
+    "payment date": "2000-01-01 to 2028-12-31, no time of day, or empty",
     "discount days": "-1 to 30000, at most 0 decimals",
-    "discount percent": "-1 to 100000, at most 3 decimals",
+    "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
     "second discount days": "-1 to 20000, at most 0 decimals",
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-02-07, no time of day",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-02-08, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2027-10-25, no time of day"
+    "holiday date": "1999-12-31 to 2028-12-31, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and discount date of payment schedule 101 is not empty and discount date of payment schedule 101 is on or before (today if payment date is empty, otherwise payment date) and it is not true that ((lines total if line basis flag is “Y”, otherwise grand total) is 0), the discount is discount amount of payment schedule 101 (or 0 if that is empty).",
-   "seconds": 0.492
+   "seconds": 12.422
   },
   "R106": {
    "unit": "invoiceDiscount",
@@ -392,7 +384,7 @@
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
    "sentence": "When line basis flag is “Y” and lines total is 1000 and grand total is 1190 and discount percent is 2 and discount days is 10 and the number of days from document date to payment date is 5 and it is not true that (payment schedule valid flag is “Y” and payment schedule is more than 0), or payment schedule is empty, the discount is 20.",
-   "seconds": 0.138
+   "seconds": 0.116
   },
   "R066": {
    "unit": "invoiceOpen",
@@ -405,6 +397,7 @@
    "applicable": 1,
    "database_runs": 4,
    "not_tested": [
+    "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -418,7 +411,7 @@
    },
    "expected": "180.00",
    "actual": "0.00",
-   "seconds": 0.3
+   "seconds": 0.288
   },
   "R131": {
    "unit": "invoiceOpen",
@@ -431,6 +424,7 @@
    "applicable": 56,
    "database_runs": 61,
    "not_tested": [
+    "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -444,7 +438,7 @@
    },
    "expected": "0",
    "actual": "180.00",
-   "seconds": 0.455
+   "seconds": 0.34
   },
   "R137": {
    "unit": "invoiceOpen",
@@ -457,6 +451,7 @@
    "applicable": 2,
    "database_runs": 5,
    "not_tested": [
+    "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -470,52 +465,34 @@
    },
    "expected": "79.876544",
    "actual": "79.88",
-   "seconds": 0.253
+   "seconds": 0.233
   },
   "R142": {
    "unit": "invoiceOpen",
    "when": "doc_type == 'ARI' and schedule_id is null and status in ('CO','CL') and currency == invoice_currency and write_off is not null and abs(grand_total - (paid_amount + discount_amount + write_off)) > 0.00999",
    "target": "result",
    "expect": "round(grand_total - (paid_amount + discount_amount + write_off), 2)",
-   "status": "held",
+   "status": "broken",
    "reason": "",
-   "tries": 300,
-   "applicable": 150,
-   "database_runs": 150,
+   "tries": 965,
+   "applicable": 190,
+   "database_runs": 199,
    "not_tested": [
-    "Another number of allocations, such as none or more than one. The code adds them all up",
-    "No rate from currency 91401 to 91400 with more than 2 decimals",
-    "No first instalment with more than 0 decimals",
-    "No second instalment with more than 0 decimals",
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "The code moves a date by a period. The day where that matters may not have been tried",
-    "The code names 3. Not tried for allocated amount",
-    "The code names 0.00999, -0.00999, 2, 1, 3. Not tried for allocated discount",
-    "The code names 0.00999, -0.00999, 2, 1, 3. Not tried for allocated write-off",
-    "The code names 0.00999, -0.00999, 2, 3. Not tried for rate from currency 91401 to 91400",
-    "The code names 0.00999, -0.00999, 2, 1, 3. Not tried for first instalment",
-    "The code names 0.00999, -0.00999, 2, 1, 3. Not tried for second instalment"
+    "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
+    "Dates with a time of day. The code compares them as they are, so the hour can decide",
+    "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
-   "domain": {
-    "grand total": "-160.627427 to 300000, at most 6 decimals",
-    "document base type": "only ARI",
-    "allocated amount": "-9699.980010 to 400000, at most 6 decimals",
-    "allocated discount": "-756.266307 to 10000, at most 6 decimals",
-    "allocated write-off": "-756.266307 to 4000, at most 6 decimals",
-    "allocation currency": "only 91400",
-    "invoice currency": "only 91400",
-    "rate from currency 91401 to 91400": "-1 to 1250.00, at most 2 decimals, or empty",
-    "allocation status": "CL, CO",
-    "payment schedule valid flag": "only N",
-    "payment schedule": "only empty",
-    "first instalment": "-1 to 150000, at most 0 decimals",
-    "second instalment": "-1 to 200000, at most 0 decimals",
-    "first instalment valid flag": "only Y",
-    "due date of the second instalment": "only 2026-03-01, no time of day"
-   },
+   "verdict": "DISPROVED",
+   "domain": {},
    "sentence": "When document base type is “ARI” and payment schedule is empty and allocation status is “CO” or “CL” and allocation currency is invoice currency and allocated write-off is not empty and (grand total − (allocated amount + allocated discount + allocated write-off)) without its sign is more than 0.00999, the open amount is grand total − (allocated amount + allocated discount + allocated write-off), rounded to 2 places.",
-   "seconds": 0.648
+   "changed": {
+    "schedule_valid": "Y",
+    "schedule_id": null,
+    "due2": "20"
+   },
+   "expected": "180.00",
+   "actual": "0.00",
+   "seconds": 0.934
   },
   "R058": {
    "unit": "invoicePaid",
@@ -524,9 +501,9 @@
    "expect": "0",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 150,
-   "database_runs": 150,
+   "tries": 1619,
+   "applicable": 849,
+   "database_runs": 849,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals",
@@ -548,7 +525,7 @@
     "payables multiplier": "-1 to 1000, at most 6 decimals, or empty"
    },
    "sentence": "When (first allocation status is empty or first allocation status is not “CO” or “CL”) and (second allocation status is empty or second allocation status is not “CO” or “CL”), the amount paid is 0.",
-   "seconds": 0.359
+   "seconds": 0.986
   },
   "R144": {
    "unit": "invoicePaid",
@@ -571,7 +548,7 @@
    },
    "expected": "156.00",
    "actual": "50.00",
-   "seconds": 0.158
+   "seconds": 0.134
   },
   "R006": {
    "unit": "nextBusinessDay",
@@ -580,22 +557,21 @@
    "expect": "null",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 126,
-   "database_runs": 126,
+   "tries": 1896,
+   "applicable": 1567,
+   "database_runs": 1687,
    "not_tested": [
-    "More than one holiday, for example two holidays in a row",
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
+    "More than one holiday, for example two holidays in a row"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "start date": "only empty",
-    "holiday date": "1999-12-31 to 2026-01-23, no time of day",
+    "holiday date": "1999-12-31 to 2028-12-31, no time of day",
     "holiday active flag": "N, Y",
     "client": "-1, 0, 1, 2, 3, 6, 7, 8, 9200, 9299, or empty"
    },
    "sentence": "When start date is empty, the next business day is empty.",
-   "seconds": 0.205
+   "seconds": 1.011
   },
   "R007": {
    "unit": "nextBusinessDay",
@@ -604,24 +580,24 @@
    "expect": "start_date",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 243,
-   "database_runs": 243,
+   "tries": 3634,
+   "applicable": 3485,
+   "database_runs": 3486,
    "not_tested": [
     "More than one holiday, for example two holidays in a row",
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
+    "The hour can change the answer. start date 13 January 2026, 00:00:01: read exactly, the rule says 13 January 2026, 00:00:01, the program 13 January 2026",
     "No input where holiday date is empty",
     "No input where holiday active flag is empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "start date": "1999-12-30 to 2026-01-23, no time of day",
-    "holiday date": "1999-12-31 to 2026-01-24, no time of day",
+    "start date": "1999-12-30 to 2028-12-29, no time of day",
+    "holiday date": "1999-12-30 to 2028-12-31, no time of day",
     "holiday active flag": "N, Y",
     "client": "-1, 0, 1, 2, 3, 6, 7, 8, 9200, 9299, or empty"
    },
    "sentence": "When start date is not empty and start date is a Monday, a Tuesday, a Wednesday, a Thursday or a Friday and (client is empty or holiday date is empty or holiday active flag is empty or holiday active flag is not “Y” or holiday date is not start date), the next business day is start date.",
-   "seconds": 0.258
+   "seconds": 3.708
   },
   "R167": {
    "unit": "nextBusinessDay",
@@ -630,23 +606,22 @@
    "expect": "add_days(trunc_date(start_date), 2)",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 171,
-   "database_runs": 171,
+   "tries": 2273,
+   "applicable": 2014,
+   "database_runs": 2254,
    "not_tested": [
     "More than one holiday, for example two holidays in a row",
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
     "No input where holiday date is empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "start date": "2000-01-01 to 2026-01-31, no time of day",
-    "holiday date": "1999-12-31 to 2026-01-23, no time of day",
+    "start date": "2000-01-01 to 2028-12-30, no time of day",
+    "holiday date": "1999-12-31 to 2028-12-31, no time of day",
     "holiday active flag": "N, Y",
     "client": "-1, 0, 1, 2, 3, 6, 7, 8, 9200, 9299, or empty"
    },
-   "sentence": "When start date is not empty and start date is a Saturday and (holiday date is empty or holiday date is not start date plus 2 days), the next business day is start date plus 2 days.",
-   "seconds": 0.228
+   "sentence": "When start date is not empty and start date is a Saturday and (holiday date is empty or the day of holiday date is not (the day of start date) plus 2 days), the next business day is (the day of start date) plus 2 days.",
+   "seconds": 2.407
   },
   "R176": {
    "unit": "nextBusinessDay",
@@ -655,22 +630,21 @@
    "expect": "add_days(trunc_date(start_date), if(weekday(start_date) == 6, 2, if(weekday(start_date) == 7, 1, 0)))",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 241,
-   "database_runs": 167,
+   "tries": 4346,
+   "applicable": 4200,
+   "database_runs": 4333,
    "not_tested": [
-    "No row for client -1, 1, 2 is in our tables, so only a missing row was tried",
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
+    "No row for client -1, 1, 2 is in our tables, so only a missing row was tried"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "start date": "1999-12-31 to 2026-01-31, no time of day",
-    "holiday date": "1999-12-31 to 2026-01-23, no time of day",
+    "start date": "1999-12-31 to 2028-12-31, no time of day",
+    "holiday date": "1999-12-31 to 2028-12-31, no time of day",
     "holiday active flag": "N, Y",
     "client": "-1, 0, 1, 2, 3, 6, 7, 8, 9199, 9201, 9299"
    },
-   "sentence": "When start date is not empty and client is not 9200 and not empty, the next business day is start date plus (2 if start date is a Saturday, otherwise 1 if start date is a Sunday, otherwise 0) days.",
-   "seconds": 0.179
+   "sentence": "When start date is not empty and client is not 9200 and not empty, the next business day is (the day of start date) plus (2 if start date is a Saturday, otherwise 1 if start date is a Sunday, otherwise 0) days.",
+   "seconds": 3.175
   },
   "R178": {
    "unit": "nextidfunc",
@@ -683,6 +657,7 @@
    "applicable": 2,
    "database_runs": 4,
    "not_tested": [
+    "Tested on PostgreSQL. The Oracle code also saves the new number at once, so it cannot be undone",
     "Database triggers on the sequence table. The test database has none, but a real one may"
    ],
    "verdict": "DISPROVED",
@@ -693,7 +668,7 @@
    },
    "expected": "1000000",
    "actual": "50000",
-   "seconds": 0.196
+   "seconds": 0.138
   },
   "R061": {
    "unit": "paymentAllocated",
@@ -702,28 +677,27 @@
    "expect": "0",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 164,
-   "database_runs": 164,
+   "tries": 1609,
+   "applicable": 928,
+   "database_runs": 928,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals",
-    "No payment amount with more than 2 decimals"
+    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "payment amount": "-500 to 500000, at most 2 decimals, or empty",
+    "payment amount": "-500 to 500000, at most 6 decimals, or empty",
     "charge": "-1, 0, or empty",
     "first allocated amount": "-200 to 200000, at most 6 decimals, or empty",
     "first discount amount": "-1 to 3000, at most 6 decimals",
     "second allocated amount": "-1 to 50000, at most 6 decimals",
     "allocation status": "??, AP, DR, IN, IP, NA, RE, VO, WC, WP",
     "allocation currency": "91300, 91301",
-    "currency asked for": "0, 2, 3, 91300, 91301, or empty",
+    "currency asked for": "-1, 0, 1, 2, 3, 91300, 91301, or empty",
     "rate from currency 91301 to 91300": "-1 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When (charge is empty or charge is at most 0 or payment amount is empty) and allocation status is not “CO” or “CL”, the allocated amount is 0.",
-   "seconds": 0.375
+   "seconds": 1.085
   },
   "R069": {
    "unit": "paymentAvailable",
@@ -732,9 +706,9 @@
    "expect": "0",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 151,
-   "database_runs": 151,
+   "tries": 1654,
+   "applicable": 874,
+   "database_runs": 874,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
@@ -751,7 +725,7 @@
     "rate from currency 91501 to 91500": "-2 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When payment amount is empty, the available amount is 0.",
-   "seconds": 0.336
+   "seconds": 0.85
   },
   "R163": {
    "unit": "paymentAvailable",
@@ -776,7 +750,7 @@
    },
    "expected": "250.00",
    "actual": "0",
-   "seconds": 0.299
+   "seconds": 0.13
   },
   "R165": {
    "unit": "paymentAvailable",
@@ -785,9 +759,9 @@
    "expect": "0",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 184,
-   "database_runs": 183,
+   "tries": 1651,
+   "applicable": 989,
+   "database_runs": 988,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -801,7 +775,7 @@
     "rate from currency 91501 to 91500": "-2 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When charge is more than 0, the available amount is 0.",
-   "seconds": 0.352
+   "seconds": 1.087
   },
   "R014": {
    "unit": "paymentTermDiscount",
@@ -810,30 +784,29 @@
    "expect": "round(amount * discount2 / 100, 2)",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 191,
-   "database_runs": 191,
+   "tries": 7502,
+   "applicable": 6919,
+   "database_runs": 7279,
    "not_tested": [
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "The code names 100. Not tried for first discount days",
-    "The code names 100. Not tried for grace days"
+    "The code names 100. Not tried for first discount days"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "amount": "-1000 to 1000000, at most 6 decimals",
-    "document date": "2026-01-07 to 2026-02-28, no time of day",
-    "payment date": "2026-01-07 to 2149-03-22, no time of day",
-    "first discount days": "-1 to 30, at most 0 decimals",
+    "document date": "1999-12-31 to 2027-01-01, no time of day",
+    "payment date": "2000-01-02 to 2149-04-16, no time of day",
+    "first discount days": "-1 to 62, at most 0 decimals",
     "first discount percent": "-1 to 100000, at most 6 decimals",
     "second discount days": "1 to 45000, at most 0 decimals",
-    "second discount percent": "-1 to 1500.0, at most 6 decimals",
-    "grace days": "-1 to 8, at most 0 decimals",
+    "second discount percent": "-1 to 1500.1, at most 6 decimals",
+    "grace days": "-1 to 5000, at most 0 decimals",
     "next-business-day flag": "only N",
-    "holiday date": "2000-01-01 to 2026-06-01, no time of day",
+    "holiday date": "1999-12-31 to 2028-12-31, no time of day",
     "payment term": "only 9301"
    },
    "sentence": "When amount is not empty and payment term is not empty and document date is not empty and payment date is not empty and next-business-day flag (or “N” if that is empty) is not “Y” and document date plus (first discount days + grace days) is before payment date and document date plus (second discount days + grace days) is on or after payment date, the discount is amount × second discount percent ÷ 100, rounded to 2 places.",
-   "seconds": 0.541
+   "seconds": 15.038
   },
   "R017": {
    "unit": "paymentTermDiscount",
@@ -842,28 +815,26 @@
    "expect": "null",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 292,
-   "database_runs": 288,
-   "not_tested": [
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
-   ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
+   "tries": 13328,
+   "applicable": 13283,
+   "database_runs": 13639,
+   "not_tested": [],
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "amount": "-1000 to 1000000, at most 6 decimals",
-    "document date": "1999-12-31 to 2026-02-28, no time of day",
-    "payment date": "1999-12-31 to 2026-02-20, no time of day, or empty",
+    "document date": "1999-12-31 to 2028-12-31, no time of day",
+    "payment date": "1999-12-31 to 2028-12-31, no time of day, or empty",
     "first discount days": "-1 to 30000, at most 0 decimals",
     "first discount percent": "-1 to 100000, at most 6 decimals",
     "second discount days": "-1 to 45000, at most 0 decimals",
     "second discount percent": "-1 to 1500.0, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2026-06-01, no time of day",
+    "holiday date": "1999-12-31 to 2028-12-31, no time of day",
     "payment term": "-1, 0, 1, 2, 3, 6, 7, 8, 99, 100, 101, 9301 and 1 more"
    },
    "sentence": "When amount is not empty and payment term is not empty and document date is not empty and next-business-day flag (or “N” if that is empty) is not “Y”, the program finishes without an error.",
-   "seconds": 0.623
+   "seconds": 17.173
   },
   "R127": {
    "unit": "paymentTermDiscount",
@@ -872,29 +843,28 @@
    "expect": "0",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 239,
-   "database_runs": 226,
+   "tries": 13269,
+   "applicable": 12828,
+   "database_runs": 13175,
    "not_tested": [
-    "No row for payment term -1, 1, 2 is in our tables, so only a missing row was tried",
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
+    "No row for payment term -1, 1, 2 is in our tables, so only a missing row was tried"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "amount": "-1000 to 1000000, at most 5 decimals, or empty",
-    "document date": "1999-12-31 to 2026-02-28, no time of day, or empty",
-    "payment date": "1999-12-31 to 2026-02-20, no time of day, or empty",
+    "amount": "-1000 to 1000000, at most 6 decimals, or empty",
+    "document date": "1999-12-31 to 2028-12-31, no time of day, or empty",
+    "payment date": "1999-12-31 to 2028-12-31, no time of day, or empty",
     "first discount days": "-1 to 30000, at most 0 decimals",
     "first discount percent": "-1 to 100000, at most 6 decimals",
     "second discount days": "-1 to 45000, at most 0 decimals",
-    "second discount percent": "-1 to 1500.0, at most 5 decimals",
+    "second discount percent": "-1 to 1500.0, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2026-06-01, no time of day",
-    "payment term": "-1, 0, 1, 2, 3, 6, 7, 8, 99, 100, 9300, 9302 and 1 more"
+    "holiday date": "1999-12-31 to 2028-12-31, no time of day",
+    "payment term": "-1, 0, 1, 2, 3, 6, 7, 8, 99, 100, 101, 9300 and 2 more"
    },
    "sentence": "When payment term is not empty and payment term is not 9301, the discount is 0.",
-   "seconds": 0.471
+   "seconds": 18.533
   },
   "R022": {
    "unit": "paymentTermDueDate",
@@ -903,25 +873,24 @@
    "expect": "doc_date",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 158,
-   "database_runs": 158,
+   "tries": 5898,
+   "applicable": 5170,
+   "database_runs": 5171,
    "not_tested": [
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "The code moves a date by a period. The day where that matters may not have been tried"
+    "The hour can change the answer. document date 10 January 2026, 00:00:01: read exactly, the rule says 10 January 2026, 00:00:01, the program 10 January 2026"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "document date": "2026-01-01 to 2028-02-29, no time of day",
+    "document date": "2026-01-01 to 2028-12-31, no time of day",
     "fixed due date flag": "N, Y",
     "net days": "-2 to 45000, at most 0 decimals",
-    "fixed day of month": "1 to 31, at most 0 decimals, or empty",
+    "fixed day of month": "1 to 62, at most 0 decimals, or empty",
     "month offset": "-2 to 12000, at most 0 decimals, or empty",
     "cutoff day": "0 to 31, at most 0 decimals, or empty",
     "payment term": "only empty"
    },
    "sentence": "When payment term is empty and document date is not empty, the due date is document date.",
-   "seconds": 0.287
+   "seconds": 6.391
   },
   "R028": {
    "unit": "paymentTermDueDate",
@@ -930,52 +899,44 @@
    "expect": "null",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 151,
-   "database_runs": 151,
-   "not_tested": [
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "The code moves a date by a period. The day where that matters may not have been tried"
-   ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
+   "tries": 1593,
+   "applicable": 861,
+   "database_runs": 861,
+   "not_tested": [],
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "document date": "only empty",
     "fixed due date flag": "N, Y",
     "net days": "-2 to 45000, at most 0 decimals",
-    "fixed day of month": "1 to 31, at most 0 decimals, or empty",
+    "fixed day of month": "1 to 59, at most 0 decimals, or empty",
     "month offset": "-2 to 12000, at most 0 decimals, or empty",
     "cutoff day": "0 to 31, at most 0 decimals, or empty",
     "payment term": "only 9501"
    },
    "sentence": "When payment term is 9501 and document date is empty, the due date is empty.",
-   "seconds": 0.314
+   "seconds": 8.465
   },
   "R153": {
    "unit": "paymentTermDueDate",
    "when": "term_id == 9501 and due_fixed == 'Y' and day_of_month(doc_date) > cutoff + 1 and fix_day > day_of_month(last_of_month(doc_date))",
    "target": "result",
    "expect": "add_days(add_months(first_of_month(doc_date), month_offset + 2), fix_day - day_of_month(last_of_month(doc_date)) - 1)",
-   "status": "held",
+   "status": "broken",
    "reason": "",
-   "tries": 300,
-   "applicable": 152,
-   "database_runs": 152,
-   "not_tested": [
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "The code moves a date by a period. The day where that matters may not have been tried"
-   ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
-   "domain": {
-    "document date": "2026-02-28 to 2028-02-29, no time of day",
-    "fixed due date flag": "only Y",
-    "net days": "-2 to 45000, at most 0 decimals",
-    "fixed day of month": "29 to 31, at most 0 decimals",
-    "month offset": "-2 to 12000, at most 0 decimals, or empty",
-    "cutoff day": "0 to 28.000000, at most 0 decimals",
-    "payment term": "only 9501"
-   },
+   "tries": 178,
+   "applicable": 31,
+   "database_runs": 34,
+   "not_tested": [],
+   "verdict": "DISPROVED",
+   "domain": {},
    "sentence": "When payment term is 9501 and fixed due date flag is “Y” and the day of the month of document date is more than cutoff day + 1 and fixed day of month is more than the day of the month of (the last day of the month of document date), the due date is ((the first day of the month of document date) plus (month offset + 2) months) plus (fixed day of month − (the day of the month of (the last day of the month of document date)) − 1) days.",
-   "seconds": 0.575
+   "changed": {
+    "fix_day": "59",
+    "cutoff": "0"
+   },
+   "expected": "2026-04-28",
+   "actual": "2026-04-30",
+   "seconds": 0.483
   },
   "R045": {
    "unit": "paymentTermDueDays",
@@ -984,19 +945,18 @@
    "expect": "days_between(add_days(doc_date, net_days), coalesce(pay_date, today))",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 196,
-   "database_runs": 196,
+   "tries": 9407,
+   "applicable": 8995,
+   "database_runs": 9235,
    "not_tested": [
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "The code moves a date by a period. The day where that matters may not have been tried",
-    "This rule depends on today's date. It was tested only on 2026-12-29",
+    "Tested on PostgreSQL. For fixed-day terms the Oracle code can stop with an error when a value is empty, and it moves month ends differently",
+    "This rule depends on today's date. It was tested only on 2026-12-30",
     "No input where fixed due date flag is empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "document date": "2026-01-01 to 2026-04-30, no time of day",
-    "payment date": "2026-01-10 to 2026-03-01, no time of day, or empty",
+    "document date": "2026-01-01 to 2028-12-31, no time of day",
+    "payment date": "2026-01-01 to 2028-12-31, no time of day, or empty",
     "fixed due date flag": "only N",
     "net days": "-2 to 45000, at most 0 decimals",
     "fixed day of month": "1 to 31, at most 0 decimals, or empty",
@@ -1005,7 +965,7 @@
     "payment term": "only 9901"
    },
    "sentence": "When payment term is 9901 and document date is not empty and (fixed due date flag is empty or fixed due date flag is not “Y”) and net days is not empty, the number of days overdue is the number of days from (document date plus net days) to (payment date (or today if that is empty)).",
-   "seconds": 0.49
+   "seconds": 17.726
   },
   "R158": {
    "unit": "paymentTermDueDays",
@@ -1017,9 +977,12 @@
    "tries": 157,
    "applicable": 24,
    "database_runs": 31,
-   "not_tested": [],
+   "not_tested": [
+    "Tested on PostgreSQL. For fixed-day terms the Oracle code can stop with an error when a value is empty, and it moves month ends differently"
+   ],
    "verdict": "DISPROVED",
    "domain": {},
+   "only_the_port": true,
    "sentence": "When payment term is 9901 and document date is not empty and fixed due date flag is “Y” and fixed day of month is less than 30 and month offset is not empty and cutoff day is not empty, the number of days overdue is the largest of (the number of days from ((((the first day of the month of document date) plus month offset months) plus (1 if the day of the month of document date is more than cutoff day, otherwise 0) months) plus (fixed day of month − 1) days) to (payment date (or today if that is empty))) and (the number of days from (the last day of the month of (((the first day of the month of document date) plus month offset months) plus (1 if the day of the month of document date is more than cutoff day, otherwise 0) months)) to (payment date (or today if that is empty))).",
    "changed": {
     "due_fixed": "Y",
@@ -1027,7 +990,7 @@
    },
    "expected": "-14",
    "actual": "14",
-   "seconds": 0.384
+   "seconds": 0.483
   },
   "R054": {
    "unit": "currencyConvert",
@@ -1036,22 +999,22 @@
    "expect": "amount",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 197,
-   "database_runs": 197,
+   "tries": 3085,
+   "applicable": 2450,
+   "database_runs": 2570,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
-    "amount": "-100 to 1234.56, at most 6 decimals",
-    "source currency": "-1, 0, 1, 2, 91100.000000, 91101, 91102, 91103, 999998, 999999, 1000000, or empty",
-    "target currency": "-2, 0, 1, 91100, 91101, 91102, 91103, 999998, 999999, 1000000.000000, or empty",
-    "conversion date": "2025-12-31 to 2027-01-01, no time of day, or empty",
+    "amount": "-100 to 1234560.00, at most 6 decimals, or empty",
+    "source currency": "-2, -1, 0, 1, 2, 3, 91100.000000, 91101, 91102, 91103, 999998, 999999 and 1 more, or empty",
+    "target currency": "-2, -1, 0, 1, 2, 91100, 91101, 91102, 91103, 999998, 999999, 1000000.000000, or empty",
+    "conversion date": "2025-12-31 to 2028-12-31, no time of day, or empty",
     "conversion type": "-1, 0, 1, 2, 91101, 999999, or empty",
     "stored rate": "-1 to 2500.0, at most 6 decimals, or empty",
     "target currency precision": "0 to 3, at most 0 decimals, or empty"
    },
    "sentence": "When amount is 0 or source currency is not empty and source currency is target currency, the converted amount is amount.",
-   "seconds": 0.289
+   "seconds": 4.381
   },
   "R049": {
    "unit": "currencyRate",
@@ -1060,20 +1023,20 @@
    "expect": "1",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 194,
-   "database_runs": 191,
+   "tries": 7402,
+   "applicable": 6743,
+   "database_runs": 7195,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
-    "source currency": "91001, 91002, 91003, 999999",
-    "target currency": "91001, 91002, 91003, 999999",
-    "conversion date": "2025-12-31 to 2027-01-01, no time of day, or empty",
+    "source currency": "-1, 0, 1, 2, 91001, 91002, 91003, 999999",
+    "target currency": "-1, 0, 1, 2, 91001, 91002, 91003, 999999",
+    "conversion date": "2025-12-31 to 2028-12-31, no time of day, or empty",
     "conversion type": "-1, 0, 1, 2, 91001, 999999, or empty",
     "default flag of the conversion type": "N, Y",
     "stored rate": "-1 to 1250.00, at most 6 decimals, or empty",
-    "rate valid from": "2026-01-01 to 2026-06-16, no time of day",
-    "rate valid to": "2026-06-14 to 2026-12-31, no time of day, or empty",
+    "rate valid from": "2026-01-01 to 2028-12-31, no time of day",
+    "rate valid to": "2026-01-01 to 2028-12-31, no time of day, or empty",
     "source currency euro-area flag": "N, Y",
     "source currency fixed euro rate": "-1 to 4000, at most 6 decimals, or empty",
     "source currency euro entry date": "1999-01-01 to 2027-01-01, no time of day, or empty",
@@ -1081,7 +1044,7 @@
     "target currency fixed euro rate": "-1 to 5000, at most 6 decimals, or empty"
    },
    "sentence": "When source currency is target currency, the rate is 1.",
-   "seconds": 0.719
+   "seconds": 15.405
   },
   "R005": {
    "unit": "currencyRound",
@@ -1090,9 +1053,9 @@
    "expect": "round(amount, std_precision)",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 230,
-   "database_runs": 230,
+   "tries": 740,
+   "applicable": 646,
+   "database_runs": 646,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -1103,7 +1066,7 @@
     "costing precision": "0 to 4, at most 0 decimals, or empty"
    },
    "sentence": "When amount is not empty and currency is not empty and standard precision is not empty and (costing flag is empty or costing flag is not “Y”), the rounded amount is amount, rounded to standard precision places.",
-   "seconds": 0.265
+   "seconds": 2.277
   },
   "R067": {
    "unit": "invoiceOpen",
@@ -1116,6 +1079,7 @@
    "applicable": 1,
    "database_runs": 4,
    "not_tested": [
+    "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
@@ -1130,7 +1094,7 @@
    },
    "expected": "80.00",
    "actual": "0.00",
-   "seconds": 0.229
+   "seconds": 0.447
   },
   "R059": {
    "unit": "invoicePaid",
@@ -1139,9 +1103,9 @@
    "expect": "round(amount1 + discount1 + write_off1, 2) * coalesce(multiplier, 1)",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 156,
-   "database_runs": 156,
+   "tries": 1601,
+   "applicable": 871,
+   "database_runs": 871,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
     "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals",
@@ -1149,20 +1113,20 @@
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "first allocated amount": "-100 to 100000, at most 6 decimals",
-    "first discount amount": "-2.02 to 5000, at most 6 decimals",
-    "first write-off amount": "-4999.995 to 1000, at most 6 decimals",
+    "first allocated amount": "-5001.000 to 100000, at most 6 decimals",
+    "first discount amount": "-100001.005 to 5000, at most 6 decimals",
+    "first write-off amount": "-5002.015 to 1000.001, at most 6 decimals",
     "first allocation status": "CL, CO",
     "second allocated amount": "-1 to 50000, at most 6 decimals",
     "second allocation status": "??, AP, DR, IN, IP, NA, RE, VO, WC, WP",
     "first allocation currency": "only 91200",
     "second allocation currency": "91200, 91201",
     "invoice currency": "only 91200",
-    "rate from currency 91201 to 91200": "-1 to 1250.00, at most 5 decimals, or empty",
+    "rate from currency 91201 to 91200": "-1 to 1250.00, at most 6 decimals, or empty",
     "payables multiplier": "-1 to 1000, at most 6 decimals, or empty"
    },
    "sentence": "When first allocation status is “CO” or “CL” and (second allocation status is empty or second allocation status is not “CO” or “CL”) and first allocation currency is not empty and invoice currency is not empty and first allocation currency is invoice currency and first allocated amount is not empty and first discount amount is not empty and first write-off amount is not empty, the amount paid is (first allocated amount + first discount amount + first write-off amount, rounded to 2 places) × (payables multiplier (or 1 if that is empty)).",
-   "seconds": 0.499
+   "seconds": 3.557
   },
   "R008": {
    "unit": "nextBusinessDay",
@@ -1171,24 +1135,24 @@
    "expect": "add_days(start_date, 2)",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 168,
-   "database_runs": 84,
+   "tries": 2342,
+   "applicable": 2043,
+   "database_runs": 1927,
    "not_tested": [
     "More than one holiday, for example two holidays in a row",
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
+    "The hour can change the answer. start date 17 January 2026, 00:00:01: read exactly, the rule says 19 January 2026, 00:00:01, the program 19 January 2026",
     "No input where holiday date is empty",
     "No input where holiday active flag is empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "start date": "2000-01-01 to 2026-01-31, no time of day",
-    "holiday date": "1999-12-31 to 2026-02-03, no time of day",
+    "start date": "2000-01-01 to 2028-12-30, no time of day",
+    "holiday date": "1999-12-31 to 2028-12-31, no time of day",
     "holiday active flag": "N, Y",
     "client": "-1, 0, 1, 2, 3, 6, 7, 8, 9200, 9299, or empty"
    },
    "sentence": "When start date is not empty and start date is a Saturday and (client is empty or holiday date is empty or holiday active flag is empty or holiday active flag is not “Y” or holiday date is not start date plus 2 days), the next business day is start date plus 2 days.",
-   "seconds": 0.229
+   "seconds": 6.321
   },
   "R060": {
    "unit": "paymentAllocated",
@@ -1197,9 +1161,9 @@
    "expect": "pay_amount",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 182,
-   "database_runs": 182,
+   "tries": 1646,
+   "applicable": 989,
+   "database_runs": 989,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -1214,7 +1178,7 @@
     "rate from currency 91301 to 91300": "-1 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When charge is not empty and charge is more than 0 and payment amount is not empty, the allocated amount is payment amount.",
-   "seconds": 0.4
+   "seconds": 2.855
   },
   "R068": {
    "unit": "paymentAvailable",
@@ -1223,9 +1187,9 @@
    "expect": "0",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 184,
-   "database_runs": 0,
+   "tries": 1651,
+   "applicable": 989,
+   "database_runs": 805,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -1239,7 +1203,7 @@
     "rate from currency 91501 to 91500": "-2 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When charge is more than 0, the available amount is 0.",
-   "seconds": 0.125
+   "seconds": 2.046
   },
   "R016": {
    "unit": "paymentTermDiscount",
@@ -1248,16 +1212,14 @@
    "expect": "0",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 151,
-   "database_runs": 148,
-   "not_tested": [
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
-   ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
+   "tries": 9419,
+   "applicable": 8652,
+   "database_runs": 8886,
+   "not_tested": [],
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "amount": "-1000 to 1000000, at most 6 decimals",
-    "document date": "1999-12-31 to 2026-02-28, no time of day",
+    "document date": "1999-12-31 to 2028-12-31, no time of day",
     "payment date": "only empty",
     "first discount days": "-1 to 30000, at most 0 decimals",
     "first discount percent": "-1 to 100000, at most 6 decimals",
@@ -1265,11 +1227,11 @@
     "second discount percent": "-1 to 1500.0, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
     "next-business-day flag": "N, Y",
-    "holiday date": "1999-12-31 to 2026-06-01, no time of day",
+    "holiday date": "1999-12-31 to 2028-12-31, no time of day",
     "payment term": "-1, 0, 1, 2, 3, 6, 7, 8, 99, 100, 101, 9301 and 1 more"
    },
    "sentence": "When amount is not empty and payment term is not empty and document date is not empty and payment date is empty, the discount is 0.",
-   "seconds": 0.4
+   "seconds": 24.512
   },
   "R044": {
    "unit": "paymentTermDueDays",
@@ -1278,26 +1240,25 @@
    "expect": "0",
    "status": "held",
    "reason": "",
-   "tries": 300,
-   "applicable": 185,
-   "database_runs": 185,
+   "tries": 9368,
+   "applicable": 8687,
+   "database_runs": 8927,
    "not_tested": [
-    "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "The code moves a date by a period. The day where that matters may not have been tried"
+    "Tested on PostgreSQL. For fixed-day terms the Oracle code can stop with an error when a value is empty, and it moves month ends differently"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
-    "document date": "2026-01-01 to 2026-04-30, no time of day, or empty",
-    "payment date": "2026-01-10 to 2026-03-01, no time of day, or empty",
+    "document date": "2026-01-01 to 2028-12-31, no time of day, or empty",
+    "payment date": "2026-01-01 to 2028-12-31, no time of day, or empty",
     "fixed due date flag": "N, Y",
     "net days": "-2 to 45000, at most 0 decimals",
     "fixed day of month": "1 to 31, at most 0 decimals, or empty",
     "month offset": "-2 to 2000, at most 0 decimals, or empty",
     "cutoff day": "0 to 31, at most 0 decimals, or empty",
-    "payment term": "-1, 0, 1, 2, 9901, 999999, or empty"
+    "payment term": "-1, 0, 1, 2, 3, 5, 6, 7, 30, 31, 9901, 999999, or empty"
    },
    "sentence": "When payment term is empty or payment term is 0 or document date is empty, the number of days overdue is 0.",
-   "seconds": 0.351
+   "seconds": 10.365
   }
  }
 }

@@ -27,3 +27,12 @@ def test_every_unit_can_be_used_without_running_out_of_connections():
         first, _ = tester.sandbox(unit)
         assert tester.sandbox(unit)[0] is first
     assert Counted.most == OPEN_AT_ONCE < OraclePool.SIZE
+
+
+def test_a_score_is_as_careful_as_the_app_where_postgres_differs(trial):
+    """31 December: the score called a rule supported that is wrong on Oracle, and the app had held it back."""
+    tester = Tester(trial.open, trial.is_valid, "postgres")
+    when = "term_id == 9901 and doc_date is not null and due_fixed == 'Y' and month_offset is null and fix_day is null"
+    found = tester.report({"unit": "paymentTermDueDays", "when": when, "target": "result", "expect": "0"})
+    assert (found["status"], found["verdict"]) == ("held", "INSUFFICIENT_EVIDENCE")
+    assert "the Oracle code can stop" in found["not_tested"][0]

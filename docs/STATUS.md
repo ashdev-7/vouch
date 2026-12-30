@@ -1,6 +1,6 @@
 # Status
 
-**Wednesday 30 December 2026.** The developer lifted the "no product code before session 1" rule, so the product
+**Thursday 31 December 2026.** The developer lifted the "no product code before session 1" rule, so the product
 is built ahead of the schedule. On 26 December it ran on a real Oracle for the first time
 ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51838323386)), and with real AI answers on the developer's computer (`evals/results/draft.json`).
 
@@ -27,8 +27,8 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 | CI, Docker, Compose, Render | All four CI jobs green, with the Docker build ([CI run](https://github.com/ashdev-7/vouch/actions/runs/51839362770)) | Compose, Render |
 
 **The same on Oracle and PostgreSQL:** golden inputs 6 of 6 and golden rules 9 of 9 (`evals/results/golden-oracle.json`).
-In the engine trial, 35 of 35 rules believed true held, and 251 of 317 changed rules were disproved, the same on both
-(`evals/results/engine-trial-oracle.json`). An older engine disproved 277. The other 40 were then tried on PostgreSQL with five times
+Until 30 December, 35 of 35 rules believed true held in the engine trial, and 251 of 317 changed rules were disproved, the same on both
+(`evals/results/engine-trial-oracle.json`). With the second round it is 254 on PostgreSQL, and Oracle has to be run again. An older engine disproved 277. The other 40 were then tried on PostgreSQL with five times
 as many inputs, and one more broke (`evals/results/engine-trial-postgres-deep.json`).
 The author of the engine wrote these rules and improved the engine with them, so this is **not** Vouch's accuracy.
 
@@ -80,10 +80,23 @@ A second run with nothing changed since gave 11 wrong rules of 84. The AI's corr
 `evals/recorded/run.json.gz`, so the live site can show it, and its rules can be approved and published there without an AI key.
 That was tried with a fake GitHub (`tests/test_app.py`).
 
+## Changed on 31 December
+
+- **A second, larger round of tests** for every rule that survives the first ([how](ENGINEERING.md)). It also tries every day of two years, day
+  counts, and hours. On the labelled rules: 0 of 22 wrong rules supported, 13 disproved, no false alarm, 14 of 28 true rules supported.
+- **Rules can say that something changes nothing**, and Sonnet writes the rules.
+- **A third full run** ([numbers](../evals/AI_RUN.md)). It is saved for the live site. Two mistakes of Vouch were found on the way and fixed: right
+  rules were called wrong where PostgreSQL differs from Oracle, and good corrections were refused.
+- **Solid rules can be read and signed on one page.** Doubtful ones are still decided one by one.
+- **Load, SonarQube and JMeter** run in CI. No result is saved yet.
+
+Still open: another full run with the correction fix, tests with several allocations, new Oracle results from CI, and the limits for AI spending on
+the live site. They are $0.50 for a run, and one function costs about $0.43.
+
 ## Scored on Oracle, 29 December
 
-The 50 labelled rules give the same scores on a real Oracle as on PostgreSQL: 0 of 20 wrong rules supported, 10 of 20 disproved, 1 of
-30 true rules called wrong ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52628518853), [report](../evals/REPORT.md)). Oracle could also test the three rules
+The 50 labelled rules give the same scores on a real Oracle as on PostgreSQL: 0 of 22 wrong rules supported, 11 of 22 disproved, 0 of
+28 true rules called wrong ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52628518853), [report](../evals/REPORT.md)). Oracle could also test the three rules
 that PostgreSQL cannot. All three held with too little evidence, and two of them are labelled wrong.
 
 ## Live since 27 December

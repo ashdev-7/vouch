@@ -3,7 +3,7 @@
 This is a trial of the engine by its author, not the eval in PRD section 22. The rules below were
 written by reading the code, and a wrong version can happen to mean the same thing as the original.
 
-Usage: python evals/engine_trial.py postgres | oracle          the trial, about a minute
+Usage: python evals/engine_trial.py postgres | oracle          the trial, a few minutes
        python evals/engine_trial.py postgres | oracle deep     tries the changed rules that held again, with
                                                                1500 inputs, to see which ones the trial missed
 """
@@ -13,13 +13,15 @@ import re
 import sys
 import time
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from itertools import repeat
 from pathlib import Path
 from statistics import median
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from evals.score import EVALS
-from evals.tester import connect, save, two_moves
+from evals.tester import PROCESSES, connect, save, two_moves
 
 ON_TIME = "pay_date <= add_days(doc_date, discount_days + grace_days)"
 PLAIN = "schedule_valid == 'N' and next_business_day == 'N'"
@@ -93,19 +95,27 @@ def mutants(when: str, expect: str) -> list[tuple[str, str, str]]:
     return found
 
 
+def one(kind: str, built: str, number: int) -> tuple[dict, list[dict], int]:
+    """One rule and its wrong versions, in a process and on a connection of its own."""
+    unit, when, expect = TRUE_RULES[number]
+    tester, wrong = connect(kind, built), []
+    base = {"unit": unit, "when": when, "expect": expect, "target": "result"}
+    original = tester.report(base)
+    for label, new_when, new_expect in mutants(when, expect):
+        wrong.append({"change": label} | tester.report(base | {"when": new_when, "expect": new_expect}))
+    return original, wrong, tester.runs
+
+
 def main(kind: str) -> None:
-    tester, start = connect(kind), time.perf_counter()
-    originals, wrong = [], []
-    for unit, when, expect in TRUE_RULES:
-        base = {"unit": unit, "when": when, "expect": expect, "target": "result"}
-        originals.append(tester.report(base))
-        for label, new_when, new_expect in mutants(when, expect):
-            wrong.append({"change": label} | tester.report(base | {"when": new_when, "expect": new_expect}))
+    start, numbers, built = time.perf_counter(), range(len(TRUE_RULES)), connect(kind).url
+    with ProcessPoolExecutor(PROCESSES) as pool:
+        done = list(pool.map(one, repeat(kind), repeat(built), numbers))
+    originals, wrong = [found[0] for found in done], [rule for found in done for rule in found[1]]
     seconds = round(time.perf_counter() - start, 1)
     kept = sum(r["status"] == "held" for r in originals)
     count = Counter(r["status"] for r in wrong)
     print(f"{kept} of {len(originals)} rules believed true held")
-    print(f"{len(wrong)} changed rules: {dict(count)}, {tester.runs} database runs, {seconds} s")
+    print(f"{len(wrong)} changed rules: {dict(count)}, {sum(found[2] for found in done)} database runs, {seconds} s")
     tries = [r["tries"] for r in wrong if r["status"] == "broken"]
     print(f"inputs to break: median {median(tries)}, most {max(tries)}")
     for r in [r for r in originals if r["status"] != "held"] + [r for r in wrong if r["status"] != "broken"]:

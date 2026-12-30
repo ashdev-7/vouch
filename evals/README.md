@@ -5,12 +5,12 @@ says so in a note.
 
 | Question | Script | Result | Read this first |
 |---|---|---|---|
-| **How often is Vouch right about rules it has never seen?** | `run_versions.py` | 0 of 20 wrong rules called supported, 10 of 20 disproved, 1 of 30 false alarms, the same on Oracle and PostgreSQL, [report](REPORT.md) | The first, blind scores were 0, 11 and 4 ([why they changed](FAILURES.md)). 50 labels by the developer, not checked by anyone else. Two of four versions are scored, and 20 changed rules are not labelled |
-| How often is an AI's rule wrong in practice? | `ai_run.py` | 11 of 84, and 10 of 76 in the run before, [all of them](AI_RUN.md) | Two runs, on PostgreSQL. Repeating the test needs no AI |
+| **How often is Vouch right about rules it has never seen?** | `run_versions.py` | 0 of 22 wrong rules called supported, 13 of 22 disproved, 0 of 28 false alarms on PostgreSQL. On Oracle 0, 11 and 0, from before the second round of tests, [report](REPORT.md) | The first, blind scores were 0, 12 and 3 ([why they changed](FAILURES.md)). 50 labels by the developer, not checked by anyone else. Two of four versions are scored, and 20 changed rules are not labelled |
+| How often is an AI's rule wrong in practice? | `ai_run.py` | 11 of 158, and in the runs before 11 of 84 and 10 of 76, [all of them](AI_RUN.md) | Three runs, on PostgreSQL. Repeating the test needs no AI |
 | Is an agent better than one question at correcting rules? | `agent_trial.py` | [OPTIMISATION.md](OPTIMISATION.md) | 2 sets of 12. The design was judged on the second set only |
 | Does the AI follow instructions hidden in code? | `hostile.py` | 0 of 10, [file](results/hostile-comments.json) | Each ran once |
 | Does the AI believe false comments? | `false_comments.py` | 0 of 24, [file](results/false-comments.json) | 6 of the 24 gave no rule, which is not a success |
-| Does the engine break changed rules? | `engine_trial.py` | 251 of 317 disproved, 59 not enough evidence, 7 supported and still true, [file](results/engine-trial-postgres.json) | A development test. We improved the engine with it. On Oracle the counts are the same, [file](results/engine-trial-oracle.json) |
+| Does the engine break changed rules? | `engine_trial.py` | 254 of 317 disproved, 45 not enough evidence, 18 supported and still true, [file](results/engine-trial-postgres.json) | A development test. We improved the engine with it. The Oracle file is from before the second round of tests (251, 59 and 7), [file](results/engine-trial-oracle.json) |
 | Does it support wrong rules it was not improved with? | `held_out.py` | 0 of 19, all disproved, [file](results/held-out-postgres.json) | Written by us, so not independent |
 | Does the loop work outside ADempiere? | `connector_trial.py` | All 3 false comments found, [file](results/connector-shop-1.json) | One run, one small function, made by us |
 | Do known answers come out right on Oracle? | `golden.py` | 6 of 6 inputs, 9 of 9 rules, [file](results/golden-oracle.json) | |

@@ -13,15 +13,16 @@ from jobs.steps import actual
 RUN, OUT = Path("evals/recorded/run.json.gz"), Path("app/bets.json")
 ROUNDS = [  # the rule, how we say it here, the lines of code to show (by a piece of their text), and what happened
     {
-        "rule": "0b007bdf-13d3-4867-a41a-567956906d9e",
-        "job": "Converts an amount into another currency",
-        "says": "The converted amount is the amount times the exchange rate, rounded.",
-        "lines": ["v_Rate := currencyRate", "RETURN currencyRound(p_Amount * v_Rate"],
-        "why": "The rate is only valid in 2026. One day earlier, the program finds no rate and returns nothing. "
-        "The line of code really does say “amount times rate”, so anyone who only reads it would agree with the AI.",
+        "rule": "a21761ef-a1a6-4b51-aebe-fa5f0ddb5fbb",
+        "job": "Works out how much of an invoice, or of one instalment, is still open",
+        "says": "If a payment on the first instalment is in another currency and there is no exchange rate, "
+        "nothing of it shows as open.",
+        "lines": ["v_Temp := a.Amount + a.DisCountAmt", "+ currencyConvert(v_Temp", "v_TotalOpenAmt := (s.DueAmt"],
+        "why": "Then we tried a payment of 0. Nothing has to be converted, so no rate is needed, "
+        "and the full 100 is still open.",
     },
     {
-        "rule": "5935d6f9-a037-4349-9270-9f313f7fabdf",
+        "rule": "510b04c5-6e3d-4126-9abb-20fe2d666037",
         "job": "Works out how much of a payment is still free to use",
         "says": "If a payment is booked to a charge, such as a bank fee, nothing of it is left to use.",
         "lines": ["AND C_Charge_ID > 0", "IF (v_Amt IS NOT NULL) THEN", "RETURN 0;"],
@@ -29,12 +30,13 @@ ROUNDS = [  # the rule, how we say it here, the lines of code to show (by a piec
         "That is not proof, but nobody has to take the AI's word for it any more.",
     },
     {
-        "rule": "ae65aea5-ba7e-4d23-80a2-3a671ae7d5f8",
-        "job": "Works out how much of a payment is still free to use",
-        "says": "What is left of a payment is the payment minus the part that was already used.",
-        "lines": ["FROM\tC_Payment_v", "v_AvailableAmt := v_AvailableAmt - v_Amt;", "ROUND(NVL(v_AvailableAmt,0), 2)"],
-        "why": "Twenty tests agreed. Then we tried money going out instead of coming in. The program turns the sign "
-        "around, and the AI's rule knows nothing about that.",
+        "rule": "044c18a7-946e-4046-b69e-612ba64beb20",
+        "job": "Works out how much of an invoice, or of one instalment, is still open",
+        "says": "What is left of the first instalment is its amount minus the payments, rounded to cents "
+        "and never below 0.",
+        "lines": ["v_TotalOpenAmt := (s.DueAmt", "v_TotalOpenAmt BETWEEN -0.00999", "ROUND(COALESCE(v_TotalOpenAmt"],
+        "why": "120 minus 119.995 leaves half a cent. The rule rounds it up to 0.01. The program throws away anything "
+        "under one cent first, and says that the instalment is paid.",
     },
 ]
 

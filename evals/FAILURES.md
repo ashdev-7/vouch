@@ -1,24 +1,24 @@
 # Every miss and false alarm
 
 From `evals/results/version-v2.json` (PostgreSQL) and `evals/results/version-v2-oracle.json` ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52628518853)).
-50 rules, 20 labelled wrong and 30 labelled true. The scores are the same on both databases, and so is the verdict on each of the 47
-rules that both can test.
+50 rules, 22 labelled wrong and 28 labelled true. The Oracle file is from before the second round of
+tests (31 December). Until then the scores were the same on both databases.
 
 **Who made the labels:** the developer of Vouch, who is not an SQL expert, before any verdict existed. An AI helped to word the notes
-(`evals/rules.jsonl`). So the labels are neither independent nor an expert's. No second person has checked them yet. No label
-was changed after the scores were seen, also where we think that the label is wrong.
+(`evals/rules.jsonl`). So the labels are neither independent nor an expert's. No second person has checked them yet. Two
+labels, R131 and R142, were corrected later, and all scores here use the corrected ones.
 
 ## These are not the first scores
 
 The first scores showed mistakes in Vouch. We fixed them and scored again, so **the scores of today are no longer blind**. New rules are
 needed to show that the fixes work in general.
 
-| | First, blind ([file](results/version-v2-first.json)) | After the fixes |
-|---|---|---|
-| Wrong rules called supported | 0 of 20 | 0 of 20 |
-| Wrong rules disproved | 11 of 20 | 10 of 20 |
-| True rules called wrong | 4 of 30 | 1 of 30 |
-| True rules supported | 9 of 30 | 11 of 30 |
+| | First, blind ([file](results/version-v2-first.json)) | After the fixes | With the second round, 31 December |
+|---|---|---|---|
+| Wrong rules called supported | 0 of 22 | 0 of 22 | 0 of 22 |
+| Wrong rules disproved | 12 of 22 | 11 of 22 | 13 of 22 |
+| True rules called wrong | 3 of 28 | 0 of 28 | 0 of 28 |
+| True rules supported | 9 of 28 | 11 of 28 | 14 of 28 |
 
 | What was wrong in Vouch | What it did to the scores |
 |---|---|
@@ -29,23 +29,32 @@ needed to show that the fixes work in general.
 
 The tests for all four are in `tests/test_seen.py`.
 
-## Vouch says wrong, the label says true: 1
+**The second round first made it worse.** Its first version supported two rules that are labelled wrong, R153 and R022, and neither the 317
+changed rules nor the 19 held-out rules had shown it. R153 needs a day count that lands on a month end, and a "fixed day" above 31, which our
+setup file did not allow although the database does. R022 gives back a date with its hour, and the program cuts the hour off. Both are now
+tests in `tests/test_false_confidence.py`.
+
+## Two corrected labels
+
+R131 and R142 were labelled true and are wrong. The first notes are kept in `evals/rules.jsonl`.
 
 R131 `invoiceOpen`. With a valid payment schedule, the view `C_INVOICE_V` adds up the instalments (100 + 200) and not the grand total of 120.
-The program gives 180, the rule says 0. **Vouch is right**, and the label followed only one half of the view.
+The program gives 180, the rule says 0. The first note followed only one half of the view.
 
-## Labelled wrong, not disproved: 10 of 20
+R142 `invoiceOpen`, the same view. With instalments of 100 and 20 the program gives 0, the rule says 180. The second round found it after 965
+inputs.
 
-None is called supported. For these eight, the page names the reason:
+## Labelled wrong, not disproved: 9 of 22
+
+None is called supported. For these seven, the page names the reason:
 
 | Rule | Why the label says wrong | What Vouch tells the reader |
 |---|---|---|
 | R007, R008 `nextBusinessDay` | A second holiday, or a time of day | More than one holiday was not tried. Dates have no time |
 | R093 `currencyRate` | Several matching rates, rates of another client, no euro flag | Several stored rates, and no euro currency, were not tried |
-| R153 `paymentTermDueDate` | Adding a month at a month end moves the day | The code moves a date by a period, and that day may not have been tried |
 | R176 `nextBusinessDay` | A holiday that belongs to another client | Only a missing client was tried |
 | R127 `paymentTermDiscount` | Another payment term that exists and gives a discount | Only a missing payment term was tried |
-| R022 `paymentTermDueDate`, R014 `paymentTermDiscount` | The time of day is cut off | Dates have no time. A rule that keeps or compares it is wrong there |
+| R022 `paymentTermDueDate`, R014 `paymentTermDiscount` | The time of day is cut off | It shows a time of day where the rule and the program differ, or says that dates here have no time |
 
 The other two are about `AD_Sequence_Doc`, which only Oracle can test. They held there with too little evidence. **The page lists gaps, but
 not the reason in the label**, so the report counts them too kindly under "a gap was named":

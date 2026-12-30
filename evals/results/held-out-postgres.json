@@ -1,7 +1,7 @@
 {
  "made": {
-  "at": "2026-12-29T21:51:52+00:00",
-  "engine": "ed461333b736d08d6ee8f48a6e075ce3a4072e9bfa8118b6c1fc4b91587f6e85",
+  "at": "2026-12-30T23:17:55+00:00",
+  "engine": "82b5abf83293024b2ccbbeab553dc843443865b5adb4112735bdd878ce1f43af",
   "commit": null,
   "run": null
  },
@@ -168,7 +168,9 @@
    "tries": 6,
    "applicable": 4,
    "database_runs": 6,
-   "not_tested": [],
+   "not_tested": [
+    "Tested on PostgreSQL. For fixed-day terms the Oracle code can stop with an error when a value is empty, and it moves month ends differently"
+   ],
    "verdict": "DISPROVED",
    "domain": {},
    "sentence": "When payment term is 9901 and fixed due date flag is “N” and payment date is not empty and document date is not empty, the number of days overdue is the largest of ((the number of days from document date to payment date) − net days) and 0.",
@@ -392,6 +394,7 @@
    "applicable": 7,
    "database_runs": 9,
    "not_tested": [
+    "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
     "Another number of allocations, such as none or more than one. The code adds them all up"
    ],
    "verdict": "DISPROVED",

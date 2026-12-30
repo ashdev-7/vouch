@@ -3,7 +3,9 @@
 import json
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, date, datetime
+from itertools import repeat
 
 from core.blind import gaps_of, reached_source
 from core.confidence import verdict_of
@@ -18,8 +20,10 @@ from oracle.pool import OraclePool
 from oracle.preflight import preflight, valid_in
 from oracle.sandbox import Sandbox
 from postgres.access import PostgresAccess
+from postgres.sandbox import only_the_port
 
 OPEN_AT_ONCE = 2
+PROCESSES = 3
 FIXED = "add_months(add_days(first_of_month(doc_date), fix_day - 1), month_offset"
 
 
@@ -31,6 +35,7 @@ def two_moves(condition: str) -> str:
 class Tester:
     def __init__(self, open_sandbox, is_valid, name: str):
         self.open, self.is_valid, self.name = open_sandbox, is_valid, name
+        self.url = ""  # PostgreSQL only: the test database that is built already, for another process
         self.sandboxes: dict[str, tuple] = {}
         self.cache: dict[tuple, Outcome] = {}
         self.runs = 0
@@ -80,9 +85,12 @@ class Tester:
         found |= {"applicable": verdict.applicable, "database_runs": self.runs - runs}
         if verdict.status != "cannot_test":
             harness = harnesses()[rule["unit"]]
-            found["not_tested"] = gaps_of(parse_rule(rule, harness), harness, verdict, self.sandbox(rule["unit"])[1])
+            sandbox, today = self.sandbox(rule["unit"])  # what is known to differ on PostgreSQL counts, as in the app
+            found["not_tested"] = [*sandbox.differs, *gaps_of(parse_rule(rule, harness), harness, verdict, today)]
             found["verdict"] = verdict_of(verdict, 0, self.name, not_tested=found["not_tested"])[0]
             found["domain"] = verdict.domain
+            if self.name == "postgres" and only_the_port(rule["unit"], verdict):
+                found["only_the_port"] = True  # it may still be right about the Oracle code
             found["sentence"] = sentence(parse_rule(rule, harness), harness)
         for check in verdict.checks:
             if check.minimal:
@@ -93,16 +101,34 @@ class Tester:
         return rule | found
 
 
-def connect(kind: str) -> Tester:
+def connect(kind: str, built: str = "") -> Tester:
+    """built: `url` of another Tester. Without it the PostgreSQL test database is wiped and built again."""
     sys.stdout.reconfigure(encoding="utf-8")  # the Windows console cannot print × otherwise
     if kind == "oracle":
         pool = OraclePool("VOUCH_RUN", os.environ["ORACLE_PASSWORD"], os.environ["ORACLE_DSN"])
         return Tester(lambda harness: Sandbox(pool, harness), valid_in(pool), kind)
     url = os.environ["TRIAL_POSTGRES_URL"]
     access = PostgresAccess(url)
+    access.url = built
     if not access.is_awake():
         sys.exit("The trial database does not answer")
-    return Tester(access.open, access.is_valid, kind)
+    tester = Tester(access.open, access.is_valid, kind)
+    tester.url = access.url
+    return tester
+
+
+def reports(kind: str, rules: list[dict]) -> list[dict]:
+    """The report of each rule, in the same order. The rules of one function stay in one process."""
+    built, units = connect(kind).url, list(dict.fromkeys(rule["unit"] for rule in rules))
+    groups = [[(n, rule) for n, rule in enumerate(rules) if rule["unit"] == unit] for unit in units]
+    with ProcessPoolExecutor(PROCESSES) as pool:
+        done = pool.map(some_reports, repeat(kind), repeat(built), groups)
+        return [report for _, report in sorted((found for part in done for found in part), key=lambda f: f[0])]
+
+
+def some_reports(kind: str, built: str, rules: list[tuple[int, dict]]) -> list[tuple[int, dict]]:
+    tester = connect(kind, built)
+    return [(n, tester.report(rule)) for n, rule in rules]
 
 
 def made() -> dict:

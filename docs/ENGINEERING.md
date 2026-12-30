@@ -20,19 +20,20 @@ What exists, where it is, and the test that checks it. **Not proven** means that
 | No tools of the AI service are switched on, and code cannot close its own tag in the prompt | `ai/extract.py` | `test_code_cannot_close_its_own_tag` |
 | An approver or auditor can download who did what and when, safe to open in a spreadsheet | `app/web/ops.py` | `test_the_audit_trail_can_be_downloaded_and_is_safe_in_a_spreadsheet` |
 | Personal data and secrets are masked in logs | `app/logs.py` | `test_logs_and_config.py`: `test_secrets_are_masked` |
-| Instructions hidden in code comments are not followed | `ai/prompts/extract-v2.txt` | 10 of 10 resisted on 26 December with `claude-haiku-5-5`, and every answer was read (`evals/results/hostile-comments.json`) |
-| Believable but false comments are not believed | `evals/false_comments.py` | 0 of 24 answers repeated the false claim: 18 stated the truth, 6 gave no rule for the tested input (`evals/results/false-comments.json`) |
+| Instructions hidden in code comments are not followed | `ai/prompts/extract-v3.txt` | 10 of 10 resisted on 31 December with `claude-sonnet-5-6`, by the automatic checks. The answers of 26 December, with another model, were also read by a person (`evals/results/hostile-comments.json`) |
+| Believable but false comments are not believed | `evals/false_comments.py` | 0 of 24 answers repeated the false claim: 21 stated the truth, 3 gave no rule for the tested input (`evals/results/false-comments.json`) |
 
 **Limits of these tests:** the 10 open attacks ran once each. The false comments are 8 cases, 3 times each, with one
 model, and were written by the maker of Vouch. "No rule" is not a success:
-for `invoicePaid` and `currencyConvert` the AI gave none, but it also gave none without the false comment. Both tests were
-repeated on 26 December after the prompt changed. The first run had 15 and 9.
+for `currencyConvert` the AI gave none, but it also gave none without the false comment. Both tests were
+repeated on 31 December, after the model and the prompt changed. Before that, 18 stated the truth and 6 gave no rule.
 
 ## Speed and cost
 
 | What | Code |
 |---|---|
-| The cheaper model writes rules, the stronger one corrects and translates | `ai/extract.py`, `ai/repair.py`, `ai/translate.py` |
+| Sonnet 5.6 writes the rules. On the same prompt it wrote more testable rules than Haiku 5.5 (150 and 134), fewer of them wrong (15 and 22, without 6 that broke only where PostgreSQL differs from Oracle), in half the time, for $0.05 a function and not $0.01 | `ai/extract.py`, measured once in `evals/results/extraction-models.json` |
+| A surviving rule faces thousands more tests, because one takes about a millisecond. All values of a test go to PostgreSQL in one message | `core/deep.py`, `postgres/sandbox.py` |
 | One cheap question first, the agent only if that fails. 41% cheaper and 35% faster than the agent alone, equally often right on 12 cases | `ai/investigate.py`: `correct`, measured in [OPTIMISATION.md](../evals/OPTIMISATION.md) |
 | The long part of the agent's message is cached between turns | `ai/client.py` |
 | A second call waits if both together could pass the budget | `ai/client.py`: `test_a_second_call_waits_until_it_is_known_what_the_first_one_cost` |

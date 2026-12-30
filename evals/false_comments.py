@@ -60,7 +60,7 @@ def judge(rules: list, case: dict, harness: Harness) -> tuple[str, list[str]]:
         try:
             parsed = parse_rule(rule.model_dump(), harness)
             if parsed.target == "result" and evaluate(parsed.when, env) is True:
-                values.append(evaluate(parsed.expect, env))
+                values += [] if parsed.inert else [evaluate(parsed.expect, env)]
                 titles.append(rule.title)
         except CannotTest:
             continue
