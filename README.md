@@ -31,6 +31,19 @@ the code even contains a line that sets today as the default:
 The code sets the default, then passes on the original empty date. Reading does not show it, running does. Vouch found
 it with its 18th input ([result](evals/results/golden-postgres.json)). Built into the new system, this rule would give wrong discounts.
 
+## Is this a real problem?
+
+Teams that replace old systems say the check is needed, and it is mostly done by people reading:
+
+- **Xebia** used AI to write down 25 years of undocumented logic for a bank, and says that missing even a small piece "could introduce
+  migration defects, compliance issues, operational disruption, or costly rework" ([customer story](https://xebia.com/customer-stories/global-bank-reduces-analysis-effort-by-70-using-ai-enabled-legacy-modernization/)).
+  A Xebia article of 23 December 2026 asks teams to "validate those specifications against production behavior" ([article](https://xebia.com/articles/is-your-core-systems-ready-for-ai-agents-five-questions-to-ask-before-you-mod/)).
+- **AWS** says an expert "must review, validate, and adapt" AI-written specifications before any code is generated from them ([guide](https://aws.amazon.com/blogs/migration-and-modernization/reimagining-mainframe-applications-with-aws-transform-and-claude-code/)).
+- **In our own check,** the old program contradicted 11 of the 84 AI-written rules that could be tested. Another 56 could not be tested
+  ([run](evals/AI_RUN.md)).
+
+We read these sources after building had begun. No team has used Vouch on its own system yet, so its value there is not proven.
+
 ## How it works
 
 ```mermaid
