@@ -308,6 +308,7 @@ HIDDEN = {  # the final audit, F-01: a limit in plain sight that was neither tri
     "no zero before the point": "x = .75",
     "exponent": "x > 5e6",
     "chance": "random() < 0.0001",
+    "chance that shows at once": "random() < 0.5",  # the rare one above is met only in some runs
     "another date format": "d < to_date('01-07-1990','DD-MM-YYYY')",
     "eight digits": "d >= '20300101'::date",
     "a day in a leap year": "extract(month from d) = 2 and extract(day from d) = 29",

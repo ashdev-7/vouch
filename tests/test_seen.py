@@ -12,8 +12,10 @@ from core.domain import missing_rows
 from core.evidence_key import port_files
 from core.harness import base_case, fits_column, harnesses, place
 from core.judge import Outcome, agrees, attack, parse_rule
+from core.language import evaluate
 from core.seen import links, picks, seen
 from core.sources import CACHE
+from core.unreached import parts
 
 TODAY = date(2026, 3, 1)
 
@@ -102,6 +104,32 @@ def test_the_number_of_another_record_does_not_count_as_a_row(unit, name, tried)
     env = base_case(harness, TODAY)
     assert missing_rows(harness, [env]) == []
     assert "only a missing row was tried" in " ".join(missing_rows(harness, [env | {name: Decimal(tried)}]))
+
+
+@pytest.mark.parametrize(
+    ("when", "expect", "named"),
+    [
+        ("doc_date is null or term_id == 1", "0", True),
+        ("term_id in (9901, 1)", "0", True),
+        ("doc_date is null", "if(term_id == 1, 0, 0)", True),
+        ("doc_date is null", "if(term_id == 9901, 0, 0)", True),  # the other half has only terms that do not exist
+        ("doc_date is null or term_id == 0", "0", False),
+        ("doc_date is null or term_id == 9901", "0", False),
+        ("doc_date is null", "0", False),
+    ],
+)
+def test_a_missing_row_does_not_hide_behind_another_part_of_the_rule(when, expect, named):
+    """Found on Oracle on 31 December: "no document date, or term 1: 0 days" was called supported. Our tables have no
+    term 1, and the empty dates came with term 9901, so it looked as if a real term had been tried."""
+    harness = harnesses()["paymentTermDueDays"]
+    rule = parse_rule({"when": when, "target": "result", "expect": expect}, harness)
+    base = base_case(harness, TODAY)
+    tried = [
+        base | {"doc_date": day, "term_id": Decimal(term)} for day in (base["doc_date"], None) for term in (9901, 1, 0)
+    ]
+    matching = [env for env in tried if evaluate(rule.when, env) is True]
+    found = [text for part in parts(rule.when, rule.expect, matching) for text in missing_rows(harness, part)]
+    assert bool(found) is named, found
 
 
 @pytest.mark.parametrize(

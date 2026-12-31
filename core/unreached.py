@@ -6,7 +6,7 @@ is never called supported. inputs.py aims at the same places, so most rules have
 
 from lark import Tree
 
-from core.decisions import PICKS, arguments
+from core.decisions import PICKS, arguments, calls
 from core.harness import Harness
 from core.language import CannotTest, compare, evaluate
 from core.render import Words
@@ -21,6 +21,21 @@ def unreached(when: Tree, expect: Tree, harness: Harness, matching: list[dict]) 
         walk.each_choice(node, matching)
     walk.visit(expect, matching, "")
     return list(dict.fromkeys(walk.found))
+
+
+def parts(when: Tree, expect: Tree, matching: list[dict]) -> list[list[dict]]:
+    """All matching inputs, then those of each part of the rule: each side of an "or", each half of an if(), and each
+    value of a list. What all inputs together have shown may be missing in one part."""
+    found = [matching]
+    for tree in (when, expect):
+        questions = [kid for node in tree.find_data("or_") for kid in node.children]
+        questions += [Tree("cmp", [node.children[0], "==", item]) for node in tree.find_data("isin")
+                      for item in node.children[1:]]  # fmt: skip
+        found += [[env for value, env in _values(question, matching) if value is True] for question in questions]
+        for node in calls(tree, "if"):
+            answers = _values(arguments(node)[0], matching)
+            found += [[env for value, env in answers if (value is True) is half] for half in (True, False)]
+    return found
 
 
 def _values(node: Tree, inputs: list[dict]) -> list[tuple]:

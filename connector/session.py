@@ -169,9 +169,11 @@ class Session:
         gaps = list(target.gaps)
         if verdict.status == "held":
             matching, expect = verdict.matching(), rule.trees()[-1]
-            gaps += coarse(harness, matching) + untried_limits(target.reached, harness, matching, rule.when, today)
+            gaps += coarse(harness, matching)
             gaps += only_today(rule.when, expect, today)
             gaps += unreached(rule.when, expect, harness, [env | {"today": today} for env in matching])
+        if verdict.status in ("held", "unstable"):  # an unstable result may come from exactly such a limit
+            gaps += untried_limits(target.reached, harness, verdict.matching(), rule.when, today)
         errors = sum(outcome.kind == "app_error" for outcome in known.values())
         name, why = verdict_of(verdict, 0, "target", not_tested=gaps)
         answer = {
