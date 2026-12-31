@@ -9,7 +9,7 @@ import secrets
 from pathlib import Path
 
 from app.auth import COOKIE, Sessions, hasher, new_session
-from app.config import load
+from app.config import Settings, load
 from app.db import Database
 
 HERE = Path(__file__).parent
@@ -21,6 +21,11 @@ def main(people: int) -> None:
         raise SystemExit("Only for a database called load")
     db = Database(settings.database_url)
     db.open()
+    write_people(db, settings, people)
+    db.close()
+
+
+def write_people(db: Database, settings: Settings, people: int) -> None:
     # Nobody types a password in this test: signing in is slow on purpose, and the login lock has its own tests.
     db.run(
         "INSERT INTO app_user (username, password_hash, role) SELECT 'load' || n, %s, 'engineer' "
@@ -29,13 +34,12 @@ def main(people: int) -> None:
     )
     users = [row["id"] for row in db.all("SELECT id FROM app_user WHERE username LIKE 'load%%' ORDER BY id")]
     rules = db.all("SELECT id, run_id FROM rule r WHERE NOT EXISTS (SELECT 1 FROM rule c WHERE c.parent_id = r.id)")
-    db.close()
     signer, pick = Sessions(settings).signer, random.Random(1)  # noqa: S311 (which page to open, not a secret)
     with (
-        (HERE / "visitors.csv").open("w", newline="") as visitors,
+        (HERE / "visitors.csv").open("w", newline="") as addresses,
         (HERE / "members.csv").open("w", newline="") as file,
     ):
-        members = csv.writer(file)
+        visitors, members = csv.writer(addresses), csv.writer(file)
         for n, user in enumerate(users):
             visitors.writerow([f"10.1.{n // 250}.{n % 250}"])
             rule = pick.choice(rules)

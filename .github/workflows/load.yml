@@ -45,9 +45,8 @@ jobs:
         run: |
           curl -sSfL -o jmeter.tgz https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz
           echo "$JMETER_SHA512  jmeter.tgz" | sha512sum -c - && tar xzf jmeter.tgz
-      # A slow result is something to read, not a reason to keep an update from the site.
+      # A slow result does not fail. A test that could not run does.
       - name: "${{ matrix.people }} people, ${{ matrix.processes }} processes"
-        continue-on-error: true
         run: |
           ulimit -n 65536
           uv run --no-sync sh load/run.sh ${{ matrix.people }} ${{ matrix.processes }}

@@ -1,8 +1,13 @@
 """What keeps the site quick when many people use it. The load test itself is in load/."""
 
+import csv
 import re
+from pathlib import Path
+
+import pytest
 
 from app import main
+from load import seed
 from load.report import report
 from tests.test_app import finished, site  # noqa: F401 (pytest fixtures)
 from tests.test_hostile import pages  # noqa: F401 (a pytest fixture)
@@ -63,3 +68,29 @@ def test_the_load_report_counts_failures_and_slow_pages():
     assert (found["pages"], found["failed"], found["failed_with"]) == (100, 1, ["503"])
     assert (found["median_ms"], found["p95_ms"], found["slowest_ms"]) == (51, 96, 100)
     assert found["pages_per_second"] == 1.0 and found["by_page"]["Guide"]["failed"] == 1
+
+
+def test_the_people_of_the_load_test_can_open_their_pages(finished, monkeypatch, tmp_path):  # noqa: F811
+    """31 December: the files were empty, JMeter opened no page, and the job was still green."""
+    site, _ = finished  # noqa: F811
+    monkeypatch.setattr(seed, "HERE", tmp_path)
+    seed.write_people(site.app.state.db, site.app.state.settings, 3)
+    visitors, members = (list(csv.reader((tmp_path / f"{name}.csv").open())) for name in ("visitors", "members"))
+    assert len({address for (address,) in visitors}) == len(members) == 3
+    address, session, run, rule = members[0]
+    page = site.browser().http.get(f"/runs/{run}/review?rule={rule}", headers={"cookie": session})
+    assert page.status_code == 200
+
+
+def test_the_load_test_stops_when_one_of_its_steps_fails():
+    script, job = Path("load/run.sh").read_text(), Path(".github/workflows/load.yml").read_text()
+    assert "set -e" in script and "continue-on-error" not in job
+    for step in ("scripts/migrate.py", "scripts/record_run.py load", "-m load.seed", "-m load.report"):
+        assert re.search(rf"^python {re.escape(step)}[^&|]*$", script, re.MULTILINE), step
+
+
+def test_the_people_are_never_made_in_another_database(monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", "k" * 40)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://vouch@127.0.0.1:1/vouch")
+    with pytest.raises(SystemExit, match="Only for a database called load"):
+        seed.main(1)
