@@ -17,7 +17,7 @@ import httpx
 
 TIMEOUT_SECONDS = 180
 KEEP = ("PATH", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SYSTEMROOT", "TEMP", "TMP", "COMSPEC", "LANG")
-REQUEST = httpx.Request("POST", "http://claude-code.local")  # the SDK's errors need one
+REQUEST = httpx.Request("POST", "https://claude-code.invalid")  # never sent. The SDK's errors need one
 
 
 def program() -> str:

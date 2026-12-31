@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core import harness as catalog
 from core.rows import base_rows, needed_tables, object_sql
 from core.sources import ROOT, statements
+from oracle.sql import drop, make_copy
 
 OWNER, RUNNER = "VOUCH_OWNER", "VOUCH_RUN"
 
@@ -101,8 +102,7 @@ def drop_everything(cursor) -> None:
         "WHERE object_type IN ('VIEW', 'FUNCTION', 'PROCEDURE', 'TABLE') ORDER BY 1, 2"
     )
     for kind, name in cursor.fetchall():
-        tail = " CASCADE CONSTRAINTS PURGE" if kind == "TABLE" else ""
-        cursor.execute(f'DROP {kind} "{name}"{tail}')
+        cursor.execute(drop(kind, name))
 
 
 def build(connection, today: date) -> list[str]:
@@ -122,7 +122,7 @@ def build(connection, today: date) -> list[str]:
             cursor.execute(sql, [catalog.resolve(v, today) for v in values.values()])
     connection.commit()
     for table in needed_tables():
-        cursor.execute(f"CREATE TABLE PB_{table} AS SELECT * FROM {table}")  # noqa: S608
+        cursor.execute(make_copy(table))
     for _, sql in objects():
         cursor.execute(sql)
     for sql in grants():
@@ -141,7 +141,7 @@ def script(today: date) -> str:
             sql, values = insert_row(table, row)
             shown = {k: str(catalog.resolve(v, today)) for k, v in values.items()}
             parts.append(f"{sql};  -- {shown}")
-    parts += [f"CREATE TABLE PB_{t} AS SELECT * FROM {t};" for t in needed_tables()]  # noqa: S608
+    parts += [make_copy(t) + ";" for t in needed_tables()]
     parts += [sql + "\n/" for _, sql in objects()]
     return "\n\n".join(parts + [g + ";" for g in grants()]) + "\n"
 

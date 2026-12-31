@@ -23,6 +23,7 @@ found = {m["metric"]: m.get("value") for m in json.load(open("sonar-numbers.json
 print("::notice::SonarQube: " + ", ".join(f"{name} {value}" for name, value in sorted(found.items())))
 issues = json.load(open("sonar-issues.json"))["issues"]
 print("::notice::Most frequent: " + "; ".join(f"{n}x {rule}" for rule, n in Counter(i["rule"] for i in issues).most_common(12)))
-for i in [i for i in issues if i["type"] != "CODE_SMELL" or i["severity"] in ("BLOCKER", "CRITICAL")][:7]:
-    print(f"::warning::{i['severity']} {i['component'].split(':')[-1]}:{i.get('line', '')} {i['message'][:160]}")
+places = [f"{i['severity']} {i['rule']} {i['component'].split(':')[-1]}:{i.get('line', '')} {i['message'][:140]}" for i in issues]
+for start in range(0, len(places), 12):  # GitHub shows ten notes for each step, so one note holds many findings
+    print("::warning::" + "%0A".join(places[start : start + 12]))
 P

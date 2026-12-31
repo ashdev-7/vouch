@@ -5,6 +5,7 @@ Usage: python scripts/dev_server.py   (needs DATABASE_URL and TRIAL_POSTGRES_URL
 """
 
 import os
+import secrets
 import sys
 from pathlib import Path
 
@@ -32,13 +33,9 @@ class Repeating(FakeAi):
 def main() -> None:
     url = os.environ["DATABASE_URL"]
     migrate(url)
-    settings = Settings(
-        "dev",
-        "dev-only-not-secret",
-        url,
-        engineer_password="engineer-local",  # noqa: S106
-        approver_password="approver-local",  # noqa: S106
-    )
+    engineer, approver = secrets.token_urlsafe(9), secrets.token_urlsafe(9)
+    settings = Settings("dev", secrets.token_hex(32), url, engineer_password=engineer, approver_password=approver)
+    print(f"Sign in as engineer with {engineer}, or as approver with {approver}", flush=True)
     app = create_app(settings, PostgresAccess(os.environ["TRIAL_POSTGRES_URL"]), Repeating())
     uvicorn.run(app, host="127.0.0.1", port=8000, access_log=False)
 

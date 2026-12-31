@@ -10,6 +10,7 @@ import oracledb
 
 from core.harness import Harness, key_column, model, place
 from core.judge import DayChanged, Outcome, ResetMismatch, SandboxFault
+from core.names import plain
 from core.rows import by_row
 from core.values import tidy
 from oracle.pool import OraclePool
@@ -38,12 +39,25 @@ def one_update(harness: Harness, names: tuple[str, ...]) -> tuple[dict, str]:
     Returns the rows it changes (see by_row), and a PL/SQL block that stops if one of them is missing."""
     places, parts, spot = by_row(harness, names), [], count(1)
     for (table, key_name, key), columns in places.items():
-        values = ", ".join(f"{column} = :{next(spot)}" for column in columns.values())
+        values = ", ".join(f"{plain(column)} = :{next(spot)}" for column in columns.values())
         parts.append(
-            f"UPDATE {table} SET {values} WHERE {key_name} = :{next(spot)}; "  # noqa: S608
+            f"UPDATE {plain(table)} SET {values} WHERE {plain(key_name)} = :{next(spot)}; "  # noqa: S608
             f"IF SQL%ROWCOUNT <> 1 THEN RAISE_APPLICATION_ERROR(-20999, '{table} {key} is missing'); END IF;"
         )
     return places, f"BEGIN {' '.join(parts)} END;"
+
+
+def read_one(table: str, column: str, key: str) -> str:
+    return f"SELECT {plain(column)} FROM {plain(table)} WHERE {plain(key)} = :1"  # noqa: S608
+
+
+def read_all(table: str, columns: list[str], order: str) -> str:
+    return f"SELECT {', '.join(map(plain, columns))} FROM {plain(table)} ORDER BY {plain(order)}"  # noqa: S608
+
+
+def put_back(table: str) -> tuple[str, str]:
+    """Empty a table, and fill it from the copy that was made when it was built."""
+    return f"DELETE FROM {plain(table)}", f"INSERT INTO {plain(table)} SELECT * FROM {plain('PB_' + table)}"  # noqa: S608
 
 
 class Sandbox:
@@ -146,7 +160,7 @@ class Sandbox:
                 seen[target] = tidy(outs[spec.from_[4:]].getvalue())
             else:
                 table, column, key_name, key = place(spec.from_)
-                cursor.execute(f"SELECT {column.name} FROM {table} WHERE {key_name} = :1", [key])  # noqa: S608
+                cursor.execute(read_one(table, column.name, key_name), [key])
                 seen[target] = tidy(cursor.fetchone()[0], padded=column.type == "CHAR")
         return Outcome("ok", seen)
 
@@ -168,17 +182,16 @@ class Sandbox:
     def _restore(self, cursor) -> None:
         for table in self.harness.tables:
             key_column(table)  # raises unless the table is in the model file
-            cursor.execute(f"DELETE FROM {table}")  # noqa: S608
-            cursor.execute(f"INSERT INTO {table} SELECT * FROM PB_{table}")  # noqa: S608
+            for statement in put_back(table):
+                cursor.execute(statement)
 
     def checksum(self, prefix: str = "") -> str:
         """SHA-256 over all rows of the listed tables, in key order."""
         digest = hashlib.sha256()
         with self.connection.cursor() as cursor:
             for table in self.harness.tables:
-                names = ", ".join(c.name for c in model()[table] if c.type not in ("CLOB", "BLOB"))
-                order = key_column(table)
-                cursor.execute(f"SELECT {names} FROM {prefix}{table} ORDER BY {order}")  # noqa: S608
+                names = [c.name for c in model()[table] if c.type not in ("CLOB", "BLOB")]
+                cursor.execute(read_all(prefix + table, names, key_column(table)))
                 for row in cursor:
                     digest.update(repr((table, [_plain(v) for v in row])).encode())
         return digest.hexdigest()

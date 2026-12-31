@@ -3,7 +3,7 @@
 import html
 import uuid
 
-from psycopg import Connection
+from psycopg import Connection, sql
 from psycopg.types.json import Jsonb
 
 from app.db import Database
@@ -46,9 +46,9 @@ def copy_rules(tx: Connection, run_id, unit_ids: dict[str, int], rules: list[dic
             "verdict": "INSUFFICIENT_EVIDENCE" if problem else None,
             "verdict_why": Jsonb([problem]) if problem else None,
         }  # fmt: skip
-        names = ", ".join(values)
-        marks = ", ".join(f"%({name})s" for name in values)
-        tx.execute(f"INSERT INTO rule ({names}) VALUES ({marks})", values)  # noqa: S608 (names from this file)
+        names = sql.SQL(", ").join(map(sql.Identifier, values))
+        marks = sql.SQL(", ").join(map(sql.Placeholder, values))
+        tx.execute(sql.SQL("INSERT INTO rule ({}) VALUES ({})").format(names, marks), values)
 
 
 def follow(cites: list[dict], source: str) -> list[dict]:

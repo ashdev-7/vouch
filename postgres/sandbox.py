@@ -14,6 +14,7 @@ from psycopg import errors
 
 from core.harness import Harness, everything_called, place, source_text
 from core.judge import NO_NUMBER, DayChanged, Outcome, SandboxFault, Verdict
+from core.names import plain
 from core.rows import by_row
 from core.sources import blank_comments
 from core.values import tidy
@@ -63,8 +64,8 @@ def one_update(harness: Harness, names: tuple[str, ...]) -> tuple[dict, str]:
     Returns the rows it changes (see by_row), and SQL that counts how many of them it found."""
     places = by_row(harness, names)
     updates = [
-        f"u{n} AS (UPDATE {table} SET {', '.join(f'{c} = %s' for c in columns.values())} "  # noqa: S608
-        f"WHERE {key_name} = %s RETURNING 1)"
+        f"u{n} AS (UPDATE {plain(table)} SET {', '.join(f'{plain(c)} = %s' for c in columns.values())} "  # noqa: S608
+        f"WHERE {plain(key_name)} = %s RETURNING 1)"
         for n, ((table, key_name, _), columns) in enumerate(places.items())
     ]
     counts = ", ".join(f"(SELECT count(*) FROM u{n})" for n in range(len(places)))  # noqa: S608
@@ -143,7 +144,7 @@ class PostgresSandbox:
                 kind, value = self.harness.variables[value[1:]].type, env[value[1:]]
             marks.append(f"%s::{self.casts[kind]}")
             args.append(value)
-        call = f"SELECT {self.harness.call.function}({', '.join(marks)}), current_date"  # noqa: S608
+        call = f"SELECT {plain(self.harness.call.function)}({', '.join(marks)}), current_date"  # noqa: S608
         result, day = self.db.execute(call, args).fetchone()
         seen = {}
         for target, spec in self.harness.observe.items():
@@ -151,6 +152,6 @@ class PostgresSandbox:
                 seen[target] = tidy(result)
             else:
                 table, column, key_name, key = place(spec.from_)
-                sql = f"SELECT {column.name} FROM {table} WHERE {key_name} = %s"  # noqa: S608
+                sql = f"SELECT {plain(column.name)} FROM {plain(table)} WHERE {plain(key_name)} = %s"  # noqa: S608
                 seen[target] = tidy(self.db.execute(sql, [key]).fetchone()[0], padded=column.type == "CHAR")
         return Outcome("ok", seen), day

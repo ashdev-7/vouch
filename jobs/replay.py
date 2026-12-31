@@ -7,6 +7,7 @@ import gzip
 import json
 from datetime import UTC, datetime
 
+from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from app.db import Database
@@ -146,6 +147,6 @@ def load_run(db: Database, data: dict, unit_ids: dict[str, int], user_id: int) -
 
 def insert(tx, table: str, row: dict) -> None:
     """Table and column names come from this file only, never from the data."""
-    names = ", ".join(row)
+    names, marks = sql.SQL(", ").join(map(sql.Identifier, row)), sql.SQL(", ").join(sql.Placeholder() * len(row))
     values = [Jsonb(v) if isinstance(v, dict | list) else v for v in row.values()]
-    tx.execute(f"INSERT INTO {table} ({names}) VALUES ({', '.join(['%s'] * len(row))})", values)  # noqa: S608
+    tx.execute(sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(sql.Identifier(table), names, marks), values)

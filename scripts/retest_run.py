@@ -25,10 +25,15 @@ from postgres.sandbox import PostgresSandbox
 
 AT_ONCE = 3  # functions
 NOTE = "Not corrected by the AI"
-WHICH = (
-    "run_id = %s AND unit_id = %s AND (status IN ('held', 'weak', 'broken', 'unstable', 'testable') "
-    "OR (status = 'cannot_test' AND verdict = 'BLOCKED_BY_ENVIRONMENT'))"
-)
+READY = """
+UPDATE rule SET status = 'testable' WHERE run_id = %s AND unit_id = %s AND (
+  status IN ('held', 'weak', 'broken', 'unstable', 'testable')
+  OR (status = 'cannot_test' AND verdict = 'BLOCKED_BY_ENVIRONMENT'))
+"""
+FORGET = """
+DELETE FROM rule_attempt WHERE rule_id IN
+  (SELECT id FROM rule WHERE run_id = %s AND unit_id = %s AND status = 'testable')
+"""
 
 
 def one_function(job: dict, seed: int, url: str, trial_url: str) -> str:
@@ -42,9 +47,8 @@ def one_function(job: dict, seed: int, url: str, trial_url: str) -> str:
     notes = {r["id"]: r["verdict_why"] for r in steps.rules("status = 'broken'") if NOTE in str(r["verdict_why"])}
     with db.tx() as tx:
         tx.execute("UPDATE job SET status = 'running', heartbeat_at = now() WHERE id = %s", [job["id"]])
-        again = f"SELECT id FROM rule WHERE {WHICH}"  # noqa: S608
-        tx.execute(f"DELETE FROM rule_attempt WHERE rule_id IN ({again})", owner)  # noqa: S608
-        tx.execute(f"UPDATE rule SET status = 'testable' WHERE {WHICH}", owner)  # noqa: S608
+        tx.execute(READY, owner)
+        tx.execute(FORGET, owner)
     steps.attack()
     for rule_id, why in notes.items():
         db.run("UPDATE rule SET verdict_why = %s WHERE id = %s AND status = 'broken'", [json.dumps(why), rule_id])

@@ -8,8 +8,8 @@
 | Full, with Oracle | `docker compose --profile full up --build` | Docker, `.env` from `.env.example` |
 | Pages only, without Docker | `python scripts/dev_server.py` | PostgreSQL, `DATABASE_URL`, `TRIAL_POSTGRES_URL` |
 
-Then open http://localhost:8000. For the quick and pages-only ways the logins are `engineer` / `engineer-local` and
-`approver` / `approver-local`. The full way uses the passwords in `.env`.
+Then open http://localhost:8000. For the quick way the logins are `engineer` / `engineer-local` and
+`approver` / `approver-local`. Pages only prints new passwords at each start. The full way uses the passwords in `.env`.
 
 On Windows keep the Python environment out of OneDrive: `UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vouch`.
 

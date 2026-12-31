@@ -20,6 +20,7 @@ from core.judge import DayChanged, Outcome, SandboxFault
 from core.sources import blank_comments
 from core.values import tidy
 from oracle.sandbox import exact_numbers, sort_error
+from oracle.sql import call_today, quoted
 
 DRIVER_ERROR = oracledb.Error
 CALL_LIMIT_MS, DICTIONARY_LIMIT_MS = 5000, 60_000
@@ -37,16 +38,19 @@ CAN_SAVE = re.compile(
 )
 CHANGES = re.compile(r"(?i)(?<!\.)\b(insert|update|delete|merge|commit|rollback)\b")
 CHANGE_REFUSED = {1456, 14551, 14552, 14553}
-OWNERS = "SELECT username FROM all_users WHERE oracle_maintained = 'N'"
-ARGUMENTS = f"""
+ARGUMENTS = """
 SELECT owner, package_name, object_name, overload, position, argument_name, data_type, in_out FROM all_arguments
-WHERE data_level = 0 AND owner IN ({OWNERS}) ORDER BY owner, package_name, object_name, overload, position
-"""  # noqa: S608 (constants)
-SOURCES = f"SELECT owner, name, type, text FROM all_source WHERE owner IN ({OWNERS}) ORDER BY owner, name, type, line"  # noqa: S608, E501
-DEPENDENCIES = f"""
+WHERE data_level = 0 AND owner IN (SELECT username FROM all_users WHERE oracle_maintained = 'N')
+ORDER BY owner, package_name, object_name, overload, position
+"""
+SOURCES = """
+SELECT owner, name, type, text FROM all_source
+WHERE owner IN (SELECT username FROM all_users WHERE oracle_maintained = 'N') ORDER BY owner, name, type, line
+"""
+DEPENDENCIES = """
 SELECT owner, name, referenced_type, referenced_owner, referenced_name, referenced_link_name FROM all_dependencies
-WHERE owner = 'PUBLIC' OR owner IN ({OWNERS})
-"""  # noqa: S608 (constants)
+WHERE owner = 'PUBLIC' OR owner IN (SELECT username FROM all_users WHERE oracle_maintained = 'N')
+"""
 
 
 @dataclass
@@ -127,7 +131,7 @@ def describe(rows: list[dict], known: Dictionary) -> Target:
     elif first["overload"]:
         problem = "The package has several functions with this name"
     names = argument_names([row["argument_name"] or "" for row in arguments], len(arguments))
-    call, source = ".".join(f'"{part}"' for part in path), known.sources.get(start, "")
+    call, source = ".".join(map(quoted, path)), known.sources.get(start, "")
     returns, gaps = TYPES.get(result["data_type"], result["data_type"]), untested(reads, code, types, bool(path[2:]))
     return Target(".".join(path), call, source, types, names, returns, problem, reads, gaps, texts)
 
@@ -213,8 +217,7 @@ class TargetSandbox:
         return outcome
 
     def _attempt(self, env: dict) -> tuple[Outcome, date]:
-        marks = ", ".join(f":{number}" for number in range(1, len(self.target.names) + 1))
-        sql = f"SELECT {self.target.call}({marks}), TRUNC(SYSDATE) FROM dual"  # noqa: S608 (names from the dictionary)
+        sql = call_today(self.target.call, len(self.target.names))
         try:
             with self.db.cursor() as cursor:
                 cursor.execute("SET TRANSACTION READ ONLY")

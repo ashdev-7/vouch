@@ -10,7 +10,7 @@ import argparse
 import hashlib
 import json
 import os
-import random
+import secrets
 import time
 import urllib.error
 import urllib.request
@@ -50,7 +50,7 @@ def http_get(url: str, tries: int = 4) -> bytes:
         except (urllib.error.URLError, TimeoutError):
             if attempt == tries:
                 raise
-        time.sleep(2**attempt + random.random())
+        time.sleep(2**attempt + secrets.SystemRandom().random())
     raise AssertionError("unreachable")
 
 
@@ -70,7 +70,7 @@ def is_wanted(path: str, with_postgres: bool) -> bool:
 
 
 def git_blob_hash(data: bytes) -> str:
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()  # noqa: S324 (git's own hash)
+    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()  # git's own hash
 
 
 def download(entry: dict) -> str:

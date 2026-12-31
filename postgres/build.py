@@ -8,6 +8,7 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
 from core import harness as catalog
+from core.names import plain
 from core.rows import base_rows, needed_tables, object_sql
 from core.sources import CACHE, clean
 
@@ -71,13 +72,13 @@ def _tables(db: psycopg.Connection, today) -> None:
             kind = f"varchar({c.size})" if c.type == "VARCHAR" else kind
             kind = f"char({c.size})" if c.type == "CHAR" else kind
             default = "now()" if c.default == "CURRENT_TIMESTAMP" else f"'{c.default}'"
-            columns.append(f"{c.name} {kind}" + (f" DEFAULT {default}" if c.default else ""))
-        db.execute(f"CREATE TABLE {table} ({', '.join(columns)}, PRIMARY KEY ({catalog.key_column(table)}))")
+            columns.append(f"{plain(c.name)} {kind}" + (f" DEFAULT {default}" if c.default else ""))
+        db.execute(f"CREATE TABLE {plain(table)} ({', '.join(columns)}, PRIMARY KEY ({catalog.key_column(table)}))")
     for table, rows in base_rows().items():
         for row in rows.values():
             marks = ", ".join(["%s"] * len(row))
             values = [catalog.resolve(v, today) for v in row.values()]
-            db.execute(f"INSERT INTO {table} ({', '.join(row)}) VALUES ({marks})", values)  # noqa: S608
+            db.execute(f"INSERT INTO {plain(table)} ({', '.join(map(plain, row))}) VALUES ({marks})", values)  # noqa: S608
 
 
 def _functions(db: psycopg.Connection) -> None:

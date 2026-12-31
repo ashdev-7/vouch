@@ -1,6 +1,6 @@
 """Every model call goes through ask(): budget, call, log row, checks (PRD 10.2 and 19)."""
 
-import random
+import secrets
 import threading
 import time
 from decimal import Decimal
@@ -88,7 +88,7 @@ class AiClient:
             except AiError as error:
                 if number == self.tries or error.wait is None:
                     raise
-                self.sleep(max(error.wait, 2 ** (number - 1) + random.random()))  # noqa: S311 (not a secret)
+                self.sleep(max(error.wait, 2 ** (number - 1) + secrets.SystemRandom().random()))
         raise AssertionError("unreachable")
 
     def _once(self, purpose, model, prompt, messages, schema, run_id, rule_id, effort) -> BaseModel:

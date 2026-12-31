@@ -5,6 +5,8 @@ from contextlib import contextmanager
 
 import oracledb
 
+from oracle.sql import use_schema
+
 CALL_TIMEOUT_MS = 5000
 SCHEMA = "VOUCH_OWNER"
 
@@ -51,4 +53,4 @@ class OraclePool:
 def _prepare(connection: oracledb.Connection, _tag) -> None:
     connection.call_timeout = CALL_TIMEOUT_MS
     with connection.cursor() as cursor:
-        cursor.execute(f"ALTER SESSION SET CURRENT_SCHEMA = {SCHEMA}")
+        cursor.execute(use_schema(SCHEMA))
