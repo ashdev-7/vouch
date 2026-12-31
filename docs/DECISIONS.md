@@ -132,3 +132,4 @@ One line each, newest last.
 | 31 Dec | A saved run can be tested again without AI (`scripts/retest_run.py`), as long as nobody has decided on it | A changed engine makes the evidence out of date, and then no rule can be approved. A new AI run would give other rules |
 | 31 Dec | Statements with a table or user name in them are built in `oracle/sql.py`, which refuses anything but a plain name | SonarQube marked these lines. The names came from our own files, but nothing checked that |
 | 31 Dec | A load test that cannot run is a red job. A slow result is not | The job was green for a day without opening a single page |
+| 31 Dec | A quiet connection stays open for 75 seconds, not 5 | In a trial with 100 visitors who waited about 5 seconds, 52 lost their connection. With 75 seconds none did |

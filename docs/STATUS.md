@@ -91,16 +91,29 @@ That was tried with a fake GitHub (`tests/test_app.py`).
   rules were called wrong where PostgreSQL differs from Oracle, and good corrections were refused.
 - **Solid rules can be read and signed on one page.** Doubtful ones are still decided one by one.
 - **SonarQube** found 0 bugs, 0% repeated code and 88.6% test coverage, but 15 security findings and a security rating of D
-  ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254)). They are worked through in `oracle/sql.py` and around it. The next run has to show the new rating.
-- **JMeter had never opened a page in CI**, although the job was green. Three mistakes in the script, fixed. No result is saved yet.
+  ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254)). After the fixes 2 were left, with a rating of C
+  ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52946358041)): the random wait before a retry. That is changed too, and the next run has to show the rating.
+- **JMeter had never opened a page in CI**, although the job was green. Three mistakes in the script, fixed. The first real result
+  ([run](https://github.com/ashdev-7/vouch/actions/runs/52946358074)), on a GitHub computer and not on the live site:
 
-Still open: another full run with the correction fix, tests with several allocations, a first real load test, and the limits for AI spending on
+| People at once | Processes | Pages that failed | 95% of pages within |
+|---|---|---|---|
+| 100 | 1 | 0 of 1,353 | 27 ms |
+| 1,000 | 1 | 970 of 12,345 | 1,261 ms |
+| 1,000 | 3 | 9 of 13,450 | 19 ms |
+| 3,000 | 3 | 8,443 of 35,848 | 1,617 ms |
+
+  With too few processes, people get our own answer "very busy, try again" or lose the connection. The 9 are lost connections: the server hung up after 5 quiet
+  seconds, just when somebody clicked. It now waits 75. The live site runs one process, so it is not made for 1,000 people.
+
+Still open: the saved run has to be tested again, because `core/impact.py` and `core/claims.py` changed after it, another full run with the correction fix, tests with several allocations, the load test with the longer wait, and the limits for AI spending on
 the live site. They are $0.50 for a run, and one function costs about $0.43.
 
 ## Scored on Oracle, 31 December
 
 The 50 labelled rules on a real Oracle: 0 of 22 wrong rules supported, 13 disproved, 0 of 28 true rules called wrong, 17 supported
-([CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254)). One changed rule outside this set was supported and is wrong ([why](../evals/FAILURES.md)). That is fixed.
+([CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254)). One changed rule outside this set was supported and is wrong ([why](../evals/FAILURES.md)). In the
+[next run](https://github.com/ashdev-7/vouch/actions/runs/52946358041) it no longer is, and the scores are the same.
 
 ## Scored on Oracle, 29 December
 

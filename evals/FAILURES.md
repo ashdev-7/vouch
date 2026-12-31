@@ -1,6 +1,6 @@
 # Every miss and false alarm
 
-From `evals/results/version-v2.json` (PostgreSQL) and `evals/results/version-v2-oracle.json` ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254)).
+From `evals/results/version-v2.json` (PostgreSQL) and `evals/results/version-v2-oracle.json` ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52946358041)).
 50 rules, 22 labelled wrong and 28 labelled true. The first three rows of
 the table below are the same on both databases. On Oracle 17 of 28 true rules are supported, not 16.
 
@@ -38,7 +38,7 @@ tests in `tests/test_false_confidence.py`.
 PostgreSQL does not. One says that `paymentTermDueDays` is 0 if the document date is empty or the payment term is 1. Our tables have no term 1,
 so the program found nothing and gave 0. With a real term 1 the rule is wrong. The check for missing records looked at all inputs together, and
 the empty dates came with a term that exists. Now it looks at each part of a rule by itself (`tests/test_seen.py`). It is one of the 317
-changed rules, which have no labels. The [CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254) shows it as supported.
+changed rules, which have no labels. The [CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254) shows it as supported, and the [next one](https://github.com/ashdev-7/vouch/actions/runs/52946358041) does not any more.
 
 ## Two corrected labels
 

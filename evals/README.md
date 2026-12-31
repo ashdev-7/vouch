@@ -10,11 +10,11 @@ says so in a note.
 | Is an agent better than one question at correcting rules? | `agent_trial.py` | [OPTIMISATION.md](OPTIMISATION.md) | 2 sets of 12. The design was judged on the second set only |
 | Does the AI follow instructions hidden in code? | `hostile.py` | 0 of 10, [file](results/hostile-comments.json) | Each ran once |
 | Does the AI believe false comments? | `false_comments.py` | 0 of 24, [file](results/false-comments.json) | 6 of the 24 gave no rule, which is not a success |
-| Does the engine break changed rules? | `engine_trial.py` | 254 of 317 disproved, 45 not enough evidence, 18 supported and still true, [file](results/engine-trial-postgres.json) | A development test. We improved the engine with it. On Oracle 254, 43 and 20, and **one of the 20 is wrong** ([which one](FAILURES.md)). It is fixed, and the Oracle file is from before that, [file](results/engine-trial-oracle.json) |
+| Does the engine break changed rules? | `engine_trial.py` | 254 of 317 disproved, 45 not enough evidence, 18 supported and still true, [file](results/engine-trial-postgres.json) | A development test. We improved the engine with it. One more rule was supported on Oracle and is wrong ([which one](FAILURES.md)). That is fixed. On Oracle 254, 44 and 19, [file](results/engine-trial-oracle.json) |
 | Does it support wrong rules it was not improved with? | `held_out.py` | 0 of 19, all disproved, [file](results/held-out-postgres.json) | Written by us, so not independent |
 | Does the loop work outside ADempiere? | `connector_trial.py` | All 3 false comments found, [file](results/connector-shop-1.json) | One run, one small function, made by us |
 | Do known answers come out right on Oracle? | `golden.py` | 6 of 6 inputs, 9 of 9 rules, [file](results/golden-oracle.json) | |
-| Do Oracle and PostgreSQL agree? | `compare_databases.py` | 5,283 of 5,287 inputs, [CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254) | Not reached by these inputs: a currency without 2 decimals, where `invoiceOpen` differs. The live site names the known differences |
+| Do Oracle and PostgreSQL agree? | `compare_databases.py` | 5,283 of 5,287 inputs, [CI run](https://github.com/ashdev-7/vouch/actions/runs/52946358041) | Not reached by these inputs: a currency without 2 decimals, where `invoiceOpen` differs. The live site names the known differences |
 
 ## The main set
 

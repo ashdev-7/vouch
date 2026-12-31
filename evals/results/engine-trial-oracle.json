@@ -1,12 +1,12 @@
 {
  "made": {
-  "at": "2026-12-31T09:03:43+00:00",
-  "engine": "bb0d59c5496dc8959c1d69285f3467e8cdf486d59a737f4f3825bf98d3318fd9",
-  "commit": "63711d08fe101afb8a2620b482c3239d8ede13a4",
-  "run": "https://github.com/ashdev-7/vouch/actions/runs/52935020254"
+  "at": "2026-12-31T10:24:38+00:00",
+  "engine": "35306510c3e3da1fe81d00d0c53967c04168ae61e4e91f7003b809330abad749",
+  "commit": "eedc90b9660523a85a2c86865d298903505cfaf2",
+  "run": "https://github.com/ashdev-7/vouch/actions/runs/52946358041"
  },
  "database": "oracle",
- "seconds": 444.9,
+ "seconds": 430.4,
  "believed_true": [
   {
    "unit": "currencyRound",
@@ -5099,8 +5099,10 @@
    "tries": 9331,
    "applicable": 8637,
    "database_runs": 8836,
-   "not_tested": [],
-   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
+   "not_tested": [
+    "No row for payment term 1 is in our tables, so only a missing row was tried"
+   ],
+   "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
     "document date": "2026-01-01 to 2028-12-31, no time of day, or empty",
     "payment date": "2026-01-01 to 2028-12-31, no time of day, or empty",
@@ -6678,7 +6680,8 @@
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
     "Several stored rates for the same two currencies. The code takes the newest one that is valid",
-    "Currencies of the euro area, which have a fixed rate"
+    "Currencies of the euro area, which have a fixed rate",
+    "No row for currency asked for 91299 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
    "domain": {},
