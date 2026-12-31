@@ -1,807 +1,471 @@
 {
  "rounds": [
   {
-   "rule": "a21761ef-a1a6-4b51-aebe-fa5f0ddb5fbb",
+   "rule": "1acd1a6f-968e-48d1-9c51-ebdaadac36f8",
    "job": "Works out how much of an invoice, or of one instalment, is still open",
-   "says": "If a payment on the first instalment is in another currency and there is no exchange rate, nothing of it shows as open.",
+   "says": "What is still open on an invoice is its total minus the payments, rounded to cents.",
    "lines": [
     [
-     75,
-     "v_Temp := a.Amount + a.DisCountAmt + a.WriteOffAmt;"
+     102,
+     "v_TotalOpenAmt := v_TotalOpenAmt - v_PaidAmt;"
     ],
     [
-     78,
-     "+ currencyConvert(v_Temp * v_MultiplierAP,"
+     107,
+     "IF (v_TotalOpenAmt BETWEEN -0.00999 AND 0.00999) THEN"
     ],
     [
-     88,
-     "v_TotalOpenAmt := (s.DueAmt*v_MultiplierCM) - v_Remaining;"
+     108,
+     "v_TotalOpenAmt := 0;"
+    ],
+    [
+     112,
+     "v_TotalOpenAmt := ROUND(COALESCE(v_TotalOpenAmt,0), 2);"
     ]
    ],
-   "why": "Then we tried a payment of 0. Nothing has to be converted, so no rate is needed, and the full 100 is still open.",
+   "why": "414.005 minus 414 leaves half a cent. The rule rounds it up to 0.01. The program throws away anything under one cent first, and says that nothing is open.",
    "unit": "invoiceOpen",
    "holds": false,
-   "beats": ".........................................................................................................................................................xx",
+   "beats": ".....................................................................................xx",
    "tests": [
     [
-     "allocated write-off is empty, payment schedule is 91401",
-     "0",
-     "0"
+     "the normal case",
+     "180.00",
+     "180.00"
     ],
     [
-     "payment schedule is 91401",
-     "0",
-     "0"
+     "allocation status is “CL”",
+     "180.00",
+     "180.00"
     ],
     [
-     "grand total is 0, payment schedule is 91401",
-     "0",
-     "0"
+     "payment schedule is -1",
+     "180.00",
+     "180.00"
     ],
     [
-     "grand total is 300.00005, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “ARC”",
+     "-420.00",
+     "-420.00"
     ],
     [
-     "rate from currency 91401 to 91400 is empty, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “APC”",
+     "-180.00",
+     "-180.00"
     ],
     [
-     "grand total is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “API”",
+     "420.00",
+     "420.00"
     ],
     [
-     "allocation status is “CL”, grand total is -1",
-     "0",
-     "0"
+     "grand total is 0",
+     "-120.00",
+     "-120.00"
     ],
     [
-     "due date of the second instalment is 2 February 2026, grand total is -1",
-     "0",
-     "0"
+     "allocation status is “CL”, grand total is 0",
+     "-120.00",
+     "-120.00"
     ],
     [
-     "grand total is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "grand total is 0, payment schedule is -1",
+     "-120.00",
+     "-120.00"
     ],
     [
-     "grand total is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “ARC”, grand total is 0",
+     "-120.00",
+     "-120.00"
     ],
     [
-     "first instalment is 120.000000, grand total is -1",
-     "0",
-     "0"
+     "document base type is “APC”, grand total is 0",
+     "120.00",
+     "120.00"
     ],
     [
-     "first instalment is 119.990000, grand total is -1",
-     "0",
-     "0"
+     "document base type is “API”, grand total is 0",
+     "120.00",
+     "120.00"
     ],
     [
-     "grand total is -1, allocated amount is 100.000000",
-     "0",
-     "0"
+     "allocation status is “CL”, document base type is “ARC”",
+     "-420.00",
+     "-420.00"
     ],
     [
-     "grand total is -1, allocated amount is 100.010000",
-     "0",
-     "0"
+     "document base type is “ARC”, payment schedule is -1",
+     "-420.00",
+     "-420.00"
     ],
     [
-     "allocated write-off is -20.000000, grand total is -1",
-     "0",
-     "0"
+     "allocated amount is 0",
+     "300.00",
+     "300.00"
     ],
     [
-     "allocated write-off is -19.990000, grand total is -1",
-     "0",
-     "0"
+     "allocation status is “CL”, allocated amount is 0",
+     "300.00",
+     "300.00"
     ],
     [
-     "grand total is 3000, payment schedule is 91401",
-     "0",
-     "0"
+     "allocated amount is 0, payment schedule is -1",
+     "300.00",
+     "300.00"
     ],
     [
-     "grand total is 300000, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “ARC”, allocated amount is 0",
+     "-300.00",
+     "-300.00"
     ],
     [
-     "first instalment is -1.000000, allocated amount is -1",
-     "0",
-     "0"
+     "document base type is “APC”, allocated amount is 0",
+     "-300.00",
+     "-300.00"
     ],
     [
-     "allocated amount is 4000, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “API”, allocated amount is 0",
+     "300.00",
+     "300.00"
     ],
     [
-     "allocated amount is 400000, payment schedule is 91401",
-     "0",
-     "0"
+     "allocated discount is 10",
+     "170.00",
+     "170.00"
     ],
     [
-     "payment schedule is 91401, allocated discount is -1",
-     "0",
-     "0"
+     "allocation status is “CL”, allocated discount is 10",
+     "170.00",
+     "170.00"
     ],
     [
-     "allocation status is “CL”, payment schedule is 91401",
-     "0",
-     "0"
+     "payment schedule is -1, allocated discount is 10",
+     "170.00",
+     "170.00"
     ],
     [
-     "due date of the second instalment is 2 February 2026, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “ARC”, allocated discount is 10",
+     "-430.00",
+     "-430.00"
     ],
     [
-     "payment schedule is 91401, allocated discount is -20.000000",
-     "0",
-     "0"
+     "document base type is “APC”, allocated discount is 10",
+     "-170.00",
+     "-170.00"
     ],
     [
-     "payment schedule is 91401, allocated discount is -19.990000",
-     "0",
-     "0"
+     "document base type is “API”, allocated discount is 10",
+     "430.00",
+     "430.00"
     ],
     [
-     "first instalment is 119.000000, payment schedule is 91401",
-     "0",
-     "0"
+     "allocated write-off is 4",
+     "176.00",
+     "176.00"
     ],
     [
-     "first instalment is 118.990000, payment schedule is 91401",
-     "0",
-     "0"
+     "allocation status is “CL”, allocated write-off is 4",
+     "176.00",
+     "176.00"
     ],
     [
-     "allocated amount is 101.000000, payment schedule is 91401",
-     "0",
-     "0"
+     "allocated write-off is 4, payment schedule is -1",
+     "176.00",
+     "176.00"
     ],
     [
-     "allocated amount is 101.010000, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “ARC”, allocated write-off is 4",
+     "-424.00",
+     "-424.00"
     ],
     [
-     "allocated write-off is -19.000000, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “APC”, allocated write-off is 4",
+     "-176.00",
+     "-176.00"
     ],
     [
-     "allocated write-off is -18.990000, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “API”, allocated write-off is 4",
+     "424.00",
+     "424.00"
     ],
     [
-     "payment schedule is 91401, allocated discount is 100",
-     "0",
-     "0"
+     "allocation currency is 91401, invoice currency is 91401",
+     "180.00",
+     "180.00"
     ],
     [
-     "payment schedule is 91401, allocated discount is 10000",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is 0",
+     "180.00",
+     "180.00"
     ],
     [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is 0, allocation status is “CL”",
+     "180.00",
+     "180.00"
     ],
     [
-     "allocation status is “CL”, allocated write-off is -1",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is 0, payment schedule is -1",
+     "180.00",
+     "180.00"
     ],
     [
-     "due date of the second instalment is 2 February 2026, allocated write-off is -1",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is 0, document base type is “ARC”",
+     "-420.00",
+     "-420.00"
     ],
     [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is 0, document base type is “APC”",
+     "-180.00",
+     "-180.00"
     ],
     [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is 0, document base type is “API”",
+     "420.00",
+     "420.00"
     ],
     [
-     "first instalment is 119.000000, allocated write-off is -1",
-     "0",
-     "0"
+     "allocation status is “CL”, payment schedule is -1",
+     "180.00",
+     "180.00"
     ],
     [
-     "first instalment is 118.990000, allocated write-off is -1",
-     "0",
-     "0"
+     "allocation status is “CL”, document base type is “APC”",
+     "-180.00",
+     "-180.00"
     ],
     [
-     "allocated write-off is -1, allocated amount is 101.000000",
-     "0",
-     "0"
+     "allocation status is “CL”, document base type is “API”",
+     "420.00",
+     "420.00"
     ],
     [
-     "allocated write-off is -1, allocated amount is 101.010000",
-     "0",
-     "0"
+     "first instalment is 120",
+     "180.00",
+     "180.00"
     ],
     [
-     "allocated write-off is -20.000000, payment schedule is 91401",
-     "0",
-     "0"
+     "first instalment is 120, allocation status is “CL”",
+     "180.00",
+     "180.00"
     ],
     [
-     "allocated write-off is -19.990000, payment schedule is 91401",
-     "0",
-     "0"
+     "first instalment is 120, payment schedule is -1",
+     "180.00",
+     "180.00"
     ],
     [
-     "allocated write-off is 40, payment schedule is 91401",
-     "0",
-     "0"
+     "first instalment is 120, document base type is “ARC”",
+     "-420.00",
+     "-420.00"
     ],
     [
-     "allocated write-off is 4000, payment schedule is 91401",
-     "0",
-     "0"
+     "first instalment is 120, document base type is “APC”",
+     "-180.00",
+     "-180.00"
     ],
     [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "first instalment is 120, document base type is “API”",
+     "420.00",
+     "420.00"
     ],
     [
-     "rate from currency 91401 to 91400 is -1, allocation status is “CL”",
-     "0",
-     "0"
+     "second instalment is 20",
+     "180.00",
+     "180.00"
     ],
     [
-     "rate from currency 91401 to 91400 is -1, due date of the second instalment is 2 February 2026",
-     "0",
-     "0"
+     "second instalment is 20, allocation status is “CL”",
+     "180.00",
+     "180.00"
     ],
     [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "second instalment is 20, payment schedule is -1",
+     "180.00",
+     "180.00"
     ],
     [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "second instalment is 20, document base type is “ARC”",
+     "-420.00",
+     "-420.00"
     ],
     [
-     "first instalment is 120.000000, rate from currency 91401 to 91400 is -1",
-     "0",
-     "0"
+     "second instalment is 20, document base type is “APC”",
+     "-180.00",
+     "-180.00"
     ],
     [
-     "first instalment is 119.990000, rate from currency 91401 to 91400 is -1",
-     "0",
-     "0"
+     "second instalment is 20, document base type is “API”",
+     "420.00",
+     "420.00"
     ],
     [
-     "rate from currency 91401 to 91400 is -1, allocated amount is 100.000000",
-     "0",
-     "0"
+     "first instalment valid flag is “N”",
+     "180.00",
+     "180.00"
     ],
     [
-     "rate from currency 91401 to 91400 is -1, allocated amount is 100.010000",
-     "0",
-     "0"
+     "allocation status is “CL”, first instalment valid flag is “N”",
+     "180.00",
+     "180.00"
     ],
     [
-     "rate from currency 91401 to 91400 is -1, allocated write-off is -20.000000",
-     "0",
-     "0"
+     "first instalment valid flag is “N”, payment schedule is -1",
+     "180.00",
+     "180.00"
     ],
     [
-     "rate from currency 91401 to 91400 is -1, allocated write-off is -19.990000",
-     "0",
-     "0"
+     "first instalment is 0.00001, second instalment is 200.123456",
+     "180.00",
+     "180.00"
     ],
     [
-     "rate from currency 91401 to 91400 is 0, payment schedule is 91401",
-     "0",
-     "0"
+     "grand total is -0.01999, allocated discount is 10000",
+     "-10120.02",
+     "-10120.02"
     ],
     [
-     "rate from currency 91401 to 91400 is 12.50, payment schedule is 91401",
-     "0",
-     "0"
+     "grand total is 300.123456, allocated amount is 1",
+     "299.12",
+     "299.12"
     ],
     [
-     "rate from currency 91401 to 91400 is 12.50, allocated write-off is -20.000000",
-     "0",
-     "0"
+     "second instalment is -0.00001, allocated discount is 1.01",
+     "178.99",
+     "178.99"
     ],
     [
-     "rate from currency 91401 to 91400 is 1250.00, payment schedule is 91401",
-     "0",
-     "0"
+     "allocated write-off is -0.99, allocated discount is 0.01999",
+     "180.97",
+     "180.97"
     ],
     [
-     "allocation status is “CL”, payment schedule is 91401",
-     "0",
-     "0"
+     "second instalment is 180, allocated write-off is 3.01",
+     "176.99",
+     "176.99"
     ],
     [
-     "first instalment is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "allocated write-off is -1.01, allocated discount is 0.123456",
+     "180.89",
+     "180.89"
     ],
     [
-     "first instalment is -1, allocation status is “CL”",
-     "0",
-     "0"
+     "allocated write-off is 0.00001, payment schedule is -2",
+     "180.00",
+     "180.00"
     ],
     [
-     "first instalment is -1, due date of the second instalment is 2 February 2026",
-     "0",
-     "0"
+     "first instalment is 0.99, second instalment is 0",
+     "180.00",
+     "180.00"
     ],
     [
-     "first instalment is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "first instalment is 100.123456, allocated amount is 2.99",
+     "297.01",
+     "297.01"
     ],
     [
-     "first instalment is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "allocated write-off is 1, allocated amount is 0.01",
+     "298.99",
+     "298.99"
     ],
     [
-     "first instalment is 120.000000, payment schedule is 91401",
-     "0",
-     "0"
+     "allocated write-off is -0.00001, grand total is 120",
+     "0.00",
+     "0.00"
     ],
     [
-     "first instalment is 119.990000, payment schedule is 91401",
-     "0",
-     "0"
+     "first instalment is -1, allocated amount is -1.01",
+     "301.01",
+     "301.01"
     ],
     [
-     "first instalment is -1, allocated amount is -0.990000",
-     "0",
-     "0"
+     "second instalment is 1.99, allocated write-off is -0.00999",
+     "180.01",
+     "180.01"
     ],
     [
-     "first instalment is -1, allocated write-off is -121.000000",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is 1250.00, grand total is 0.00001",
+     "-120.00",
+     "-120.00"
     ],
     [
-     "first instalment is -1, allocated write-off is -120.990000",
-     "0",
-     "0"
+     "allocated write-off is -0.01, allocated discount is 3.01",
+     "177.00",
+     "177.00"
     ],
     [
-     "first instalment is 0, payment schedule is 91401",
-     "0",
-     "0"
+     "allocated write-off is 3.01, grand total is -0.01999",
+     "-123.03",
+     "-123.03"
     ],
     [
-     "second instalment is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "allocated write-off is -0.01999, allocated discount is 0.005",
+     "180.01",
+     "180.01"
     ],
     [
-     "second instalment is -1, allocation status is “CL”",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is 3, allocated amount is 2.01",
+     "297.99",
+     "297.99"
     ],
     [
-     "second instalment is -1, due date of the second instalment is 2 February 2026",
-     "0",
-     "0"
+     "second instalment is -0.99, allocated write-off is 3.01",
+     "176.99",
+     "176.99"
     ],
     [
-     "first instalment is 120.000000, second instalment is -1",
-     "0",
-     "0"
+     "allocated write-off is 0.00999, allocated discount is 0.00999",
+     "179.98",
+     "179.98"
     ],
     [
-     "first instalment is 119.990000, second instalment is -1",
-     "0",
-     "0"
+     "first instalment is -0.00001, grand total is 0",
+     "-120.00",
+     "-120.00"
     ],
     [
-     "grand total is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is empty",
+     "180.00",
+     "180.00"
     ],
     [
-     "grand total is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "payment schedule is empty",
+     "180.00",
+     "180.00"
     ],
     [
-     "grand total is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “ARC”, grand total is 0",
+     "-130.01",
+     "-130.01"
     ],
     [
-     "grand total is -1, payment schedule is 91401",
-     "0",
-     "0"
+     "document base type is “APC”, grand total is 0",
+     "130.01",
+     "130.01"
     ],
     [
-     "second instalment is 120.000000, grand total is -1",
-     "0",
-     "0"
+     "document base type is “ARC”, allocated write-off is -0.001",
+     "-130.00",
+     "-130.00"
     ],
     [
-     "second instalment is 119.990000, grand total is -1",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is 2, document base type is “ARC”",
+     "-414.00",
+     "-414.00"
     ],
     [
-     "second instalment is 120.010000, grand total is -1",
-     "0",
-     "0"
+     "rate from currency 91401 to 91400 is 2, document base type is “ARC”",
+     "0.01",
+     "0.00"
     ],
     [
-     "grand total is -1, allocated amount is 200.000000",
-     "0",
-     "0"
-    ],
-    [
-     "grand total is -1, allocated amount is 199.990000",
-     "0",
-     "0"
-    ],
-    [
-     "grand total is -1, allocated amount is 200.010000",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is 80.000000, grand total is -1",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is 79.990000, grand total is -1",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is 80.010000, grand total is -1",
-     "0",
-     "0"
-    ],
-    [
-     "grand total is 0, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "grand total is 300000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is -1",
-     "0",
-     "0"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is 80.000000",
-     "0",
-     "0"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is 79.990000",
-     "0",
-     "0"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is 80.010000",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is 119.000000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is 118.990000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is 119.010000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated amount is 201.000000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated amount is 200.990000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated amount is 201.010000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is 81.000000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is 80.990000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is 81.010000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is 119.000000, allocated write-off is -1",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is 118.990000, allocated write-off is -1",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is 119.010000, allocated write-off is -1",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is -1, allocated amount is 201.000000",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is -1, allocated amount is 200.990000",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is -1, allocated amount is 201.010000",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is 80.000000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is 79.990000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is 80.010000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated amount is 200.010000, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "allocated write-off is 40, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is 4120.000000, allocated write-off is 4000",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is 120.000000, rate from currency 91401 to 91400 is -1",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is 119.990000, rate from currency 91401 to 91400 is -1",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is 120.010000, rate from currency 91401 to 91400 is -1",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated amount is 200.000000",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated amount is 199.990000",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated amount is 200.010000",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated write-off is 80.000000",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated write-off is 79.990000",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated write-off is 80.010000",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91401 to 91400 is 1250.00, allocated amount is 200.000000",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, due date of the second instalment is 31 January 2026",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, second instalment is 120.000000",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, second instalment is 119.990000",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, second instalment is 120.010000",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, allocated amount is 200.000000",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, allocated amount is 199.990000",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, allocated amount is 200.010000",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, allocated write-off is 80.000000",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, allocated write-off is 79.990000",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is -1, allocated write-off is 80.010000",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is -1, due date of the second instalment is 31 January 2026",
-     "0",
-     "0"
-    ],
-    [
-     "second instalment is -1, payment schedule is 91401",
-     "0",
-     "0"
-    ],
-    [
-     "first instalment is 3, second instalment is 200.00005",
-     "0",
-     "-3.00"
-    ],
-    [
-     "allocated amount is 0, payment schedule is 91401",
-     "0",
-     "100.00"
+     "document base type is “ARC”, allocated write-off is 4",
+     "0.01",
+     "0.00"
     ]
    ]
   },
   {
-   "rule": "510b04c5-6e3d-4126-9abb-20fe2d666037",
+   "rule": "13a24858-3cc2-4bf5-b40d-36878c518740",
    "job": "Works out how much of a payment is still free to use",
    "says": "If a payment is booked to a charge, such as a bank fee, nothing of it is left to use.",
    "lines": [
@@ -825,6 +489,76 @@
    "tests": [
     [
      "charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 2",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 3",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is 200.123456, charge is 3",
+     "0",
+     "0"
+    ],
+    [
+     "allocated amount is -0.00001, charge is 2",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 3, payment amount is -0.00999",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, receipt flag is “N”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is empty, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment amount is 200.005",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocated amount is -1.01",
+     "0",
+     "0"
+    ],
+    [
+     "receipt flag is “N”, charge is 1",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 1, allocation status is “VO”",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0.3333, allocation status is “DR”",
+     "0",
+     "0"
+    ],
+    [
+     "charge is 1, payment currency is 91501",
+     "0",
+     "0"
+    ],
+    [
+     "rate from currency 91501 to 91500 is 0, allocation status is “CL”",
      "0",
      "0"
     ],
@@ -854,11 +588,6 @@
      "0"
     ],
     [
-     "charge is 1, payment currency is 91501",
-     "0",
-     "0"
-    ],
-    [
      "rate from currency 91501 to 91500 is 0, charge is 1",
      "0",
      "0"
@@ -884,11 +613,6 @@
      "0"
     ],
     [
-     "charge is 1, payment amount is 200.005",
-     "0",
-     "0"
-    ],
-    [
      "allocated amount is 499.995, charge is 1",
      "0",
      "0"
@@ -909,27 +633,12 @@
      "0"
     ],
     [
-     "charge is 2",
-     "0",
-     "0"
-    ],
-    [
      "allocated amount is 500, charge is 1",
      "0",
      "0"
     ],
     [
      "allocation status is “AP”, charge is 1",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91501 to 91500 is empty, charge is 1",
-     "0",
-     "0"
-    ],
-    [
-     "charge is 3",
      "0",
      "0"
     ],
@@ -970,21 +679,6 @@
     ],
     [
      "charge is 1, payment amount is 5000",
-     "0",
-     "0"
-    ],
-    [
-     "allocated amount is 200.123456, charge is 3",
-     "0",
-     "0"
-    ],
-    [
-     "allocated amount is -0.00001, charge is 2",
-     "0",
-     "0"
-    ],
-    [
-     "charge is 3, payment amount is -0.00999",
      "0",
      "0"
     ],
@@ -1165,11 +859,6 @@
     ],
     [
      "rate from currency 91501 to 91500 is 1.25005, allocation status is “??”",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91501 to 91500 is 1, receipt flag is “N”",
      "0",
      "0"
     ],
@@ -1374,11 +1063,6 @@
      "0"
     ],
     [
-     "rate from currency 91501 to 91500 is 0, allocated amount is -1.01",
-     "0",
-     "0"
-    ],
-    [
      "rate from currency 91501 to 91500 is 0.00999, allocation status is “DR”",
      "0",
      "0"
@@ -1519,11 +1203,6 @@
      "0"
     ],
     [
-     "receipt flag is “N”, charge is 1",
-     "0",
-     "0"
-    ],
-    [
      "rate from currency 91501 to 91500 is -1.00999, allocation status is “??”",
      "0",
      "0"
@@ -1549,11 +1228,6 @@
      "0"
     ],
     [
-     "rate from currency 91501 to 91500 is 0, allocation status is “CL”",
-     "0",
-     "0"
-    ],
-    [
      "allocation status is “CL”, allocation currency is 91501",
      "0",
      "0"
@@ -1575,11 +1249,6 @@
     ],
     [
      "rate from currency 91501 to 91500 is 0.3333, allocation status is “DR”",
-     "0",
-     "0"
-    ],
-    [
-     "rate from currency 91501 to 91500 is 1, allocation status is “VO”",
      "0",
      "0"
     ],
@@ -1699,11 +1368,6 @@
      "0"
     ],
     [
-     "rate from currency 91501 to 91500 is 0.3333, allocation status is “DR”",
-     "0",
-     "0"
-    ],
-    [
      "rate from currency 91501 to 91500 is 1, allocation status is “CL”",
      "0",
      "0"
@@ -1741,821 +1405,36 @@
    ]
   },
   {
-   "rule": "044c18a7-946e-4046-b69e-612ba64beb20",
-   "job": "Works out how much of an invoice, or of one instalment, is still open",
-   "says": "What is left of the first instalment is its amount minus the payments, rounded to cents and never below 0.",
+   "rule": "34c0f70d-5b2a-458c-a8b7-566d1eedb31f",
+   "job": "Finds the exchange rate between two currencies",
+   "says": "The first currency has joined the euro and the second has not. The program then looks for a euro rate, and without one it gives no rate.",
    "lines": [
     [
-     88,
-     "v_TotalOpenAmt := (s.DueAmt*v_MultiplierCM) - v_Remaining;"
-    ],
-    [
      107,
-     "IF (v_TotalOpenAmt BETWEEN -0.00999 AND 0.00999) THEN"
+     "IF (cf_IsEMUMember = 'Y' AND cf_IsEMUMember ='Y'"
     ],
     [
-     112,
-     "v_TotalOpenAmt := ROUND(COALESCE(v_TotalOpenAmt,0), 2);"
+     108,
+     "AND v_ConvDate >= cf_EMUEntryDate AND v_ConvDate >= ct_EMUEntryDate) THEN"
+    ],
+    [
+     109,
+     "RETURN ct_EMURate / cf_EMURate;"
     ]
    ],
-   "why": "120 minus 119.995 leaves half a cent. The rule rounds it up to 0.01. The program throws away anything under one cent first, and says that the instalment is paid.",
-   "unit": "invoiceOpen",
+   "why": "It gave a rate of 2.5. Look at the first line: it asks twice if the first currency has joined, and never asks about the second. The AI told us what the code seems to mean, not what it does.",
+   "unit": "currencyRate",
    "holds": false,
-   "beats": "............................................................................................................................................................xx",
+   "beats": "x",
    "tests": [
     [
-     "payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "grand total is 0, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is 0, payment schedule is 91401",
-     "100.00",
-     "100.00"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is 10",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 4, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "grand total is 300.00005, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is empty, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is 0.123456",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 1500, payment schedule is 91401",
-     "1379.88",
-     "1379.88"
-    ],
-    [
-     "allocated amount is 4000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 40, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is 0.005",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is 0.00005",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 100.123456, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 100.123456, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 100.123456, allocated amount is 4000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 100.123456, allocated write-off is 40",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 100.005, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 100.00005, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is 120.123456, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is 120.123456, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 1500, allocated amount is 120.123456",
-     "1379.88",
-     "1379.88"
-    ],
-    [
-     "allocated write-off is 40, allocated amount is 120.123456",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is 120.005, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is 120.00005, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 0.123456, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 0.123456, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 1500, allocated write-off is 0.123456",
-     "1379.88",
-     "1379.88"
-    ],
-    [
-     "allocated write-off is 0.123456, allocated amount is 4000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 0.005, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 0.00005, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "grand total is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocation status is “CL”, grand total is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "due date of the second instalment is 2 February 2026, grand total is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "grand total is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "grand total is -1, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "grand total is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 120.000000, grand total is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 119.990000, grand total is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 120.010000, grand total is -1",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "grand total is -1, allocated amount is 100.000000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "grand total is -1, allocated amount is 99.990000",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "grand total is -1, allocated amount is 100.010000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is -20.000000, grand total is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is -20.010000, grand total is -1",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated write-off is -19.990000, grand total is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "grand total is 0, allocated amount is 100.000000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "grand total is 3000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "grand total is 300000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is -1, payment schedule is 91401",
-     "101.00",
-     "101.00"
-    ],
-    [
-     "allocation status is “CL”, allocated amount is -1",
-     "101.00",
-     "101.00"
-    ],
-    [
-     "due date of the second instalment is 2 February 2026, allocated amount is -1",
-     "101.00",
-     "101.00"
-    ],
-    [
-     "allocated amount is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is -1, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated amount is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is -1.000000, allocated amount is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is -1.010000, allocated amount is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is -0.990000, allocated amount is -1",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated amount is 100.000000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is 99.990000, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated amount is 100.010000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 101.000000, allocated amount is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 100.990000, allocated amount is -1",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated write-off is 101.010000, allocated amount is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is 0, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated amount is 4000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is 400000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocation status is “CL”, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "due date of the second instalment is 2 February 2026, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is -20.000000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is -20.010000",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is -19.990000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 119.000000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 118.990000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 119.010000, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated amount is 101.000000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is 100.990000, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated amount is 101.010000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is -19.000000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is -19.010000, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated write-off is -18.990000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "due date of the second instalment is 2 February 2026, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is 100",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated amount is -0.010000, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "payment schedule is 91401, allocated discount is 10000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is -10020.010000, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocation status is “CL”, allocated write-off is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "due date of the second instalment is 2 February 2026, allocated write-off is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated write-off is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 119.000000, allocated write-off is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 118.990000, allocated write-off is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 119.010000, allocated write-off is -1",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated write-off is -1, allocated amount is 101.000000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is -1, allocated amount is 100.990000",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated write-off is -1, allocated amount is 101.010000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is -20.000000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is -20.010000, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "allocated write-off is -19.990000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 40, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 40, allocated amount is 60.010000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocated write-off is 4000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocation status is “CL”",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, due date of the second instalment is 2 February 2026",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 120.000000, rate from currency 91401 to 91400 is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 119.990000, rate from currency 91401 to 91400 is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 120.010000, rate from currency 91401 to 91400 is -1",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated amount is 100.000000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated amount is 99.990000",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated amount is 100.010000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated write-off is -20.000000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated write-off is -20.010000",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "rate from currency 91401 to 91400 is -1, allocated write-off is -19.990000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is 0, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 119.990000, rate from currency 91401 to 91400 is 0",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is 12.50, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is 12.50, allocated write-off is -20.000000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is 1250.00, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "rate from currency 91401 to 91400 is 1250.00, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "allocation status is “CL”, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is -1, allocation status is “CL”",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is -1, due date of the second instalment is 2 February 2026",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is -1, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "first instalment is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 120.000000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 119.990000, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 120.010000, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "first instalment is -1, allocated amount is -1.010000",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "first instalment is -1, allocated amount is -0.990000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is -1, allocated write-off is -121.000000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is -1, allocated write-off is -121.010000",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "first instalment is -1, allocated write-off is -120.990000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 0, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 1500, payment schedule is 91401",
-     "1380.00",
-     "1380.00"
-    ],
-    [
-     "first instalment is 1500, allocated amount is 1499.990000",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "first instalment is 150000, payment schedule is 91401",
-     "149880.00",
-     "149880.00"
-    ],
-    [
-     "second instalment is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "second instalment is -1, allocation status is “CL”",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "second instalment is -1, due date of the second instalment is 2 February 2026",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "second instalment is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "second instalment is -1, payment schedule is 91401",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "second instalment is -1, payment schedule is 91401",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 120.000000, second instalment is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 119.990000, second instalment is -1",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "first instalment is 120.010000, second instalment is -1",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "second instalment is -1, allocated amount is 100.000000",
-     "0.00",
-     "0.00"
-    ],
-    [
-     "second instalment is -1, allocated amount is 99.990000",
-     "0.01",
-     "0.01"
-    ],
-    [
-     "first instalment is 120, second instalment is 20",
-     "0.01",
-     "0.00"
-    ],
-    [
-     "first instalment is 120, allocated write-off is 119.995",
-     "0.01",
-     "0.00"
+     "source currency euro-area flag is “Y”",
+     "nothing",
+     "2.5"
     ]
    ]
   }
  ],
- "tested": 158,
- "wrong": 12
+ "tested": 167,
+ "wrong": 16
 }

@@ -24,9 +24,9 @@
       </div>
     </div>
     <div class="strip">
-      <div class="paper"><div class="idle" aria-hidden="true">{{ trace("." * 34, "") }}</div>{{ trace(bet.beats, bet.beats|length ~ " recorded tests" ~ (", all agree" if bet.holds else ". The last one does not agree")) }}
+      <div class="paper"><div class="idle" aria-hidden="true">{{ trace("." * 34, "") }}</div>{{ trace(bet.beats, bet.beats|length ~ " recorded test" ~ ("" if bet.beats|length == 1 else "s") ~ (", all agree" if bet.holds else ". The last one does not agree")) }}
         <b class="stamp {{ "holds" if bet.holds else "busted" }}">{{ "Holds up" if bet.holds else "Not true" }}</b></div>
-      <div class="ticker"><b class="count">{{ bet.beats|length }} real tests are ready</b><span class="what">They start when you bet</span>
+      <div class="ticker"><b class="count">{{ bet.beats|length }} real test{{ " is" if bet.beats|length == 1 else "s are" }} ready</b><span class="what">They start when you bet</span>
         <span class="pairs"><span>AI's rule <b class="rule-said">?</b></span><span>Old program <b class="program-did">?</b></span></span></div>
     </div>
   </article>
