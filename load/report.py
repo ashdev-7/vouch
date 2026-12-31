@@ -3,6 +3,7 @@
 import csv
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 
@@ -13,7 +14,7 @@ def summary(rows: list[dict]) -> dict:
     return {
         "pages": len(rows),
         "failed": len(failed),
-        "failed_with": sorted({row["responseCode"][:60] for row in failed}),
+        "failed_with": dict(Counter(row["responseCode"][:60] for row in failed).most_common()),
         "median_ms": times[len(times) // 2],
         "p95_ms": times[min(len(times) - 1, int(len(times) * 0.95))],
         "slowest_ms": times[-1],

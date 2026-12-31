@@ -11,7 +11,7 @@ export DEMO_ENGINEER_PASSWORD DEMO_APPROVER_PASSWORD
 python scripts/migrate.py
 python scripts/record_run.py load
 python -m load.seed
-python -m uvicorn app.main:create_app --factory --port 8000 --no-access-log > "$name.log" 2>&1 &
+python -m uvicorn app.main:create_app --factory --port 8000 --no-access-log --timeout-keep-alive 75 > "$name.log" 2>&1 &
 site=$!
 trap 'kill $site' EXIT
 for _ in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8000/healthz && break; sleep 1; done

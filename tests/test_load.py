@@ -1,12 +1,16 @@
 """What keeps the site quick when many people use it. The load test itself is in load/."""
 
+import asyncio
 import csv
 import re
+import time
 from pathlib import Path
 
 import pytest
 
 from app import main
+from core.claims import PERCENT, PERIOD
+from core.impact import CALLED
 from load import seed
 from load.report import report
 from tests.test_app import finished, site  # noqa: F401 (pytest fixtures)
@@ -65,7 +69,7 @@ def test_the_load_report_counts_failures_and_slow_pages():
 
     rows = [line(n) for n in range(1, 100)] + [line(100, "Guide", "false", "503")]
     found = report(rows, people=100, processes=1)
-    assert (found["pages"], found["failed"], found["failed_with"]) == (100, 1, ["503"])
+    assert (found["pages"], found["failed"], found["failed_with"]) == (100, 1, {"503": 1})
     assert (found["median_ms"], found["p95_ms"], found["slowest_ms"]) == (51, 96, 100)
     assert found["pages_per_second"] == 1.0 and found["by_page"]["Guide"]["failed"] == 1
 
@@ -94,3 +98,43 @@ def test_the_people_are_never_made_in_another_database(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgresql://vouch@127.0.0.1:1/vouch")
     with pytest.raises(SystemExit, match="Only for a database called load"):
         seed.main(1)
+
+
+def test_people_who_read_for_a_while_keep_their_connection():
+    """31 December: 9 of 13,450 pages were lost, because the server hung up just when somebody clicked."""
+    for script in ("scripts/start.sh", "load/run.sh"):
+        assert "--timeout-keep-alive 75" in Path(script).read_text(encoding="utf-8"), script
+
+
+@pytest.mark.parametrize("text", ["a" * 200_000, "1" * 200_000, "1" + " " * 200_000, "1." * 100_000])
+def test_no_text_can_keep_a_pattern_busy(text):
+    """The old pattern for calls needed 3 seconds for 20,000 letters, and four times as long for twice as many."""
+    begin = time.perf_counter()
+    for pattern in (CALLED, PERIOD, PERCENT):
+        pattern.findall(text)
+    assert time.perf_counter() - begin < 2
+
+
+def test_the_patterns_still_read_what_they_should():
+    assert CALLED.findall("SELECT invoiceOpen (x), a.round(y) + total") == ["invoiceOpen", "round"]
+    assert PERCENT.findall("2.5% or 10 per cent, not 3 days") == ["2.5", "10"]
+    assert PERIOD.findall("30 days or 2-week, not 1.5 months") == [("30", "days"), ("2", "week")]
+
+
+def test_the_worker_and_the_database_stop_even_after_a_failure(pages, monkeypatch):  # noqa: F811
+    stopped = []
+    lifespan = pages.app.router.lifespan_context
+    with pytest.raises(RuntimeError, match="crash"):
+        with_failure(pages.app, lifespan, monkeypatch, stopped)
+    assert stopped == ["worker", "database"]
+
+
+def with_failure(app, lifespan, monkeypatch, stopped: list) -> None:
+    async def run():
+        async with lifespan(app):
+            monkeypatch.setattr(app.state.worker, "stop", lambda: stopped.append("worker"))
+            close = app.state.db.close
+            monkeypatch.setattr(app.state.db, "close", lambda: (stopped.append("database"), close()))
+            raise RuntimeError("crash")
+
+    asyncio.run(run())
