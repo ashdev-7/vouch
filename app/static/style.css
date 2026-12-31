@@ -188,10 +188,10 @@ ul.gaps form { display: flex; gap: 1.25rem; margin-bottom: .6rem; }
 .score > b { flex: none; font-size: 2.5rem; line-height: 1.05; font-weight: 680; letter-spacing: -.04em; color: var(--green-ink); }
 .gapbox { background: #fffbf0; border-color: #f3dfae; }
 .wording { white-space: pre-line; }
-.code { margin: 0 0 .9rem; background: var(--ground); border: 1px solid var(--line); border-radius: 10px; padding: .75rem 0; overflow-x: auto; }
-.line { display: inline-block; min-width: 100%; padding: 0 1rem; }
+.code { margin: 0 0 .9rem; background: var(--ground); border: 1px solid var(--line); border-radius: 10px; padding: .75rem 0; white-space: pre-wrap; }
+.line { display: inline-block; box-sizing: border-box; width: 100%; padding: 0 1rem 0 3.75rem; }
 .line.cited { background: #e2ead6; }
-.n { display: inline-block; width: 2.75rem; color: var(--quiet); user-select: none; }
+.n { display: inline-block; width: 2.75rem; margin-left: -2.75rem; color: var(--quiet); user-select: none; }
 .skip-lines { padding: 0 1rem; color: var(--quiet); }
 summary { cursor: pointer; color: var(--ink); font-weight: 550; }
 details[open] > summary { margin-bottom: .8rem; }

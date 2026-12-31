@@ -8,6 +8,7 @@ from core.harness import model, units
 from core.sources import CACHE, CREATE, blank_comments, load, oracle_files
 
 DYNAMIC = re.compile(r"\bexecute\s+immediate\b|\bdbms_sql\b", re.IGNORECASE)
+CALLED = re.compile(r"\b(\w++)\s*+\(")  # "++" never tries fewer letters. Without it, long text takes minutes
 
 
 @dataclass
@@ -46,7 +47,7 @@ def parts() -> dict[str, Part]:
     for key, text in code.items():
         words = {word.upper() for word in re.findall(r"\w+", text)}
         # A column can have the name of a function, so a function counts only if it is called
-        calls = {word.upper() for word in re.findall(r"(\w+)\s*\(", text)}
+        calls = {word.upper() for word in CALLED.findall(text)}
         found[key].uses = ((calls & called) | (words & (set(found) - called))) - {key}
         for table in words & set(named):
             found.setdefault(table, Part(named[table], "table"))

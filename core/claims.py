@@ -19,9 +19,9 @@ PLUGIN = "Claude Code's code-modernization plugin"
 MAX_BYTES, MAX_PER_UNIT = 1_000_000, 40
 SOURCE = re.compile(r"(.+?):(\d+)(?:-(\d+))?")
 NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
-PERIOD = re.compile(r"(?i)(?<![\w.])(\d+)[ -](days?|weeks?|months?|years?)\b")
+PERIOD = re.compile(r"(?i)(?<![\w.])(\d++)[ -](days?|weeks?|months?|years?)\b")
 RECORD = re.compile(r"\b\w*(?:_id|currency)\s*==\s*\d+")  # which row of our tests is meant. The wording cannot know
-PERCENT = re.compile(r"(?i)(?<![\w.])(\d+(?:\.\d+)?)\s*(?:%|per\s?cent)")
+PERCENT = re.compile(r"(?i)(?<![\w.])(\d++(?:\.\d++)?+)\s*+(?:%|per\s?cent)")
 NEGATIVE = re.compile(r"!=|\bnot\b|\bnull\b|(?<![\w.])0(?![\w.])|'N'|'false'")  # how a check can say "no"
 FREE = {"0", "1", "2", "100"}  # needed to write "nothing", "one day later", "two decimals" and "percent"
 

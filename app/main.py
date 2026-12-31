@@ -55,9 +55,11 @@ def create_app(settings=None, sandboxes=None, ai_api=None, github=None, work: bo
         app.state.worker = Worker(db, AiClient(db, settings, ai_api), sandboxes, app.state.unit_ids)
         if work and settings.worker:
             app.state.worker.start()
-        yield
-        app.state.worker.stop()
-        db.close()
+        try:
+            yield
+        finally:
+            app.state.worker.stop()
+            db.close()
 
     app = FastAPI(title="Vouch", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings, app.state.db, app.state.sandboxes = settings, db, sandboxes

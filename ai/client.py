@@ -88,7 +88,7 @@ class AiClient:
             except AiError as error:
                 if number == self.tries or error.wait is None:
                     raise
-                self.sleep(max(error.wait, 2 ** (number - 1) + secrets.SystemRandom().random()))
+                self.sleep(max(error.wait, 2 ** (number - 1) + secrets.randbelow(1000) / 1000))
         raise AssertionError("unreachable")
 
     def _once(self, purpose, model, prompt, messages, schema, run_id, rule_id, effort) -> BaseModel:

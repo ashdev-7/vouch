@@ -50,7 +50,7 @@ def http_get(url: str, tries: int = 4) -> bytes:
         except (urllib.error.URLError, TimeoutError):
             if attempt == tries:
                 raise
-        time.sleep(2**attempt + secrets.SystemRandom().random())
+        time.sleep(2**attempt + secrets.randbelow(1000) / 1000)
     raise AssertionError("unreachable")
 
 

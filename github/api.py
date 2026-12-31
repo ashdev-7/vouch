@@ -39,7 +39,7 @@ class GitHub:
         if not self.token or not re.fullmatch(r"[\w.-]+/[\w.-]+", self.repo):
             raise GitHubError("Publishing is not set up. GITHUB_TOKEN or GITHUB_RULEBOOK_REPO is missing")
         for attempt in range(TRIES):
-            wait = 2**attempt + secrets.SystemRandom().random()
+            wait = 2**attempt + secrets.randbelow(1000) / 1000
             try:
                 reply = self.http.request(method, f"/repos/{self.repo}{path}", json=body, params=params)
             except httpx.TransportError:
