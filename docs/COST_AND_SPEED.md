@@ -24,7 +24,8 @@ The average correction costs far more than the usual one. 9 of 12 needed one que
 | One function, 3 broken rules | $0.044 + 3 × $0.066 = **about $0.24** |
 | The most one run can cost | **$0.50**, then it stops and says so |
 
-**Real runs were dearer than this.** The run of 31 December took 43 minutes and 167 calls for 14 functions, worth $5.98 at API prices, or
+**Real runs were dearer than this.** The last run, on 31 December, took 23 minutes and 111 calls for 14 functions, worth $4.01 at API prices, or
+$0.29 for each function ([result](../evals/results/ai-run-4.json)). The one before took 43 minutes and 167 calls for 14 functions, worth $5.98 at API prices, or
 $0.43 for each function ([result](../evals/results/ai-run-3.json)). $5.03 of that went to the agent, and part of it was wasted by a mistake that
 is now fixed. The run before took 21 minutes and $3.72 ([result](../evals/results/ai-run-2.json)). The first took 24 minutes and $3.97 ([result](../evals/results/ai-run-1.json)), and
 `invoiceOpen` alone took 15 of the 24 minutes. So the default limit of $0.50 is enough for one or two

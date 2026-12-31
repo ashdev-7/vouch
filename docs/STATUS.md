@@ -87,26 +87,28 @@ That was tried with a fake GitHub (`tests/test_app.py`).
 - **The same facts, stored in another way** ([code](../core/retell.py)): several allocations, older rates, fixed euro rates. It showed that the old
   program rounds each allocation, so two allocations can leave one cent more than one.
 - **Rules can say that something changes nothing**, and Sonnet writes the rules.
-- **A third full run** ([numbers](../evals/AI_RUN.md)). It is saved for the live site. Two mistakes of Vouch were found on the way and fixed: right
+- **A fourth full run** ([numbers](../evals/AI_RUN.md)), saved for the live site: 16 of 167 rules were wrong, and the AI corrected all 16. Two met a
+  real mistake in the old program.
+- **The third full run.** Two mistakes of Vouch were found on the way and fixed: right
   rules were called wrong where PostgreSQL differs from Oracle, and good corrections were refused.
 - **Solid rules can be read and signed on one page.** Doubtful ones are still decided one by one.
 - **SonarQube** found 0 bugs, 0% repeated code and 88.6% test coverage, but 15 security findings and a security rating of D
   ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254)). After the fixes 2 were left, with a rating of C
   ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52946358041)): the random wait before a retry. That is changed too, and the next run has to show the rating.
-- **JMeter had never opened a page in CI**, although the job was green. Three mistakes in the script, fixed. The first real result
-  ([run](https://github.com/ashdev-7/vouch/actions/runs/52946358074)), on a GitHub computer and not on the live site:
+- **JMeter had never opened a page in CI**, although the job was green. Three mistakes in the script, fixed. The result of 31 December
+  ([run](https://github.com/ashdev-7/vouch/actions/runs/52955232836)), on a GitHub computer and not on the live site:
 
 | People at once | Processes | Pages that failed | 95% of pages within |
 |---|---|---|---|
-| 100 | 1 | 0 of 1,353 | 27 ms |
-| 1,000 | 1 | 970 of 12,345 | 1,261 ms |
-| 1,000 | 3 | 9 of 13,450 | 19 ms |
-| 3,000 | 3 | 8,443 of 35,848 | 1,617 ms |
+| 100 | 1 | 0 of 1,367 | 17 ms |
+| 1,000 | 1 | 234 of 12,764 | 1,149 ms |
+| 1,000 | 3 | **0 of 13,479** | 97 ms |
+| 3,000 | 3 | 10,224 of 36,031 | 1,793 ms |
 
-  With too few processes, people get our own answer "very busy, try again" or lose the connection. The 9 are lost connections: the server hung up after 5 quiet
-  seconds, just when somebody clicked. It now waits 75. The live site runs one process, so it is not made for 1,000 people.
+  Every failure is our own answer "very busy, try again". The [run before](https://github.com/ashdev-7/vouch/actions/runs/52946358074) also lost connections, 9 with 1,000 people and
+  3 processes: the server hung up after 5 quiet seconds, just when somebody clicked. It now waits 75. The live site runs one process, so it is not made for 1,000 people.
 
-Still open: the saved run has to be tested again, because `core/impact.py` and `core/claims.py` changed after it, another full run with the correction fix, tests with several allocations, the load test with the longer wait, and the limits for AI spending on
+Still open: approvals of the saved run by the developer, a real pull request, and the limits for AI spending on
 the live site. They are $0.50 for a run, and one function costs about $0.43.
 
 ## Scored on Oracle, 31 December

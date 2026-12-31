@@ -39,7 +39,7 @@ Teams that replace old systems say the check is needed, and it is mostly done by
   migration defects, compliance issues, operational disruption, or costly rework" ([customer story](https://xebia.com/customer-stories/global-bank-reduces-analysis-effort-by-70-using-ai-enabled-legacy-modernization/)).
   A Xebia article of 23 December 2026 asks teams to "validate those specifications against production behavior" ([article](https://xebia.com/articles/is-your-core-systems-ready-for-ai-agents-five-questions-to-ask-before-you-mod/)).
 - **AWS** says an expert "must review, validate, and adapt" AI-written specifications before any code is generated from them ([guide](https://aws.amazon.com/blogs/migration-and-modernization/reimagining-mainframe-applications-with-aws-transform-and-claude-code/)).
-- **In our own check,** the old program contradicted 12 of the 158 AI-written rules that could be tested. Another 17 could not be tested
+- **In our own check,** the old program contradicted 16 of the 167 AI-written rules that could be tested. Another 11 could not be tested
   ([run](evals/AI_RUN.md)).
 
 We read these sources after building had begun. No team has used Vouch on its own system yet, so its value there is not proven.
