@@ -8,6 +8,7 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
 from core import harness as catalog
+from core.rows import base_rows, needed_tables, object_sql
 from core.sources import CACHE, clean
 
 MARKER = "vouch_sandbox_marker"  # says that Vouch made this database and may wipe it
@@ -63,7 +64,7 @@ def _file(name: str) -> str:
 
 def _tables(db: psycopg.Connection, today) -> None:
     """Names come from the model file and our own harness files, never from a user."""
-    for table in catalog.needed_tables():
+    for table in needed_tables():
         columns = []
         for c in catalog.model()[table]:
             kind = TYPES.get(c.type) or (f"numeric({c.size})" if c.size else "numeric")
@@ -72,7 +73,7 @@ def _tables(db: psycopg.Connection, today) -> None:
             default = "now()" if c.default == "CURRENT_TIMESTAMP" else f"'{c.default}'"
             columns.append(f"{c.name} {kind}" + (f" DEFAULT {default}" if c.default else ""))
         db.execute(f"CREATE TABLE {table} ({', '.join(columns)}, PRIMARY KEY ({catalog.key_column(table)}))")
-    for table, rows in catalog.base_rows().items():
+    for table, rows in base_rows().items():
         for row in rows.values():
             marks = ", ".join(["%s"] * len(row))
             values = [catalog.resolve(v, today) for v in row.values()]
@@ -85,7 +86,7 @@ def _functions(db: psycopg.Connection) -> None:
     db.execute(_file("operators.sql"))
     db.execute(ADD_MONTHS)
     for view in catalog.catalogue()["views"].values():
-        text = catalog.object_sql(view["path"]).replace("cast(null as number)", "cast(null as numeric)")
+        text = object_sql(view["path"]).replace("cast(null as number)", "cast(null as numeric)")
         if "paymentTermDueDate" in text:
             db.execute(_file("functions/C_PaymentTerm_DueDate.sql"))
         db.execute(text)

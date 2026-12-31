@@ -2,8 +2,9 @@
 
 from collections.abc import Callable
 
-from core.harness import Harness, base_case, everything_called, object_sql, resolve
+from core.harness import Harness, base_case, everything_called, resolve
 from core.judge import SandboxFault
+from core.rows import object_sql
 from core.sources import COMMITTING, blank_comments
 from oracle.pool import SCHEMA, OraclePool
 

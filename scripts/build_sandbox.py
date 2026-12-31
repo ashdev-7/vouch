@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from core import harness as catalog
+from core.rows import base_rows, needed_tables, object_sql
 from core.sources import ROOT, statements
 
 OWNER, RUNNER = "VOUCH_OWNER", "VOUCH_RUN"
@@ -79,7 +80,7 @@ def objects() -> list[tuple[str, str]]:
         for need in ("shims", "helpers", "needs", "views"):
             for other in item.get(need, []):
                 add(other)
-        done[name] = catalog.object_sql(item["path"])
+        done[name] = object_sql(item["path"])
 
     for name in units:
         add(name)
@@ -88,7 +89,7 @@ def objects() -> list[tuple[str, str]]:
 
 def grants() -> list[str]:
     result = [f"GRANT EXECUTE ON {name} TO {RUNNER}" for name in catalog.units()]
-    for table in catalog.needed_tables():
+    for table in needed_tables():
         result.append(f"GRANT SELECT, INSERT, UPDATE, DELETE ON {table} TO {RUNNER}")
         result.append(f"GRANT SELECT ON PB_{table} TO {RUNNER}")
     return result
@@ -113,14 +114,14 @@ def build(connection, today: date) -> list[str]:
     drop_everything(cursor)
     cursor.execute("ALTER SESSION SET PLSQL_OPTIMIZE_LEVEL = 1")
     cursor.execute("ALTER SESSION SET PLSQL_CODE_TYPE = INTERPRETED")
-    for table in catalog.needed_tables():
+    for table in needed_tables():
         cursor.execute(create_table(table))
-    for table, rows in catalog.base_rows().items():
+    for table, rows in base_rows().items():
         for row in rows.values():
             sql, values = insert_row(table, row)
             cursor.execute(sql, [catalog.resolve(v, today) for v in values.values()])
     connection.commit()
-    for table in catalog.needed_tables():
+    for table in needed_tables():
         cursor.execute(f"CREATE TABLE PB_{table} AS SELECT * FROM {table}")  # noqa: S608
     for _, sql in objects():
         cursor.execute(sql)
@@ -134,13 +135,13 @@ def build(connection, today: date) -> list[str]:
 
 def script(today: date) -> str:
     """The same build as readable SQL, for review."""
-    parts = [create_table(t) + ";" for t in catalog.needed_tables()]
-    for table, rows in catalog.base_rows().items():
+    parts = [create_table(t) + ";" for t in needed_tables()]
+    for table, rows in base_rows().items():
         for row in rows.values():
             sql, values = insert_row(table, row)
             shown = {k: str(catalog.resolve(v, today)) for k, v in values.items()}
             parts.append(f"{sql};  -- {shown}")
-    parts += [f"CREATE TABLE PB_{t} AS SELECT * FROM {t};" for t in catalog.needed_tables()]  # noqa: S608
+    parts += [f"CREATE TABLE PB_{t} AS SELECT * FROM {t};" for t in needed_tables()]  # noqa: S608
     parts += [sql + "\n/" for _, sql in objects()]
     return "\n\n".join(parts + [g + ";" for g in grants()]) + "\n"
 
@@ -151,7 +152,7 @@ def main() -> None:
     if parser.parse_args().dry_run:
         target = ROOT / ".cache" / "sandbox.sql"
         target.write_text(script(date.today()), encoding="utf-8")
-        print(f"{len(catalog.needed_tables())} tables and {len(objects())} objects written to {target}")
+        print(f"{len(needed_tables())} tables and {len(objects())} objects written to {target}")
         return
     import oracledb
 
@@ -163,7 +164,7 @@ def main() -> None:
         errors = build(connection, today)
     if errors:
         sys.exit("The sandbox has errors:\n" + "\n".join(errors))
-    print(f"Sandbox ready: {len(catalog.needed_tables())} tables, {len(objects())} objects, all valid")
+    print(f"Sandbox ready: {len(needed_tables())} tables, {len(objects())} objects, all valid")
 
 
 if __name__ == "__main__":

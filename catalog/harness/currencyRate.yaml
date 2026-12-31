@@ -10,6 +10,7 @@ rows:
   C_CONVERSIONTYPE: [{C_CONVERSIONTYPE_ID: 91001, AD_CLIENT_ID: 91000, ISDEFAULT: Y, VALUE: S, NAME: Spot}]
   C_CONVERSION_RATE:
     - {C_CONVERSION_RATE_ID: 91001, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91001, C_CURRENCY_ID_TO: 91002, C_CONVERSIONTYPE_ID: 91001, MULTIPLYRATE: 1.25, VALIDFROM: 2026-01-01, VALIDTO: 2026-12-31}
+    - {C_CONVERSION_RATE_ID: 91002, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91001, C_CURRENCY_ID_TO: 91002, C_CONVERSIONTYPE_ID: 91001, MULTIPLYRATE: 9, VALIDFROM: 1990-01-02, VALIDTO: 1990-01-01}
 variables:
   from_currency:   {label: source currency, type: number, base: 91001, nullable: true, values: [91002, 91003, 999999], arg: P_CURFROM_ID}
   to_currency:     {label: target currency, type: number, base: 91002, nullable: true, values: [91001, 91003, 999999], arg: P_CURTO_ID}
@@ -24,6 +25,11 @@ variables:
   from_entry_date: {label: source currency euro entry date, type: date, base: 1999-01-01, nullable: true, values: [2027-01-01], of: from_currency, set: C_CURRENCY.EMUENTRYDATE@91001}
   to_emu:          {label: target currency euro-area flag, type: text, base: N, values: [Y, N], of: to_currency, set: C_CURRENCY.ISEMUMEMBER@91002}
   to_emu_rate:     {label: target currency fixed euro rate, type: number, base: 5, nullable: true, values: [0, 1], of: to_currency, set: C_CURRENCY.EMURATE@91002}
+spares:  # only core/retell.py uses them
+  spare_rate: {set: C_CONVERSION_RATE.MULTIPLYRATE@91002, base: 9, new_row: true}
+  spare_from: {set: C_CONVERSION_RATE.VALIDFROM@91002, base: 1990-01-02}  # it ends before it starts, so it never applies
+  spare_to: {set: C_CONVERSION_RATE.VALIDTO@91002, base: 1990-01-01}
+  owner: {set: C_CONVERSION_RATE.AD_CLIENT_ID@91001, base: 0}
 call:
   function: currencyRate
   args: {P_CURFROM_ID: $from_currency, P_CURTO_ID: $to_currency, P_CONVDATE: $conv_date, P_CONVERSIONTYPE_ID: $type_id, P_CLIENT_ID: 91000, P_ORG_ID: 0}
@@ -37,8 +43,11 @@ not_tested:
   - about: Several stored rates for the same two currencies. The code prefers the client's own rate, then the newest
     covers: [argument P_CLIENT_ID, argument P_ORG_ID]
     matters_if: "from_currency != to_currency"
-  - about: No euro currency in the table, or more than one
-    matters_if: "from_currency != to_currency"
+    retold:
+      - {says: With an older rate that is still valid, when: conv_date >= valid_from, set: {spare_from: "add_days(valid_from, -1)", spare_to: valid_to}}
+      - {says: As the client's own rate beside a newer general one, when: conv_date > valid_from and conv_date <= valid_to, set: {owner: '91000', spare_from: "add_days(valid_from, 1)", spare_to: valid_to}}
+  - about: No euro currency in the table, or more than one. The code looks for it only for a euro-area currency
+    matters_if: "from_currency != to_currency and (from_emu == 'Y' or to_emu == 'Y')"
   - about: The euro flag and the keys of the stored rate. Choosing other currencies and types has the same effect
     covers: [C_CURRENCY.ISEURO, C_CONVERSION_RATE.C_*]
     effect: none

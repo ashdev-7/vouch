@@ -13,7 +13,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from core.sources import CACHE, ROOT, blank_comments, clean, statements
+from core.sources import CACHE, ROOT, clean
 
 CATALOG = ROOT / "catalog"
 RELATIVE_DAY = re.compile(r"today(?:([+-])(\d+))?")
@@ -76,6 +76,22 @@ class Call(Strict):
     out: dict[str, Kind] = {}
 
 
+class Retelling(Strict):
+    """The same facts written down in another way, see core/retell.py. set: variable or spare -> an expression."""
+
+    says: str
+    when: str = "true"
+    set: dict[str, str]
+
+
+class Spare(Strict):
+    """A column that only a retelling changes. Rules never see it. new_row: its whole row is an extra one."""
+
+    set: str
+    base: Any = None
+    new_row: bool = False
+
+
 class Limit(Strict):
     """Something our tests never change.
 
@@ -83,12 +99,14 @@ class Limit(Strict):
     effect: unknown prevents support. none cannot change a result, and `about` says why. scope says which cases
     the rules are about at all, for example an invoice that exists.
     matters_if: a condition in the rule language. The limit is left out for rules that never meet it.
+    retold: ways to try it. The limit is left out for a rule that is still right in all of them.
     """
 
     about: str
     covers: list[str] = []
     effect: Literal["unknown", "none", "scope"] = "unknown"
     matters_if: str = "true"
+    retold: list[Retelling] = []
 
 
 class Harness(Strict):
@@ -98,6 +116,7 @@ class Harness(Strict):
     tables: list[str]
     rows: dict[str, list[dict[str, Any]]]
     variables: dict[str, Variable]
+    spares: dict[str, Spare] = {}
     call: Call
     observe: dict[str, Observed]
     smoke: dict[str, Any]
@@ -122,11 +141,20 @@ class Harness(Strict):
             raise ValueError(f"call uses unknown variables {sorted(unknown)}")
         if set(self.smoke) != set(self.observe):
             raise ValueError("smoke must give a value for every observed name")
-        for spot in [v.set for v in self.variables.values() if v.set]:
+        for spot in self.columns().values():
             place(spot)
+        settable = set(self.variables) | set(self.spares)
+        if len(settable) < len(self.variables) + len(self.spares):
+            raise ValueError("a spare has the name of a variable")
+        if unknown := {n for limit in self.not_tested for way in limit.retold for n in way.set} - settable:
+            raise ValueError(f"a retelling sets unknown names {sorted(unknown)}")
         for spot in [o.from_ for o in self.observe.values() if "@" in o.from_]:
             place(spot)
         return self
+
+    def columns(self) -> dict[str, str]:
+        """Everything that is written to a row before a run: name -> TABLE.COLUMN@key."""
+        return {name: item.set for name, item in (self.variables | self.spares).items() if item.set}
 
     @property
     def digest(self) -> str:
@@ -229,25 +257,6 @@ def fits_column(variable: Variable, value) -> bool:
     return not isinstance(value, str) or len(value) <= column.size
 
 
-def needed_tables() -> list[str]:
-    """Tables used by any harness or view. Nothing else is created."""
-    found = {t for h in harnesses().values() for t in h.tables}
-    found |= {t for view in catalogue()["views"].values() for t in view["tables"]}
-    return sorted(found)
-
-
-def base_rows() -> dict[str, dict]:
-    """Rows of every harness by table and key. Two harnesses must not disagree about a row."""
-    merged: dict[str, dict] = {}
-    for name, harness in harnesses().items():
-        for table, rows in harness.rows.items():
-            for row in rows:
-                key = row[key_column(table)]
-                if merged.setdefault(table, {}).setdefault(key, row) != row:
-                    raise ValueError(f"{name}: {table} row {key} differs from another harness")
-    return merged
-
-
 def resolve(value, today: date):
     """Turn 'today-3' into a date and whole numbers into decimals."""
     if isinstance(value, str) and (match := RELATIVE_DAY.fullmatch(value)):
@@ -264,18 +273,6 @@ def base_case(harness: Harness, today: date) -> dict:
 
 def source_text(path: str) -> str:
     return clean((CACHE / path).read_bytes())[0]
-
-
-def object_sql(path: str) -> str:
-    """The single CREATE statement in a source file, ready for a database driver.
-
-    PL/SQL must keep its last semicolon. A view must not have one."""
-    text = source_text(path)
-    found = [s for s in statements(text) if re.search(r"(?i)\bcreate\b", blank_comments(s, strings=True))]
-    if len(found) != 1:
-        raise ValueError(f"{path}: expected one CREATE statement, found {len(found)}")
-    view = re.search(r"(?i)\bcreate\s+(or\s+replace\s+)?view\b", found[0])
-    return found[0].rstrip().rstrip(";") if view else found[0]
 
 
 def everything_called(name: str) -> list[str]:

@@ -9,6 +9,7 @@ rows:
   C_CONVERSIONTYPE: [{C_CONVERSIONTYPE_ID: 91101, AD_CLIENT_ID: 91100, ISDEFAULT: Y, VALUE: S, NAME: Spot}]
   C_CONVERSION_RATE:
     - {C_CONVERSION_RATE_ID: 91101, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91101, C_CURRENCY_ID_TO: 91102, C_CONVERSIONTYPE_ID: 91101, MULTIPLYRATE: 0.647169, VALIDFROM: 2026-01-01, VALIDTO: 2026-12-31}
+    - {C_CONVERSION_RATE_ID: 91102, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91101, C_CURRENCY_ID_TO: 91102, C_CONVERSIONTYPE_ID: 91101, MULTIPLYRATE: 9, VALIDFROM: 1990-01-02, VALIDTO: 1990-01-01}
 variables:
   amount:        {label: amount, type: number, step: 0.01, base: 100, nullable: true, values: [0, 0.01, 1234.56, -100], arg: P_AMOUNT}
   from_currency: {label: source currency, type: number, base: 91101, nullable: true, values: [91102, 999999], arg: P_CURFROM_ID}
@@ -17,6 +18,18 @@ variables:
   type_id:       {label: conversion type, type: number, base: null, nullable: true, values: [91101, 999999], arg: P_CONVERSIONTYPE_ID}
   rate:          {label: stored rate, type: number, base: 0.647169, nullable: true, values: [0, 1, 2.5], of: {C_CURRENCY_ID: from_currency, C_CURRENCY_ID_TO: to_currency}, set: C_CONVERSION_RATE.MULTIPLYRATE@91101}
   precision:     {label: target currency precision, type: number, low: 0, high: 10, why_limits: It is a number of decimals, base: 2, nullable: true, values: [0, 3], of: to_currency, set: C_CURRENCY.STDPRECISION@91102}
+spares:  # only core/retell.py uses them
+  spare_rate: {set: C_CONVERSION_RATE.MULTIPLYRATE@91102, base: 9, new_row: true}
+  spare_from: {set: C_CONVERSION_RATE.VALIDFROM@91102, base: 1990-01-02}  # it ends before it starts, so it never applies
+  spare_to: {set: C_CONVERSION_RATE.VALIDTO@91102, base: 1990-01-01}
+  from_member: {set: C_CURRENCY.ISEMUMEMBER@91101, base: N}
+  from_entry: {set: C_CURRENCY.EMUENTRYDATE@91101}
+  from_fixed: {set: C_CURRENCY.EMURATE@91101}
+  to_member: {set: C_CURRENCY.ISEMUMEMBER@91102, base: N}
+  to_entry: {set: C_CURRENCY.EMUENTRYDATE@91102}
+  to_fixed: {set: C_CURRENCY.EMURATE@91102}
+  first_day: {set: C_CONVERSION_RATE.VALIDFROM@91101, base: 2026-01-01}
+  last_day: {set: C_CONVERSION_RATE.VALIDTO@91101, base: 2026-12-31}
 call:
   function: currencyConvert
   args: {P_AMOUNT: $amount, P_CURFROM_ID: $from_currency, P_CURTO_ID: $to_currency, P_CONVDATE: $conv_date, P_CONVERSIONTYPE_ID: $type_id, P_CLIENT_ID: 91100, P_ORG_ID: 0}
@@ -27,9 +40,20 @@ not_tested:
   - about: Dates with a time of day. The code compares them as they are, so the hour can decide
     covers: [time of day]
     matters_if: "amount != 0 and from_currency != to_currency"
-  - about: Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these
-    covers: [C_CURRENCY.ISEURO, C_CURRENCY.*EMU*, C_CONVERSION_RATE.VALID*, C_CONVERSIONTYPE.ISDEFAULT, argument P_CLIENT_ID, argument P_ORG_ID]
+  - about: The client has one conversion type, which is its default
+    covers: [C_CONVERSIONTYPE.ISDEFAULT, argument P_CLIENT_ID, argument P_ORG_ID]
+    effect: scope
+  - about: Several stored rates for the same two currencies, and other validity dates
+    covers: [C_CONVERSION_RATE.VALID*]
     matters_if: "amount != 0 and from_currency != to_currency"
+    retold:
+      - {says: With an older rate that is still valid, when: conv_date >= date'2026-01-01', set: {spare_from: "date'2025-06-01'", spare_to: "date'2026-12-31'"}}
+      - {says: With a rate that is valid on that day only, when: "conv_date >= date'2026-01-01' and conv_date <= date'2026-12-31'", set: {first_day: conv_date, last_day: conv_date}}
+  - about: Currencies of the euro area, which have a fixed rate
+    covers: [C_CURRENCY.ISEURO, C_CURRENCY.*EMU*]
+    matters_if: "amount != 0 and from_currency != to_currency"
+    retold:
+      - {says: With a fixed euro-area rate, set: {from_member: "'Y'", to_member: "'Y'", from_entry: "date'1999-01-01'", to_entry: "date'1999-01-01'", from_fixed: '1', to_fixed: '3'}}
   - about: The keys of the stored rate. Choosing other currencies and types has the same effect
     covers: [C_CONVERSION_RATE.C_*]
     effect: none

@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 
 from core import harness as catalog
+from core.rows import base_rows, object_sql
 from core.sources import CACHE, blank_comments, clean, oracle_files, statements
 from oracle.preflight import commits
 from scripts import build_sandbox
@@ -69,7 +70,7 @@ def test_harness_rows(name):
     for spot in places | {o.from_ for o in harness.observe.values() if "@" in o.from_}:
         table, _, _, key = catalog.place(spot)
         assert table in harness.tables
-        assert key in catalog.base_rows()[table], f"{spot}: no such row"
+        assert key in base_rows()[table], f"{spot}: no such row"
     for table, rows in harness.rows.items():
         for row in rows:
             for column, value in row.items():
@@ -81,7 +82,7 @@ def test_harness_rows(name):
 def test_harness_arguments_match_the_source():
     """A misspelt argument would only show up on Oracle."""
     for name, unit in catalog.units().items():
-        code = blank_comments(catalog.object_sql(unit["path"]))
+        code = blank_comments(object_sql(unit["path"]))
         header = code.split("(", 1)[1].split(")", 1)[0]
         in_code = {part.split()[0].upper() for part in header.split(",")}
         call = catalog.harnesses()[name].call

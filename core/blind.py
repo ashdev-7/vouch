@@ -24,17 +24,22 @@ NOT_LINKS = ("C_CURRENCY_ID", "C_CONVERSIONTYPE_ID")  # these change the result,
 CONDITIONS = re.compile(r"(?is)\bcase\b.*?\bend\b|\bwhere\b.*?(?=\bunion\b|\Z)|\b(?:charat|decode)\s*\([^)]*\)")
 
 
-def blind_spots(harness: Harness, matching: list[dict], clock: str | None = None) -> list[str]:
+def blind_spots(
+    harness: Harness, matching: list[dict], clock: str | None = None, retold: dict[str, str] | None = None
+) -> list[str]:
     """What could still make a rule wrong, in words. matching: the inputs that met the rule's condition.
 
     A limit is left out if none of these inputs meets its `matters_if`. Anything found that the harness file does
     not explain is listed too, so a forgotten gap can be ugly but never hidden.
-    clock: what core/clock.py found, if a time of day was tried.
+    clock: what core/clock.py found, if a time of day was tried. retold: what core/retell.py found.
     """
     names, known = set(harness.variables), []
     for limit in harness.not_tested:
         if limit.effect == "unknown" and "time of day" in limit.covers and clock is not None:
             continue  # it was tried, so the result decides
+        if limit.about in (retold or {}):
+            known += [f"{limit.about}. {retold[limit.about]}"] if retold[limit.about] else []
+            continue
         condition = parse(limit.matters_if, names)
         if limit.effect == "unknown" and any(evaluate(condition, seen(harness, env)) is True for env in matching):
             known.append(limit.about)
@@ -52,7 +57,7 @@ def gaps_of(rule: ParsedRule, harness: Harness, verdict: Verdict, today: date) -
     """Everything that could still make this rule wrong: what our tests never change, and parts of the rule that no
     input reached. A broken rule was stopped at its first break, so its unreached parts say nothing."""
     matching, expect = verdict.matching(), rule.when if rule.inert else rule.expect
-    gaps = blind_spots(harness, matching, verdict.clock) + missing_rows(harness, matching)
+    gaps = blind_spots(harness, matching, verdict.clock, verdict.retold) + missing_rows(harness, matching)
     if verdict.status == "held":
         dated = [seen(harness, env) | {"today": today} for env in matching]
         limits = untried_limits(reached_source(harness.unit), harness, matching, rule.when, today)

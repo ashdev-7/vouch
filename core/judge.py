@@ -16,6 +16,7 @@ from core.domain import domain_of
 from core.harness import Harness, base_case
 from core.inputs import LIMIT, generate
 from core.language import CannotTest, evaluate, parse, unaffected_by, variables
+from core.retell import retell
 from core.seen import picks, seen
 
 ENOUGH = 20
@@ -59,6 +60,7 @@ class Verdict:
     more: list[dict] = field(default_factory=list)  # matching inputs of the second round (core/deep.py). All agreed
     cut: bool = False  # the second round ran out of time
     clock: str | None = None  # core/clock.py: "" if a time of day changed nothing, else an example. None: not tried
+    retold: dict[str, str] = field(default_factory=dict)  # core/retell.py: limit -> "" if right, or an example
 
     def matching(self) -> list[dict]:
         """Every input that the rule applied to."""
@@ -210,6 +212,7 @@ def attack(
     verdict = judge(rule, inputs, today, harness, run, more)
     if verdict.status == "held" and targeted:
         verdict.clock = with_a_time(rule, harness, today, run, verdict.matching())
+        verdict.retold = retell(rule, harness, today, run, verdict.matching())
     return verdict
 
 

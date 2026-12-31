@@ -9,12 +9,15 @@ rows:
   C_CONVERSIONTYPE: [{C_CONVERSIONTYPE_ID: 91200, AD_CLIENT_ID: 91200, ISDEFAULT: Y, VALUE: S, NAME: Spot}]
   C_CONVERSION_RATE:
     - {C_CONVERSION_RATE_ID: 91200, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91201, C_CURRENCY_ID_TO: 91200, C_CONVERSIONTYPE_ID: 91200, MULTIPLYRATE: 1.25, VALIDFROM: 2026-01-01, VALIDTO: 2026-12-31}
+    - {C_CONVERSION_RATE_ID: 91201, AD_CLIENT_ID: 0, AD_ORG_ID: 0, C_CURRENCY_ID: 91201, C_CURRENCY_ID_TO: 91200, C_CONVERSIONTYPE_ID: 91200, MULTIPLYRATE: 9, VALIDFROM: 1990-01-02, VALIDTO: 1990-01-01}
   C_ALLOCATIONHDR:
     - {C_ALLOCATIONHDR_ID: 91201, AD_CLIENT_ID: 91200, AD_ORG_ID: 0, C_CURRENCY_ID: 91200, DATETRX: 2026-01-10, DOCSTATUS: CO}
     - {C_ALLOCATIONHDR_ID: 91202, AD_CLIENT_ID: 91200, AD_ORG_ID: 0, C_CURRENCY_ID: 91200, DATETRX: 2026-01-12, DOCSTATUS: CO}
+    - {C_ALLOCATIONHDR_ID: 91203, AD_CLIENT_ID: 91200, AD_ORG_ID: 0, C_CURRENCY_ID: 91200, DATETRX: 2026-01-10, DOCSTATUS: CO}
   C_ALLOCATIONLINE:
     - {C_ALLOCATIONLINE_ID: 91201, AD_CLIENT_ID: 91200, C_ALLOCATIONHDR_ID: 91201, C_INVOICE_ID: 91200, AMOUNT: 100, DISCOUNTAMT: 5, WRITEOFFAMT: 1}
     - {C_ALLOCATIONLINE_ID: 91202, AD_CLIENT_ID: 91200, C_ALLOCATIONHDR_ID: 91202, C_INVOICE_ID: 91200, AMOUNT: 50, DISCOUNTAMT: 0, WRITEOFFAMT: 0}
+    - {C_ALLOCATIONLINE_ID: 91203, AD_CLIENT_ID: 91200, C_ALLOCATIONHDR_ID: 91203, C_INVOICE_ID: null, AMOUNT: 0, DISCOUNTAMT: 0, WRITEOFFAMT: 0}
 variables:
   amount1:     {label: first allocated amount, type: number, step: 0.01, base: 100, nullable: true, values: [0, 0.005, -100], set: C_ALLOCATIONLINE.AMOUNT@91201}
   discount1:   {label: first discount amount, type: number, step: 0.01, base: 5, nullable: true, values: [0], set: C_ALLOCATIONLINE.DISCOUNTAMT@91201}
@@ -27,6 +30,22 @@ variables:
   invoice_currency: {label: invoice currency, type: number, base: 91200, nullable: true, values: [91201], arg: P_C_CURRENCY_ID}
   rate:        {label: rate from currency 91201 to 91200, type: number, base: 1.25, nullable: true, values: [0, 1, 0.3333], set: C_CONVERSION_RATE.MULTIPLYRATE@91200}
   multiplier:  {label: payables multiplier, type: number, base: 1, nullable: true, values: [-1, 0], arg: P_MULTIPLIERAP}
+spares:  # a second or third allocation, not linked to anything until core/retell.py uses it
+  link1: {set: C_ALLOCATIONLINE.C_INVOICE_ID@91201, base: 91200}
+  link2: {set: C_ALLOCATIONLINE.C_INVOICE_ID@91202, base: 91200}
+  spare_link: {set: C_ALLOCATIONLINE.C_INVOICE_ID@91203, new_row: true}
+  spare_amount: {set: C_ALLOCATIONLINE.AMOUNT@91203, base: 0}
+  spare_status: {set: C_ALLOCATIONHDR.DOCSTATUS@91203, base: CO, new_row: true}
+  spare_currency: {set: C_ALLOCATIONHDR.C_CURRENCY_ID@91203, base: 91200}
+  spare_rate: {set: C_CONVERSION_RATE.MULTIPLYRATE@91201, base: 9, new_row: true}
+  spare_from: {set: C_CONVERSION_RATE.VALIDFROM@91201, base: 1990-01-02}  # it ends before it starts, so it never applies
+  spare_to: {set: C_CONVERSION_RATE.VALIDTO@91201, base: 1990-01-01}
+  from_member: {set: C_CURRENCY.ISEMUMEMBER@91201, base: N}
+  from_entry: {set: C_CURRENCY.EMUENTRYDATE@91201}
+  from_fixed: {set: C_CURRENCY.EMURATE@91201}
+  to_member: {set: C_CURRENCY.ISEMUMEMBER@91200, base: N}
+  to_entry: {set: C_CURRENCY.EMUENTRYDATE@91200}
+  to_fixed: {set: C_CURRENCY.EMURATE@91200}
 call:
   function: invoicePaid
   args: {P_C_INVOICE_ID: 91200, P_C_CURRENCY_ID: $invoice_currency, P_MULTIPLIERAP: $multiplier}
@@ -38,9 +57,25 @@ not_tested:
     covers: [argument P_C_INVOICE_ID]
     effect: scope
   - about: Another number of allocations, such as none or more than two. The code adds them all up
-  - about: Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals
-    covers: [C_CURRENCY.ISEURO, C_CURRENCY.*EMU*, C_CURRENCY.STDPRECISION, C_CONVERSION*, C_ALLOCATIONHDR.DATETRX]
+    retold:
+      - {says: With a third allocation of 77, set: {spare_amount: '77', spare_status: "'CO'", spare_currency: currency1, spare_link: '91200'}}
+      - {says: The same amount in three allocations, when: amount1 != 0, set: {amount1: amount1 - 30.02, spare_amount: '30.02', spare_status: status1, spare_currency: currency1, spare_link: '91200'}}
+      - {says: With one more allocation that is only a draft, set: {spare_amount: '77', spare_status: "'DR'", spare_link: '91200'}}
+      - {says: Without any allocation, when: "(status1 not in ('CO','CL') or (amount1 == 0 and discount1 == 0 and write_off1 == 0)) and (status2 not in ('CO','CL') or amount2 == 0)", set: {link1: 'null', link2: 'null'}}
+  - about: Currencies here have 2 decimals, and the stored rate is valid on the day of the allocation
+    covers: [C_CURRENCY.STDPRECISION, C_ALLOCATIONHDR.DATETRX]
+    effect: scope
+  - about: Several stored rates for the same two currencies. The code takes the newest one that is valid
+    covers: [C_CONVERSION*]
     matters_if: "currency1 != invoice_currency or currency2 != invoice_currency"
+    retold:
+      - {says: With an older rate that is still valid, set: {spare_from: "date'2025-06-01'", spare_to: "date'2026-12-31'"}}
+      - {says: With an older rate that has expired, set: {spare_from: "date'2025-01-01'", spare_to: "date'2025-12-31'"}}
+  - about: Currencies of the euro area, which have a fixed rate
+    covers: [C_CURRENCY.ISEURO, C_CURRENCY.*EMU*]
+    matters_if: "currency1 != invoice_currency or currency2 != invoice_currency"
+    retold:
+      - {says: With a fixed euro-area rate, set: {from_member: "'Y'", to_member: "'Y'", from_entry: "date'1999-01-01'", to_entry: "date'1999-01-01'", from_fixed: '1', to_fixed: rate}}
   - about: The costing precision and the date on the allocation line. The code never uses them
     covers: [C_CURRENCY.COSTINGPRECISION, C_ALLOCATIONLINE.DATETRX]
     effect: none

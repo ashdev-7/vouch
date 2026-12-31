@@ -5,7 +5,7 @@ import re
 
 from ai.client import AiClient
 from ai.schemas import ExtractOut, RuleOut
-from core.harness import Harness, catalogue, source_text, units
+from core.harness import Harness, catalogue, key_column, place, source_text, units
 from core.judge import parse_rule
 from core.language import CannotTest
 
@@ -36,8 +36,9 @@ def facts(harness: Harness) -> list[str]:
     """What stays the same: which rows exist, by key, and what the rules are about at all."""
     fixed = [f"argument {n} = {v}" for n, v in harness.call.args.items() if not str(v).startswith("$")]
     changing = {v.set.split("@")[0].upper() for v in harness.variables.values() if v.set}
+    spare = {place(item.set)[::3] for item in harness.spares.values() if item.new_row}
     for table, rows in harness.rows.items():
-        for row in rows:
+        for row in [row for row in rows if (table, row[key_column(table)]) not in spare]:
             kept = [f"{c} = {v}" for c, v in row.items() if f"{table}.{c}".upper() not in changing]
             fixed.append(f"{table}: {', '.join(kept)}")
     return fixed + [limit.about for limit in harness.not_tested if limit.effect == "scope"]

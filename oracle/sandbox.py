@@ -4,11 +4,13 @@ import hashlib
 import time
 from datetime import date
 from decimal import Decimal
+from itertools import count
 
 import oracledb
 
 from core.harness import Harness, key_column, model, place
 from core.judge import DayChanged, Outcome, ResetMismatch, SandboxFault
+from core.rows import by_row
 from core.values import tidy
 from oracle.pool import OraclePool
 
@@ -30,6 +32,20 @@ def sort_error(error: oracledb.Error) -> Outcome:
     return Outcome("env_error", error=code, detail=str(info).splitlines()[0])
 
 
+def one_update(harness: Harness, names: tuple[str, ...]) -> tuple[dict, str]:
+    """All values of one input in a single message. With one message for each value, most of the time was waiting.
+
+    Returns the rows it changes (see by_row), and a PL/SQL block that stops if one of them is missing."""
+    places, parts, spot = by_row(harness, names), [], count(1)
+    for (table, key_name, key), columns in places.items():
+        values = ", ".join(f"{column} = :{next(spot)}" for column in columns.values())
+        parts.append(
+            f"UPDATE {table} SET {values} WHERE {key_name} = :{next(spot)}; "  # noqa: S608
+            f"IF SQL%ROWCOUNT <> 1 THEN RAISE_APPLICATION_ERROR(-20999, '{table} {key} is missing'); END IF;"
+        )
+    return places, f"BEGIN {' '.join(parts)} END;"
+
+
 class Sandbox:
     """One unit's use of the test database. Not shared between threads."""
 
@@ -41,6 +57,7 @@ class Sandbox:
         self.connection = pool.acquire()
         self.connection.outputtypehandler = exact_numbers
         self.count = 0
+        self.updates: dict[tuple, tuple[dict, str]] = {}  # names that an input sets -> how to write them
         self.base = self.checksum("PB_")
 
     def close(self) -> None:
@@ -91,13 +108,12 @@ class Sandbox:
         try:
             if restoring:
                 self._restore(cursor)
-            for name, variable in self.harness.variables.items():
-                if variable.set:
-                    table, column, key_name, key = place(variable.set)
-                    sql = f"UPDATE {table} SET {column.name} = :1 WHERE {key_name} = :2"  # noqa: S608
-                    cursor.execute(sql, [env[name], key])
-                    if cursor.rowcount != 1:
-                        raise SandboxFault(f"{variable.set} is missing")
+            if (names := tuple(env)) not in self.updates:
+                self.updates[names] = one_update(self.harness, names)
+            places, update = self.updates[names]
+            if places:
+                values = [value for (*_, key), set_ in places.items() for value in (*(env[n] for n in set_), key)]
+                cursor.execute(update, values)
             if restoring:
                 # An autonomous transaction cannot see uncommitted rows, and could wait for them for ever.
                 self.connection.commit()
