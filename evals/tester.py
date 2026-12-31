@@ -12,7 +12,7 @@ from core.confidence import verdict_of
 from core.evidence_key import engine_version
 from core.harness import Harness, base_case, harnesses
 from core.inputs import LIMIT
-from core.judge import Outcome, Verdict, attack, differences, parse_rule
+from core.judge import DayChanged, Outcome, Verdict, attack, differences, parse_rule
 from core.language import CannotTest
 from core.render import sentence
 from core.sources import ROOT
@@ -58,6 +58,15 @@ class Tester:
         return preflight(harness, self.open, self.is_valid)
 
     def test(self, rule: dict, targeted: bool = True, seed: int = 1) -> Verdict:
+        """If midnight passes, the rule starts again with the new date, as in the app."""
+        try:
+            return self._test(rule, targeted, seed)
+        except DayChanged:
+            self.sandboxes.pop(rule["unit"])[0].close()
+            self.cache.clear()  # those results belong to yesterday
+            return self._test(rule, targeted, seed)
+
+    def _test(self, rule: dict, targeted: bool, seed: int) -> Verdict:
         unit = rule["unit"]
         harness = harnesses()[unit]
         sandbox, today = self.sandbox(unit)

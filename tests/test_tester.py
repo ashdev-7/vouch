@@ -3,6 +3,7 @@
 from datetime import date
 
 from core.harness import harnesses
+from core.judge import DayChanged, Outcome
 from evals.tester import OPEN_AT_ONCE, Tester
 from oracle.pool import OraclePool
 
@@ -36,3 +37,27 @@ def test_a_score_is_as_careful_as_the_app_where_postgres_differs(trial):
     found = tester.report({"unit": "paymentTermDueDays", "when": when, "target": "result", "expect": "0"})
     assert (found["status"], found["verdict"]) == ("held", "INSUFFICIENT_EVIDENCE")
     assert "the Oracle code can stop" in found["not_tested"][0]
+
+
+def test_a_rule_starts_again_when_midnight_passes():
+    """31 December: the engine trial on Oracle stopped at 00:00 UTC, and CI failed."""
+    days = [date(2026, 12, 30), date(2026, 12, 31)]
+
+    class Midnight:
+        def __init__(self, _harness):
+            self.day = days.pop(0)
+
+        def today(self):
+            return self.day
+
+        def run(self, _env, today):
+            if today == date(2026, 12, 30):
+                raise DayChanged
+            return Outcome("ok", {"result": None})
+
+        def close(self):
+            pass
+
+    tester = Tester(Midnight, lambda _: True, "oracle")
+    rule = {"unit": "currencyRound", "when": "amount is null", "target": "result", "expect": "null"}
+    assert tester.test(rule).status == "held" and tester.sandbox("currencyRound")[1] == date(2026, 12, 31)
