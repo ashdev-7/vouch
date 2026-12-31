@@ -1,8 +1,8 @@
 # Every miss and false alarm
 
-From `evals/results/version-v2.json` (PostgreSQL) and `evals/results/version-v2-oracle.json` ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52628518853)).
-50 rules, 22 labelled wrong and 28 labelled true. The Oracle file is from before the second round of
-tests (31 December). Until then the scores were the same on both databases.
+From `evals/results/version-v2.json` (PostgreSQL) and `evals/results/version-v2-oracle.json` ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254)).
+50 rules, 22 labelled wrong and 28 labelled true. The first three rows of
+the table below are the same on both databases. On Oracle 17 of 28 true rules are supported, not 16.
 
 **Who made the labels:** the developer of Vouch, who is not an SQL expert, before any verdict existed. An AI helped to word the notes
 (`evals/rules.jsonl`). So the labels are neither independent nor an expert's. No second person has checked them yet. Two
@@ -33,6 +33,12 @@ The tests for all four are in `tests/test_seen.py`.
 changed rules nor the 19 held-out rules had shown it. R153 needs a day count that lands on a month end, and a "fixed day" above 31, which our
 setup file did not allow although the database does. R022 gives back a date with its hour, and the program cuts the hour off. Both are now
 tests in `tests/test_false_confidence.py`.
+
+**A wrong rule was supported on Oracle, and none of our scores counted it.** On 31 December we read the two rules that Oracle supports and
+PostgreSQL does not. One says that `paymentTermDueDays` is 0 if the document date is empty or the payment term is 1. Our tables have no term 1,
+so the program found nothing and gave 0. With a real term 1 the rule is wrong. The check for missing records looked at all inputs together, and
+the empty dates came with a term that exists. Now it looks at each part of a rule by itself (`tests/test_seen.py`). It is one of the 317
+changed rules, which have no labels. The [CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254) shows it as supported.
 
 ## Two corrected labels
 

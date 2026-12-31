@@ -1,12 +1,12 @@
 {
  "made": {
-  "at": "2026-12-31T08:18:00+00:00",
-  "engine": "bb0d59c5496dc8959c1d69285f3467e8cdf486d59a737f4f3825bf98d3318fd9",
+  "at": "2026-12-31T09:49:30+00:00",
+  "engine": "35306510c3e3da1fe81d00d0c53967c04168ae61e4e91f7003b809330abad749",
   "commit": null,
   "run": null
  },
  "database": "postgres",
- "seconds": 235.0,
+ "seconds": 227.0,
  "believed_true": [
   {
    "unit": "currencyRound",
@@ -5108,7 +5108,8 @@
    "applicable": 8637,
    "database_runs": 8836,
    "not_tested": [
-    "Tested on PostgreSQL. For fixed-day terms the Oracle code can stop with an error when a value is empty, and it moves month ends differently"
+    "Tested on PostgreSQL. For fixed-day terms the Oracle code can stop with an error when a value is empty, and it moves month ends differently",
+    "No row for payment term 1 is in our tables, so only a missing row was tried"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -6716,7 +6717,8 @@
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
     "Several stored rates for the same two currencies. The code takes the newest one that is valid",
-    "Currencies of the euro area, which have a fixed rate"
+    "Currencies of the euro area, which have a fixed rate",
+    "No row for currency asked for 91299 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
    "domain": {},

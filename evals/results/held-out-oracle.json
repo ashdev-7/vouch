@@ -1,9 +1,9 @@
 {
  "made": {
-  "at": "2026-12-29T22:37:37+00:00",
-  "engine": "ed461333b736d08d6ee8f48a6e075ce3a4072e9bfa8118b6c1fc4b91587f6e85",
-  "commit": "3c35268007cc67fd56d73f06d228b4e965a7a6db",
-  "run": "https://github.com/ashdev-7/vouch/actions/runs/52628518853"
+  "at": "2026-12-31T08:55:44+00:00",
+  "engine": "bb0d59c5496dc8959c1d69285f3467e8cdf486d59a737f4f3825bf98d3318fd9",
+  "commit": "63711d08fe101afb8a2620b482c3239d8ede13a4",
+  "run": "https://github.com/ashdev-7/vouch/actions/runs/52935020254"
  },
  "database": "oracle",
  "rules": [
@@ -412,21 +412,23 @@
    "expect": "null",
    "status": "broken",
    "reason": "",
-   "tries": 123,
-   "applicable": 2,
-   "database_runs": 5,
+   "tries": 155,
+   "applicable": 7,
+   "database_runs": 9,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
    "sentence": "When source currency is 91101 and target currency is 91102 and conversion date is empty, the converted amount is empty.",
    "changed": {
+    "amount": "0",
     "conv_date": null
    },
    "expected": null,
-   "actual": "64.72"
+   "actual": "0"
   }
  ]
 }

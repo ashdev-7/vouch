@@ -28,7 +28,7 @@ is built ahead of the schedule. On 26 December it ran on a real Oracle for the f
 
 **The same on Oracle and PostgreSQL:** golden inputs 6 of 6 and golden rules 9 of 9 (`evals/results/golden-oracle.json`).
 Until 30 December, 35 of 35 rules believed true held in the engine trial, and 251 of 317 changed rules were disproved, the same on both
-(`evals/results/engine-trial-oracle.json`). With the second round it is 254 on PostgreSQL, and Oracle has to be run again. An older engine disproved 277. The other 40 were then tried on PostgreSQL with five times
+(`evals/results/engine-trial-oracle.json`). With the second round it is 254 on both ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254)). An older engine disproved 277. The other 40 were then tried on PostgreSQL with five times
 as many inputs, and one more broke (`evals/results/engine-trial-postgres-deep.json`).
 The author of the engine wrote these rules and improved the engine with them, so this is **not** Vouch's accuracy.
 
@@ -90,10 +90,17 @@ That was tried with a fake GitHub (`tests/test_app.py`).
 - **A third full run** ([numbers](../evals/AI_RUN.md)). It is saved for the live site. Two mistakes of Vouch were found on the way and fixed: right
   rules were called wrong where PostgreSQL differs from Oracle, and good corrections were refused.
 - **Solid rules can be read and signed on one page.** Doubtful ones are still decided one by one.
-- **Load, SonarQube and JMeter** run in CI. No result is saved yet.
+- **SonarQube** found 0 bugs, 0% repeated code and 88.6% test coverage, but 15 security findings and a security rating of D
+  ([CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254)). They are worked through in `oracle/sql.py` and around it. The next run has to show the new rating.
+- **JMeter had never opened a page in CI**, although the job was green. Three mistakes in the script, fixed. No result is saved yet.
 
-Still open: another full run with the correction fix, tests with several allocations, new Oracle results from CI, and the limits for AI spending on
+Still open: another full run with the correction fix, tests with several allocations, a first real load test, and the limits for AI spending on
 the live site. They are $0.50 for a run, and one function costs about $0.43.
+
+## Scored on Oracle, 31 December
+
+The 50 labelled rules on a real Oracle: 0 of 22 wrong rules supported, 13 disproved, 0 of 28 true rules called wrong, 17 supported
+([CI run](https://github.com/ashdev-7/vouch/actions/runs/52935020254)). One changed rule outside this set was supported and is wrong ([why](../evals/FAILURES.md)). That is fixed.
 
 ## Scored on Oracle, 29 December
 

@@ -6,8 +6,8 @@
 | Statements by the AI | 135 | 140 | 175 |
 | Rules that can be tested | 76 | 84 | 158 |
 | **Wrong** | **10** | **11** | **12** |
-| Supported | 16 | 15 | 48 |
-| Too little evidence, which does not mean right | 50 | 58 | 98 |
+| Supported | 16 | 15 | 47 |
+| Too little evidence, which does not mean right | 50 | 58 | 99 |
 | Wrong rules whose correction by the AI held | not counted | 9 of 11 | 2 of 12 |
 | Time, AI calls, cost at API prices | 24 min, 137, $3.97 | 21 min, 126, $3.72 | 43 min, 167, $5.98 |
 
@@ -15,8 +15,9 @@ The live site shows the third run. The engine, the prompts and the model changed
 
 ## The third run
 
-Its rules were tested again later that day with a stricter engine, without AI. That found one more wrong rule and raised the supported ones from
-31 to 48. Of the 12 wrong rules, 11 are about `invoiceOpen`.
+Its rules were tested again twice later that day with a stricter engine, without AI. The first time found one more wrong rule and raised the
+supported ones from 31 to 48. The second time took the support away from one rule, because one part of it had met only missing records.
+Of the 12 wrong rules, 11 are about `invoiceOpen`.
 
 - **Ten differ by one cent.** The program turns every open amount within 0.00999 into 0 before it rounds. The rules only round, so half a
   cent became 0.01. This needs amounts with fractions of a cent, and a business may not care.
