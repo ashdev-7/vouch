@@ -21,7 +21,7 @@ Written by `evals/run_versions.py` from the files in `evals/results/`.
 | Can't test | 2 of 31 (6%) | 2 of 31 (6%) | 0 of 31 (0%) | 0 of 31 (0%) |
 | Weak | 5 of 31 (16%) | 0 of 31 (0%) | 5 of 31 (16%) | 0 of 31 (0%) |
 | Median inputs to find a break | 262 | 151.0 | 262 | 151.0 |
-| Seconds per rule | 0.13 | 5.892 | 0.103 | 0.282 |
+| Seconds per rule | 0.116 | 3.516 | 0.103 | 0.282 |
 | AI cost per rule | $0.000000 | $0.000000 | $0.000000 | $0.000000 |
 
 ## Plugin rules: 19
@@ -36,7 +36,7 @@ Written by `evals/run_versions.py` from the files in `evals/results/`.
 | Can't test | 1 of 19 (5%) | 1 of 19 (5%) | 0 of 19 (0%) | 0 of 19 (0%) |
 | Weak | 5 of 19 (26%) | 1 of 19 (5%) | 6 of 19 (32%) | 1 of 19 (5%) |
 | Median inputs to find a break | 31.0 | 152 | 30 | 151 |
-| Seconds per rule | 0.059 | 2.113 | 0.044 | 0.25 |
+| Seconds per rule | 0.059 | 1.433 | 0.044 | 0.25 |
 | AI cost per rule | $0.000000 | $0.000000 | $0.000000 | $0.000000 |
 
 Every miss and false alarm is explained in `evals/FAILURES.md`.

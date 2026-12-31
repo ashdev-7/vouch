@@ -13,12 +13,12 @@ labels, R131 and R142, were corrected later, and all scores here use the correct
 The first scores showed mistakes in Vouch. We fixed them and scored again, so **the scores of today are no longer blind**. New rules are
 needed to show that the fixes work in general.
 
-| | First, blind ([file](results/version-v2-first.json)) | After the fixes | With the second round, 31 December |
+| | First, blind ([file](results/version-v2-first.json)) | After the fixes | With the tests of 31 December |
 |---|---|---|---|
 | Wrong rules called supported | 0 of 22 | 0 of 22 | 0 of 22 |
 | Wrong rules disproved | 12 of 22 | 11 of 22 | 13 of 22 |
 | True rules called wrong | 3 of 28 | 0 of 28 | 0 of 28 |
-| True rules supported | 9 of 28 | 11 of 28 | 14 of 28 |
+| True rules supported | 9 of 28 | 11 of 28 | 16 of 28 |
 
 | What was wrong in Vouch | What it did to the scores |
 |---|---|

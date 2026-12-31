@@ -5,24 +5,27 @@
 | Model that wrote the rules | Haiku 5.5 | Haiku 5.5 | Sonnet 5.6 |
 | Statements by the AI | 135 | 140 | 175 |
 | Rules that can be tested | 76 | 84 | 158 |
-| **Wrong** | **10** | **11** | **11** |
-| Supported | 16 | 15 | 31 |
-| Too little evidence, which does not mean right | 50 | 58 | 116 |
-| Wrong rules whose correction by the AI held | not counted | 9 of 11 | 2 of 11 |
+| **Wrong** | **10** | **11** | **12** |
+| Supported | 16 | 15 | 48 |
+| Too little evidence, which does not mean right | 50 | 58 | 98 |
+| Wrong rules whose correction by the AI held | not counted | 9 of 11 | 2 of 12 |
 | Time, AI calls, cost at API prices | 24 min, 137, $3.97 | 21 min, 126, $3.72 | 43 min, 167, $5.98 |
 
 The live site shows the third run. The engine, the prompts and the model changed after the second, so the columns do not compare models.
 
 ## The third run
 
-All 11 wrong rules are about `invoiceOpen`.
+Its rules were tested again later that day with a stricter engine, without AI. That found one more wrong rule and raised the supported ones from
+31 to 48. Of the 12 wrong rules, 11 are about `invoiceOpen`.
 
 - **Ten differ by one cent.** The program turns every open amount within 0.00999 into 0 before it rounds. The rules only round, so half a
   cent became 0.01. This needs amounts with fractions of a cent, and a business may not care.
 - **One is a real difference.** A payment that has no exchange rate should leave nothing open. But if the payment is 0, the program needs no
   rate, and 100 is open.
+- **One is about the last day of a rate**, in `currencyConvert`. Without a date the program takes the current day **and time**, so on its last day
+  the rate has already ended. The rule counts that day. We could see it only because the tests ran on that day, 31 December.
 
-**Why only 2 corrections held:** Vouch's own check refused good ones. That is fixed. Asked again, the AI corrected all 11, and all 11
+**Why only 2 corrections held:** Vouch's own check refused good ones. That is fixed. Asked again, the AI corrected the 11 of `invoiceOpen`, and all 11
 corrections passed the tests. They are not in this run.
 
 Three more rules, about `paymentTermDueDays`, broke only where ADempiere's PostgreSQL version is known to differ from Oracle. Vouch says that it

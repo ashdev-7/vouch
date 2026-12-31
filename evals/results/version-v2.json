@@ -1,13 +1,13 @@
 {
  "made": {
-  "at": "2026-12-30T23:21:45+00:00",
-  "engine": "82b5abf83293024b2ccbbeab553dc843443865b5adb4112735bdd878ce1f43af",
+  "at": "2026-12-31T08:20:26+00:00",
+  "engine": "bb0d59c5496dc8959c1d69285f3467e8cdf486d59a737f4f3825bf98d3318fd9",
   "commit": null,
   "run": null
  },
  "version": "v2",
  "database": "postgres",
- "run_at": "2026-12-31T04:51:45",
+ "run_at": "2026-12-31T13:50:26",
  "results": {
   "R040": {
    "status": "cannot_test",
@@ -44,7 +44,7 @@
     "account": "only 9601"
    },
    "sentence": "When account is more than 0 and account sign is “N” and account type is “A” or “E”, the balance is debit amount − credit amount.",
-   "seconds": 0.862
+   "seconds": 0.733
   },
   "R032": {
    "unit": "acctBalance",
@@ -66,7 +66,7 @@
     "account": "1, 9601, 999999"
    },
    "sentence": "When account is more than 0 and (account sign is empty or account sign is not “C” or “N”), the balance is debit amount − credit amount.",
-   "seconds": 0.923
+   "seconds": 0.783
   },
   "R080": {
    "unit": "acctBalance",
@@ -88,7 +88,7 @@
     "account": "only 9601"
    },
    "sentence": "When account is more than 0 and account is 9601 and account sign is “N” and account type is “A” or “E”, the balance is debit amount − credit amount.",
-   "seconds": 0.787
+   "seconds": 0.711
   },
   "R056": {
    "unit": "currencyConvert",
@@ -112,7 +112,7 @@
     "target currency precision": "0 to 3, at most 0 decimals, or empty"
    },
    "sentence": "When amount is not empty and amount is not 0 and (source currency is empty or target currency is empty), the converted amount is empty.",
-   "seconds": 1.568
+   "seconds": 1.576
   },
   "R085": {
    "unit": "currencyConvert",
@@ -126,7 +126,8 @@
    "database_runs": 12,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -137,7 +138,7 @@
    },
    "expected": null,
    "actual": "64.716900",
-   "seconds": 0.168
+   "seconds": 0.169
   },
   "R052": {
    "unit": "currencyRate",
@@ -148,10 +149,9 @@
    "reason": "",
    "tries": 7475,
    "applicable": 7475,
-   "database_runs": 7955,
+   "database_runs": 8195,
    "not_tested": [
-    "Several stored rates for the same two currencies. The code prefers the client's own rate, then the newest",
-    "No euro currency in the table, or more than one"
+    "No euro currency in the table, or more than one. The code looks for it only for a euro-area currency"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -170,7 +170,7 @@
     "target currency fixed euro rate": "-1 to 5000, at most 6 decimals, or empty"
    },
    "sentence": "Always, the program finishes without an error.",
-   "seconds": 6.973
+   "seconds": 6.991
   },
   "R093": {
    "unit": "currencyRate",
@@ -181,10 +181,9 @@
    "reason": "",
    "tries": 4684,
    "applicable": 3909,
-   "database_runs": 3913,
+   "database_runs": 4153,
    "not_tested": [
-    "Several stored rates for the same two currencies. The code prefers the client's own rate, then the newest",
-    "No euro currency in the table, or more than one",
+    "No euro currency in the table, or more than one. The code looks for it only for a euro-area currency",
     "The hour can change the answer. conversion date 15 June 2026, 00:00:01: the rule says 1, the program empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
@@ -204,7 +203,7 @@
     "target currency fixed euro rate": "-1 to 5000, at most 6 decimals, or empty"
    },
    "sentence": "When source currency euro-area flag is “Y” and conversion date is before source currency euro entry date and target currency euro-area flag (or “N” if that is empty) is not “Y” and source currency is 91001 and target currency is 91002 and conversion type is 91001 and rate valid from is on or before conversion date and conversion date is on or before rate valid to, the rate is stored rate.",
-   "seconds": 10.58
+   "seconds": 10.533
   },
   "R096": {
    "unit": "currencyRate",
@@ -219,7 +218,7 @@
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
     "Several stored rates for the same two currencies. The code prefers the client's own rate, then the newest",
-    "No euro currency in the table, or more than one"
+    "No euro currency in the table, or more than one. The code looks for it only for a euro-area currency"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -230,7 +229,7 @@
    },
    "expected": "1.25",
    "actual": null,
-   "seconds": 0.332
+   "seconds": 0.29
   },
   "R003": {
    "unit": "currencyRound",
@@ -252,7 +251,7 @@
     "costing precision": "0 to 4, at most 0 decimals"
    },
    "sentence": "When amount is not empty and currency is not empty and standard precision is not empty and costing flag is “Y” and costing precision is not empty, the rounded amount is amount, rounded to costing precision places.",
-   "seconds": 0.601
+   "seconds": 0.512
   },
   "R004": {
    "unit": "currencyRound",
@@ -274,7 +273,7 @@
     "costing precision": "only empty"
    },
    "sentence": "When amount is not empty and currency is not empty and standard precision is not empty and costing flag is “Y” and costing precision is empty, the rounded amount is empty.",
-   "seconds": 0.278
+   "seconds": 0.273
   },
   "R101": {
    "unit": "currencyRound",
@@ -296,7 +295,7 @@
    },
    "expected": "64.7170",
    "actual": "64.71695",
-   "seconds": 0.09
+   "seconds": 0.184
   },
   "R018": {
    "unit": "invoiceDiscount",
@@ -305,9 +304,9 @@
    "expect": "0",
    "status": "held",
    "reason": "",
-   "tries": 17139,
-   "applicable": 16476,
-   "database_runs": 16956,
+   "tries": 17133,
+   "applicable": 16470,
+   "database_runs": 16950,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -331,7 +330,7 @@
     "holiday date": "1999-12-31 to 2028-12-31, no time of day"
    },
    "sentence": "When (lines total if line basis flag is “Y”, otherwise grand total) is 0, the discount is 0.",
-   "seconds": 14.125
+   "seconds": 12.462
   },
   "R019": {
    "unit": "invoiceDiscount",
@@ -340,12 +339,13 @@
    "expect": "coalesce(schedule_amount, 0)",
    "status": "held",
    "reason": "",
-   "tries": 13818,
-   "applicable": 13039,
-   "database_runs": 13519,
+   "tries": 13815,
+   "applicable": 13036,
+   "database_runs": 13355,
    "not_tested": [
+    "The hour can change the answer. discount date of payment schedule 101 31 December 2026, 00:00:01: the rule says 15, the program 0",
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried",
-    "This rule depends on today's date. It was tested only on 2026-12-30",
+    "This rule depends on today's date. It was tested only on 2026-12-31",
     "No input where discount amount of payment schedule 101 is empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
@@ -362,13 +362,13 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-02-08, no time of day",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-02-09, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
     "holiday date": "1999-12-31 to 2028-12-31, no time of day"
    },
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and discount date of payment schedule 101 is not empty and discount date of payment schedule 101 is on or before (today if payment date is empty, otherwise payment date) and it is not true that ((lines total if line basis flag is “Y”, otherwise grand total) is 0), the discount is discount amount of payment schedule 101 (or 0 if that is empty).",
-   "seconds": 12.422
+   "seconds": 11.499
   },
   "R106": {
    "unit": "invoiceDiscount",
@@ -384,7 +384,7 @@
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {},
    "sentence": "When line basis flag is “Y” and lines total is 1000 and grand total is 1190 and discount percent is 2 and discount days is 10 and the number of days from document date to payment date is 5 and it is not true that (payment schedule valid flag is “Y” and payment schedule is more than 0), or payment schedule is empty, the discount is 20.",
-   "seconds": 0.116
+   "seconds": 0.099
   },
   "R066": {
    "unit": "invoiceOpen",
@@ -411,7 +411,7 @@
    },
    "expected": "180.00",
    "actual": "0.00",
-   "seconds": 0.288
+   "seconds": 0.235
   },
   "R131": {
    "unit": "invoiceOpen",
@@ -438,7 +438,7 @@
    },
    "expected": "0",
    "actual": "180.00",
-   "seconds": 0.34
+   "seconds": 0.285
   },
   "R137": {
    "unit": "invoiceOpen",
@@ -465,7 +465,7 @@
    },
    "expected": "79.876544",
    "actual": "79.88",
-   "seconds": 0.233
+   "seconds": 0.165
   },
   "R142": {
    "unit": "invoiceOpen",
@@ -492,7 +492,7 @@
    },
    "expected": "180.00",
    "actual": "0.00",
-   "seconds": 0.934
+   "seconds": 0.895
   },
   "R058": {
    "unit": "invoicePaid",
@@ -503,10 +503,9 @@
    "reason": "",
    "tries": 1619,
    "applicable": 849,
-   "database_runs": 849,
+   "database_runs": 1210,
    "not_tested": [
-    "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals",
+    "Another number of allocations, such as none or more than two. The code adds them all up. With a third allocation of 77: the rule says 0, the program 77.00",
     "No input where first allocation status is empty",
     "No input where second allocation status is empty"
    ],
@@ -525,7 +524,7 @@
     "payables multiplier": "-1 to 1000, at most 6 decimals, or empty"
    },
    "sentence": "When (first allocation status is empty or first allocation status is not “CO” or “CL”) and (second allocation status is empty or second allocation status is not “CO” or “CL”), the amount paid is 0.",
-   "seconds": 0.986
+   "seconds": 1.205
   },
   "R144": {
    "unit": "invoicePaid",
@@ -548,7 +547,7 @@
    },
    "expected": "156.00",
    "actual": "50.00",
-   "seconds": 0.134
+   "seconds": 0.118
   },
   "R006": {
    "unit": "nextBusinessDay",
@@ -571,7 +570,7 @@
     "client": "-1, 0, 1, 2, 3, 6, 7, 8, 9200, 9299, or empty"
    },
    "sentence": "When start date is empty, the next business day is empty.",
-   "seconds": 1.011
+   "seconds": 0.95
   },
   "R007": {
    "unit": "nextBusinessDay",
@@ -597,7 +596,7 @@
     "client": "-1, 0, 1, 2, 3, 6, 7, 8, 9200, 9299, or empty"
    },
    "sentence": "When start date is not empty and start date is a Monday, a Tuesday, a Wednesday, a Thursday or a Friday and (client is empty or holiday date is empty or holiday active flag is empty or holiday active flag is not “Y” or holiday date is not start date), the next business day is start date.",
-   "seconds": 3.708
+   "seconds": 3.165
   },
   "R167": {
    "unit": "nextBusinessDay",
@@ -621,7 +620,7 @@
     "client": "-1, 0, 1, 2, 3, 6, 7, 8, 9200, 9299, or empty"
    },
    "sentence": "When start date is not empty and start date is a Saturday and (holiday date is empty or the day of holiday date is not (the day of start date) plus 2 days), the next business day is (the day of start date) plus 2 days.",
-   "seconds": 2.407
+   "seconds": 2.043
   },
   "R176": {
    "unit": "nextBusinessDay",
@@ -644,7 +643,7 @@
     "client": "-1, 0, 1, 2, 3, 6, 7, 8, 9199, 9201, 9299"
    },
    "sentence": "When start date is not empty and client is not 9200 and not empty, the next business day is (the day of start date) plus (2 if start date is a Saturday, otherwise 1 if start date is a Sunday, otherwise 0) days.",
-   "seconds": 3.175
+   "seconds": 2.747
   },
   "R178": {
    "unit": "nextidfunc",
@@ -668,7 +667,7 @@
    },
    "expected": "1000000",
    "actual": "50000",
-   "seconds": 0.138
+   "seconds": 0.122
   },
   "R061": {
    "unit": "paymentAllocated",
@@ -679,12 +678,9 @@
    "reason": "",
    "tries": 1609,
    "applicable": 928,
-   "database_runs": 928,
-   "not_tested": [
-    "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
-   ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
+   "database_runs": 1768,
+   "not_tested": [],
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "payment amount": "-500 to 500000, at most 6 decimals, or empty",
     "charge": "-1, 0, or empty",
@@ -697,7 +693,7 @@
     "rate from currency 91301 to 91300": "-1 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When (charge is empty or charge is at most 0 or payment amount is empty) and allocation status is not “CO” or “CL”, the allocated amount is 0.",
-   "seconds": 1.085
+   "seconds": 1.563
   },
   "R069": {
    "unit": "paymentAvailable",
@@ -708,12 +704,9 @@
    "reason": "",
    "tries": 1654,
    "applicable": 874,
-   "database_runs": 874,
-   "not_tested": [
-    "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
-   ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
+   "database_runs": 1594,
+   "not_tested": [],
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "payment amount": "only empty",
     "receipt flag": "N, Y",
@@ -725,7 +718,7 @@
     "rate from currency 91501 to 91500": "-2 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When payment amount is empty, the available amount is 0.",
-   "seconds": 0.85
+   "seconds": 1.288
   },
   "R163": {
    "unit": "paymentAvailable",
@@ -739,7 +732,8 @@
    "database_runs": 19,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -750,7 +744,7 @@
    },
    "expected": "250.00",
    "actual": "0",
-   "seconds": 0.13
+   "seconds": 0.121
   },
   "R165": {
    "unit": "paymentAvailable",
@@ -775,7 +769,7 @@
     "rate from currency 91501 to 91500": "-2 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When charge is more than 0, the available amount is 0.",
-   "seconds": 1.087
+   "seconds": 0.753
   },
   "R014": {
    "unit": "paymentTermDiscount",
@@ -806,7 +800,7 @@
     "payment term": "only 9301"
    },
    "sentence": "When amount is not empty and payment term is not empty and document date is not empty and payment date is not empty and next-business-day flag (or “N” if that is empty) is not “Y” and document date plus (first discount days + grace days) is before payment date and document date plus (second discount days + grace days) is on or after payment date, the discount is amount × second discount percent ÷ 100, rounded to 2 places.",
-   "seconds": 15.038
+   "seconds": 12.452
   },
   "R017": {
    "unit": "paymentTermDiscount",
@@ -834,7 +828,7 @@
     "payment term": "-1, 0, 1, 2, 3, 6, 7, 8, 99, 100, 101, 9301 and 1 more"
    },
    "sentence": "When amount is not empty and payment term is not empty and document date is not empty and next-business-day flag (or “N” if that is empty) is not “Y”, the program finishes without an error.",
-   "seconds": 17.173
+   "seconds": 8.478
   },
   "R127": {
    "unit": "paymentTermDiscount",
@@ -864,7 +858,7 @@
     "payment term": "-1, 0, 1, 2, 3, 6, 7, 8, 99, 100, 101, 9300 and 2 more"
    },
    "sentence": "When payment term is not empty and payment term is not 9301, the discount is 0.",
-   "seconds": 18.533
+   "seconds": 7.537
   },
   "R022": {
    "unit": "paymentTermDueDate",
@@ -890,7 +884,7 @@
     "payment term": "only empty"
    },
    "sentence": "When payment term is empty and document date is not empty, the due date is document date.",
-   "seconds": 6.391
+   "seconds": 2.726
   },
   "R028": {
    "unit": "paymentTermDueDate",
@@ -914,7 +908,7 @@
     "payment term": "only 9501"
    },
    "sentence": "When payment term is 9501 and document date is empty, the due date is empty.",
-   "seconds": 8.465
+   "seconds": 5.923
   },
   "R153": {
    "unit": "paymentTermDueDate",
@@ -936,7 +930,7 @@
    },
    "expected": "2026-04-28",
    "actual": "2026-04-30",
-   "seconds": 0.483
+   "seconds": 0.199
   },
   "R045": {
    "unit": "paymentTermDueDays",
@@ -950,7 +944,7 @@
    "database_runs": 9235,
    "not_tested": [
     "Tested on PostgreSQL. For fixed-day terms the Oracle code can stop with an error when a value is empty, and it moves month ends differently",
-    "This rule depends on today's date. It was tested only on 2026-12-30",
+    "This rule depends on today's date. It was tested only on 2026-12-31",
     "No input where fixed due date flag is empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
@@ -965,7 +959,7 @@
     "payment term": "only 9901"
    },
    "sentence": "When payment term is 9901 and document date is not empty and (fixed due date flag is empty or fixed due date flag is not “Y”) and net days is not empty, the number of days overdue is the number of days from (document date plus net days) to (payment date (or today if that is empty)).",
-   "seconds": 17.726
+   "seconds": 5.374
   },
   "R158": {
    "unit": "paymentTermDueDays",
@@ -990,7 +984,7 @@
    },
    "expected": "-14",
    "actual": "14",
-   "seconds": 0.483
+   "seconds": 0.261
   },
   "R054": {
    "unit": "currencyConvert",
@@ -1014,7 +1008,7 @@
     "target currency precision": "0 to 3, at most 0 decimals, or empty"
    },
    "sentence": "When amount is 0 or source currency is not empty and source currency is target currency, the converted amount is amount.",
-   "seconds": 4.381
+   "seconds": 1.743
   },
   "R049": {
    "unit": "currencyRate",
@@ -1044,7 +1038,7 @@
     "target currency fixed euro rate": "-1 to 5000, at most 6 decimals, or empty"
    },
    "sentence": "When source currency is target currency, the rate is 1.",
-   "seconds": 15.405
+   "seconds": 6.944
   },
   "R005": {
    "unit": "currencyRound",
@@ -1066,7 +1060,7 @@
     "costing precision": "0 to 4, at most 0 decimals, or empty"
    },
    "sentence": "When amount is not empty and currency is not empty and standard precision is not empty and (costing flag is empty or costing flag is not “Y”), the rounded amount is amount, rounded to standard precision places.",
-   "seconds": 2.277
+   "seconds": 0.947
   },
   "R067": {
    "unit": "invoiceOpen",
@@ -1094,7 +1088,7 @@
    },
    "expected": "80.00",
    "actual": "0.00",
-   "seconds": 0.447
+   "seconds": 0.187
   },
   "R059": {
    "unit": "invoicePaid",
@@ -1105,10 +1099,9 @@
    "reason": "",
    "tries": 1601,
    "applicable": 871,
-   "database_runs": 871,
+   "database_runs": 1232,
    "not_tested": [
-    "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals",
+    "Another number of allocations, such as none or more than two. The code adds them all up. With a third allocation of 77: the rule says 106.00, the program 183.00",
     "No input where second allocation status is empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
@@ -1126,7 +1119,7 @@
     "payables multiplier": "-1 to 1000, at most 6 decimals, or empty"
    },
    "sentence": "When first allocation status is “CO” or “CL” and (second allocation status is empty or second allocation status is not “CO” or “CL”) and first allocation currency is not empty and invoice currency is not empty and first allocation currency is invoice currency and first allocated amount is not empty and first discount amount is not empty and first write-off amount is not empty, the amount paid is (first allocated amount + first discount amount + first write-off amount, rounded to 2 places) × (payables multiplier (or 1 if that is empty)).",
-   "seconds": 3.557
+   "seconds": 1.348
   },
   "R008": {
    "unit": "nextBusinessDay",
@@ -1152,7 +1145,7 @@
     "client": "-1, 0, 1, 2, 3, 6, 7, 8, 9200, 9299, or empty"
    },
    "sentence": "When start date is not empty and start date is a Saturday and (client is empty or holiday date is empty or holiday active flag is empty or holiday active flag is not “Y” or holiday date is not start date plus 2 days), the next business day is start date plus 2 days.",
-   "seconds": 6.321
+   "seconds": 2.445
   },
   "R060": {
    "unit": "paymentAllocated",
@@ -1178,7 +1171,7 @@
     "rate from currency 91301 to 91300": "-1 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When charge is not empty and charge is more than 0 and payment amount is not empty, the allocated amount is payment amount.",
-   "seconds": 2.855
+   "seconds": 1.254
   },
   "R068": {
    "unit": "paymentAvailable",
@@ -1203,7 +1196,7 @@
     "rate from currency 91501 to 91500": "-2 to 1250.00, at most 6 decimals, or empty"
    },
    "sentence": "When charge is more than 0, the available amount is 0.",
-   "seconds": 2.046
+   "seconds": 0.967
   },
   "R016": {
    "unit": "paymentTermDiscount",
@@ -1231,7 +1224,7 @@
     "payment term": "-1, 0, 1, 2, 3, 6, 7, 8, 99, 100, 101, 9301 and 1 more"
    },
    "sentence": "When amount is not empty and payment term is not empty and document date is not empty and payment date is empty, the discount is 0.",
-   "seconds": 24.512
+   "seconds": 10.491
   },
   "R044": {
    "unit": "paymentTermDueDays",
@@ -1258,7 +1251,7 @@
     "payment term": "-1, 0, 1, 2, 3, 5, 6, 7, 30, 31, 9901, 999999, or empty"
    },
    "sentence": "When payment term is empty or payment term is 0 or document date is empty, the number of days overdue is 0.",
-   "seconds": 10.365
+   "seconds": 4.475
   }
  }
 }

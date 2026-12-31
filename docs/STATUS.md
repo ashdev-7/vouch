@@ -83,7 +83,9 @@ That was tried with a fake GitHub (`tests/test_app.py`).
 ## Changed on 31 December
 
 - **A second, larger round of tests** for every rule that survives the first ([how](ENGINEERING.md)). It also tries every day of two years, day
-  counts, and hours. On the labelled rules: 0 of 22 wrong rules supported, 13 disproved, no false alarm, 14 of 28 true rules supported.
+  counts, and hours. On the labelled rules: 0 of 22 wrong rules supported, 13 disproved, no false alarm, 16 of 28 true rules supported.
+- **The same facts, stored in another way** ([code](../core/retell.py)): several allocations, older rates, fixed euro rates. It showed that the old
+  program rounds each allocation, so two allocations can leave one cent more than one.
 - **Rules can say that something changes nothing**, and Sonnet writes the rules.
 - **A third full run** ([numbers](../evals/AI_RUN.md)). It is saved for the live site. Two mistakes of Vouch were found on the way and fixed: right
   rules were called wrong where PostgreSQL differs from Oracle, and good corrections were refused.

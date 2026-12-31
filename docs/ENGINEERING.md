@@ -34,6 +34,7 @@ repeated on 31 December, after the model and the prompt changed. Before that, 18
 |---|---|
 | Sonnet 5.6 writes the rules. On the same prompt it wrote more testable rules than Haiku 5.5 (150 and 134), fewer of them wrong (15 and 22, without 6 that broke only where PostgreSQL differs from Oracle), in half the time, for $0.05 a function and not $0.01 | `ai/extract.py`, measured once in `evals/results/extraction-models.json` |
 | A surviving rule faces thousands more tests, because one takes about a millisecond. All values of a test go to PostgreSQL in one message | `core/deep.py`, `postgres/sandbox.py` |
+| Then the same facts are stored in another way, such as one amount in two allocations. The rule must still be right. If not, the approver sees the example | `core/retell.py` |
 | One cheap question first, the agent only if that fails. 41% cheaper and 35% faster than the agent alone, equally often right on 12 cases | `ai/investigate.py`: `correct`, measured in [OPTIMISATION.md](../evals/OPTIMISATION.md) |
 | The long part of the agent's message is cached between turns | `ai/client.py` |
 | A second call waits if both together could pass the budget | `ai/client.py`: `test_a_second_call_waits_until_it_is_known_what_the_first_one_cost` |

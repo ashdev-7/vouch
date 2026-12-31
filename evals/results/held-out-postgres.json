@@ -1,7 +1,7 @@
 {
  "made": {
-  "at": "2026-12-30T23:17:55+00:00",
-  "engine": "82b5abf83293024b2ccbbeab553dc843443865b5adb4112735bdd878ce1f43af",
+  "at": "2026-12-31T08:18:04+00:00",
+  "engine": "bb0d59c5496dc8959c1d69285f3467e8cdf486d59a737f4f3825bf98d3318fd9",
   "commit": null,
   "run": null
  },
@@ -415,21 +415,23 @@
    "expect": "null",
    "status": "broken",
    "reason": "",
-   "tries": 123,
-   "applicable": 2,
-   "database_runs": 5,
+   "tries": 155,
+   "applicable": 7,
+   "database_runs": 9,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
    "sentence": "When source currency is 91101 and target currency is 91102 and conversion date is empty, the converted amount is empty.",
    "changed": {
+    "amount": "0",
     "conv_date": null
    },
    "expected": null,
-   "actual": "64.72"
+   "actual": "0"
   }
  ]
 }

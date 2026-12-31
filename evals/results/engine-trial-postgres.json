@@ -1,12 +1,12 @@
 {
  "made": {
-  "at": "2026-12-30T23:17:51+00:00",
-  "engine": "82b5abf83293024b2ccbbeab553dc843443865b5adb4112735bdd878ce1f43af",
+  "at": "2026-12-31T08:18:00+00:00",
+  "engine": "bb0d59c5496dc8959c1d69285f3467e8cdf486d59a737f4f3825bf98d3318fd9",
   "commit": null,
   "run": null
  },
  "database": "postgres",
- "seconds": 314.3,
+ "seconds": 235.0,
  "believed_true": [
   {
    "unit": "currencyRound",
@@ -266,9 +266,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 16287,
-   "applicable": 16096,
-   "database_runs": 16576,
+   "tries": 16281,
+   "applicable": 16090,
+   "database_runs": 16570,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -276,7 +276,7 @@
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "only N",
     "document date": "1999-12-31 to 2028-12-31, no time of day",
-    "payment date": "1999-12-31 to 2109-05-18, no time of day",
+    "payment date": "1999-12-31 to 2109-05-19, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000.0001, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -298,9 +298,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 16387,
-   "applicable": 15722,
-   "database_runs": 16202,
+   "tries": 16381,
+   "applicable": 15716,
+   "database_runs": 16196,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -308,7 +308,7 @@
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "only Y",
     "document date": "1999-12-31 to 2028-12-31, no time of day",
-    "payment date": "1999-12-31 to 2109-05-18, no time of day",
+    "payment date": "1999-12-31 to 2109-05-19, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-50 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -330,11 +330,11 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 13831,
-   "applicable": 13052,
-   "database_runs": 13302,
+   "tries": 13828,
+   "applicable": 13049,
+   "database_runs": 13299,
    "not_tested": [
-    "The hour can change the answer. discount date of payment schedule 101 30 December 2026, 00:00:01: the rule says 15, the program 0",
+    "The hour can change the answer. discount date of payment schedule 101 31 December 2026, 00:00:01: the rule says 15, the program 0",
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
@@ -351,7 +351,7 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-02-08, no time of day",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-02-09, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
     "holiday date": "1999-12-31 to 2028-12-31, no time of day"
@@ -365,12 +365,11 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 12345,
-   "applicable": 11565,
-   "database_runs": 11706,
+   "tries": 12346,
+   "applicable": 11566,
+   "database_runs": 11926,
    "not_tested": [
-    "The hour can change the answer. discount date of payment schedule 101 30 December 2026, 23:59:59: the rule says 15, the program 0",
-    "This rule depends on today's date. It was tested only on 2026-12-30"
+    "This rule depends on today's date. It was tested only on 2026-12-31"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -386,7 +385,7 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "1999-12-31 to 2026-12-30, no time of day",
+    "discount date of payment schedule 101": "1999-12-31 to 2026-12-31, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
     "holiday date": "1999-12-31 to 2028-12-31, no time of day"
@@ -710,9 +709,9 @@
    "reason": "",
    "tries": 2293,
    "applicable": 1703,
-   "database_runs": 1731,
+   "database_runs": 1972,
    "not_tested": [
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Currencies of the euro area, which have a fixed rate. With a fixed euro-area rate: the rule says 64.72, the program 300.00",
     "The hour can change the answer. conversion date 31 December 2026, 00:00:01: the rule says 0.010, the program empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
@@ -736,9 +735,9 @@
    "reason": "",
    "tries": 1604,
    "applicable": 1111,
-   "database_runs": 1111,
+   "database_runs": 1112,
    "not_tested": [
-    "Another number of allocations, such as none or more than two. The code adds them all up"
+    "Another number of allocations, such as none or more than two. The code adds them all up. With a third allocation of 77: the rule says 156.00, the program 233.00"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -790,9 +789,9 @@
    "reason": "",
    "tries": 1628,
    "applicable": 1136,
-   "database_runs": 1136,
+   "database_runs": 1137,
    "not_tested": [
-    "Another number of allocations, such as none or more than two. The code adds them all up"
+    "Another number of allocations, such as none or more than two. The code adds them all up. With a third allocation of 77: the rule says 250.00, the program 327.00"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -817,12 +816,9 @@
    "reason": "",
    "tries": 1623,
    "applicable": 847,
-   "database_runs": 847,
-   "not_tested": [
-    "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
-   ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
+   "database_runs": 1687,
+   "not_tested": [],
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "payment amount": "-500 to 500000, at most 6 decimals, or empty",
     "charge": "only 0, or empty",
@@ -845,10 +841,9 @@
    "reason": "",
    "tries": 1591,
    "applicable": 836,
-   "database_runs": 836,
+   "database_runs": 1197,
    "not_tested": [
-    "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Another number of allocations, such as none or more than one. The code adds them all up. The same amount in two allocations: the rule says 250.00, the program 249.99"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -872,10 +867,9 @@
    "reason": "",
    "tries": 3037,
    "applicable": 2448,
-   "database_runs": 2568,
+   "database_runs": 2828,
    "not_tested": [
-    "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
-    "Another number of allocations, such as none or more than one. The code adds them all up"
+    "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -2143,9 +2137,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 16271,
-   "applicable": 15495,
-   "database_runs": 15975,
+   "tries": 16265,
+   "applicable": 15489,
+   "database_runs": 15969,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -2155,7 +2149,7 @@
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "only N",
     "document date": "1999-12-31 to 2028-12-31, no time of day",
-    "payment date": "1999-12-31 to 2109-02-20, no time of day",
+    "payment date": "1999-12-31 to 2109-02-21, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-50 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2178,9 +2172,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 14430,
-   "applicable": 14087,
-   "database_runs": 14427,
+   "tries": 14420,
+   "applicable": 14077,
+   "database_runs": 14417,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -2188,7 +2182,7 @@
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "only N",
     "document date": "1999-12-31 to 2028-12-31, no time of day",
-    "payment date": "1999-12-31 to 2109-02-14, no time of day",
+    "payment date": "1999-12-31 to 2109-02-15, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-50 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2219,7 +2213,7 @@
    "domain": {},
    "sentence": "When line basis flag is “N” or payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-07"
+    "pay_date": "2027-01-08"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -2240,7 +2234,7 @@
    "domain": {},
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” or next-business-day flag is “N” and payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-07"
+    "pay_date": "2027-01-08"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -2261,7 +2255,7 @@
    "domain": {},
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” or payment date is on or before document date plus (discount days + grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-07"
+    "pay_date": "2027-01-08"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -2276,13 +2270,13 @@
    "reason": "",
    "tries": 86,
    "applicable": 53,
-   "database_runs": 4,
+   "database_runs": 5,
    "not_tested": [],
    "verdict": "DISPROVED",
    "domain": {},
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days − grace days), the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "pay_date": "2027-01-07",
+    "pay_date": "2027-01-08",
     "grace_days": "-1"
    },
    "expected": "20.00",
@@ -2381,9 +2375,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 16266,
-   "applicable": 16079,
-   "database_runs": 16320,
+   "tries": 16258,
+   "applicable": 16071,
+   "database_runs": 16312,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -2393,7 +2387,7 @@
     "lines total": "-1 to 900000, at most 6 decimals",
     "line basis flag": "only N",
     "document date": "1999-12-31 to 2028-12-31, no time of day",
-    "payment date": "1999-12-31 to 2109-02-20, no time of day",
+    "payment date": "1999-12-31 to 2109-02-21, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-50 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2424,7 +2418,7 @@
    "domain": {},
    "sentence": "When line basis flag is “N” and payment schedule valid flag is “N” and next-business-day flag is “N”, the discount is grand total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
-    "doc_date": "2026-10-31"
+    "doc_date": "2026-11-01"
    },
    "expected": "20.00",
    "actual": "0.00"
@@ -2481,9 +2475,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 14680,
-   "applicable": 13901,
-   "database_runs": 14381,
+   "tries": 14668,
+   "applicable": 13889,
+   "database_runs": 14369,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -2493,7 +2487,7 @@
     "lines total": "-1 to 900000.05, at most 6 decimals",
     "line basis flag": "only Y",
     "document date": "1999-12-31 to 2028-12-31, no time of day",
-    "payment date": "1999-12-31 to 2109-02-18, no time of day",
+    "payment date": "1999-12-31 to 2109-02-19, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2516,9 +2510,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 16267,
-   "applicable": 15599,
-   "database_runs": 15989,
+   "tries": 16264,
+   "applicable": 15596,
+   "database_runs": 15986,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -2526,7 +2520,7 @@
     "lines total": "-1 to 900000.1, at most 6 decimals",
     "line basis flag": "only Y",
     "document date": "2000-01-01 to 2028-12-31, no time of day",
-    "payment date": "1999-12-31 to 2109-02-14, no time of day",
+    "payment date": "1999-12-31 to 2109-02-15, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2615,7 +2609,7 @@
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is “N” and payment date is on or before document date plus (discount days − grace days), the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "line_basis": "Y",
-    "pay_date": "2027-01-07",
+    "pay_date": "2027-01-08",
     "grace_days": "-1"
    },
    "expected": "18.00",
@@ -2716,9 +2710,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 16265,
-   "applicable": 15601,
-   "database_runs": 15919,
+   "tries": 16258,
+   "applicable": 15594,
+   "database_runs": 15911,
    "not_tested": [
     "Several holidays, holidays that were switched off, and holidays of another client"
    ],
@@ -2728,7 +2722,7 @@
     "lines total": "-1 to 900000.05, at most 6 decimals",
     "line basis flag": "only Y",
     "document date": "1999-12-31 to 2028-12-31, no time of day",
-    "payment date": "1999-12-31 to 2109-02-18, no time of day",
+    "payment date": "1999-12-31 to 2109-02-19, no time of day",
     "discount days": "-1 to 30000, at most 0 decimals",
     "discount percent": "-1 to 100000, at most 6 decimals",
     "grace days": "-1 to 5000, at most 0 decimals",
@@ -2760,7 +2754,7 @@
    "sentence": "When line basis flag is “Y” and payment schedule valid flag is “N” and next-business-day flag is “N”, the discount is lines total × discount percent ÷ 100, rounded to 2 places.",
    "changed": {
     "line_basis": "Y",
-    "doc_date": "2026-10-31"
+    "doc_date": "2026-11-01"
    },
    "expected": "18.00",
    "actual": "0.00"
@@ -2866,9 +2860,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 13842,
-   "applicable": 13063,
-   "database_runs": 13442,
+   "tries": 13839,
+   "applicable": 13060,
+   "database_runs": 13439,
    "not_tested": [
     "The code looks at parts of a date, such as the month or the weekday. Not every such date was tried"
    ],
@@ -2886,7 +2880,7 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "1999-12-31 to 2027-02-07, no time of day",
+    "discount date of payment schedule 101": "1999-12-31 to 2027-02-08, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
     "holiday date": "1999-12-31 to 2028-12-31, no time of day"
@@ -3274,7 +3268,7 @@
    "applicable": 11581,
    "database_runs": 11817,
    "not_tested": [
-    "This rule depends on today's date. It was tested only on 2026-12-30"
+    "This rule depends on today's date. It was tested only on 2026-12-31"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -3290,7 +3284,7 @@
     "second discount percent": "-1 to 1000, at most 6 decimals",
     "payment schedule valid flag": "only Y",
     "payment schedule": "only 101",
-    "discount date of payment schedule 101": "1999-12-31 to 2026-12-29, no time of day",
+    "discount date of payment schedule 101": "1999-12-31 to 2026-12-30, no time of day",
     "discount amount of payment schedule 101": "-1 to 15000, at most 6 decimals",
     "next-business-day flag": "N, Y",
     "holiday date": "1999-12-31 to 2028-12-31, no time of day"
@@ -3679,9 +3673,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 16823,
-   "applicable": 16043,
-   "database_runs": 16523,
+   "tries": 16817,
+   "applicable": 16037,
+   "database_runs": 16517,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -3712,9 +3706,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 16810,
-   "applicable": 16030,
-   "database_runs": 16510,
+   "tries": 16808,
+   "applicable": 16028,
+   "database_runs": 16508,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -3755,7 +3749,7 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is on or before discount date of payment schedule 101), the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-29",
+    "pay_date": "2026-12-30",
     "schedule_valid": "Y",
     "schedule_id": "101"
    },
@@ -3805,9 +3799,9 @@
    "target": "result",
    "status": "held",
    "reason": "",
-   "tries": 16818,
-   "applicable": 16038,
-   "database_runs": 16421,
+   "tries": 16817,
+   "applicable": 16037,
+   "database_runs": 16420,
    "not_tested": [],
    "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
@@ -3900,7 +3894,7 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 or grand total is not 0 and lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-28"
+    "pay_date": "2026-12-29"
    },
    "expected": "0",
    "actual": "20.00"
@@ -3921,7 +3915,7 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 or lines total is not 0 and (discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101), the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-28"
+    "pay_date": "2026-12-29"
    },
    "expected": "0",
    "actual": "20.00"
@@ -3942,7 +3936,7 @@
    "domain": {},
    "sentence": "When payment schedule valid flag is “Y” and payment schedule is 101 and grand total is not 0 and lines total is not 0 or discount date of payment schedule 101 is empty or payment date is before discount date of payment schedule 101, the discount is 0.",
    "changed": {
-    "pay_date": "2026-12-28"
+    "pay_date": "2026-12-29"
    },
    "expected": "0",
    "actual": "20.00"
@@ -5399,7 +5393,7 @@
     "pay_date": null
    },
    "expected": "0",
-   "actual": "324"
+   "actual": "325"
   },
   {
    "change": "when: == to !=",
@@ -5414,7 +5408,8 @@
    "database_runs": 3,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -5436,7 +5431,8 @@
    "database_runs": 3,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -5481,7 +5477,8 @@
    "database_runs": 3,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -5503,7 +5500,8 @@
    "database_runs": 4,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -5545,9 +5543,9 @@
    "reason": "",
    "tries": 2273,
    "applicable": 1663,
-   "database_runs": 1555,
+   "database_runs": 1796,
    "not_tested": [
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Currencies of the euro area, which have a fixed rate. With a fixed euro-area rate: the rule says 64.72, the program 300.00",
     "The hour can change the answer. conversion date 31 December 2026, 00:00:01: the rule says 0.025, the program empty"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
@@ -5572,9 +5570,9 @@
    "reason": "",
    "tries": 2280,
    "applicable": 1671,
-   "database_runs": 1649,
+   "database_runs": 1890,
    "not_tested": [
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Currencies of the euro area, which have a fixed rate. With a fixed euro-area rate: the rule says 64.72, the program 300.00"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -5623,7 +5621,8 @@
    "database_runs": 3,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate",
     "No row for conversion type -1 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
@@ -5648,7 +5647,8 @@
    "database_runs": 2,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate",
     "No row for conversion type -1 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
@@ -5710,7 +5710,8 @@
    "database_runs": 836,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -5735,7 +5736,8 @@
    "database_runs": 3,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate",
     "No row for conversion type 1 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
@@ -5760,7 +5762,8 @@
    "database_runs": 3,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate",
     "No row for conversion type 91102 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
@@ -5785,7 +5788,8 @@
    "database_runs": 2,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate",
     "No row for conversion type -1 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
@@ -5810,7 +5814,8 @@
    "database_runs": 2,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate",
     "No row for conversion type -1 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
@@ -5835,7 +5840,8 @@
    "database_runs": 2,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate",
     "No row for conversion type -1 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
@@ -5860,7 +5866,8 @@
    "database_runs": 2,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate",
     "No row for conversion type -1 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
@@ -5885,7 +5892,8 @@
    "database_runs": 2,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these",
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate",
     "No row for conversion type -1 is in our tables, so only a missing row was tried"
    ],
    "verdict": "DISPROVED",
@@ -5910,7 +5918,8 @@
    "database_runs": 2,
    "not_tested": [
     "Dates with a time of day. The code compares them as they are, so the hour can decide",
-    "Fixed euro-area rates, several stored rates, and other validity dates. The unit currencyRate is tested for these"
+    "Several stored rates for the same two currencies, and other validity dates",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -5934,7 +5943,8 @@
    "database_runs": 3,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -5958,7 +5968,8 @@
    "database_runs": 3,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -5982,7 +5993,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6006,7 +6018,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6030,7 +6043,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6054,7 +6068,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6279,7 +6294,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6303,7 +6319,8 @@
    "database_runs": 3,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6464,7 +6481,8 @@
    "database_runs": 3,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6647,7 +6665,8 @@
    "database_runs": 5,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6696,7 +6715,8 @@
    "database_runs": 8,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6719,12 +6739,9 @@
    "reason": "",
    "tries": 1610,
    "applicable": 833,
-   "database_runs": 833,
-   "not_tested": [
-    "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
-   ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
+   "database_runs": 1553,
+   "not_tested": [],
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "payment amount": "-500 to 500000, at most 6 decimals, or empty",
     "charge": "only 0, or empty",
@@ -6751,7 +6768,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6815,12 +6833,9 @@
    "reason": "",
    "tries": 1620,
    "applicable": 844,
-   "database_runs": 751,
-   "not_tested": [
-    "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
-   ],
-   "verdict": "INSUFFICIENT_EVIDENCE",
+   "database_runs": 1591,
+   "not_tested": [],
+   "verdict": "SUPPORTED_WITHIN_TESTED_DOMAIN",
    "domain": {
     "payment amount": "-500 to 500000, at most 6 decimals, or empty",
     "charge": "only 0, or empty",
@@ -6868,7 +6883,8 @@
    "database_runs": 3,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6892,7 +6908,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6937,7 +6954,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than two. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -6962,7 +6980,8 @@
    "database_runs": 4,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7032,7 +7051,8 @@
    "database_runs": 26,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7057,7 +7077,8 @@
    "database_runs": 3,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7079,10 +7100,9 @@
    "reason": "",
    "tries": 1598,
    "applicable": 846,
-   "database_runs": 747,
+   "database_runs": 1108,
    "not_tested": [
-    "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Another number of allocations, such as none or more than one. The code adds them all up. The same amount in two allocations: the rule says 250.00, the program 249.99"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -7110,7 +7130,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7172,10 +7193,9 @@
    "reason": "",
    "tries": 1587,
    "applicable": 832,
-   "database_runs": 681,
+   "database_runs": 1042,
    "not_tested": [
-    "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Another number of allocations, such as none or more than one. The code adds them all up. The same amount in two allocations: the rule says 250.00, the program 249.99"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -7200,10 +7220,9 @@
    "reason": "",
    "tries": 1591,
    "applicable": 836,
-   "database_runs": 702,
+   "database_runs": 1063,
    "not_tested": [
-    "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Another number of allocations, such as none or more than one. The code adds them all up. The same amount in two allocations: the rule says 250.00, the program 249.99"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {
@@ -7357,7 +7376,8 @@
    "database_runs": 50,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7384,7 +7404,8 @@
    "database_runs": 7,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7411,7 +7432,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7436,7 +7458,8 @@
    "database_runs": 2,
    "not_tested": [
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7561,7 +7584,8 @@
    "not_tested": [
     "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7586,7 +7610,8 @@
    "not_tested": [
     "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7607,10 +7632,9 @@
    "reason": "",
    "tries": 3016,
    "applicable": 2510,
-   "database_runs": 2499,
+   "database_runs": 2781,
    "not_tested": [
     "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
-    "Another number of allocations, such as none or more than one. The code adds them all up",
     "The code names 0.00999, -0.00999, 2. Not tried for grand total"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
@@ -7673,7 +7697,8 @@
    "not_tested": [
     "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7698,7 +7723,8 @@
    "not_tested": [
     "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
     "Another number of allocations, such as none or more than one. The code adds them all up",
-    "Payments in another currency when the stored rate is out of date, a euro-area rate is fixed, several rates exist, or a currency does not have 2 decimals"
+    "Several stored rates for the same two currencies. The code takes the newest one that is valid",
+    "Currencies of the euro area, which have a fixed rate"
    ],
    "verdict": "DISPROVED",
    "domain": {},
@@ -7719,10 +7745,9 @@
    "reason": "",
    "tries": 3037,
    "applicable": 2448,
-   "database_runs": 2430,
+   "database_runs": 2691,
    "not_tested": [
-    "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places",
-    "Another number of allocations, such as none or more than one. The code adds them all up"
+    "Tested on PostgreSQL, which rounds as the currency says. The Oracle code rounds to 2 places"
    ],
    "verdict": "INSUFFICIENT_EVIDENCE",
    "domain": {

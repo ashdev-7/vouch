@@ -39,7 +39,7 @@ Teams that replace old systems say the check is needed, and it is mostly done by
   migration defects, compliance issues, operational disruption, or costly rework" ([customer story](https://xebia.com/customer-stories/global-bank-reduces-analysis-effort-by-70-using-ai-enabled-legacy-modernization/)).
   A Xebia article of 23 December 2026 asks teams to "validate those specifications against production behavior" ([article](https://xebia.com/articles/is-your-core-systems-ready-for-ai-agents-five-questions-to-ask-before-you-mod/)).
 - **AWS** says an expert "must review, validate, and adapt" AI-written specifications before any code is generated from them ([guide](https://aws.amazon.com/blogs/migration-and-modernization/reimagining-mainframe-applications-with-aws-transform-and-claude-code/)).
-- **In our own check,** the old program contradicted 11 of the 158 AI-written rules that could be tested. Another 17 could not be tested
+- **In our own check,** the old program contradicted 12 of the 158 AI-written rules that could be tested. Another 17 could not be tested
   ([run](evals/AI_RUN.md)).
 
 We read these sources after building had begun. No team has used Vouch on its own system yet, so its value there is not proven.
@@ -100,11 +100,11 @@ behaviour that we had not noticed ourselves, in 37 seconds for $0.11.
 
 | Question | Result | Limits |
 |---|---|---|
-| How often is an AI's rule wrong? | In a real run on 14 functions, **11 of the 158 rules that could be tested were wrong**, 10 of them by one cent. In the two runs before, with a weaker model, it was 11 of 84 and 10 of 76 ([all of them](evals/AI_RUN.md)) | Three runs, on PostgreSQL. The other 147 were not proved right: 31 are supported, 116 have too little evidence |
+| How often is an AI's rule wrong? | In a real run on 14 functions, **12 of the 158 rules that could be tested were wrong**, 10 of them by one cent. In the two runs before, with a weaker model, it was 11 of 84 and 10 of 76 ([all of them](evals/AI_RUN.md)) | Three runs, on PostgreSQL. The other 146 were not proved right: 31 are supported, 116 have too little evidence |
 | Does the agent correct broken rules better than one question? | Right in **10 of 12** cases, one question 8 of 12 ([details](evals/OPTIMISATION.md)) | Few cases, made by us |
 | Do instructions hidden in the code fool the AI? | 0 of 10 were followed ([result](evals/results/hostile-comments.json)) | Each ran once |
 | Does it believe false comments? | 0 of 24 answers repeated the false claim. 21 told the truth, 3 gave no rule ([result](evals/results/false-comments.json)) | 8 cases, 3 times each |
-| Does the engine find changed rules? | 254 of 317 disproved, 47 marked as not enough evidence. We checked the 16 it supports: they are still true. 35 of 35 rules believed true held ([result](evals/results/engine-trial-postgres.json)) | **Not our accuracy.** We improved the engine with these |
+| Does the engine find changed rules? | 254 of 317 disproved, 45 marked as not enough evidence. We checked the 18 it supports: they are still true. 35 of 35 rules believed true held ([result](evals/results/engine-trial-postgres.json)) | **Not our accuracy.** We improved the engine with these |
 | Does it support wrong rules that we did not improve it with? | None of 19 ([result](evals/results/held-out-postgres.json)) | We wrote them ourselves. Three audits wrote others, and **each time many were supported**, the last time 8 of 9. [Fixed, not measured again by an outsider](docs/REVIEWS.md) |
 | How often is Vouch right about rules it has never seen? | Wrong rules called supported: **0 of 22**. Wrong rules disproved: 13 of 22. True rules called wrong: 0 of 28. This is on PostgreSQL. The Oracle scores (0, 11 and 0) are from before the last change ([report](evals/REPORT.md), [each one explained](evals/FAILURES.md)) | **Not blind any more:** the first scores were 0, 12 and 3, and showed mistakes that we fixed. 50 labels by the developer, who is not an SQL expert, and an AI helped to word the notes. Two were corrected later, and nobody else has checked them |
 
